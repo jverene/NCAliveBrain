@@ -1,0 +1,152 @@
+{
+  "total_checks": 24,
+  "passed": 24,
+  "failed": 0,
+  "all_passed": true,
+  "checks": [
+    {
+      "milestone": "M0",
+      "criterion": "CPU smoke geometry/spatial/scaffold tests pass",
+      "passed": true,
+      "evidence": "13 passed in 1.84s (2.4s)"
+    },
+    {
+      "milestone": "M0",
+      "criterion": "Cells off-lattice continuous positions inside outer volume",
+      "passed": true,
+      "evidence": "fraction non-integer=1.0000, all inside=True"
+    },
+    {
+      "milestone": "M0",
+      "criterion": "Same config and seed reproduce scaffold bitwise",
+      "passed": true,
+      "evidence": "positions/synapses equal across two seeds-built runtimes: True"
+    },
+    {
+      "milestone": "M0",
+      "criterion": "No dense NxN node-pair structures (sparse graphs only)",
+      "passed": true,
+      "evidence": "synapses=30000 vs N^2=1000000 (3.0%)"
+    },
+    {
+      "milestone": "M1",
+      "criterion": "Activity propagates only over synapses, delay exact, pause & persistence tests pass",
+      "passed": true,
+      "evidence": "11 passed in 4.34s (5.2s)"
+    },
+    {
+      "milestone": "M1",
+      "criterion": "Stimulation produces measurable response and checkpoint/resume preserves lifetime",
+      "passed": true,
+      "evidence": "target mean act -0.2679 -> 0.6982; resumed step 35 (saved 35), continued to 45"
+    },
+    {
+      "milestone": "M2",
+      "criterion": "Weight plasticity and structural rewiring tests pass (bounds, reasons, toggles)",
+      "passed": true,
+      "evidence": "13 passed in 4.50s (5.6s)"
+    },
+    {
+      "milestone": "M2",
+      "criterion": "Creation and pruning visible and logged; every event has cause and lifetime step",
+      "passed": true,
+      "evidence": "creation events=5, pruning events=2, all events have step/type/cause=True"
+    },
+    {
+      "milestone": "M2",
+      "criterion": "Rewiring remains bounded under resource budgets",
+      "passed": true,
+      "evidence": "synapses=29801 / max=60000, validate()=True"
+    },
+    {
+      "milestone": "M2",
+      "criterion": "Plastic and frozen controls diverge; disabling plasticity disables documented updates; cell/pathway inspection works",
+      "passed": true,
+      "evidence": "plastic vs frozen weights diverged=True, frozen invariance after toggles off=True, inspector/pathways ok=True"
+    },
+    {
+      "milestone": "M0-M2",
+      "criterion": "Interactive 3D viewer E2E (rendering, controls, selection/inspector, pathways, events, lesions) passes",
+      "passed": true,
+      "evidence": "Viewer E2E summary: 15/15 checks passed. (22.9s)"
+    },
+    {
+      "milestone": "M3",
+      "criterion": "Performance improves above chance through runtime experience (frozen clone held-out probe)",
+      "passed": true,
+      "evidence": "learning frozen probe mean=0.8483 (chance 0.5), no-learning mean=0.5606, paired mean diff=+0.2877, wins 6/6"
+    },
+    {
+      "milestone": "M3",
+      "criterion": "Canonical brain is not reset between environmental episodes",
+      "passed": true,
+      "evidence": "all learning runs had 0 episodic resets, lifetime_step == steps run, episodes completed >= 2: True (runs=6)"
+    },
+    {
+      "milestone": "M3",
+      "criterion": "No-learning and episodic-reset controls can be run and are logged",
+      "passed": true,
+      "evidence": "no_learning runs=6, episodic_reset runs=6"
+    },
+    {
+      "milestone": "M3",
+      "criterion": "Results logged across multiple seeds with persisted manifests",
+      "passed": true,
+      "evidence": "seeds=[1, 2, 3, 4, 5, 6], manifest files in results/experiments/m3"
+    },
+    {
+      "milestone": "M4",
+      "criterion": "Lesion produces expected structural removal (and frozen control cannot regrow)",
+      "passed": true,
+      "evidence": "lost synapses > 0 identical across arms=True; frozen arm edge count constant after lesion=True (losses e.g. [944, 386, 1194, 505])"
+    },
+    {
+      "milestone": "M4",
+      "criterion": "System never restores pre-lesion checkpoint automatically (same lifetime continues, dead stay dead)",
+      "passed": true,
+      "evidence": "lifetime step monotonic=True, alive cells after ablation never restored=True, all cell positions unchanged=True"
+    },
+    {
+      "milestone": "M4",
+      "criterion": "Anatomical regrowth and functional recovery reported separately with plasticity-disabled controls",
+      "passed": true,
+      "evidence": "paired seeds=4, separate anatomical/synaptic regrowth & Jaccard vs functional deficit/recovery fields present=True"
+    },
+    {
+      "milestone": "M5",
+      "criterion": "Growth remains inside configured outer boundary on every check",
+      "passed": true,
+      "evidence": "39/39 position checks inside volume"
+    },
+    {
+      "milestone": "M5",
+      "criterion": "Development reaches viable population without unbounded expansion",
+      "passed": true,
+      "evidence": "matured populations=[1500, 1500, 1500] (targets [1500, 1500, 1500]), max_cells budget respected"
+    },
+    {
+      "milestone": "M5",
+      "criterion": "Mature runtime continues from developed state without reinitialization",
+      "passed": true,
+      "evidence": "positions/count frozen, weight corr across boundary=[1.0, 1.0, 1.0], lifetime clocks continued to [2760, 2760, 2760]"
+    },
+    {
+      "milestone": "M6",
+      "criterion": "Shared update rule with regional modulation",
+      "passed": true,
+      "evidence": "mean pairwise L2 distance of rule targets across regions=[0.01179, 0.01083]"
+    },
+    {
+      "milestone": "M6",
+      "criterion": "Region-to-region projection controls enforced",
+      "passed": true,
+      "evidence": "forbidden cross-region pairs have 0 initial and 0 surviving created synapses=True (corr proj weight vs created count=[0.7257, 0.7106])"
+    },
+    {
+      "milestone": "M6",
+      "criterion": "Regional activity and connectivity analysis produced",
+      "passed": true,
+      "evidence": "regional activity vectors and R x R region-pair matrices present; rewiring occurred=True"
+    }
+  ]
+}

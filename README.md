@@ -8,6 +8,22 @@ NCAlive Brain simulates an irregular 3D population of NCA cells inside a bounded
 
 > **Scope and scientific framing (PRD §0):** This is an exploratory research platform, not a model of human cognition, electrophysiology, or whole-brain anatomy, and visual resemblance to a brain is not evidence of cognition or human-level learning. The brain-shaped ellipsoid union is only an outer spatial scaffold.
 
+## Verified status and measured highlights (CPU, all correctness tests)
+
+All milestones **M0–M6** pass the automated verifier (`scripts/check_acceptance.py`: **24/24 checks PASS**, including **15/15** real headless-Chrome viewer E2E checks with zero JS exceptions/errors). Full test suite: **56 tests passing on CPU**.
+
+| Milestone | Measured evidence summary (full tables in docs) |
+|---|---|
+| M0 scaffold & viewer | Off-lattice Poisson-disk point cloud inside bounded brain-shaped ellipsoid union, 10 regions, reproducible bitwise per seed, sparse `cKDTree` geometric graph (0 lazy rebuilds during fixed-position steps). |
+| M1 persistent runtime | Signals propagate only over synapses (geometric-only neighbours stay quiescent when geom coupling 0); pause/resume exact; checkpoint/resume bitwise-identical lifetime continuation on CPU. |
+| M2 observable rewiring | Creation/pruning/large weight changes logged with step & exact cause; degree, synapse, and wiring budgets never exceeded; toggles freeze their exact quantities; plastic vs frozen controls diverge. |
+| M3 learning (6 seeds, rewiring ON) | Delayed XOR frozen-clone held-out common-probe accuracy **0.848 ± 0.017** (`no_learning` **0.561 ± 0.102**, paired mean gain **+0.288**, **6/6** paired wins); random per-seed held-out probes **0.858 ± 0.021**. Zero brain resets across task episodes. |
+| M4 lesions & recovery (4 paired seeds) | Output-region synapse cuts (386–1,194 synapses lost) drop frozen probe accuracy from **0.793** to ~0.545. Plastic arms recover to **0.730 ± 0.025** vs frozen controls **0.546 ± 0.044**; sustained recovery in **3/4** plastic vs **0/4** frozen by step 500. Recovery uses new compensatory synapses (exact lost-edge reformation ~3–6%, Jaccard ~0.90–0.93). Anatomical cell regrowth in mature mode = **0** (cells never revived, clock never rolled back). |
+| M5 grown mode (3 seeds) | 30 seed cells grow to 1,500 (all inside outer volume 39/39 checks, all 10 regions populated), mature at lifetime step **260**, positions/count frozen after, weight correlation across maturation **1.0**, then continue same lifetime to learn delayed XOR (frozen clone eval up to **0.844**). |
+| M6 regional controls (2 seeds) | Shared rule shows regional modulation; forbidden cross-region `projection_weights` pairs have **0** synapses (initial and rewired); projection weight vs created count correlation **0.73 / 0.71**. |
+
+Measured scale profiles before scale-up (1,000 and 10,000 cells on Apple M3): CPU full persistent runtime **362 steps/s at 1k**, **51 steps/s at 10k** (~300k synapses); complete lifetime checkpoints save/load in ~0.06–0.17s / ~0.04–0.30s. See `docs/PERFORMANCE.md` (including MPS and software-WebGL FPS caveats) and `docs/EXPERIMENTS.md` / `docs/MILESTONE_REVIEW.md`. The 100,000-cell stretch and M7+ topics were intentionally not built per PRD deferral and scale gating.
+
 ---
 
 ## Quickstart

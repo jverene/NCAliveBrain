@@ -1,0 +1,138 @@
+[
+  {
+    "seed": 1,
+    "pre_probe_acc": 0.855,
+    "lost_synapses": 944,
+    "immediate_deficit_frozen_probe": 0.33833,
+    "plastic_last3_probe_mean": 0.736,
+    "frozen_last3_probe_mean": 0.519,
+    "plastic_probe_recovery_time_steps": null,
+    "frozen_probe_recovery_time_steps": null,
+    "plastic_independent_seed_final_acc": 0.72875,
+    "frozen_independent_seed_final_acc": 0.51375,
+    "tracker_anatomical": {
+      "alive_cells_now": 800,
+      "alive_cells_change_vs_post_lesion": 0,
+      "anatomical_cell_regrowth": 0,
+      "synapses_now": 20748,
+      "synapses_immediately_after_lesion": 21288,
+      "net_synapses_added_since_lesion": -540,
+      "gross_synapses_created_since_lesion": 400,
+      "exact_lost_edge_reformation_fraction": 0.02754237288135593
+    },
+    "jaccard_with_pre_lesion": 0.9045508928967075,
+    "exact_reformation_frac": 0.02754237288135593,
+    "cell_ablation_check": {
+      "lost_cells": 11,
+      "lost_synapses": 504,
+      "alive_immediately_after": 789,
+      "alive_after_1000_steps": 789,
+      "anatomical_cell_regrowth": 0,
+      "positions_all_slots_unchanged": true,
+      "lifetime_step_end": 4000,
+      "expected_step_end": 4000
+    }
+  },
+  {
+    "seed": 2,
+    "pre_probe_acc": 0.766667,
+    "lost_synapses": 386,
+    "immediate_deficit_frozen_probe": 0.16333,
+    "plastic_last3_probe_mean": 0.746,
+    "frozen_last3_probe_mean": 0.603,
+    "plastic_probe_recovery_time_steps": 500,
+    "frozen_probe_recovery_time_steps": null,
+    "plastic_independent_seed_final_acc": 0.65375,
+    "frozen_independent_seed_final_acc": 0.68875,
+    "tracker_anatomical": {
+      "alive_cells_now": 800,
+      "alive_cells_change_vs_post_lesion": 0,
+      "anatomical_cell_regrowth": 0,
+      "synapses_now": 21036,
+      "synapses_immediately_after_lesion": 21391,
+      "net_synapses_added_since_lesion": -355,
+      "gross_synapses_created_since_lesion": 400,
+      "exact_lost_edge_reformation_fraction": 0.031088082901554404
+    },
+    "jaccard_with_pre_lesion": 0.9345262301748678,
+    "exact_reformation_frac": 0.031088082901554404,
+    "cell_ablation_check": {
+      "lost_cells": 18,
+      "lost_synapses": 925,
+      "alive_immediately_after": 782,
+      "alive_after_1000_steps": 782,
+      "anatomical_cell_regrowth": 0,
+      "positions_all_slots_unchanged": true,
+      "lifetime_step_end": 4000,
+      "expected_step_end": 4000
+    }
+  },
+  {
+    "seed": 3,
+    "pre_probe_acc": 0.863333,
+    "lost_synapses": 1194,
+    "immediate_deficit_frozen_probe": 0.30833,
+    "plastic_last3_probe_mean": 0.692,
+    "frozen_last3_probe_mean": 0.558,
+    "plastic_probe_recovery_time_steps": 500,
+    "frozen_probe_recovery_time_steps": null,
+    "plastic_independent_seed_final_acc": 0.77125,
+    "frozen_independent_seed_final_acc": 0.4425,
+    "tracker_anatomical": {
+      "alive_cells_now": 800,
+      "alive_cells_change_vs_post_lesion": 0,
+      "anatomical_cell_regrowth": 0,
+      "synapses_now": 20351,
+      "synapses_immediately_after_lesion": 20650,
+      "net_synapses_added_since_lesion": -299,
+      "gross_synapses_created_since_lesion": 400,
+      "exact_lost_edge_reformation_fraction": 0.02512562814070352
+    },
+    "jaccard_with_pre_lesion": 0.9021322634449804,
+    "exact_reformation_frac": 0.02512562814070352,
+    "cell_ablation_check": {
+      "lost_cells": 16,
+      "lost_synapses": 754,
+      "alive_immediately_after": 784,
+      "alive_after_1000_steps": 784,
+      "anatomical_cell_regrowth": 0,
+      "positions_all_slots_unchanged": true,
+      "lifetime_step_end": 4000,
+      "expected_step_end": 4000
+    }
+  },
+  {
+    "seed": 4,
+    "pre_probe_acc": 0.688333,
+    "lost_synapses": 505,
+    "immediate_deficit_frozen_probe": 0.185,
+    "plastic_last3_probe_mean": 0.744,
+    "frozen_last3_probe_mean": 0.506,
+    "plastic_probe_recovery_time_steps": 500,
+    "frozen_probe_recovery_time_steps": null,
+    "plastic_independent_seed_final_acc": 0.86,
+    "frozen_independent_seed_final_acc": 0.53,
+    "tracker_anatomical": {
+      "alive_cells_now": 800,
+      "alive_cells_change_vs_post_lesion": 0,
+      "anatomical_cell_regrowth": 0,
+      "synapses_now": 21245,
+      "synapses_immediately_after_lesion": 21509,
+      "net_synapses_added_since_lesion": -264,
+      "gross_synapses_created_since_lesion": 400,
+      "exact_lost_edge_reformation_fraction": 0.06534653465346535
+    },
+    "jaccard_with_pre_lesion": 0.9353525411596277,
+    "exact_reformation_frac": 0.06534653465346535,
+    "cell_ablation_check": {
+      "lost_cells": 15,
+      "lost_synapses": 658,
+      "alive_immediately_after": 785,
+      "alive_after_1000_steps": 785,
+      "anatomical_cell_regrowth": 0,
+      "positions_all_slots_unchanged": true,
+      "lifetime_step_end": 4000,
+      "expected_step_end": 4000
+    }
+  }
+]
