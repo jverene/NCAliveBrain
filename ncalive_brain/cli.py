@@ -55,7 +55,7 @@ def main(argv: list[str] | None = None) -> int:
     p_head.add_argument("--print-interval", type=int, default=200)
     p_head.add_argument("--event-log", default=None)
 
-    p_prof = sub.add_parser("profile", help="Run scripts/profile.py (see --help via ncalive-brain profile --help)")
+    p_prof = sub.add_parser("profile", help="Run scripts/profile_runtime.py (see --help via ncalive-brain profile --help)")
     p_prof.add_argument("rest", nargs=argparse.REMAINDER)
 
     sub.add_parser("devices", help="Report CPU / CUDA / MPS availability")
@@ -67,7 +67,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.cmd == "profile":
-        script = REPO_ROOT / "scripts" / "profile.py"
+        script = REPO_ROOT / "scripts" / "profile_runtime.py"
         sys.argv = [str(script)] + list(args.rest)
         runpy.run_path(str(script), run_name="__main__")
         return 0
