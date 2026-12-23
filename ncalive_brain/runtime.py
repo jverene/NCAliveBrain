@@ -863,6 +863,20 @@ class BrainRuntime:
             self._record_trace(s)
 
         if s % self.cfg.metrics_interval == 0 or s == 1:
+            if self.lesion_tracker.cases:
+                am_pre = self.metrics.activity_metrics(cells)
+                tm_pre = self.metrics.task_metrics(self.task.chance_level if self.task else 0.5)
+                self.lesion_tracker.update_from_sample(
+                    s,
+                    cells,
+                    self.state.synapses,
+                    list(self._new_task_samples),
+                    tm_pre["task_accuracy_rolling"],
+                    tm_pre["task_loss_rolling"],
+                    am_pre["mean_abs_activation"],
+                    int(self.metrics.cumulative_created),
+                )
+            self._new_task_samples.clear()
             self._refresh_metrics(force_structure=False)
             am = self.metrics.latest
             self.metrics.history.append(
@@ -921,6 +935,8 @@ class BrainRuntime:
             conn = self._conn_cache_by_case.get(c["id"])
             if conn:
                 c.update(conn)
+                if "anatomical" in c:
+                    c["anatomical"]["exact_lost_edge_reformation_fraction"] = conn.get("synaptic_regrowth_fraction_of_lost")
 
         timings = {}
         if self._stage_time_count > 0:

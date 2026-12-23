@@ -434,6 +434,8 @@ class LesionTracker:
                     "still_missing_lesion_edges": max(0, lost_n - reformed_original),
                     "synaptic_regrowth_fraction_of_lost": (reformed_original / lost_n) if lost_n > 0 else None,
                 }
+            if conn:
+                case["_last_exact_reformation_frac"] = conn.get("synaptic_regrowth_fraction_of_lost")
             frs = case["functional_recovery_step"]
             out.append(
                 {
@@ -476,7 +478,7 @@ class LesionTracker:
                             int(case.get("structural_created_total_now", case.get("created_at_lesion", 0)))
                             - int(case.get("created_at_lesion", 0)),
                         ),
-                        "exact_lost_edge_reformation_fraction": conn.get("synaptic_regrowth_fraction_of_lost") if conn else None,
+                        "exact_lost_edge_reformation_fraction": (conn.get("synaptic_regrowth_fraction_of_lost") if conn else case.get("_last_exact_reformation_frac")),
                     },
                     "functional_recovery_step": frs,
                     "functional_recovery_time_steps": (frs - case["applied_step"]) if frs is not None else None,

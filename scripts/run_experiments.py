@@ -671,7 +671,7 @@ def summarize() -> None:
     if m3:
         md.append("## M3 — Online task learning and controls (delayed XOR)")
         md.append("")
-        md.append("Protocol: `configs/delayed_xor.yaml` (N=600 cells, 16 hidden channels, 30 initial synapses/cell). Delay-1-symbol XOR target (unipolar `{0,1}` input streams with random sensory receptive field, bipolar ±1 target). 4,000 steps per run (`--steps` override recorded per run). Local RLS readout plasticity on output-port synapses + three-factor internal trace rule; structural rewiring ON during learning except in `no_rewiring` ablation. Episodes end every 400 steps; canonical brain state is never reset at episode boundaries.")
+        md.append("Protocol: `configs/delayed_xor.yaml` (N=600 cells, 16 hidden channels, 30 initial synapses/cell). Delay-1-symbol XOR target (unipolar `{0,1}` input streams with random sensory receptive field, bipolar ±1 target). 3,000 steps per run in the recorded runs (`steps_requested` per manifest). Local RLS readout plasticity on output-port synapses + three-factor internal trace rule; structural rewiring ON during learning except in `no_rewiring` ablation. Episodes end every 400 steps; canonical brain state is never reset at episode boundaries.")
         md.append("")
         md.append("| Condition | Runs | Online final acc (mean ± std) | Frozen clone common probe seed 777 (mean ± std) | Frozen clone random held-out seed (mean ± std) | Created / pruned synapses total (mean) | Canonical resets between episodes |")
         md.append("|---|---:|---:|---:|---:|---:|---|")
@@ -754,6 +754,7 @@ def summarize() -> None:
                 "frozen_independent_seed_final_acc": f["independent_seed_final_eval_acc"],
                 "tracker_anatomical": anat,
                 "jaccard_with_pre_lesion": tc.get("jaccard_with_pre_lesion") if tc else None,
+                "exact_reformation_frac": (tc.get("synaptic_regrowth_fraction_of_lost") if tc else None),
                 "cell_ablation_check": r["cell_ablation_check"],
             })
         # Mean summary rows
@@ -772,7 +773,7 @@ def summarize() -> None:
             an = x["tracker_anatomical"]
             md.append(
                 f"| {x['seed']} | {an.get('anatomical_cell_regrowth', 0)} | {an.get('net_synapses_added_since_lesion', '—')} | "
-                f"{an.get('gross_synapses_created_since_lesion', '—')} | {x['tracker_anatomical'].get('exact_lost_edge_reformation_fraction', None)} | "
+                f"{an.get('gross_synapses_created_since_lesion', '—')} | {x.get("exact_reformation_frac")} | "
                 f"{x['jaccard_with_pre_lesion'] if x['jaccard_with_pre_lesion'] is not None else '—'} | "
                 f"{x['plastic_independent_seed_final_acc']:.3f} / {x['frozen_independent_seed_final_acc']:.3f} |"
             )

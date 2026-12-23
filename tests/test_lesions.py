@@ -117,3 +117,28 @@ def test_lesion_tracker_separates_regrowth_from_recovery_and_never_restores():
     t2 = LesionTracker()
     t2.load_state_dict(st_dict)
     assert len(t2.summary(t)) == 1
+
+
+
+def test_runtime_lesion_tracker_updates_live_counts_and_steps():
+    from ncalive_brain.runtime import BrainRuntime
+
+    rt = BrainRuntime({"seed": 19, "geometry": {"num_cells": 300}, "task": {"name": "delayed_xor", "warmup_steps": 0}, "metrics_interval": 10})
+    rt.step(50)
+    pre_syn = len(rt.state.synapses)
+    res = rt.apply_command({"type": "apply_lesion", "target": "cells", "mode": "sphere", "center": rt.state.cells.position[0].tolist(), "radius": 0.18})
+    assert res["ok"] and res["result"]["lesion"]["lost_cells"] > 0
+    alive_after = int(rt.state.cells.alive[: rt.n_allocated].sum())
+    rt.step(100)
+    m = rt.metrics.latest
+    cases = m["lesions"]
+    assert len(cases) == 1
+    c = cases[0]
+    assert c["steps_since_lesion"] == 100
+    assert c["anatomical"]["synapses_now"] == len(rt.state.synapses)
+    assert c["anatomical"]["alive_cells_now"] == alive_after
+    assert c["anatomical"]["anatomical_cell_regrowth"] == 0
+    assert c["current_task_accuracy"] >= 0.0
+    lost_syn = res["result"]["lesion"]["lost_synapses"]
+    assert c["anatomical"]["synapses_immediately_after_lesion"] == pre_syn - lost_syn
+    assert isinstance(c["anatomical"]["gross_synapses_created_since_lesion"], int)

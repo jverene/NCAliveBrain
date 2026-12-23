@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from ncalive_brain.config import apply_overrides, load_config
+from ncalive_brain.config import BrainConfig, apply_overrides, load_config
 from ncalive_brain.geometry import BrainVolume
 from ncalive_brain.runtime import BrainRuntime
 
@@ -42,7 +42,7 @@ PY = sys.executable
 def run_pytest(files: list[str]) -> tuple[bool, str]:
     t0 = time.time()
     p = subprocess.run(
-        [PY, "-m", "pytest", *files, "-q"],
+        [PY, "-m", "pytest", *files, "-q", "-o", "addopts="],
         cwd=str(ROOT),
         capture_output=True,
         text=True,
@@ -150,7 +150,6 @@ def main() -> int:
     add("M2", "Rewiring remains bounded under resource budgets", rew_bounded and len(rt_p.state.synapses) <= rt_p.cfg.budgets.max_synapses, f"synapses={len(rt_p.state.synapses)} / max={rt_p.cfg.budgets.max_synapses}, validate()={rew_bounded}")
 
     # Plastic vs frozen control divergence and exact toggle disable
-    base_cfg = load_config(ROOT / "configs" / "smoke.yaml").to_dict()
     cfg_pl = apply_overrides(load_config(ROOT / "configs" / "smoke.yaml"), {}).to_dict()
     cfg_pl["seed"] = 77
     cfg_frz = apply_overrides(BrainConfig.from_dict(cfg_pl), {"plasticity": {"enabled": False}, "structural": {"enabled": False}}).to_dict()
