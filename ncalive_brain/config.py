@@ -142,8 +142,8 @@ class StructuralConfig:
     init_weight_mean: float = 0.0
     structural_strength_init: float = 0.5
     ss_max: float = 2.0
-    ss_grow: float = 0.08
-    ss_decay: float = 0.02
+    ss_grow: float = 0.16
+    ss_decay: float = 0.05
     prune_min_strength: float = 0.15
     prune_weight_threshold: float = 0.008
     prune_inactive_steps: int = 1500

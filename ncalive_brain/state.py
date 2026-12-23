@@ -235,6 +235,11 @@ class SynapseState:
             **{name: getattr(self, name).index_select(0, idx) for name in SYNAPSE_FLOAT_FIELDS + SYNAPSE_LONG_FIELDS}
         )
 
+    def replace(self, **kwargs: torch.Tensor) -> "SynapseState":
+        from dataclasses import replace
+
+        return replace(self, **kwargs)
+
     def mask_select(self, mask: torch.Tensor) -> "SynapseState":
         return self.index_select(torch.nonzero(mask, as_tuple=False).squeeze(-1))
 
