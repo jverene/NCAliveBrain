@@ -158,9 +158,9 @@ def test_hidden_activation_alpha_bounds_and_detach():
         st.cells.hidden = res["hidden"]
         st.cells.activation = res["activation"]
         st.cells.alpha = res["alpha"]
-    assert float(st.cells.hidden[:200].abs().max()) <= 1.0 + 1e-5
-    assert float(st.cells.activation[:200].abs().max()) <= 1.0 + 1e-5
-    assert float(st.cells.alpha[:200].min()) >= 0.0 and float(st.cells.alpha[:200].max()) <= 1.0
+    assert float(st.cells.hidden[:200].detach().abs().max()) <= 1.0 + 1e-5
+    assert float(st.cells.activation[:200].detach().abs().max()) <= 1.0 + 1e-5
+    assert float(st.cells.alpha[:200].detach().min()) >= 0.0 and float(st.cells.alpha[:200].detach().max()) <= 1.0
     loss = st.cells.activation[:200].pow(2).mean() + st.cells.hidden[:200].pow(2).mean()
     loss.backward()
     assert eng.rule.mlp[0].weight.grad is not None

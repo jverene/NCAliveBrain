@@ -1,14 +1,16 @@
 """Local synaptic weight plasticity, eligibility traces, and homeostatic bounds.
 
-Time-scale split (documented in docs/STEP_ORDER.md):
+Time-scale split (matches PRD §8.4 medium cadence; documented in docs/STEP_ORDER.md):
 - Every fast step (regardless of plasticity toggle, pure bookkeeping): synapse `age`,
   and `last_active` when presynaptic/postsynaptic activity exceeds threshold.
-- Every fast step WHEN plasticity is enabled: eligibility trace update.
-- Every `plasticity_interval` steps WHEN plasticity is enabled: weight update from
-  eligibility x local modulatory signal, weight decay, per-update delta clamp, weight
-  bounds, and per-postsynaptic-cell L1 homeostatic cap.
+- Every `plasticity_interval` fast steps WHEN plasticity is enabled (stage 5, after
+  environment feedback of that step is available): first update eligibility trace
+  `e <- gamma_e * e + (1 - gamma_e) * trace` with `gamma_e = eligibility_decay` per
+  plasticity tick, then update weights `w <- clamp(w + lr * e * M_target - decay * w)`
+  with per-update delta clamp, weight bounds, and per-postsynaptic L1 homeostatic cap.
 When plasticity is disabled, `weight`, `eligibility`, and `structural_strength` are
-bit-identical before and after stepping.
+bit-identical before and after stepping (`structural_strength` is owned by structural
+engine and only updates when structural plasticity is enabled).
 """
 
 from __future__ import annotations
@@ -71,6 +73,7 @@ class PlasticityEngine:
         modulator: torch.Tensor,
         lifetime_step: int,
         events: EventBus | None = None,
+        global_signal: float | None = None,
     ) -> tuple[SynapseState, dict[str, Any]]:
         """modulator is a per-target-cell tensor [n_slots] (or scalar tensor)."""
         p = self.cfg.plasticity
@@ -78,7 +81,8 @@ class PlasticityEngine:
             return synapses, {"weight_delta_mean": 0.0, "weight_delta_abs_max": 0.0, "weights_changed": 0}
 
         if p.modulator == "global":
-            m_edge = torch.full_like(synapses.weight, float(modulator.mean().item()) if modulator.numel() > 1 else float(modulator.item()))
+            g_val = float(global_signal) if global_signal is not None else float(modulator.flatten()[0].item())
+            m_edge = torch.full_like(synapses.weight, g_val)
         else:
             m_edge = modulator[synapses.target]
 

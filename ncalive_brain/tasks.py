@@ -174,6 +174,8 @@ class BaseTask:
         self.rng = RngBundle(rng.py.getrandbits(64))  # dedicated environment RNG
         self.episode_index = 0
         self.episode_step = 0
+        self._next_transition_cause: str | None = None
+        self._extra_transition_values: dict[str, Any] = {}
         self.steps_since_start = 0
         self.correct_steps_total = 0
         self.counted_steps_total = 0
@@ -265,16 +267,23 @@ class BaseTask:
         if ended:
             self.episode_index += 1
             self.episode_step = 0
+            self._extra_transition_values = {}
             self.on_episode_end()
+            cause = getattr(self, "_next_transition_cause", None) or "episode_boundary"
+            extra_vals = getattr(self, "_extra_transition_values", {}) or {}
+            self._next_transition_cause = None
+            self._extra_transition_values = {}
             if events is not None:
+                vals = {"brain_state_reset": False, "episode_length": self.episode_length}
+                vals.update(extra_vals)
                 events.emit(
                     lifetime_step,
                     "task_transition",
-                    "episode_boundary",
+                    cause,
                     ids={"task": self.name, "episode_index": self.episode_index},
-                    values={"brain_state_reset": False, "episode_length": self.episode_length},
+                    values=vals,
                 )
-            return True, "episode_boundary"
+            return True, cause
         return False, None
 
     def on_episode_end(self) -> None:
@@ -494,6 +503,8 @@ class CueResponseTask(BaseTask):
                 return
 
     def on_episode_end(self) -> None:
+        self._next_transition_cause = None
+        self._extra_transition_values = {}
         if self.episode_index % self.mapping_change_episodes == 0:
             self.mapping_version += 1
             self.mapping_history[-1]["end_step"] = self.steps_since_start
@@ -507,7 +518,8 @@ class CueResponseTask(BaseTask):
                 }
             )
             self.mapping_stats[str(self.mapping_version)] = {"n": 0, "correct": 0.0, "loss": 0.0}
-            self._last_transition_note = f"mapping_changed_to_v{self.mapping_version}"
+            self._next_transition_cause = "mapping_changed"
+            self._extra_transition_values = {"mapping_version": self.mapping_version, "mapping": list(self.mapping)}
         self._sample_cue()
 
     def write_inputs(self, lifetime_step: int, cells: CellState) -> SensoryPackage:
@@ -550,12 +562,7 @@ class CueResponseTask(BaseTask):
         err_vec = (target - outputs).detach() if loss_active else torch.zeros_like(outputs)
         mod = self._modulator_from_error(err_vec, extra_global_reward=(2.0 * correct - 1.0)) if loss_active else torch.zeros(self.max_cells, dtype=outputs.dtype, device=outputs.device)
         ended, cause = self._maybe_end_episode(lifetime_step, events)
-        note = getattr(self, "_last_transition_note", None)
         final_cause = cause
-        if note is not None:
-            self._last_transition_note = None
-            if ended:
-                final_cause = note
         by_mapping = {
             mv: (st["correct"] / st["n"] if st["n"] > 0 else None)
             for mv, st in self.mapping_stats.items()

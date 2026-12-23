@@ -115,7 +115,7 @@ class ActivityConfig:
 class PlasticityConfig:
     enabled: bool = True
     lr: float = 0.015
-    eligibility_decay: float = 0.90
+    eligibility_decay: float = 0.85
     trace_form: str = "pre"
     decay: float = 0.0004
     w_min: float = -2.5
@@ -256,6 +256,9 @@ class BrainConfig:
     structure_metrics_interval: int = 50
     trace_length: int = 128
     trace_interval: int = 2
+    delta_interval: int = 2
+    default_speed_steps_per_sec: float = 200.0
+    nonfinite_check_interval: int = 1
     halt_on_nonfinite: bool = True
 
     def to_dict(self) -> dict[str, Any]:
@@ -394,6 +397,8 @@ class BrainConfig:
         check(self.metrics_interval >= 1, "metrics_interval >= 1")
         check(self.structure_metrics_interval >= 1, "structure_metrics_interval >= 1")
         check(self.trace_length >= 2 and self.trace_interval >= 1, "invalid trace settings")
+        check(self.delta_interval >= 1 and self.nonfinite_check_interval >= 1, "delta/nonfinite intervals must be >= 1")
+        check(self.default_speed_steps_per_sec >= 0.0, "default_speed_steps_per_sec >= 0")
         check(self.checkpoints.auto_interval >= 0, "checkpoints.auto_interval >= 0")
         _validate_task(self.task, r_count)
 

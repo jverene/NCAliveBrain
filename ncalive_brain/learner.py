@@ -143,8 +143,10 @@ class OnlineLearner:
         }
 
     def load_state_dict(self, state: dict[str, Any], device: torch.device) -> None:
-        # Load optimizer state onto parameter device
-        self.optimizer.load_state_dict(state["optimizer"])
+        import copy
+
+        # Deep-copy so restored runtime never aliases tensors inside a saved snapshot payload
+        self.optimizer.load_state_dict(copy.deepcopy(state["optimizer"]))
         for st in self.optimizer.state.values():
             for k, v in st.items():
                 if isinstance(v, torch.Tensor):
