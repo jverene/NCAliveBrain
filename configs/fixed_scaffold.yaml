@@ -1,0 +1,44 @@
+# PRD §13 Default development configuration: 10,000 cells, 16 hidden channels,
+# bounded degree, sparse graphs, sampled viewer rendering. Viewer defaults to 8,000 drawn synapses.
+seed: 42
+device: cpu
+geometry:
+  num_cells: 10000
+  sampling: poisson
+  geometric_radius: 0.16
+  max_geometric_neighbors: 24
+  initial_synapses_per_cell: 30
+  local_synaptic_radius: 0.26
+state:
+  hidden_channels: 16
+activity:
+  leak: 0.25
+  synaptic_gain: 1.2
+  sensory_gain: 2.0
+  noise_std: 0.01
+plasticity:
+  enabled: true
+  readout_rls_enabled: true
+  rls_alpha: 0.999
+  rls_prior_p: 2.0
+plasticity_interval: 2
+structural:
+  enabled: true
+  interval: 100
+  max_created_per_step: 48
+  candidate_pool_size: 1024
+budgets:
+  max_in_degree: 64
+  max_out_degree: 64
+  max_synapses: 600000
+  max_candidates_per_update: 1024
+task:
+  name: delayed_xor
+  warmup_steps: 50
+  period: 8
+  delay: 1
+  params:
+    episode_steps: 400
+metrics_interval: 10
+structure_metrics_interval: 100
+default_speed_steps_per_sec: 100.0

@@ -1,0 +1,36 @@
+# M4 lesion and recovery experiment base config. Scripts pre-train, save an explicit
+# pre-lesion checkpoint, and branch plastic vs plasticity-disabled controls from the
+# identical pre-lesion lifetime state. Nothing auto-restores the checkpoint.
+seed: 1
+device: cpu
+geometry:
+  num_cells: 800
+  sampling: poisson
+  initial_synapses_per_cell: 30
+state:
+  hidden_channels: 16
+activity:
+  leak: 0.25
+  synaptic_gain: 1.2
+  sensory_gain: 2.0
+  noise_std: 0.005
+plasticity:
+  enabled: true
+  readout_rls_enabled: true
+  rls_alpha: 0.9995
+plasticity_interval: 2
+structural:
+  enabled: true
+  interval: 80
+  max_created_per_step: 16
+  maturity_grace_steps: 120
+task:
+  name: delayed_xor
+  warmup_steps: 50
+  period: 8
+  delay: 1
+  params:
+    episode_steps: 400
+metrics_interval: 50
+structure_metrics_interval: 100
+default_speed_steps_per_sec: 0

@@ -344,7 +344,7 @@ class NoneTask(BaseTask):
     name = "none"
 
     def channel_arity(self) -> tuple[int, int]:
-        return (max(1, self.tcfg.num_input_channels or 2), max(1, self.tcfg.num_output_channels or 2))
+        return (0, 0)
 
     def write_inputs(self, lifetime_step: int, cells: CellState) -> SensoryPackage:
         s, d = self._base_sensory()

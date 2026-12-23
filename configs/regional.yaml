@@ -1,0 +1,46 @@
+# M6 regional specialization and region-to-region projection controls.
+# projection_weights is a 10x10 coarse region matrix (not node-by-node): 0.0 forbids a
+# directed region-to-region long-range projection; larger values give higher sampling
+# weight. Order matches geometry.region_names:
+# [frontal_l, frontal_r, parietal_l, parietal_r, temporal_l, temporal_r,
+#  occipital_l, occipital_r, cerebellum, brainstem]
+seed: 11
+device: cpu
+geometry:
+  num_cells: 1200
+  sampling: poisson
+  initial_synapses_per_cell: 28
+  initial_local_fraction: 0.7
+  projection_weights:
+    - [0.0, 2.5, 2.0, 1.0, 1.2, 0.3, 0.6, 0.0, 0.4, 0.2]
+    - [2.5, 0.0, 1.0, 2.0, 0.3, 1.2, 0.0, 0.6, 0.4, 0.2]
+    - [2.0, 1.0, 0.0, 2.5, 1.0, 0.8, 2.0, 0.4, 0.4, 0.2]
+    - [1.0, 2.0, 2.5, 0.0, 0.8, 1.0, 0.4, 2.0, 0.4, 0.2]
+    - [1.2, 0.3, 1.0, 0.8, 0.0, 2.0, 1.0, 0.3, 0.5, 0.4]
+    - [0.3, 1.2, 0.8, 1.0, 2.0, 0.0, 0.3, 1.0, 0.5, 0.4]
+    - [0.4, 0.0, 2.0, 0.4, 1.0, 0.3, 0.0, 2.5, 0.8, 0.2]
+    - [0.0, 0.4, 0.4, 2.0, 0.3, 1.0, 2.5, 0.0, 0.8, 0.2]
+    - [0.3, 0.3, 0.3, 0.3, 0.5, 0.5, 0.8, 0.8, 0.0, 2.0]
+    - [0.2, 0.2, 0.2, 0.2, 0.4, 0.4, 0.2, 0.2, 2.0, 0.0]
+state:
+  hidden_channels: 16
+plasticity:
+  enabled: true
+  readout_rls_enabled: true
+structural:
+  enabled: true
+  interval: 50
+  max_created_per_step: 30
+  local_fraction: 0.6
+  candidate_pool_size: 600
+budgets:
+  max_in_degree: 64
+  max_out_degree: 64
+task:
+  name: source_localization
+  warmup_steps: 50
+  period: 8
+  params:
+    episode_steps: 400
+metrics_interval: 20
+structure_metrics_interval: 50

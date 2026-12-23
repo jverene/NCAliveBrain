@@ -1,0 +1,56 @@
+# PRD Mode B grown scaffold (M5): starts from a small developmental seed, grows with
+# bounded positioning, division, apoptosis and regional developmental signals inside
+# the fixed outer brain volume, then transitions to mature fixed-position runtime.
+# Task starts as "none" during morphogenesis so sensory/output ports are chosen on the
+# mature population via `select_task` (command or script) after maturation, without
+# resetting any developed cell, synapse, weight or lifetime step.
+seed: 5
+device: cpu
+geometry:
+  num_cells: 30
+  sampling: poisson
+  initial_synapses_per_cell: 12
+  geometric_radius: 0.14
+  max_geometric_neighbors: 20
+state:
+  hidden_channels: 16
+  development_channels: 4
+development:
+  mode: grown
+  seed_cells: 30
+  target_cells: 1500
+  seed_mode: center
+  seed_spread: 0.15
+  interval: 5
+  min_division_age_steps: 8
+  daughter_distance: 0.08
+  crowding_radius: 0.10
+  max_local_density: 20
+  max_divisions_per_tick: 48
+  min_development_steps: 250
+  maturation_target_fraction: 0.96
+  min_region_count: 5
+  migration_rate: 0.5
+  max_migration_step: 0.06
+  connect_parent_daughter: true
+  synapses_per_daughter_local: 6
+  regeneration_enabled: false
+budgets:
+  max_cells: 1600
+  max_synapses: 60000
+  max_in_degree: 64
+  max_out_degree: 64
+plasticity:
+  enabled: true
+  readout_rls_enabled: true
+  rls_alpha: 0.999
+structural:
+  enabled: true
+  interval: 100
+  max_created_per_step: 24
+  maturity_grace_steps: 200
+task:
+  name: none
+metrics_interval: 20
+structure_metrics_interval: 100
+default_speed_steps_per_sec: 0
