@@ -1,0 +1,22 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+build/
+dist/
+
+# Viewer dependencies and build output
+viewer/node_modules/
+viewer/dist/
+
+# Runtime artifacts, checkpoints, experiment outputs, logs
+results/
+checkpoints/
+runs/
+*.log
+*.pt.tmp
+.DS_Store
