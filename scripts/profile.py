@@ -149,7 +149,7 @@ def measure_viewer_fps(cfg_dict: dict[str, Any], duration_s: float = 5.0) -> dic
           function tick() {{
             count++;
             if (performance.now() - start < {duration_s * 1000.0}) requestAnimationFrame(tick);
-            else { const el = (performance.now() - start) / 1000.0; resolve({ fps: count / el, elapsed_s: el }); }
+            else {{ const el = (performance.now() - start) / 1000.0; resolve({{ fps: count / el, elapsed_s: el }}); }}
           }}
           requestAnimationFrame(tick);
         }})
