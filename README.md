@@ -1,7 +1,154 @@
 # NCAlive Brain
 
-Persistent off-lattice 3D graph neural cellular automaton research platform.
+**Persistent off-lattice 3D graph neural cellular automaton research platform.**
 
-This repository implements the specification in `PRD.md`. It is an exploratory research platform for observing activity, plasticity, structural rewiring, development, and lesions in a persistent 3D artificial organism. Visual resemblance to a brain is not evidence of cognition, biological equivalence, or human-level learning.
+Repository: [`github.com/jverene/NCAliveBrain`](https://github.com/jverene/NCAliveBrain) · Specification: [`PRD.md`](PRD.md) · Milestones implemented: **M0–M6**.
 
-Build is in progress on `main`. See `docs/IMPLEMENTATION_LOG.md` and `docs/DESIGN_DECISIONS.md` for the running record of what is built, measured, and decided.
+NCAlive Brain simulates an irregular 3D population of NCA cells inside a bounded brain-shaped scaffold. It maintains **two distinct sparse graphs** (geometric sensing vs. directed weighted synapses), runs **fast neural activity**, **medium synaptic plasticity**, and **slow structural rewiring** (plus optional developmental growth) in **one continuous lifetime** that is never reset between environmental episodes. It includes an interactive browser 3D viewer, complete lifetime checkpoint/resume, stimulation, structured tasks, local synaptic learning, lesions with separate anatomical/functional recovery tracking, grown developmental morphogenesis, and region-to-region projection controls.
+
+> **Scope and scientific framing (PRD §0):** This is an exploratory research platform, not a model of human cognition, electrophysiology, or whole-brain anatomy, and visual resemblance to a brain is not evidence of cognition or human-level learning. The brain-shaped ellipsoid union is only an outer spatial scaffold.
+
+---
+
+## Quickstart
+
+Requirements: Python ≥ 3.11 with `uv` (or standard `venv`/`pip`), Node.js ≥ 18 + npm (for the browser viewer; core simulation and tests need only Python).
+
+### 1. Install Python environment
+
+```bash
+cd NCAliveBrain   # local folder containing this repo
+uv venv --python 3.12 .venv
+VIRTUAL_ENV=.venv uv pip install -e ".[dev]"
+```
+
+(Without `uv`: `python3 -m venv .venv && .venv/bin/pip install -e ".[dev]")`.
+
+### 2. Build the 3D viewer
+
+```bash
+cd viewer
+npm install
+npm run build     # strict `tsc --noEmit` + Vite production bundle into viewer/dist/
+cd ..
+```
+
+### 3. Run tests (all correctness tests on CPU)
+
+```bash
+.venv/bin/pytest tests/ -q
+```
+
+### 4. Launch the interactive runtime + 3D viewer
+
+```bash
+# Default starts smoke config (1,000 cells) paused on CPU
+.venv/bin/python scripts/run.py serve --config configs/smoke.yaml --port 8000
+
+# Open http://127.0.0.1:8000  (Swagger API docs at http://127.0.0.1:8000/docs)
+# Useful options: --autostart --speed 200 --device mps --resume checkpoints/my_lifetime.pt --event-log runs/events.jsonl
+# 10,000-cell development config:
+.venv/bin/python scripts/run.py serve --config configs/fixed_scaffold.yaml --port 8000 --speed 50
+```
+
+During development you can also run the Python API (`serve`) and Vite dev server (`cd viewer && npm run dev`, http://127.0.0.1:5173 with `/api` and `/ws` proxied to `127.0.0.1:8000`).
+
+### 5. Run headless, profile, and experiments from CLI
+
+```bash
+# Headless lifetime run with periodic metrics lines
+.venv/bin/python scripts/run.py headless --config configs/delayed_xor.yaml --steps 3000 --print-interval 500 --save results/xor_run.pt
+
+# Device report (CPU / CUDA / MPS)
+.venv/bin/python scripts/run.py devices
+
+# Evaluate a saved checkpoint on frozen clones with plasticity disabled over held-out seeds
+.venv/bin/python scripts/evaluate_snapshot.py --checkpoint results/xor_run.pt --steps 800 --seeds 101,102,103,104
+
+# Profile 1k and 10k cells on CPU and MPS (PRD §0.9 blocks >10k before 1k/10k profiling)
+.venv/bin/python scripts/profile_runtime.py --devices cpu mps --steps 300 --viewer-fps
+
+# Controlled multi-seed experiments and milestone acceptance checks
+.venv/bin/python scripts/run_experiments.py --milestone m3 --seeds 1,2,3,4,5,6 --steps 3000
+.venv/bin/python scripts/run_experiments.py --milestone m4 --seeds 1,2,3,4
+.venv/bin/python scripts/run_experiments.py --milestone m5 --seeds 1,2,3
+.venv/bin/python scripts/run_experiments.py --milestone m6 --seeds 11,12
+.venv/bin/python scripts/run_experiments.py --summarize
+.venv/bin/python scripts/check_acceptance.py
+
+# Real-browser E2E verification (headless Chrome + CDP; verifies WebSocket, live stepping, picking, pathways, lesions)
+.venv/bin/python scripts/verify_viewer_e2e.py
+```
+
+`ncalive-brain` console entry point (`serve`, `headless`, `profile`, `devices`) is also installed by `pip install -e .`.
+
+---
+
+## What is in the viewer
+
+- **3D view**: point-cloud cells colored by region, activity intensity (diverging blue–slate–amber), alpha participation, or alive/lesioned state; synapses colored by sign, recency (new vs. existing), or `|weight|`; pruned synapses shown as fading magenta ghosts; optional geometric-neighbour debug graph; aggregate region-to-region projection bundles and labels; orbit/zoom/pan camera, axis clipping plane, per-region visibility toggles (Shift+click isolates a region), degree/weight/activity/src-region/dst-region filters and deterministic edge sampling cap (default 8,000 drawn synapses).
+- **Live controls**: play/pause, target simulation speed (`20`–`5000` steps/s or unthrottled), weight plasticity toggle, structural rewiring toggle, online TBPTT parameter toggle (plasticity toggles are experimental interventions on one continuous lifetime, never separate train/deploy modes).
+- **Cell inspector**: click any cell to see id, region, position, alpha, activation, hidden channel bar chart (hidden channels never streamed per frame), recent activity trace, geometric neighbour count (distinct from synapses), incoming/outgoing synapse counts, strongest incoming/outgoing synapses (click to jump to neighbour), eligibility, resources, and recent creation/pruning events for that cell. `window.ncaliveBrain` console handle exposes `{store, scene, selectCell}` for power users.
+- **Pathways**: highlight upstream / downstream / both neighbours of selected cell, or Shift+click a second cell to trace strongest-weighted, shortest-wiring-length, or fewest-hop simple paths between them; click a listed path to isolate its highlight.
+- **Tasks & snapshots**: switch among `none`, `delayed_xor`, `cue_response`, `source_localization`, `sequence_recall` (without resetting brain); live accuracy-vs-chance curve; create named snapshots; run frozen-clone evaluations on current brain or saved snapshots; probe retention of historical cue mappings.
+- **Lesions & recovery**: cell/synapse lesions (sphere with live wireframe preview, region, between-region tract, or random; ablate or silence; fraction), two-click confirmation to prevent accidental lesions, tracked recovery cards reporting immediate and current functional deficit, activity compensation, synaptic regrowth (net/gross) vs. exact edge reformation vs. Jaccard connectivity change, and **anatomical cell regrowth reported separately from functional recovery time**.
+- **Event timeline**: live filterable stream (type chips + text search) of creation, pruning (with exact reason cause), large weight changes, stimulation, task transitions, lesions, cell birth/death, checkpoints, numerical warnings, commands (accepted and rejected), phase transitions; click an event row to inspect its affected cell.
+- **Regions & Health tab**: regional activity bars, connectivity metrics (components, wiring length, degree stats, synchrony, creation/pruning rates), clickable region-pair synapse heatmap (click a cell to filter edges between those regions), budget gauges, checkpoint/index/timing health metrics. Simulation `steps/s` and viewer `FPS` are displayed and reported separately.
+
+---
+
+## Architecture
+
+```
+ncalive_brain/
+  config.py          Validated nested dataclasses, YAML load/save, strict unknown-key & override rules, auto budgets
+  devices.py         CPU / CUDA / MPS resolution and reporting
+  rng.py             Dedicated RngBundle (Python, NumPy, CPU torch generators) with exact state_dict round-trip
+  geometry.py        BrainVolume (union of ellipsoids or box), uniform + spatial-hash Poisson-disk sampling, region labels, morphogens
+  spatial_index.py   cKDTree-backed SpatialIndex (lazy rebuild on geometry_version only, bounded-k radius queries, never N x N)
+  state.py           Capacity-allocated CellState (stable lifetime IDs), compact COO SynapseState, OrganismState invariant validation
+  scaffold.py        Initial cell tensors and sparse initial local + regional-projection synapses under all budgets
+  activity.py        Sparse synaptic propagation + delay ring buffer + geometric mean messages + shared NCARule (leaky bounded recurrence)
+  plasticity.py      Bookkeeping, eligibility traces, local per-output-neuron RLS readout covariance, three-factor internal rule, bounds
+  structural.py      Disjoint-reason pruning, degree/synapse/wiring budget enforcement, local + long-range candidate creation with provenance
+  development.py     Mode B growth: bounded target-position migration, local division, apoptosis, birth wiring, maturation transition
+  tasks.py           Port layouts and 5 persistent environments (episodes without brain resets; task RNG isolated & checkpointed)
+  learner.py         Optional online TBPTT on shared NCARule parameters (detached windows, grad clip, EMA anchor retention regularization)
+  lesions.py         Cell ablation/silencing and synapse lesions + LesionTracker separating anatomical and functional recovery
+  events.py          Bounded ring buffer + monotonic type/cause counters + optional JSONL persistence
+  metrics.py         Activity, structure (sparse CSR components), learning windows, rates, health metrics
+  checkpoint.py      Complete lifetime payload serialization (CPU deep-clone tree, atomic write) and restore
+  runtime.py         Canonical 10-stage lifetime loop, strict command validation & dispatch, pathways, snapshots, evaluation clones
+  server.py          FastAPI REST + WebSocket service and bounded-slice background simulation worker (isolated from core modules)
+  cli.py             `ncalive-brain` CLI (serve / headless / profile / devices)
+
+viewer/              Vite + TypeScript + Three.js browser 3D viewer (builds to viewer/dist/, served by FastAPI)
+configs/             smoke.yaml, fixed_scaffold.yaml, delayed_xor.yaml, grown_scaffold.yaml, lesion_recovery.yaml, regional.yaml
+scripts/             run.py, profile_runtime.py, evaluate_snapshot.py, run_experiments.py, check_acceptance.py, verify_viewer_e2e.py
+tests/               CPU unit and integration tests (no viewer dependency in core numerical tests)
+docs/                Design decisions, step order, API, performance, experiments, milestone review, implementation record, PRD data
+```
+
+---
+
+## Key scientific & engineering properties (verified by tests)
+
+1. **Off-lattice sparse graphs:** continuous positions sampled via Poisson-disk rejection with spatial hash; geometric sensing uses a `cKDTree` rebuilt only when `geometry_version` changes and bounded per-cell neighbour queries (never `N×N`); synapses are compact directed COO edge lists with unique `(source, target)`, no self-loops, and per-cell degree, total synapse count, and total wiring length budgets.
+2. **Signals travel over synapses, not proximity:** a cell can sense geometric neighbours for its shared NCA update while receiving neural current only along incoming synaptic edges (tested with a geometric-only neighbour staying exactly silent). Synaptic potentials/weights are sparse sums via `index_add`.
+3. **Three timescales, one persistent lifetime:** activity every fast step `s`; eligibility traces and synaptic weights every `plasticity_interval` steps when plasticity enabled; structural rewiring every `structural.interval` steps when structural rewiring enabled. Episodes end and restart with `brain_state_reset=False` events; lifetime step `state.lifetime_step` is monotonically increasing.
+4. **Learning is verified on frozen clones, not online tracking:** local RLS readout on output-port synapses learns weights that stay effective on independent clones with plasticity disabled and fresh held-out random streams. Toggles for plasticity and structural rewiring freeze their documented quantities bit-identically (pure `age`/`last_active` bookkeeping continues).
+5. **Complete lifetime checkpointing:** state, positions, regions, synaptic graph and edge state, spatial-index reconstruction info, shared model parameters, RLS covariance/bias state, online optimizer & anchor state, task state (ports, RNG, streams/mappings), RNG bundle states, active stimuli, delay buffer, event counters/recent events, metrics, lesion trackers, and activity traces. Atomic file write; resume preserves lifetime clock and continues bitwise-identically on CPU.
+6. **Resource bounds and numerical health:** cell capacity, total synapses, in/out degrees, candidate pool per structural update, active cell update cap, wiring length cap, per-response budget metrics, weight bounds and optional L1 homeostasis, per-update delta clamps, non-finite detection with `numerical_warning` and halt (never automatic checkpoint restoration).
+
+---
+
+## Documentation map
+
+- [`docs/STEP_ORDER.md`](docs/STEP_ORDER.md) — exact canonical 10-stage step order, cadence formulas, delay and alpha semantics, checkpoint/resume bitwise rules.
+- [`docs/API.md`](docs/API.md) — REST endpoints, WebSocket snapshot/delta protocol and sync rules, command schemas/validation, event/metric field reference.
+- [`docs/DESIGN_DECISIONS.md`](docs/DESIGN_DECISIONS.md) — every design choice, PRD ambiguity resolution, and parameter/modelling decision (including deviations documented per instructions).
+- [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) + `docs/data/profile_latest.json` — measured 1k/10k CPU and MPS steps/s, per-stage timings, memory, checkpoint durations, viewer FPS.
+- [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md) + `docs/data/experiments_*_summary.json` — multi-seed controlled results for M3–M6 and additional structured tasks, generated from persisted manifests.
+- [`docs/MILESTONE_REVIEW.md`](docs/MILESTONE_REVIEW.md) — M0–M6 acceptance checks and answers to PRD §20 review questions at each milestone.
+- [`docs/IMPLEMENTATION_LOG.md`](docs/IMPLEMENTATION_LOG.md) — chronological record of work and honest failure/correction log (including modelling traps caught and fixed on the way).
+- [`PRD.md`](PRD.md) — the original specification, committed unchanged.
