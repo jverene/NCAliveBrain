@@ -119,3 +119,37 @@ Per the user's instruction: small design choices or places where a literal readi
 
 - `input_bias` per cell combines a scalar per-cell offset plus per-channel random component (std ~0.35) and small regional bias so hidden channels have distinct targets and do not collapse to identical values.
 - `activity.hidden_drive_gain` defaults to `0.0`: tests verify that a cell with zero synaptic input and zero sensory/geom coupling remains exactly quiescent. Non-zero `hidden_drive_gain` is available as a configured ablation, but non-zero values couple baseline bias-driven hidden state into activation. `hidden` channels still evolve via shared `NCARule` every step and drive geometric messages (`geom_hidden_gain`).
+
+## D17. Cross-region projection mask exact rule
+
+- `geometry.projection_weights` is a square coarse `R x R` region matrix (`R` = number of coarse regions, ~10 — never a node-by-node `N x N` matrix). For `r1 != r2`, `projection_weights[r1][r2] == 0.0` is a **hard prohibition** on directed synapses from region `r1` to region `r2`:
+  - Enforced during initial scaffold synapse construction (`scaffold.py` `try_add` guard covers both local and long-range initial candidates).
+  - Enforced during structural creation (both local and long-range candidate pools filter `forbid_cross_np`) and birth synapses (`add_specific_synapses`).
+  - Enforced by structural pruning on any existing forbidden cross-region edge with reason `prune_forbidden_projection` (priority before grace-period criteria, so changing projection constraints mid-lifetime also restores feasibility).
+- Diagonal entries `projection_weights[i][i]` control ONLY the **long-range self-region pool weight** (so setting diagonal to 0 disables unnecessary long-range self-projections while local spatial-pool same-region synapses remain allowed). Positive off-diagonal values act as relative sampling weights in the long-range pool; local pool candidates are sampled uniformly among non-forbidden local spatial neighbours.
+- Why off-diagonal zero must also block local pool: cells with non-adjacent prototype indices can still be spatial neighbours across Voronoi boundaries, so restricting zeros only to the long-range pool allowed `0 -> 7` forbidden region pairs through spatial local candidates (caught by `test_regions.py`). Documented behaviour now matches the simple invariant: **zero cross-region entry => zero synapses for that directed region pair**.
+
+## D18. Task ports, `NoneTask`, and task switching
+
+- `NoneTask` (task `"none"`) has `channel_arity() == (0, 0)` and allocates **zero** input/output ports, so spontaneous activity mode does not reserve or alter any special cells. Reading outputs yields an empty `[0]` tensor; `NoneTask.compute_feedback` returns `loss_active=False`, zero modulator of shape `[max_cells]`, and `loss_tensor=None` (or detached zero value).
+- `select_task` replaces the environment and allocates fresh ports on the current alive population (needed for grown mode where initial seed cells are few and localized: use `task: none` during growth and `select_task` after maturation — see `configs/grown_scaffold.yaml` and M5 experiments). It resets `PlasticityEngine` RLS layout (`reset_rls_state`) and cached `_last_outputs` because the new task's port semantics differ. It never touches cell states, positions, weights, synapses, RNG of organism, or `lifetime_step` (tested in `test_regions.py`).
+- Fixed PyTorch 0-length broadcasting trap in `_stage_read_outputs`: `torch.where(cond, a_shape_1, zeros_like(old_outputs_shape_0))` broadcasts `[1]` against `[0]` to `[0]`. Now uses `torch.zeros_like(denom)` (current channel count shape) and clears cached output tensors on `select_task`.
+- Every task's `FeedbackPackage.modulator` must have shape `[max_cells]`; fixed `SourceLocalizationTask` and `SequenceRecallTask` non-loss-active branches that previously returned channel-shaped zeros and added a runtime assertion (`fb.modulator.shape[0] == cells.max_cells`). All shipped tasks also return detached `targets` on `loss_active` steps (used by local RLS readout).
+
+## D19. Script naming avoids stdlib shadowing
+
+- PRD §16 suggests `scripts/profile.py` ("Suggested repository structure"). Running any script inside `scripts/` puts `scripts/` at `sys.path[0]`, so a file named `profile.py` shadows Python's standard library `profile` module when `torch.optim` -> `torch._dynamo` -> `cProfile` imports `profile`, crashing scripts.
+- Named the profiling script **`scripts/profile_runtime.py`** instead (invoked directly or via `ncalive-brain profile` / `python scripts/run.py profile`). Documented deviation from PRD's *suggested* layout; all core package filenames match PRD §16.
+
+## D20. Evaluation protocol for avoiding online tracking illusions and baseline variance
+
+- **Frozen random readout variance:** in a fixed-weight reservoir, an untrained random weight vector `w` has a fixed inner product with the XOR feature direction. That produces organism-level variance across random initializations (`no_learning` frozen random weights measured over 10 seeds on fixed probe seed 777: **mean 0.526, std 0.100, min 0.374, max 0.664** — far wider spread per stream than binomial SE 0.017, because `w` is fixed across the stream). Consequently:
+  - Single/few-seed `no_learning` values must never be compared against a single `learning` number as proof of learning.
+  - We report **multi-seed mean ± std** AND **paired same-seed comparisons** (same initial weights with learning ON vs frozen OFF) on a **fixed common held-out probe stream** (`evaluate_snapshot(seed=777)`) plus per-seed random held-out streams.
+- **Frozen-clone probes:** all learning and lesion-recovery functional curves in `run_experiments.py` are measured by cloning at probe time and running with plasticity/rewiring/learner disabled, so weights cannot adapt during the probe measurement itself. For M4 we also report the built-in online `LesionTracker` summary fields alongside frozen-probe metrics and label them distinctly.
+- **Anatomical regrowth vs functional recovery:** `LesionTracker` separates:
+  - anatomical cell regrowth (net alive cell gain over immediate post-lesion count; 0 in mature mode with `regeneration_enabled=False`),
+  - net and gross synaptic regrowth (net synapse count change since immediately after lesion; gross structural synapses created since lesion),
+  - exact lost edge identity reformation (`original_lost_edges_reformed / lost_synapses` — often ~0, showing functional compensation uses different edges),
+  - Jaccard similarity of current edge set with pre-lesion edge set,
+  - functional deficit and recovery times (online tracker sustained rolling accuracy; plus in experiments probe-based sustained recovery on frozen held-out probes with independent seed cross-check).

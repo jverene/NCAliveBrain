@@ -7,7 +7,7 @@ Generated from the exact measured profile JSON committed at `docs/data/profile_l
 - Machine: Apple M3 (arm64, 8 CPU cores), macOS (`macOS-26.2-arm64`).
 - PyTorch: 2.16.0 (CPU with `torch.get_num_threads()` default; MPS available, CUDA not available on this machine).
 - Correctness tests run on CPU only (per PRD §0.8). On MPS/CUDA `index_add_` float atomics can vary in last-bit order; cross-run bitwise determinism is guaranteed on CPU.
-- **Scale-order compliance (PRD §0.9):** 1,000-cell smoke and 10,000-cell default development configurations were profiled first. The 100,000-cell stretch configuration was **not** run by default. `scripts/profile.py` refuses >10,000-cell configs unless 1k/10k have been profiled (or `--allow-stretch` is explicitly passed).
+- **Scale-order compliance (PRD §0.9):** 1,000-cell smoke and 10,000-cell default development configurations were profiled first. The 100,000-cell stretch configuration was **not** run by default. `scripts/profile_runtime.py` refuses >10,000-cell configs unless 1k/10k have been profiled (or `--allow-stretch` is explicitly passed).
 - **Machine load caveat:** These runs were taken on an actively used workstation (observed system load averages ~8–10 on 8 cores from desktop apps). `pure_sim_steps_per_second_full_runtime` measures wall time of `rt.step(...)` batches without throttle sleeps, but CPU scheduling contention still affects absolute numbers.
 
 ## Summary: simulation throughput, memory, edges, and checkpoints
@@ -49,7 +49,7 @@ Notes on breakdown:
 
 ## Rendered viewer FPS vs simulation FPS (measured separately)
 
-Measured via `scripts/profile.py --viewer-fps` in real headless Chrome using **SwiftShader software WebGL** (CPU rasterization, not a hardware Metal GPU benchmark), with viewer edge drawing capped at its default 8,000 sampled synapses and simulation running at `default_speed_steps_per_sec` while connected.
+Measured via `scripts/profile_runtime.py --viewer-fps` in real headless Chrome using **SwiftShader software WebGL** (CPU rasterization, not a hardware Metal GPU benchmark), with viewer edge drawing capped at its default 8,000 sampled synapses and simulation running at `default_speed_steps_per_sec` while connected.
 
 | Config | Rendered FPS (SwiftShader software WebGL) | Effective sim steps/s while viewer connected | Viewer FPS cap setting (drawn synapses) |
 |---|---:|---:|---:|
