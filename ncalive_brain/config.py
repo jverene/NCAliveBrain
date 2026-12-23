@@ -80,7 +80,7 @@ class GeometryConfig:
     poisson_min_distance: float = 0.0
     geometric_radius: float = 0.16
     max_geometric_neighbors: int = 24
-    initial_synapses_per_cell: int = 16
+    initial_synapses_per_cell: int = 30
     initial_local_fraction: float = 0.75
     local_synaptic_radius: float = 0.26
     initial_projection_bias: str = "default"
@@ -98,11 +98,11 @@ class StateConfig:
 class ActivityConfig:
     leak: float = 0.25
     hidden_leak: float = 0.20
-    synaptic_gain: float = 2.2
-    geom_hidden_gain: float = 0.8
-    geom_act_gain: float = 0.15
-    sensory_gain: float = 2.5
-    input_bias_gain: float = 0.5
+    synaptic_gain: float = 1.2
+    geom_hidden_gain: float = 0.5
+    geom_act_gain: float = 0.05
+    sensory_gain: float = 2.0
+    input_bias_gain: float = 1.0
     noise_std: float = 0.015
     alpha_rate: float = 0.10
     in_degree_norm: bool = True
@@ -114,19 +114,22 @@ class ActivityConfig:
 @dataclass
 class PlasticityConfig:
     enabled: bool = True
-    lr: float = 0.015
+    lr: float = 0.005
     eligibility_decay: float = 0.85
     trace_form: str = "pre"
-    decay: float = 0.0004
-    w_min: float = -2.5
-    w_max: float = 2.5
-    max_in_weight_sum: float = 10.0
-    max_weight_delta: float = 0.1
+    decay: float = 0.0001
+    w_min: float = -4.0
+    w_max: float = 4.0
+    max_in_weight_sum: float = 0.0
+    max_weight_delta: float = 0.5
     modulator: str = "local"
     global_reward_gain: float = 0.0
     large_weight_change_threshold: float = 0.05
-    weight_init_std: float = 0.35
+    weight_init_std: float = 0.8
     weight_init_mean: float = 0.0
+    readout_rls_enabled: bool = True
+    rls_prior_p: float = 2.0
+    rls_alpha: float = 0.999
 
 
 @dataclass
@@ -201,16 +204,17 @@ class BudgetConfig:
 @dataclass
 class TaskConfig:
     name: str = "none"
-    input_regions: list[str] = field(default_factory=lambda: ["parietal_l", "parietal_r"])
-    output_regions: list[str] = field(default_factory=lambda: ["frontal_l", "frontal_r"])
+    input_regions: list[str] = field(default_factory=lambda: ["frontal_l", "frontal_r", "parietal_l", "parietal_r"])
+    output_regions: list[str] = field(default_factory=lambda: ["occipital_l", "occipital_r", "frontal_l", "frontal_r"])
     num_input_channels: int = 0
     num_output_channels: int = 0
     ports_per_channel: int = 8
-    period: int = 12
+    period: int = 8
     delay: int = 1
     feedback_gain: float = 1.0
-    feedback_alignment_scale: float = 0.05
-    sensory_amplitude: float = 2.0
+    feedback_alignment_scale: float = 0.0
+    sensory_amplitude: float = 1.0
+    readout_mode: str = "synaptic_potential"
     warmup_steps: int = 100
     episodic_reset_control: bool = False
     evaluation_episodes: int = 6
@@ -251,7 +255,7 @@ class BrainConfig:
     task: TaskConfig = field(default_factory=TaskConfig)
     learner: LearnerConfig = field(default_factory=LearnerConfig)
     checkpoints: CheckpointConfig = field(default_factory=CheckpointConfig)
-    plasticity_interval: int = 4
+    plasticity_interval: int = 2
     metrics_interval: int = 10
     structure_metrics_interval: int = 50
     trace_length: int = 128
@@ -413,6 +417,8 @@ def _validate_task(t: TaskConfig, num_regions: int) -> None:
         raise ValueError("Invalid config: task.ports_per_channel must be >= 1")
     if t.num_input_channels < 0 or t.num_output_channels < 0:
         raise ValueError("Invalid config: task channel counts must be >= 0")
+    if t.readout_mode not in ("synaptic_potential", "activation"):
+        raise ValueError("Invalid config: task.readout_mode must be synaptic_potential or activation")
 
 
 def _defaults_dict(cls: type) -> dict[str, Any]:

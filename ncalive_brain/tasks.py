@@ -81,6 +81,8 @@ class FeedbackPackage:
     episode_index: int
     transition_cause: str | None = None
     metrics: dict[str, Any] = field(default_factory=dict)
+    errors: torch.Tensor | None = None  # detached (target - output) per output channel
+    targets: torch.Tensor | None = None  # detached target tensor [C_out] for supervised local rules
 
 
 def build_port_layout(
@@ -370,6 +372,13 @@ class DelayedXORTask(BaseTask):
         super().__init__(cfg, cells, rng)
         self.chance_level = 0.5
         self.episode_length = int(self.tcfg.params.get("episode_steps", 400))
+        self.input_mode = str(self.tcfg.params.get("input_mode", "field"))
+        gen = torch.Generator(device="cpu")
+        gen.manual_seed(self.feedback_seed + 999)
+        fmean = float(self.tcfg.params.get("field_mean", 0.3))
+        fspread = float(self.tcfg.params.get("field_spread", 0.7))
+        field_cpu = torch.randn((self.max_cells, 2), generator=gen) * fspread + fmean
+        self.sensory_field_weights = field_cpu.to(device=self.device, dtype=self.dtype)
         self._reset_stream_history()
 
     def channel_arity(self) -> tuple[int, int]:
@@ -394,8 +403,9 @@ class DelayedXORTask(BaseTask):
         if self.episode_step % period == 0:
             b1 = int(self.rng.np.integers(0, 2))
             b2 = int(self.rng.np.integers(0, 2))
-            self.cur_u1 = 2.0 * b1 - 1.0
-            self.cur_u2 = 2.0 * b2 - 1.0
+            # Unipolar {0, 1} inputs break tanh odd symmetry so XOR (an even function) is learnable
+            self.cur_u1 = float(b1)
+            self.cur_u2 = float(b2)
             self.hist_u1.append(self.cur_u1)
             self.hist_u2.append(self.cur_u2)
             if len(self.hist_u1) > 200:
@@ -403,7 +413,14 @@ class DelayedXORTask(BaseTask):
                 self.hist_u2.pop(0)
 
         s, d = self._base_sensory()
-        self._apply_channel_drives(s, np.array([self.cur_u1, self.cur_u2]), self.tcfg.sensory_amplitude)
+        if self.input_mode == "field":
+            # Distributed random sensory receptive field x_i^t per cell (PRD §8.3)
+            alive = cells.alive[: self.max_cells].to(dtype=s.dtype)
+            s[:, 0] = (self.cur_u1 * self.sensory_field_weights[:, 0] * self.tcfg.sensory_amplitude) * alive
+            s[:, 1] = (self.cur_u2 * self.sensory_field_weights[:, 1] * self.tcfg.sensory_amplitude) * alive
+        else:
+            # Localized bipolar port drive (ablation option)
+            self._apply_channel_drives(s, np.array([2.0 * self.cur_u1 - 1.0, 2.0 * self.cur_u2 - 1.0]), self.tcfg.sensory_amplitude)
 
         delay = self.tcfg.delay
         have_hist = len(self.hist_u1) > delay
@@ -411,7 +428,7 @@ class DelayedXORTask(BaseTask):
         if have_hist:
             u1_d = self.hist_u1[-1 - delay]
             u2_d = self.hist_u2[-1 - delay]
-            target_val = -u1_d * u2_d
+            target_val = 2.0 * (u1_d + u2_d - 2.0 * u1_d * u2_d) - 1.0  # bipolar XOR target
         warmed = self.steps_since_start >= self.tcfg.warmup_steps
         loss_active = bool(have_hist and warmed)
         target = torch.tensor([target_val], dtype=s.dtype, device=s.device)
@@ -451,16 +468,32 @@ class DelayedXORTask(BaseTask):
             self.episode_index,
             cause,
             metrics,
+            errors=err_vec if loss_active else None,
+            targets=target.detach() if loss_active else None,
         )
 
     def extra_state(self) -> dict[str, Any]:
-        return {"hist_u1": list(self.hist_u1), "hist_u2": list(self.hist_u2), "cur_u1": self.cur_u1, "cur_u2": self.cur_u2}
+        return {
+            "hist_u1": list(self.hist_u1),
+            "hist_u2": list(self.hist_u2),
+            "cur_u1": self.cur_u1,
+            "cur_u2": self.cur_u2,
+            "input_mode": self.input_mode,
+            "feedback_seed": self.feedback_seed,
+        }
 
     def load_extra_state(self, extra: dict[str, Any]) -> None:
         self.hist_u1 = list(extra.get("hist_u1", []))
         self.hist_u2 = list(extra.get("hist_u2", []))
         self.cur_u1 = float(extra.get("cur_u1", 1.0))
-        self.cur_u2 = float(extra.get("cur_u2", -1.0))
+        self.cur_u2 = float(extra.get("cur_u2", 1.0))
+        self.input_mode = str(extra.get("input_mode", "field"))
+        gen = torch.Generator(device="cpu")
+        gen.manual_seed(self.feedback_seed + 999)
+        fmean = float(self.tcfg.params.get("field_mean", 0.3))
+        fspread = float(self.tcfg.params.get("field_spread", 0.7))
+        field_cpu = torch.randn((self.max_cells, 2), generator=gen) * fspread + fmean
+        self.sensory_field_weights = field_cpu.to(device=self.device, dtype=self.dtype)
 
 
 class CueResponseTask(BaseTask):
@@ -585,6 +618,8 @@ class CueResponseTask(BaseTask):
             self.episode_index,
             final_cause if ended else None,
             metrics,
+            errors=err_vec if loss_active else None,
+            targets=target.detach() if loss_active else None,
         )
 
     def extra_state(self) -> dict[str, Any]:
@@ -707,6 +742,8 @@ class SourceLocalizationTask(BaseTask):
             self.episode_index,
             cause,
             {"true_region": true_r, "pred_region": pred_r, "src_pos": context["src_pos"]},
+            errors=err_vec,
+            targets=target.detach() if loss_active else None,
         )
 
 
@@ -791,6 +828,8 @@ class SequenceRecallTask(BaseTask):
             self.episode_index,
             cause,
             {"sequence_phase": context["phase"], "symbol": context["symbol"]},
+            errors=err_vec,
+            targets=target.detach() if loss_active else None,
         )
 
     def extra_state(self) -> dict[str, Any]:

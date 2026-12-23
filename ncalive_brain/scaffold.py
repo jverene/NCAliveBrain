@@ -63,10 +63,11 @@ def build_initial_cells(
     activation = torch.zeros(max_cells, dtype=dtype, device=device)
     activation[:n_init] = rng.randn((n_init,), device, dtype) * 0.05
 
-    # Small region-specific baseline biases; regional modulation is learnable via rule embeddings
+    # Per-cell heterogeneous bias thresholds plus regional bias offsets break network symmetry
     reg_bias = rng.randn((len(g.region_names), h), device, dtype) * 0.05
+    cell_scalar_bias = rng.randn((n_init, 1), device, dtype) * 0.5
     input_bias = torch.zeros((max_cells, h), dtype=dtype, device=device)
-    input_bias[:n_init] = reg_bias[reg[:n_init]]
+    input_bias[:n_init] = cell_scalar_bias + reg_bias[reg[:n_init]]
 
     resources = torch.zeros(max_cells, dtype=dtype, device=device)
     resources[:n_init] = 1.0

@@ -24,7 +24,11 @@ def code_version() -> str:
             ["git", "rev-parse", "HEAD"], cwd=root, stderr=subprocess.DEVNULL, text=True
         ).strip()
         dirty = subprocess.run(
-            ["git", "status", "--porcelain"], cwd=root, stderr=subprocess.DEVNULL, text=True
+            ["git", "status", "--porcelain"],
+            cwd=root,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            text=True,
         ).stdout.strip()
         return f"{sha}{'+dirty' if dirty else ''}"
     except Exception:
@@ -138,6 +142,7 @@ def build_runtime_payload(rt: Any) -> dict[str, Any]:
             "lr_weight": cfg.plasticity.lr,
             "eligibility_decay": cfg.plasticity.eligibility_decay,
             "decay": cfg.plasticity.decay,
+            "engine_state": rt.plasticity_engine.state_dict(),
         },
         "learner": rt.learner.state_dict() if rt.learner is not None else None,
         "task": rt.task.state_dict() if rt.task is not None else None,
@@ -238,6 +243,7 @@ def load_payload_into_runtime(rt: Any, raw_payload: dict[str, Any]) -> None:
     rt.activity_engine.mean_in_degree = float(payload["activity_scales"]["mean_in_degree"])
     rt.activity_engine.in_degree_scale = float(payload["activity_scales"]["in_degree_scale"])
     rt.plasticity_engine = PlasticityEngine(cfg)
+    rt.plasticity_engine.load_state_dict(payload.get("plasticity_state", {}).get("engine_state"), device, dtype)
     rt.structural_engine = StructuralEngine(cfg)
     rt.development_engine = DevelopmentEngine(cfg, device, dtype)
 

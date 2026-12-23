@@ -627,6 +627,9 @@ class BrainRuntime:
         a_cfg = self.cfg.activity
         cells = self.state.cells
         n_alloc = cells.n_allocated
+        # Presynaptic activity BEFORE this step's update: the exact a(t-1) driving
+        # this step's synaptic messages and synaptic-potential readout.
+        self._last_pre_act_full = (cells.activation * cells.alpha).detach().clone()
 
         use_geom_cache = a_cfg.geom_interval > 1 and self._geom_msg_cache is not None and (s - self._geom_msg_cache_step) < a_cfg.geom_interval
         res = self.activity_engine.fast_step(
@@ -646,6 +649,13 @@ class BrainRuntime:
         cells.activation = res["activation"]
         cells.alpha = res["alpha"]
         self.delay_buffer = res["delay_buffer"]
+        self._last_syn_msg = res["syn_msg"]
+        pad_len = self.cfg.budgets.max_cells - int(res["syn_msg"].shape[0])
+        self._last_syn_msg_full = (
+            torch.cat([res["syn_msg"], torch.zeros(pad_len, dtype=res["syn_msg"].dtype, device=res["syn_msg"].device)], dim=0)
+            if pad_len > 0
+            else res["syn_msg"]
+        )
         if a_cfg.geom_interval > 1 and (not use_geom_cache):
             self._geom_msg_cache = res["geom_msg"].detach()
             self._geom_act_cache = res["geom_act"].detach()
@@ -670,7 +680,23 @@ class BrainRuntime:
         self.metrics.update_ema_activity(cells.activation, cells.alive)
 
     def _stage_read_outputs(self, s: int) -> None:
-        self._last_outputs = self.task.read_outputs(self.state.cells.activation)
+        if self.cfg.task.readout_mode == "synaptic_potential":
+            # Linear synaptic membrane current at output port cells (linear in weights)
+            pot_ports = self._last_syn_msg_full[self.task.ports.output_port_cells]
+            if self.plasticity_engine.rls_initialized and self.plasticity_engine.rls_bias is not None:
+                rb = self.plasticity_engine.rls_bias
+                expected_shape = (self.task.ports.num_output_channels, self.task.ports.ports_per_channel)
+                if rb.numel() == expected_shape[0] * expected_shape[1] and self.plasticity_engine.rls_out_cells is not None and bool(torch.equal(self.plasticity_engine.rls_out_cells, self.task.ports.output_port_cells.reshape(-1))):
+                    pot_ports = pot_ports + rb.view(expected_shape)
+            alive_ports = self.state.cells.alive[self.task.ports.output_port_cells]
+            denom = alive_ports.sum(dim=1).clamp(min=1).to(pot_ports.dtype)
+            self._last_outputs = torch.where(
+                alive_ports.any(dim=1),
+                (pot_ports * alive_ports.to(pot_ports.dtype)).sum(dim=1) / denom,
+                torch.zeros_like(self._last_outputs_detached) if self._last_outputs_detached is not None else pot_ports.mean(dim=1) * 0.0,
+            )
+        else:
+            self._last_outputs = self.task.read_outputs(self.state.cells.activation)
         self._last_outputs_detached = self._last_outputs.detach().clone()
 
     def _stage_feedback(self, s: int) -> None:
@@ -690,12 +716,23 @@ class BrainRuntime:
         syn = self.plasticity_engine.update_eligibility(
             self.state.synapses, self.state.cells.activation, self.state.cells.alpha
         )
+        rls_ctx = None
+        if self._last_fb is not None and self._last_fb.loss_active and self._last_fb.targets is not None:
+            rls_ctx = {
+                "targets": self._last_fb.targets,
+                "pre_act": self._last_pre_act_full,
+                "out_port_groups": self.task.ports.output_port_cells,
+                "output_cell_channel": self.task.ports.output_cell_to_channel,
+                "readout_scale": self.cfg.activity.synaptic_gain * self.activity_engine.in_degree_scale,
+                "n_slots": self.state.cells.n_allocated,
+            }
         syn, stats = self.plasticity_engine.apply_weight_update(
             syn,
             self._last_fb.modulator,
             s,
             self.events,
             global_signal=self._last_fb.reward,
+            rls_context=rls_ctx,
         )
         self.state.synapses = syn
         self.metrics.last_weight_delta_mean = stats["weight_delta_mean"]
@@ -1909,6 +1946,7 @@ class BrainRuntime:
         new_cfg = apply_overrides(self.cfg, overrides)
         self.cfg = new_cfg
         self.task = create_task(new_cfg, self.state.cells, self.rng, task_name=name)
+        self.plasticity_engine.reset_rls_state()
         s = self.lifetime_step
         self.events.emit(
             s,

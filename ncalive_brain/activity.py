@@ -66,8 +66,9 @@ class NCARule(nn.Module):
 
         self.sensory_to_act = nn.Linear(s_emb, 1, bias=True)
         with torch.no_grad():
-            self.sensory_to_act.weight.copy_(randn(self.sensory_to_act.weight.shape, 0.05))
-            self.sensory_to_act.weight[0, 0] = 1.0
+            self.sensory_to_act.weight.copy_(randn(self.sensory_to_act.weight.shape, 0.03))
+            for ch in range(min(s_emb, 16)):
+                self.sensory_to_act.weight[0, ch] = 1.0
             self.sensory_to_act.bias.zero_()
 
     def forward(
