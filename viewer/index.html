@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NCAlive Brain — Persistent 3D NCA Runtime</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- Top header bar -->
+      <header id="topbar">
+        <div class="brand">
+          <span class="brand-mark"></span>
+          <strong>NCAlive Brain</strong>
+          <span id="conn-status" class="pill pill-warn">connecting</span>
+          <span id="phase-badge" class="pill pill-phase">mature</span>
+        </div>
+        <div class="transport">
+          <button id="btn-play" class="btn btn-primary" title="Start or pause lifetime">Pause</button>
+          <label class="inline-label">Speed
+            <select id="sel-speed" class="select-sm">
+              <option value="20">20 steps/s</option>
+              <option value="50">50 steps/s</option>
+              <option value="200" selected>200 steps/s</option>
+              <option value="1000">1000 steps/s</option>
+              <option value="5000">5000 steps/s</option>
+              <option value="0">Max (unthrottled)</option>
+            </select>
+          </label>
+          <div class="step-readout">Step <span id="lbl-step" class="mono">0</span></div>
+        </div>
+        <div class="kpi-strip">
+          <div class="kpi"><span class="kpi-val" id="kpi-sps">0</span><span class="kpi-lbl">sim steps/s</span></div>
+          <div class="kpi"><span class="kpi-val" id="kpi-fps">0</span><span class="kpi-lbl">viewer FPS</span></div>
+          <div class="kpi"><span class="kpi-val" id="kpi-alive">0</span><span class="kpi-lbl">alive cells</span></div>
+          <div class="kpi"><span class="kpi-val" id="kpi-syn">0</span><span class="kpi-lbl">synapses</span></div>
+          <div class="kpi"><span class="kpi-val" id="kpi-eq">0</span><span class="kpi-lbl">event queue</span></div>
+          <div class="kpi"><span class="kpi-val" id="kpi-mem">0</span><span class="kpi-lbl">RSS MB</span></div>
+        </div>
+      </header>
+
+      <!-- Left control column -->
+      <aside id="left-panel" class="panel">
+        <details open class="group">
+          <summary>View &amp; Rendering</summary>
+          <div class="group-body">
+            <div class="row">
+              <label>Color cells by
+                <select id="sel-color-mode" class="select">
+                  <option value="region">Region</option>
+                  <option value="activity" selected>Activity intensity</option>
+                  <option value="alpha">Alpha participation</option>
+                  <option value="alive">Alive / inactive</option>
+                </select>
+              </label>
+            </div>
+            <div class="row slider-row">
+              <label>Point size <span id="lbl-pt-size" class="mono">2.5</span></label>
+              <input id="rng-pt-size" type="range" min="0.6" max="5" step="0.1" value="2.5" />
+            </div>
+            <div class="checks-grid">
+              <label><input type="checkbox" id="chk-show-syn" checked /> Synapses</label>
+              <label><input type="checkbox" id="chk-show-geom" /> Geometric graph (debug)</label>
+              <label><input type="checkbox" id="chk-show-bundles" /> Aggregate bundles</label>
+              <label><input type="checkbox" id="chk-show-labels" checked /> Region labels</label>
+              <label><input type="checkbox" id="chk-auto-neigh" checked /> Auto highlight syn. neighbours</label>
+              <label><input type="checkbox" id="chk-lesion-preview" checked /> Lesion sphere preview</label>
+            </div>
+            <div class="row">
+              <label>Synapse coloring
+                <select id="sel-syn-color" class="select">
+                  <option value="sign" selected>Positive / negative weight</option>
+                  <option value="recency">New vs. existing</option>
+                  <option value="weight">|weight| intensity</option>
+                </select>
+              </label>
+            </div>
+            <div class="legend-inline">
+              <span><i class="sw sw-pos"></i>pos</span>
+              <span><i class="sw sw-neg"></i>neg</span>
+              <span><i class="sw sw-new"></i>new</span>
+              <span><i class="sw sw-pruned"></i>pruned (ghost)</span>
+            </div>
+            <div class="row slider-row">
+              <label>Max drawn synapses <span id="lbl-max-edges" class="mono">8000</span></label>
+              <input id="rng-max-edges" type="range" min="500" max="80000" step="500" value="8000" />
+            </div>
+            <div class="grid-2">
+              <label class="mini">Min |w| <input id="inp-min-w" type="number" min="0" step="0.05" value="0" class="inp" /></label>
+              <label class="mini">Min act <input id="inp-min-act" type="number" min="0" step="0.05" value="0" class="inp" /></label>
+              <label class="mini">Min degree <input id="inp-min-deg" type="number" min="0" step="1" value="0" class="inp" /></label>
+              <label class="mini">Ghost steps <input id="inp-ghost-steps" type="number" min="10" step="10" value="250" class="inp" /></label>
+            </div>
+            <div class="grid-2">
+              <label class="mini">Src region <select id="sel-src-region" class="select"><option value="-1">Any</option></select></label>
+              <label class="mini">Dst region <select id="sel-dst-region" class="select"><option value="-1">Any</option></select></label>
+            </div>
+            <div class="muted small" id="lbl-syn-count">0 shown</div>
+            <hr class="sep" />
+            <div class="subhead">Regions (toggle to isolate)</div>
+            <div id="region-toggles" class="region-chips"></div>
+            <div class="row btn-row">
+              <button id="btn-all-regions" class="btn btn-xs">Show all</button>
+              <button id="btn-clear-reg-filter" class="btn btn-xs">Clear src/dst filter</button>
+            </div>
+            <hr class="sep" />
+            <div class="subhead">Clipping plane</div>
+            <div class="row"><label><input type="checkbox" id="chk-clip" /> Enable clipping</label></div>
+            <div class="grid-2">
+              <label class="mini">Axis
+                <select id="sel-clip-axis" class="select"><option value="x">X</option><option value="y">Y</option><option value="z">Z</option></select>
+              </label>
+              <label class="mini">Keep sign
+                <select id="sel-clip-dir" class="select"><option value="1">+ side</option><option value="-1">− side</option></select>
+              </label>
+            </div>
+            <div class="row slider-row">
+              <label>Offset <span id="lbl-clip-val" class="mono">0.80</span></label>
+              <input id="rng-clip-val" type="range" min="-1.2" max="1.2" step="0.01" value="0.8" />
+            </div>
+            <hr class="sep" />
+            <div class="subhead">Pathways</div>
+            <div class="row">
+              <label>Path metric
+                <select id="sel-path-metric" class="select">
+                  <option value="strongest">Strongest weights</option>
+                  <option value="length">Shortest wiring length</option>
+                  <option value="hops">Fewest hops</option>
+                </select>
+              </label>
+            </div>
+            <div class="row btn-row">
+              <button id="btn-path-up" class="btn btn-xs" title="Upstream of selected cell">Upstream</button>
+              <button id="btn-path-down" class="btn btn-xs" title="Downstream of selected cell">Downstream</button>
+              <button id="btn-path-both" class="btn btn-xs" title="Both directions">Both</button>
+              <button id="btn-path-clear" class="btn btn-xs">Clear</button>
+            </div>
+            <div class="muted small">Shift+click a second cell to trace strongest/shortest paths between selected cells.</div>
+          </div>
+        </details>
+
+        <details open class="group">
+          <summary>Plasticity &amp; Learning Controls</summary>
+          <div class="group-body">
+            <div class="checks-grid">
+              <label><input type="checkbox" id="chk-plasticity" checked /> Weight plasticity</label>
+              <label><input type="checkbox" id="chk-structural" checked /> Structural rewiring</label>
+              <label><input type="checkbox" id="chk-online-learn" /> Online TBPTT params</label>
+            </div>
+            <div class="muted small" id="lbl-learning-stats">RLS readout / three-factor local rules</div>
+          </div>
+        </details>
+
+        <details open class="group">
+          <summary>Stimulation</summary>
+          <div class="group-body">
+            <div class="row">
+              <label>Target
+                <select id="sel-stim-target" class="select">
+                  <option value="selected">Selected cell</option>
+                  <option value="region">Region sample</option>
+                  <option value="sphere">Around selected cell (radius)</option>
+                </select>
+              </label>
+            </div>
+            <div class="row"><label class="mini">Stim region <select id="sel-stim-region" class="select"></select></label></div>
+            <div class="grid-2">
+              <label class="mini">Value <input id="inp-stim-val" type="number" step="0.5" value="3.0" class="inp" /></label>
+              <label class="mini">Duration (steps) <input id="inp-stim-dur" type="number" min="1" value="20" class="inp" /></label>
+              <label class="mini">Kind
+                <select id="sel-stim-kind" class="select"><option value="activation">activation</option><option value="sensory">sensory</option></select>
+              </label>
+              <label class="mini">Radius <input id="inp-stim-radius" type="number" step="0.05" min="0.02" value="0.2" class="inp" /></label>
+            </div>
+            <button id="btn-stimulate" class="btn btn-block">Inject stimulus</button>
+          </div>
+        </details>
+
+        <details open class="group">
+          <summary>Tasks &amp; Snapshots</summary>
+          <div class="group-body">
+            <div class="row">
+              <label>Structured task
+                <select id="sel-task" class="select">
+                  <option value="none">None (spontaneous)</option>
+                  <option value="delayed_xor" selected>Delayed XOR</option>
+                  <option value="cue_response">Continual cue-response</option>
+                  <option value="source_localization">Spatial source localization</option>
+                  <option value="sequence_recall">Short sequence recall</option>
+                </select>
+              </label>
+            </div>
+            <div class="grid-3">
+              <label class="mini">Period <input id="inp-task-period" type="number" min="1" value="8" class="inp" /></label>
+              <label class="mini">Delay <input id="inp-task-delay" type="number" min="0" value="1" class="inp" /></label>
+              <label class="mini">Ep. len <input id="inp-task-ep" type="number" min="10" value="400" class="inp" /></label>
+            </div>
+            <div class="row btn-row">
+              <button id="btn-apply-task" class="btn btn-xs">Select task (no brain reset)</button>
+            </div>
+            <canvas id="chart-task" class="chart" height="120"></canvas>
+            <div class="task-stats small">
+              <div>Acc (roll): <b id="lbl-acc">—</b> <span class="muted">chance <span id="lbl-chance">0.50</span></span></div>
+              <div>Loss (roll): <b id="lbl-loss">—</b></div>
+              <div>Episodes: <b id="lbl-episodes">0</b> · <span id="lbl-cpc">compute/correct —</span></div>
+            </div>
+            <hr class="sep" />
+            <div class="subhead">Snapshot evaluation (cloned, plasticity off)</div>
+            <div class="row">
+              <input id="inp-snap-name" type="text" placeholder="snapshot name (optional)" class="inp" />
+            </div>
+            <div class="row btn-row">
+              <button id="btn-create-snap" class="btn btn-xs">Create snapshot</button>
+              <button id="btn-eval-current" class="btn btn-xs">Eval current</button>
+            </div>
+            <div class="row">
+              <select id="sel-snap-list" class="select"><option value="">Saved snapshots…</option></select>
+            </div>
+            <div class="row btn-row">
+              <button id="btn-eval-snap" class="btn btn-xs">Eval selected snapshot</button>
+              <button id="btn-eval-retention" class="btn btn-xs">Probe retention</button>
+            </div>
+            <div id="eval-result" class="info-box small muted">No evaluation run yet.</div>
+          </div>
+        </details>
+
+        <details class="group">
+          <summary>Lesions &amp; Recovery</summary>
+          <div class="group-body">
+            <div class="grid-2">
+              <label class="mini">Target
+                <select id="sel-lesion-target" class="select"><option value="cells">cells</option><option value="synapses">synapses</option></select>
+              </label>
+              <label class="mini">Mode
+                <select id="sel-lesion-mode" class="select">
+                  <option value="sphere">sphere</option>
+                  <option value="region">region</option>
+                  <option value="between">between regions</option>
+                  <option value="random">random</option>
+                </select>
+              </label>
+              <label class="mini">Kind
+                <select id="sel-lesion-kind" class="select"><option value="ablate">ablate</option><option value="silence">silence</option></select>
+              </label>
+              <label class="mini">Fraction <input id="inp-lesion-frac" type="number" min="0.01" max="1" step="0.05" value="1.0" class="inp" /></label>
+            </div>
+            <div class="grid-3">
+              <label class="mini">cx <input id="inp-les-cx" type="number" step="0.05" value="0" class="inp" /></label>
+              <label class="mini">cy <input id="inp-les-cy" type="number" step="0.05" value="0.1" class="inp" /></label>
+              <label class="mini">cz <input id="inp-les-cz" type="number" step="0.05" value="0.15" class="inp" /></label>
+            </div>
+            <div class="grid-2">
+              <label class="mini">Radius <input id="inp-les-radius" type="number" step="0.05" min="0.02" value="0.25" class="inp" /></label>
+              <button id="btn-les-use-selected" class="btn btn-xs">Center = selected cell</button>
+            </div>
+            <div class="grid-3">
+              <select id="sel-les-region" class="select"></select>
+              <select id="sel-les-srcreg" class="select"></select>
+              <select id="sel-les-dstreg" class="select"></select>
+            </div>
+            <div class="muted small center-sub">Region dropdowns order: [region] / [src_region, dst_region].</div>
+            <button id="btn-apply-lesion" class="btn btn-danger btn-block">Apply lesion</button>
+            <div id="lesion-cases" class="lesion-list small"></div>
+          </div>
+        </details>
+
+        <details class="group">
+          <summary>Checkpoint Save / Resume</summary>
+          <div class="group-body">
+            <div class="row btn-row">
+              <button id="btn-save-ckpt" class="btn btn-xs">Save checkpoint</button>
+            </div>
+            <div class="row">
+              <input id="inp-ckpt-path" type="text" placeholder="checkpoint .pt path" class="inp" />
+            </div>
+            <div class="row btn-row">
+              <button id="btn-load-ckpt-path" class="btn btn-xs">Resume from path</button>
+            </div>
+            <div class="muted small">Resume restores the complete lifetime (clock, weights, optimizer, RNG, task) and pauses. Never resets step to 0.</div>
+          </div>
+        </details>
+      </aside>
+
+      <!-- 3D viewport -->
+      <main id="viewport-wrap">
+        <div id="viewport"></div>
+        <div id="viewport-overlay" class="overlay-top">
+          <div id="legend-box" class="legend-box">
+            <div><b>Click</b> cell: inspect · <b>Shift+Click</b>: path target · <b>Drag</b>: orbit · <b>Wheel</b>: zoom</div>
+            <div id="lbl-selection" class="accent-text">No cell selected</div>
+          </div>
+          <div id="toast" class="toast hidden"></div>
+        </div>
+        <div class="overlay-bottom">
+          <button id="btn-focus-sel" class="btn btn-xs">Focus camera on selected</button>
+          <button id="btn-reset-cam" class="btn btn-xs">Reset camera</button>
+          <span class="muted small" id="lbl-viewport-info"></span>
+        </div>
+      </main>
+
+      <!-- Right inspector / analytics column -->
+      <aside id="right-panel" class="panel">
+        <div class="tabs">
+          <button class="tab active" data-tab="inspector">Cell Inspector</button>
+          <button class="tab" data-tab="regions">Regions &amp; Health</button>
+        </div>
+        <div id="tab-inspector" class="tab-page">
+          <div id="inspector-empty" class="muted pad">Select a cell in the 3D view to inspect its state, synapses, history, and pathways.</div>
+          <div id="inspector-body" class="hidden">
+            <div class="cell-head">
+              <span class="cell-id mono" id="ci-id">Cell #—</span>
+              <span class="pill" id="ci-region">—</span>
+              <span class="pill" id="ci-state">alive</span>
+            </div>
+            <div class="kv-grid small">
+              <span>Position</span><span class="mono" id="ci-pos">—</span>
+              <span>Alpha (participation)</span><span class="mono" id="ci-alpha">—</span>
+              <span>Activation</span><span class="mono" id="ci-act">—</span>
+              <span>Age / last active</span><span class="mono" id="ci-age">—</span>
+              <span>Resources</span><span class="mono" id="ci-res">—</span>
+              <span>Geom neighbours</span><span class="mono" id="ci-geom-n">—</span>
+              <span>Synapses in / out</span><span class="mono" id="ci-deg">—</span>
+              <span>Mean |in eligibility|</span><span class="mono" id="ci-elig">—</span>
+            </div>
+            <div class="subhead">Hidden channels (selected state channels)</div>
+            <canvas id="chart-hidden" class="chart" height="86"></canvas>
+            <div class="subhead">Recent activity trace</div>
+            <canvas id="chart-trace" class="chart" height="90"></canvas>
+            <div class="subhead">Geometric neighbours (local sensing, not synapses)</div>
+            <div id="ci-geom-list" class="chip-list small"></div>
+            <div class="subhead">Strongest incoming synapses (top 10)</div>
+            <div id="ci-in-list" class="syn-list small"></div>
+            <div class="subhead">Strongest outgoing synapses (top 10)</div>
+            <div id="ci-out-list" class="syn-list small"></div>
+            <div class="subhead">Recent synapse creation / pruning involving cell</div>
+            <div id="ci-events" class="event-mini-list small"></div>
+          </div>
+          <div class="subhead pad-top">Pathway inspector</div>
+          <div id="path-info" class="small muted pad-x">Select a cell and use Pathways buttons (left panel) or Shift+Click a target cell.</div>
+          <div id="path-list" class="path-list small"></div>
+        </div>
+
+        <div id="tab-regions" class="tab-page hidden">
+          <div class="subhead">Regional mean activity</div>
+          <canvas id="chart-regions" class="chart" height="180"></canvas>
+          <div class="subhead">Connectivity structure</div>
+          <div class="kv-grid small">
+            <span>Connected components</span><span class="mono" id="st-comp">—</span>
+            <span>Mean wiring length</span><span class="mono" id="st-wlen">—</span>
+            <span>Total wiring length</span><span class="mono" id="st-twlen">—</span>
+            <span>In-degree mean / max</span><span class="mono" id="st-indeg">—</span>
+            <span>Out-degree mean / max</span><span class="mono" id="st-outdeg">—</span>
+            <span>Synchrony</span><span class="mono" id="st-sync">—</span>
+            <span>Created / pruned rates (per 1k)</span><span class="mono" id="st-rates">—</span>
+            <span>Mean |weight|</span><span class="mono" id="st-wabs">—</span>
+            <span>Last weight Δ mean / max</span><span class="mono" id="st-wdelta">—</span>
+          </div>
+          <div class="subhead">Synapse counts by region pair (click cell to filter)</div>
+          <canvas id="chart-matrix" class="chart" height="260"></canvas>
+          <div class="subhead">Development &amp; bounds</div>
+          <div class="kv-grid small">
+            <span>Phase</span><span class="mono" id="m-phase">—</span>
+            <span>Alive / max cells budget</span><span class="mono" id="m-cells-b">—</span>
+            <span>Synapses / max budget</span><span class="mono" id="m-syn-b">—</span>
+          </div>
+          <div class="subhead">Runtime health</div>
+          <div class="kv-grid small">
+            <span>Checkpoint last ms</span><span class="mono" id="h-ckpt">—</span>
+            <span>Spatial rebuild ms</span><span class="mono" id="h-spat">—</span>
+            <span>Tensor state MB</span><span class="mono" id="h-tmem">—</span>
+            <span>Numerical warnings</span><span class="mono" id="h-warn">—</span>
+            <span>Online grad norm</span><span class="mono" id="h-gnorm">—</span>
+            <span>Last step timings (ms)</span><span class="mono small" id="h-timings">—</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Bottom event timeline -->
+      <section id="timeline-panel">
+        <div class="timeline-head">
+          <strong>Event timeline</strong>
+          <button id="btn-timeline-toggle" class="btn btn-xs" title="Collapse or expand timeline">Toggle</button>
+          <div id="timeline-filters" class="filter-chips"></div>
+          <input id="inp-event-search" type="text" placeholder="filter cause / text…" class="inp inp-sm" />
+          <label class="small"><input type="checkbox" id="chk-autoscroll" checked /> live</label>
+          <button id="btn-clear-events" class="btn btn-xs">Clear view</button>
+          <span class="muted small" id="lbl-ev-count"></span>
+        </div>
+        <div id="timeline-body" class="timeline-body">
+          <table class="ev-table">
+            <thead><tr><th>Step</th><th>Type</th><th>Cause</th><th>IDs / values</th></tr></thead>
+            <tbody id="ev-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
