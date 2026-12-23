@@ -66,26 +66,36 @@ def measure_viewer_fps(cfg_dict: dict[str, Any], duration_s: float = 5.0) -> dic
     srv_code = (
         "import uvicorn\n"
         "from ncalive_brain.server import create_app\n"
-        f"app = create_app(config={json.dumps(cfg_dict)}, start_worker=True)\n"
+        f"app = create_app(config={repr(cfg_dict)}, start_worker=True)\n"
         f"uvicorn.run(app, host='127.0.0.1', port={port}, log_level='warning', access_log=False)\n"
     )
     env = dict(os.environ)
     env["PYTHONPATH"] = str(ROOT)
+    srv_log_path = Path(tempfile.mkstemp(prefix="ncalive_prof_srv_", suffix=".log")[1])
+    srv_log_f = open(srv_log_path, "w+")
     srv = subprocess.Popen(
         [sys.executable, "-c", srv_code], cwd=str(ROOT), env=env,
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        stdout=srv_log_f, stderr=srv_log_f, text=True,
     )
     chrome = None
     tmpdir = tempfile.mkdtemp(prefix="ncalive_prof_chrome_")
     try:
         t0 = time.time()
+        ready = False
         while time.time() - t0 < 30:
+            if srv.poll() is not None:
+                break
             try:
                 with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/health", timeout=1) as r:
                     if r.status == 200:
+                        ready = True
                         break
             except Exception:
                 time.sleep(0.2)
+        if not ready:
+            srv_log_f.flush()
+            txt = srv_log_path.read_text(errors="replace")
+            raise RuntimeError(f"Viewer profile server failed to start (poll={srv.poll()}): {txt[-2000:]}")
         chrome = subprocess.Popen(
             [
                 chrome_bin, "--headless=new", "--no-sandbox", "--disable-dev-shm-usage",
@@ -191,6 +201,10 @@ def measure_viewer_fps(cfg_dict: dict[str, Any], duration_s: float = 5.0) -> dic
             srv.wait(timeout=5)
         except Exception:
             srv.kill()
+        try:
+            srv_log_f.close()
+        except Exception:
+            pass
 
 
 def http_json(url: str) -> dict:

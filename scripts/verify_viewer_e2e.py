@@ -85,7 +85,7 @@ def main() -> int:
     server_code = (
         "import uvicorn\n"
         "from ncalive_brain.server import create_app\n"
-        f"app = create_app(config={cfg_json}, start_worker=True)\n"
+        f"app = create_app(config={cfg_json!r}, start_worker=True)\n"
         f"uvicorn.run(app, host='127.0.0.1', port={port}, log_level='warning', access_log=False)\n"
     )
     env = dict(os.environ)
