@@ -292,10 +292,10 @@ class ActivityEngine:
 
         act_next = torch.where(update_mask, act_new, act_pre * (1.0 - a_cfg.leak))
         hid_next = torch.where(update_mask.unsqueeze(-1), hid_new, hid_pre * (1.0 - a_cfg.hidden_leak))
-        alpha_next = torch.where(alive, alpha_new, torch.zeros_like(alpha_new))
+        alpha_allowed = alive & (~cells.lesioned[:n_slots])
+        alpha_next = torch.where(alpha_allowed, alpha_new, torch.zeros_like(alpha_new))
         act_next = torch.where(alive, act_next, torch.zeros_like(act_next))
         hid_next = hid_next * alive.to(dtype).unsqueeze(-1)
-        alpha_next = torch.where(alive, alpha_next, torch.zeros_like(alpha_next))
 
         pad1 = (n_max - n_slots,)
         act_full_new = torch.cat([act_next, torch.zeros(pad1, dtype=dtype, device=device)], dim=0)
