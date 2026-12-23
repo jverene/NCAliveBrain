@@ -400,14 +400,20 @@ def _defaults_dict(cls: type) -> dict[str, Any]:
     return asdict(cls())
 
 
-def _deep_merge(base: dict[str, Any], override: dict[str, Any], path: str) -> dict[str, Any]:
+OPEN_DICT_FIELDS = frozenset({"params"})
+
+
+def _deep_merge(
+    base: dict[str, Any], override: dict[str, Any], path: str, check_unknown: bool = True
+) -> dict[str, Any]:
     out = copy.deepcopy(base)
     for key, val in override.items():
         cur_path = f"{path}.{key}" if path else str(key)
-        if key not in out:
+        if check_unknown and key not in out:
             raise ValueError(f"Unknown config key: {cur_path}")
-        if isinstance(out[key], dict) and isinstance(val, dict):
-            out[key] = _deep_merge(out[key], val, cur_path)
+        child_open = check_unknown and key not in OPEN_DICT_FIELDS
+        if isinstance(out.get(key), dict) and isinstance(val, dict):
+            out[key] = _deep_merge(out[key], val, cur_path, check_unknown=child_open)
         else:
             out[key] = copy.deepcopy(val)
     return out
