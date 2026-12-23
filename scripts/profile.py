@@ -14,24 +14,30 @@ rendered frames/s from a live browser session (--viewer-fps).
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
+# Remove scripts/ from sys.path BEFORE importing torch: otherwise this file named
+# `profile.py` shadows the Python standard library `profile` module when cProfile loads.
+SCRIPT_DIR = Path(__file__).resolve().parent
+sys.path = [p for p in sys.path if Path(p or ".").resolve() != SCRIPT_DIR]
+
 import argparse
 import json
 import os
 import socket
 import subprocess
-import sys
 import tempfile
 import time
 import urllib.request
-from pathlib import Path
 from typing import Any
-
-import psutil
-import torch
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+
+import psutil
+import torch
 
 from ncalive_brain.config import BrainConfig, load_config
 from ncalive_brain.devices import report_devices, resolve_device
