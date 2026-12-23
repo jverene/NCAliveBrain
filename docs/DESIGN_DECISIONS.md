@@ -39,3 +39,43 @@ Per the user's instruction: small design choices or places where a literal readi
 
 - At scale a single structural tick can create/prune thousands of synapses. Flooding the timeline with one event per edge makes filtering unusable and grows queues without bound.
 - **Decision:** the timeline receives one summary event per (event type, cause) batch containing lifetime `step`, `cause` (exact pruning/creation reason), exact `count`, and a bounded sample of affected IDs/edges (up to 64 pairs). Complete created/pruned edge lists (up to a documented per-delta cap with an explicit `truncated` flag) stream in viewer deltas, and cumulative per-cause counters never drop information. Every event carries `seq`, `step`, `type`, `cause`, `ids`, `values`.
+
+## D7. Plasticity toggles: exact scope of frozen vs. updated quantities
+
+- `plasticity.enabled` (and runtime `set_plasticity` toggle) controls **weight changes** and **eligibility trace updates**. When False, `weight` and `eligibility` remain bit-identical. Pure bookkeeping (`synapse.age`, `synapse.last_active`, cell `age`) continues so inactivity bookkeeping stays meaningful.
+- `structural.enabled` (and `set_structural_plasticity` toggle) controls **synapse creation, synapse pruning, and `structural_strength` updates**. When False, the exact edge list (sources, targets, order) and `structural_strength` remain unchanged, and weights can still change via plasticity (independent toggles).
+- Explicit `apply_lesion` is an external experimental intervention and always takes effect immediately regardless of plasticity/structural toggles, pruning incident synapses with cause `prune_lesion` / `prune_lesion_cut`.
+
+## D8. Credit assignment: local three-factor synaptic plasticity and optional online TBPTT
+
+- Default online learning is **local three-factor synaptic plasticity**: per-synapse eligibility trace `e` updated every fast step as `e <- gamma_e * e + (1 - gamma_e) * trace_instant`, and weight updates every `plasticity_interval` steps: `w <- clamp(w + lr * e * M_target - decay * w, w_min, w_max)` followed by per-postsynaptic L1 norm cap (`max_in_weight_sum`).
+- `M_target` is a per-neuron modulatory signal supplied by the environment: signed error `(target - output) * feedback_gain` at output port cells (local error-descent credit assignment at output synapses — sign matches gradient descent on MSE through tanh-bounded activations), plus optional fixed random feedback-alignment projection onto non-port internal neurons (`feedback_alignment_scale`) and optional global reward neuromodulation (`global_reward_gain`).
+- `trace_form`: `"pre"` uses presynaptic activity `a_pre = activation * alpha` (classic delta/three-factor pairing with postsynaptic modulator `M`); `"pre_post"` uses `a_pre * a_post` (Hebbian covariance trace for global reward modulation).
+- Optional **online TBPTT** (`learner.enabled`, default False) updates shared `NCARule` parameters with Adam on detached TBPTT windows of `tbptt_steps` fast steps, gradient clipping, and L2 retention regularization toward an EMA parameter anchor. Loss comes only from differentiable task `loss_tensor` on `loss_active` steps.
+  - Windows are force-flushed (backward + optimizer step + detach) before any topology-changing operation (structural rewiring, development, lesion) and before checkpoint serialization, so checkpoints never contain partial autograd graphs and checkpoint save/resume continues identically.
+  - Detaching always preserves tensor values exactly. Non-finite loss or gradient norm skips the optimizer step and emits a `numerical_warning` event; checkpoints are never auto-restored.
+
+## D9. Lesions and recovery definitions
+
+- `target="cells", kind="ablate"`: sets `alive=False, alpha=0, activation=0, hidden=0, lesioned=True` on selected cells and removes all incident synapses. Slot IDs and positions are preserved (never reused).
+- `target="cells", kind="silence"`: keeps `alive=True` (anatomical cell remains) but sets `lesioned=True` and pins `alpha=0` permanently (`ActivityEngine` forces `alpha=0` for `lesioned` cells, so presynaptic transmission `alpha * activation` is zero). Synapses remain in place.
+- `target="synapses"`: removes selected edges (`sphere` by edge midpoint, `region` touching region, `between` region pair, `random`).
+- Recovery metrics (`LesionTracker`) report **anatomical** changes (cell regrowth — zero in mature default since no cell birth unless `regeneration_enabled`; synaptic regrowth / reconnection of original lost edges; net synapse change) **separately** from **functional** recovery (immediate deficit over `deficit_window_steps` post-lesion, current deficit, sustained recovery time where rolling accuracy reaches `max(chance_level, pre_accuracy * recovery_fraction)` for `sustain_steps` continuously).
+- Checkpoints are never auto-restored on deficit or divergence; `halt_on_nonfinite` pauses the run and logs `numerical_warning` instead.
+
+## D10. Developmental mode (Mode B) bounded positioning and regional quotas
+
+- In grown mode `development_signal[:, 0:3]` stores each cell's developmental target position inside the outer volume (channels `3:` store morphogen features). `development_channels >= 3` is validated for grown mode.
+- Two naive growth rules failed empirically during testing and were replaced (documented in `IMPLEMENTATION_LOG.md`):
+  1. Division with parent current-region quota caps and no migration clumped into a central ball: core regions filled quota before wavefront reached temporal/occipital/cerebellum/brainstem, and parent-region gating then blocked all further division.
+  2. Pure in-place division with local crowding caps jammed the core before global target was reached.
+- Final rule (per PRD §10.2 "division, death, signalling, and bounded positioning"):
+  - **Bounded positioning (migration) during development only:** each dev tick a cell moves at most `max_migration_step` toward its target position (bounded inside `BrainVolume` via containment check). Region labels follow position. Mature positions are frozen.
+  - **Division:** permitted when alive, `age >= min_division_age_steps`, `resources >= division_resource_cost` (replenished each tick), local crowding within `crowding_radius` below `max_local_density`, and global alive count below `target_cells` (and `n_allocated` below `max_cells`).
+  - **Daughter target:** sampled inside an under-filled region (`r_goal` drawn from regional deficit probabilities over expected regional shares inside the outer volume) with target spacing; daughter birth position is near parent inside volume. Daughters then migrate toward their target, colonizing all regions without external placement scripts.
+  - **Birth wiring:** reciprocal parent-daughter synapses and local neighbour synapses are added via `add_specific_synapses` under all degree/synapse/wiring budgets and duplicate/self-loop checks, so the mature organism inherits a wired synaptic graph continuously with zero reinitialization.
+  - **Maturation:** when `lifetime_step >= min_development_steps`, alive count >= `maturation_target_fraction * target_cells`, and every region has >= `min_region_count` alive cells, `phase` becomes `"mature"` and positions/cell count freeze. Lifetime step, weights, hidden states, and existing synapses continue unchanged.
+
+## D11. Background process suspension on this machine
+
+- Foreground runs consistently complete in seconds; detached/background processes on this macOS host experienced long wall-time suspensions (likely App Nap / power management). Long benchmarks and experiments are run as foreground commands with explicit timeouts, and wall times are measured with `time.perf_counter()` inside the process (not tool wall time) for accurate performance reporting.

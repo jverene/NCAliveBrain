@@ -71,9 +71,19 @@ def build_initial_cells(
     resources = torch.zeros(max_cells, dtype=dtype, device=device)
     resources[:n_init] = 1.0
     dev_signal = torch.zeros((max_cells, ds), dtype=dtype, device=device)
-    dev_signal[:n_init] = torch.as_tensor(
-        morphogen_features(positions_np, ds), dtype=dtype, device=device
-    )
+    if dev_cfg.mode == "grown":
+        # Channels 0..2 store each cell's developmental target position (bounded positioning goal);
+        # channels 3+ store spatial morphogen features. Updated by DevelopmentEngine during growth.
+        vol = BrainVolume(g.volume)
+        targets_np = sample_target_positions(vol, n_init, 0.03, rng.np)
+        dev_signal[:n_init, :3] = torch.as_tensor(targets_np, dtype=dtype, device=device)
+        if ds > 3:
+            mf = morphogen_features(positions_np, ds - 3)
+            dev_signal[:n_init, 3:] = torch.as_tensor(mf, dtype=dtype, device=device)
+    else:
+        dev_signal[:n_init] = torch.as_tensor(
+            morphogen_features(positions_np, ds), dtype=dtype, device=device
+        )
 
     age = torch.zeros(max_cells, dtype=torch.long, device=device)
     last_active = torch.zeros(max_cells, dtype=dtype, device=device)
@@ -104,6 +114,29 @@ def build_initial_cells(
     phase = "developing" if dev_cfg.mode == "grown" else "mature"
     meta = {"initial_cells": n_init, "phase": phase}
     return cells, meta
+
+
+def sample_target_positions(
+    vol: BrainVolume, n: int, min_sep: float, np_rng: np.random.Generator
+) -> np.ndarray:
+    """Sample n well-spaced target positions strictly inside outer volume."""
+    pts: list[np.ndarray] = []
+    min_sp2 = min_sep * min_sep
+    guard = 0
+    while len(pts) < n and guard < 20000:
+        guard += 1
+        batch = vol.sample_uniform(max(n * 2, 64), np_rng)
+        for p in batch:
+            if pts:
+                arr = np.asarray(pts)
+                if float(np.sum((arr - p) ** 2, axis=1).min()) < min_sp2:
+                    continue
+            pts.append(p)
+            if len(pts) >= n:
+                break
+    while len(pts) < n:
+        pts.append(vol.sample_uniform(1, np_rng)[0])
+    return np.asarray(pts[:n], dtype=np.float64)
 
 
 def _sample_seed_positions(g, n: int, mode: str, spread: float, np_rng: np.random.Generator) -> np.ndarray:

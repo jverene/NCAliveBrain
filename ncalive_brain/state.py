@@ -97,22 +97,23 @@ class CellState:
             setattr(self, name, getattr(self, name).detach())
 
     def clone(self, device: torch.device | None = None) -> "CellState":
+        """Detached deep copy (used for snapshots, lesions, and developmental updates)."""
         dev = device or self.position.device
         return CellState(
-            position=self.position.to(dev).clone(),
-            region_id=self.region_id.to(dev).clone(),
-            cell_type=self.cell_type.to(dev).clone(),
-            alpha=self.alpha.to(dev).clone(),
-            hidden=self.hidden.to(dev).clone(),
-            activation=self.activation.to(dev).clone(),
-            input_bias=self.input_bias.to(dev).clone(),
-            resources=self.resources.to(dev).clone(),
-            development_signal=self.development_signal.to(dev).clone(),
-            age=self.age.to(dev).clone(),
-            last_active=self.last_active.to(dev).clone(),
-            alive=self.alive.to(dev).clone(),
-            lesioned=self.lesioned.to(dev).clone(),
-            birth_step=self.birth_step.to(dev).clone(),
+            position=self.position.detach().to(dev).clone(),
+            region_id=self.region_id.detach().to(dev).clone(),
+            cell_type=self.cell_type.detach().to(dev).clone(),
+            alpha=self.alpha.detach().to(dev).clone(),
+            hidden=self.hidden.detach().to(dev).clone(),
+            activation=self.activation.detach().to(dev).clone(),
+            input_bias=self.input_bias.detach().to(dev).clone(),
+            resources=self.resources.detach().to(dev).clone(),
+            development_signal=self.development_signal.detach().to(dev).clone(),
+            age=self.age.detach().to(dev).clone(),
+            last_active=self.last_active.detach().to(dev).clone(),
+            alive=self.alive.detach().to(dev).clone(),
+            lesioned=self.lesioned.detach().to(dev).clone(),
+            birth_step=self.birth_step.detach().to(dev).clone(),
             n_allocated=self.n_allocated,
             max_cells=self.max_cells,
         )
@@ -246,7 +247,7 @@ class SynapseState:
     def clone(self, device: torch.device | None = None) -> "SynapseState":
         dev = device or self.weight.device
         return SynapseState(
-            **{name: getattr(self, name).to(dev).clone() for name in SYNAPSE_FLOAT_FIELDS + SYNAPSE_LONG_FIELDS}
+            **{name: getattr(self, name).detach().to(dev).clone() for name in SYNAPSE_FLOAT_FIELDS + SYNAPSE_LONG_FIELDS}
         )
 
     def to(self, device: torch.device, dtype: torch.dtype | None = None) -> "SynapseState":

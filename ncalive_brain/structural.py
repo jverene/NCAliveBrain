@@ -428,3 +428,83 @@ class StructuralEngine:
             "topology_changed": n_pruned_total > 0 or created_count > 0,
         }
         return syn, report
+
+
+def add_specific_synapses(
+    cells: CellState,
+    synapses: SynapseState,
+    pairs: list[tuple[int, int]],
+    lifetime_step: int,
+    rng: RngBundle,
+    cfg: BrainConfig,
+) -> tuple[SynapseState, int]:
+    """Add specific candidate (source, target) pairs under all budgets and invariants.
+
+    Used at developmental cell birth (parent-daughter + local neighbours) so the
+    developed synaptic graph is wired continuously without any reinitialization at
+    maturation. Returns (new_synapses, n_added).
+    """
+    if not pairs:
+        return synapses, 0
+    b = cfg.budgets
+    sc = cfg.structural
+    device = synapses.weight.device
+    dtype = synapses.weight.dtype
+    n_alloc = cells.n_allocated
+
+    in_deg = torch.bincount(synapses.target, minlength=max(n_alloc, 1)).detach().cpu().numpy()
+    out_deg = torch.bincount(synapses.source, minlength=max(n_alloc, 1)).detach().cpu().numpy()
+    alive_np = cells.alive.detach().cpu().numpy()
+    pos_np = cells.position.detach().cpu().numpy()
+    if len(synapses):
+        exist = set((synapses.source.detach().cpu().numpy() * cells.max_cells + synapses.target.detach().cpu().numpy()).tolist())
+    else:
+        exist = set()
+
+    cur_len = float((cells.position[synapses.target] - cells.position[synapses.source]).norm(dim=-1).sum().item()) if len(synapses) else 0.0
+
+    acc_s: list[int] = []
+    acc_d: list[int] = []
+    seen_batch: set[int] = set()
+    for s, d in pairs:
+        s, d = int(s), int(d)
+        if s == d or s < 0 or d < 0 or s >= n_alloc or d >= n_alloc:
+            continue
+        if not alive_np[s] or not alive_np[d]:
+            continue
+        key = s * cells.max_cells + d
+        if key in exist or key in seen_batch:
+            continue
+        if in_deg[d] >= b.max_in_degree or out_deg[s] >= b.max_out_degree:
+            continue
+        if len(synapses) + len(acc_s) >= b.max_synapses:
+            break
+        dist = float(np.linalg.norm(pos_np[s] - pos_np[d]))
+        if b.max_total_wiring_length > 0 and cur_len + dist > b.max_total_wiring_length:
+            continue
+        seen_batch.add(key)
+        acc_s.append(s)
+        acc_d.append(d)
+        in_deg[d] += 1
+        out_deg[s] += 1
+        cur_len += dist
+
+    if not acc_s:
+        return synapses, 0
+    n_new = len(acc_s)
+    cs_t = torch.as_tensor(acc_s, dtype=torch.long, device=device)
+    cd_t = torch.as_tensor(acc_d, dtype=torch.long, device=device)
+    new_edges = SynapseState(
+        source=cs_t,
+        target=cd_t,
+        weight=rng.randn((n_new,), device, dtype) * sc.init_weight_std + sc.init_weight_mean,
+        delay=torch.zeros(n_new, dtype=torch.long, device=device),
+        age=torch.zeros(n_new, dtype=torch.long, device=device),
+        eligibility=torch.zeros(n_new, dtype=dtype, device=device),
+        last_active=torch.full((n_new,), float(lifetime_step), dtype=dtype, device=device),
+        structural_strength=torch.full((n_new,), sc.structural_strength_init, dtype=dtype, device=device),
+        birth_step=torch.full((n_new,), int(lifetime_step), dtype=torch.long, device=device),
+    )
+    merged = SynapseState.concatenate([synapses, new_edges], device=device, dtype=dtype)
+    order = torch.argsort(merged.source * cells.max_cells + merged.target, stable=True)
+    return merged.index_select(order), n_new

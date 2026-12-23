@@ -161,13 +161,13 @@ class DevelopmentConfig:
     seed_spread: float = 0.15
     seed_mode: str = "center"
     interval: int = 4
-    min_division_age_steps: int = 16
-    daughter_distance: float = 0.07
-    crowding_radius: float = 0.09
-    max_local_density: int = 10
+    min_division_age_steps: int = 8
+    daughter_distance: float = 0.08
+    crowding_radius: float = 0.10
+    max_local_density: int = 20
     max_divisions_per_tick: int = 48
     apoptosis_enabled: bool = True
-    crowding_apoptosis_count: int = 22
+    crowding_apoptosis_count: int = 45
     apoptosis_min_age_steps: int = 40
     min_development_steps: int = 100
     maturation_target_fraction: float = 0.97
@@ -175,6 +175,15 @@ class DevelopmentConfig:
     inherit_weight_noise: float = 0.05
     connect_parent_daughter: bool = True
     regeneration_enabled: bool = False
+    structural_during_development: bool = True
+    division_resource_cost: float = 0.35
+    resource_replenish: float = 0.20
+    max_apoptosis_per_tick: int = 32
+    max_placement_tries: int = 8
+    min_spacing_factor: float = 0.40
+    synapses_per_daughter_local: int = 6
+    migration_rate: float = 0.5
+    max_migration_step: float = 0.06
 
 
 @dataclass
@@ -368,6 +377,11 @@ class BrainConfig:
             check(self.budgets.max_cells >= d.target_cells, "max_cells must be >= target_cells")
         check(d.maturation_target_fraction > 0.5 and d.maturation_target_fraction <= 1.0,
               "maturation_target_fraction in (0.5, 1]")
+        check(0.0 < d.division_resource_cost <= 1.0, "division_resource_cost in (0, 1]")
+        check(d.max_placement_tries >= 1 and d.min_spacing_factor >= 0.0, "invalid placement settings")
+        if d.mode == "grown":
+            check(self.state.development_channels >= 3, "grown mode needs development_channels >= 3 for target positions")
+            check(d.migration_rate > 0 and d.max_migration_step > 0, "migration rates must be > 0")
 
         b = self.budgets
         check(b.max_in_degree >= 1 and b.max_out_degree >= 1, "degree caps must be >= 1")
