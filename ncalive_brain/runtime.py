@@ -355,6 +355,7 @@ class BrainRuntime:
         self.structural_enabled = bool(cfg_obj.structural.enabled)
         self.online_learning_enabled = bool(cfg_obj.learner.enabled)
         self.is_evaluation_clone = False
+        self.state_epoch = 1
         self.diverged = False
         self.nonfinite_events_total = 0
         self.checkpoint_count = 0
@@ -1058,8 +1059,10 @@ class BrainRuntime:
             else:
                 raise ValueError("resume_checkpoint needs path or snapshot_name")
 
+            old_epoch = self.state_epoch
             self._flush_learner_boundary(self.lifetime_step)
             load_payload_into_runtime(self, payload)
+            self.state_epoch = max(old_epoch, self.state_epoch) + 1
             self._ensure_geometric_cache()
             s = self.lifetime_step  # restored lifetime clock (NOT reset to 0)
             self.events.emit(
@@ -1598,6 +1601,7 @@ class BrainRuntime:
                 self._refresh_metrics(force_structure=True)
             cells = self.state.cells
             n = cells.n_allocated
+            evs_plus = self.events.query(since_seq=since_event_seq, limit=event_limit + 1)
             msg: dict[str, Any] = {
                 "type": "snapshot",
                 "step": self.lifetime_step,
@@ -1608,12 +1612,14 @@ class BrainRuntime:
                 "structural_enabled": self.structural_enabled,
                 "online_learning_enabled": self.online_learning_enabled,
                 "geometry_version": self.state.geometry_version,
+                "state_epoch": self.state_epoch,
                 "synapses_revision": self.synapses_revision,
                 "n_allocated": n,
                 "region_names": list(self.cfg.geometry.region_names),
                 "metrics": dict(self.metrics.latest),
                 "metrics_history": list(self.metrics.history)[-200:],
-                "events": self.events.query(since_seq=since_event_seq, limit=event_limit),
+                "events": evs_plus[:event_limit],
+                "events_truncated": len(evs_plus) > event_limit,
                 "latest_event_seq": int(self.events.seq_counter),
                 "saved_snapshots": sorted(self.saved_snapshots.keys()),
                 "config_summary": {
@@ -1648,7 +1654,9 @@ class BrainRuntime:
             cells = self.state.cells
             n = cells.n_allocated
             latest_seq = int(self.events.seq_counter)
-            evs = self.events.query(since_seq=since_event_seq, limit=event_limit)
+            evs_plus = self.events.query(since_seq=since_event_seq, limit=event_limit + 1)
+            events_trunc = len(evs_plus) > event_limit
+            evs = evs_plus[:event_limit]
             new_pairs = self._pending_created_pairs
             pruned_pairs = self._pending_pruned_pairs
             self._pending_created_pairs = []
@@ -1668,10 +1676,12 @@ class BrainRuntime:
                 "structural_enabled": self.structural_enabled,
                 "online_learning_enabled": self.online_learning_enabled,
                 "geometry_version": self.state.geometry_version,
+                "state_epoch": self.state_epoch,
                 "synapses_revision": self.synapses_revision,
                 "metrics": dict(self.metrics.latest),
                 "metrics_point": list(self.metrics.history)[-1] if self.metrics.history else None,
                 "events": evs,
+                "events_truncated": events_trunc,
                 "latest_event_seq": latest_seq,
                 "created_edges": new_pairs[:20000],
                 "pruned_edges": pruned_pairs[:20000],
