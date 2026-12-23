@@ -345,6 +345,8 @@ class LesionTracker:
             "currently_recovered": False,
             "recovery_threshold": max(float(chance_level), float(task_acc) * self.recovery_fraction),
         }
+        cur_keys_t = torch.as_tensor(edge_keys_sorted(synapses, cells.max_cells), dtype=torch.long)
+        case["_cur_keys_cache"] = cur_keys_t
         self._next_id += 1
         self.cases.append(case)
 

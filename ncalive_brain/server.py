@@ -111,22 +111,27 @@ def create_app(
 
     @app.get("/api/status")
     async def status() -> dict[str, Any]:
-        with rt.lock:
-            metrics = dict(rt.metrics.latest)
-            step = rt.lifetime_step
-            phase = rt.state.phase
-            running = rt.running
-        return {
-            "ok": True,
-            "step": step,
-            "phase": phase,
-            "running": running,
-            "metrics": metrics,
-            "config": rt.cfg.to_dict(),
-            "code_version": code_version(),
-            "viewer_dist_exists": dist_path.exists(),
-            "saved_snapshots": sorted(rt.saved_snapshots.keys()),
-        }
+        def _collect() -> dict[str, Any]:
+            with rt.lock:
+                metrics = dict(rt.metrics.latest)
+                step = rt.lifetime_step
+                phase = rt.state.phase
+                running = rt.running
+                cfg_dict = rt.cfg.to_dict()
+                snaps = sorted(rt.saved_snapshots.keys())
+            return {
+                "ok": True,
+                "step": step,
+                "phase": phase,
+                "running": running,
+                "metrics": metrics,
+                "config": cfg_dict,
+                "code_version": code_version(),
+                "viewer_dist_exists": dist_path.exists(),
+                "saved_snapshots": snaps,
+            }
+
+        return await asyncio.to_thread(_collect)
 
     @app.get("/api/devices")
     async def devices() -> dict[str, Any]:
@@ -360,7 +365,7 @@ def create_app(
                     mtype = data.get("type")
                     req_id = data.get("request_id")
                     if mtype == "ping":
-                        await put_out({"type": "pong", "step": rt.lifetime_step, "request_id": req_id})
+                        await put_out({"type": "pong", "step": rt.lifetime_step, "request_id": req_id})  # scalar read
                         continue
                     if mtype == "get_snapshot":
                         state["want_full"] = True
@@ -397,11 +402,11 @@ def create_app(
                         await ws.send_text(json.dumps(msg, separators=(",", ":")))
 
                     # 2. Sync snapshots on demand or state discontinuity
-                    need_snap = state["want_full"] or (rt.lifetime_step < state["last_step"])
-                    with rt.lock:
-                        cur_epoch = rt.state_epoch
-                        cur_geo = rt.state.geometry_version
-                        cur_step = rt.lifetime_step
+                    # Atomic scalar attribute reads (no lock acquisition on event loop)
+                    cur_step = rt.lifetime_step
+                    need_snap = state["want_full"] or (cur_step < state["last_step"])
+                    cur_epoch = rt.state_epoch
+                    cur_geo = rt.state.geometry_version
                     if cur_epoch != state["last_epoch"] and state["last_epoch"] != -1:
                         need_snap = True
                     if cur_geo != state["last_geo"] and state["last_geo"] != -1:

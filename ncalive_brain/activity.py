@@ -70,6 +70,9 @@ class NCARule(nn.Module):
             for ch in range(min(s_emb, 16)):
                 self.sensory_to_act.weight[0, ch] = 1.0
             self.sensory_to_act.bias.zero_()
+        self.hidden_to_act = nn.Linear(h, 1, bias=False)
+        with torch.no_grad():
+            self.hidden_to_act.weight.copy_(randn(self.hidden_to_act.weight.shape, 0.2 / math.sqrt(h)))
 
     def forward(
         self,
@@ -82,7 +85,7 @@ class NCARule(nn.Module):
         cell_type: torch.Tensor,
         dev_signal: torch.Tensor,
         input_bias: torch.Tensor,
-    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
         reg_e = self.region_embedding(region_id)
         ctype_e = self.cell_type_embedding(cell_type)
         feats = torch.cat(
@@ -104,7 +107,8 @@ class NCARule(nn.Module):
         h_target = torch.tanh(out[:, :h] + input_bias)
         alpha_logit = out[:, h]
         sensory_drive = self.sensory_to_act(sensory).squeeze(-1)
-        return h_target, alpha_logit, sensory_drive
+        hidden_drive = self.hidden_to_act(hidden).squeeze(-1)
+        return h_target, alpha_logit, sensory_drive, hidden_drive
 
     @property
     def hidden_channels(self) -> int:
@@ -248,7 +252,7 @@ class ActivityEngine:
         hid_pre = cells.hidden[:n_slots]
         alive = cells.alive[:n_slots]
 
-        h_target, alpha_logit, sensory_drive = self.rule(
+        h_target, alpha_logit, sensory_drive, hidden_drive = self.rule(
             hid_pre,
             act_pre,
             geom_msg * a_cfg.geom_hidden_gain,
@@ -268,6 +272,7 @@ class ActivityEngine:
             + a_cfg.sensory_gain * sensory_drive
             + a_cfg.geom_act_gain * geom_act
             + a_cfg.input_bias_gain * cells.input_bias[:n_slots].mean(dim=-1)
+            + a_cfg.hidden_drive_gain * hidden_drive
             + external_drive[:n_slots]
             + noise_a
         )

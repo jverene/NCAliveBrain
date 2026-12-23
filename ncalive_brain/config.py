@@ -103,6 +103,7 @@ class ActivityConfig:
     geom_act_gain: float = 0.05
     sensory_gain: float = 2.0
     input_bias_gain: float = 1.0
+    hidden_drive_gain: float = 0.0
     noise_std: float = 0.015
     alpha_rate: float = 0.10
     in_degree_norm: bool = True
@@ -124,7 +125,7 @@ class PlasticityConfig:
     max_weight_delta: float = 0.5
     modulator: str = "local"
     global_reward_gain: float = 0.0
-    large_weight_change_threshold: float = 0.05
+    large_weight_change_threshold: float = 0.15
     weight_init_std: float = 0.8
     weight_init_mean: float = 0.0
     readout_rls_enabled: bool = True

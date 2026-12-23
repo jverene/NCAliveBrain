@@ -65,9 +65,9 @@ def build_initial_cells(
 
     # Per-cell heterogeneous bias thresholds plus regional bias offsets break network symmetry
     reg_bias = rng.randn((len(g.region_names), h), device, dtype) * 0.05
-    cell_scalar_bias = rng.randn((n_init, 1), device, dtype) * 0.5
+    cell_scalar_bias = rng.randn((n_init, 1), device, dtype) * 0.4
     input_bias = torch.zeros((max_cells, h), dtype=dtype, device=device)
-    input_bias[:n_init] = cell_scalar_bias + reg_bias[reg[:n_init]]
+    input_bias[:n_init] = cell_scalar_bias + rng.randn((n_init, h), device, dtype) * 0.35 + reg_bias[reg[:n_init]]
 
     resources = torch.zeros(max_cells, dtype=dtype, device=device)
     resources[:n_init] = 1.0

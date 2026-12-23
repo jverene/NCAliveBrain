@@ -42,6 +42,8 @@ class PlasticityEngine:
         self.rls_edge_ids: torch.Tensor | None = None
         self.rls_out_cells: torch.Tensor | None = None
         self.rls_out_channel: torch.Tensor | None = None
+        self._sort_tgt_ref: torch.Tensor | None = None
+        self._sort_cache: tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor] | None = None
 
     # ------------------------------------------------------------ RLS readout state
 
@@ -78,9 +80,15 @@ class PlasticityEngine:
         tgt = synapses.target
         E = len(synapses)
         max_in = int(self.cfg.budgets.max_in_degree)
-        t_sorted, order = torch.sort(tgt, stable=True)
-        starts = torch.searchsorted(t_sorted, self.rls_out_cells)
-        ends = torch.searchsorted(t_sorted, self.rls_out_cells + 1)
+        # Topology targets tensor is replaced (never mutated in place) on structural edits;
+        # cache sort order by holding a strong reference to the tensor object.
+        if self._sort_tgt_ref is not tgt or self._sort_cache is None:
+            t_sorted, order = torch.sort(tgt, stable=True)
+            starts = torch.searchsorted(t_sorted, self.rls_out_cells)
+            ends = torch.searchsorted(t_sorted, self.rls_out_cells + 1)
+            self._sort_tgt_ref = tgt
+            self._sort_cache = (t_sorted, order, starts, ends)
+        _, order, starts, ends = self._sort_cache
         counts = (ends - starts).clamp(min=0, max=max_in)
         slots = torch.arange(max_in, device=tgt.device, dtype=torch.long).unsqueeze(0)
         valid_slots = slots < counts.unsqueeze(1)

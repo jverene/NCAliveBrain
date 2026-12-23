@@ -898,7 +898,7 @@ class BrainRuntime:
             full_ls = self.lesion_tracker.summary(s, compute_connectivity=True)
             for c in full_ls:
                 self._conn_cache_by_case[c["id"]] = {
-                    k: c.get(k)
+                    k: c[k]
                     for k in (
                         "jaccard_with_pre_lesion",
                         "edges_shared_with_pre_lesion",
@@ -907,6 +907,7 @@ class BrainRuntime:
                         "still_missing_lesion_edges",
                         "synaptic_regrowth_fraction_of_lost",
                     )
+                    if k in c
                 }
         st_m = dict(self._last_struct_metrics)
         st_m["synapse_count"] = int(len(syn))
@@ -1974,8 +1975,13 @@ class BrainRuntime:
     def simulation_tick_wall_clock(self) -> int:
         """Advance steps due according to wall clock and speed_steps_per_sec.
 
-        Called by server worker loop outside viewer rendering. Returns steps executed.
-        Never resets state on pause/resume.
+        Bounded-latency lock scheduling (viewer responsiveness guarantee):
+        - Carries ONLY fractional sub-step remainder between slices (< 1 step), never
+          whole-step debt. Process suspension or slow compute therefore cannot create
+          multi-second catch-up bursts.
+        - Clamps wall-clock credit per slice to 50 ms and limits each lock hold to at most
+          16 steps OR 15 ms of compute, whichever comes first, so viewer/API threads can
+          always acquire the runtime lock within milliseconds even at max speed.
         """
         now = time.perf_counter()
         with self.lock:
@@ -1984,25 +1990,28 @@ class BrainRuntime:
                 self._step_accum = 0.0
                 return 0
             last_t = getattr(self, "_last_loop_t", now)
-            elapsed = max(0.0, now - last_t)
             self._last_loop_t = now
-            acc = getattr(self, "_step_accum", 0.0)
+            elapsed = min(max(0.0, now - last_t), 0.05)
+
             if self.speed_steps_per_sec <= 0:
-                # unlimited: run for bounded slice so lock is released frequently
                 t0 = time.perf_counter()
                 done = 0
-                while done < 512 and (time.perf_counter() - t0) < 0.010:
+                while done < 16 and (time.perf_counter() - t0) < 0.015:
                     self._step_one()
                     done += 1
                 if done == 0:
                     self._step_one()
                     done = 1
                 return done
-            acc += elapsed * self.speed_steps_per_sec
-            due = min(int(acc), 256)
-            self._step_accum = min(acc - due, self.speed_steps_per_sec)  # avoid unbounded debt backlog
+
+            acc = getattr(self, "_step_accum", 0.0) + elapsed * self.speed_steps_per_sec
+            due = min(int(acc), 16)
+            self._step_accum = acc - int(acc)  # fractional remainder only, < 1 step
             done = 0
+            t0 = time.perf_counter()
             for _ in range(due):
                 self._step_one()
                 done += 1
+                if (time.perf_counter() - t0) >= 0.015:
+                    break
             return done
