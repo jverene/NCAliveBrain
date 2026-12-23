@@ -52,6 +52,8 @@ export interface LesionCase {
     synapses_now: number;
     synapses_immediately_after_lesion: number;
     net_synapses_added_since_lesion: number;
+    gross_synapses_created_since_lesion: number;
+    exact_lost_edge_reformation_fraction?: number | null;
   };
   functional_recovery_time_steps: number | null;
   currently_recovered: boolean;

@@ -90,6 +90,13 @@ class StructuralEngine:
 
             mark(~(alive[syn.source] & alive[syn.target]), "prune_dead_endpoint")
 
+            proj_np = np.asarray(cfg.geometry.projection_weights, dtype=np.float64)
+            forbid_cross_np = (proj_np <= 0.0) & (~np.eye(proj_np.shape[0], dtype=bool))
+            if bool(forbid_cross_np.any()):
+                forbid_t = torch.as_tensor(forbid_cross_np, dtype=torch.bool, device=device)
+                reg_t = cells.region_id
+                mark(forbid_t[reg_t[syn.source], reg_t[syn.target]], "prune_forbidden_projection")
+
             age_steps = int(lifetime_step) - syn.birth_step
             past_grace = age_steps >= int(sc.maturity_grace_steps)
             mark((syn.structural_strength < sc.prune_min_strength) & past_grace, "prune_weak_strength")
@@ -306,6 +313,10 @@ class StructuralEngine:
 
                     cs_c = np.clip(cs, 0, n_alloc - 1)
                     cd_c = np.clip(cd, 0, n_alloc - 1)
+                    proj_np_local = np.asarray(cfg.geometry.projection_weights, dtype=np.float64)
+                    forbid_cross_np = (proj_np_local <= 0.0) & (~np.eye(proj_np_local.shape[0], dtype=bool))
+                    reg_c = reg_np
+                    not_forbidden = ~forbid_cross_np[reg_c[cs_c], reg_c[cd_c]]
                     pre_ok = (
                         (cs >= 0) & (cd >= 0) & (cs < n_alloc) & (cd < n_alloc)
                         & (cs != cd)
@@ -313,6 +324,7 @@ class StructuralEngine:
                         & (out_deg_np[cs_c] < b.max_out_degree)
                         & (in_deg_np[cd_c] < b.max_in_degree)
                         & ~already
+                        & not_forbidden
                     )
                     cs, cd, c_dist, c_loc, ckeys = cs[pre_ok], cd[pre_ok], c_dist[pre_ok], c_loc[pre_ok], ckeys[pre_ok]
 
@@ -462,6 +474,9 @@ def add_specific_synapses(
         exist = set()
 
     cur_len = float((cells.position[synapses.target] - cells.position[synapses.source]).norm(dim=-1).sum().item()) if len(synapses) else 0.0
+    proj_np_a = np.asarray(cfg.geometry.projection_weights, dtype=np.float64)
+    forbid_cross_a = (proj_np_a <= 0.0) & (~np.eye(proj_np_a.shape[0], dtype=bool))
+    reg_np_a = cells.region_id.detach().cpu().numpy()
 
     acc_s: list[int] = []
     acc_d: list[int] = []
@@ -471,6 +486,8 @@ def add_specific_synapses(
         if s == d or s < 0 or d < 0 or s >= n_alloc or d >= n_alloc:
             continue
         if not alive_np[s] or not alive_np[d]:
+            continue
+        if forbid_cross_a[reg_np_a[s], reg_np_a[d]]:
             continue
         key = s * cells.max_cells + d
         if key in exist or key in seen_batch:

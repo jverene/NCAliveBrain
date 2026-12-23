@@ -183,6 +183,9 @@ def build_initial_synapses(
     alive_np = cells.alive[:n_alloc].detach().cpu().numpy()
     proj = np.asarray(g.projection_weights, dtype=np.float64)
     r_count = proj.shape[0]
+    # Off-diagonal zero entries forbid that directed cross-region pair everywhere (initial local
+    # and long-range, and structural rewiring). Diagonal entries weight only long-range self pool.
+    forbid_cross = (proj <= 0.0) & (~np.eye(r_count, dtype=bool))
     proj_cum = np.cumsum(proj, axis=1)
     row_totals = proj_cum[:, -1]
 
@@ -204,6 +207,8 @@ def build_initial_synapses(
     def try_add(s: int, d: int) -> None:
         nonlocal total_len
         if s == d or s < 0 or d < 0 or not alive_np[s] or not alive_np[d]:
+            return
+        if forbid_cross[reg_np[s], reg_np[d]]:
             return
         key = s * max_cells_key + d
         if key in existing:

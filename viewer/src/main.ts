@@ -956,8 +956,8 @@ function renderLesionCases(): void {
       <div class="muted">Lost cells ${c.lesion_size.lost_cells}, silenced ${c.lesion_size.silenced_cells}, lost syn ${c.lesion_size.lost_synapses}</div>
       <div>Acc pre ${(c.pre_task_accuracy * 100).toFixed(1)}% → post ${(c.initial_post_task_accuracy * 100).toFixed(1)}% → now ${(c.current_task_accuracy * 100).toFixed(1)}% (chance check below)</div>
       <div>Immediate deficit: <b>${(c.immediate_functional_deficit * 100).toFixed(1)}</b> pts · now: ${(c.current_functional_deficit * 100).toFixed(1)} pts</div>
-      <div>Anatomical cell regrowth: <b>${c.anatomical.anatomical_cell_regrowth}</b> · net syn change: ${c.anatomical.net_synapses_added_since_lesion}</div>
-      <div>Synaptic regrowth of lost: <b>${regFrac}</b> · Jaccard pre: ${fmt(c.jaccard_with_pre_lesion, 3)}</div>
+      <div>Anatomical cell regrowth: <b>${c.anatomical.anatomical_cell_regrowth}</b> · net syn change: ${c.anatomical.net_synapses_added_since_lesion} · gross created: ${c.anatomical.gross_synapses_created_since_lesion ?? '—'}</div>
+      <div>Exact lost edge reformation: <b>${regFrac}</b> · Jaccard pre: ${fmt(c.jaccard_with_pre_lesion, 3)}</div>
       <div>Functional recovery time: <b>${frt}</b> · act ratio ${fmt(c.activity_recovery_ratio, 2)}</div>
     `;
     wrap.appendChild(card);

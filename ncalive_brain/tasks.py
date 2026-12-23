@@ -355,7 +355,7 @@ class NoneTask(BaseTask):
     ) -> FeedbackPackage:
         loss_t = outputs.pow(2).mean() * 0.0
         ended, cause = self._maybe_end_episode(lifetime_step, events)
-        mod = self._modulator_from_error(torch.zeros_like(outputs), 0.0)
+        mod = self._modulator_from_error(torch.zeros(self.max_cells, dtype=outputs.dtype, device=outputs.device), 0.0)
         return FeedbackPackage(0.0, 0.0, 0.0, loss_t, mod, False, 0.5, ended, self.episode_index, cause)
 
 
@@ -728,7 +728,7 @@ class SourceLocalizationTask(BaseTask):
             self.counted_steps_total += 1
             self.correct_steps_total += int(correct)
         err_vec = (target - outputs).detach() if loss_active else torch.zeros_like(outputs)
-        mod = self._modulator_from_error(err_vec, extra_global_reward=(2.0 * correct - 1.0)) if loss_active else torch.zeros_like(outputs)
+        mod = self._modulator_from_error(err_vec, extra_global_reward=(2.0 * correct - 1.0)) if loss_active else torch.zeros(self.max_cells, dtype=outputs.dtype, device=outputs.device)
         ended, cause = self._maybe_end_episode(lifetime_step, events)
         return FeedbackPackage(
             float(loss_t.detach().item()),
@@ -814,7 +814,7 @@ class SequenceRecallTask(BaseTask):
             self.counted_steps_total += 1
             self.correct_steps_total += int(correct)
         err_vec = (target - outputs).detach() if loss_active else torch.zeros_like(outputs)
-        mod = self._modulator_from_error(err_vec, extra_global_reward=(2.0 * correct - 1.0)) if loss_active else torch.zeros_like(outputs)
+        mod = self._modulator_from_error(err_vec, extra_global_reward=(2.0 * correct - 1.0)) if loss_active else torch.zeros(self.max_cells, dtype=outputs.dtype, device=outputs.device)
         ended, cause = self._maybe_end_episode(lifetime_step, events)
         return FeedbackPackage(
             float(loss_t.detach().item()),

@@ -694,7 +694,7 @@ class BrainRuntime:
             self._last_outputs = torch.where(
                 alive_ports.any(dim=1),
                 (pot_ports * alive_ports.to(pot_ports.dtype)).sum(dim=1) / denom,
-                torch.zeros_like(self._last_outputs_detached) if self._last_outputs_detached is not None else pot_ports.mean(dim=1) * 0.0,
+                torch.zeros_like(denom),
             )
         else:
             self._last_outputs = self.task.read_outputs(self.state.cells.activation)
@@ -702,6 +702,8 @@ class BrainRuntime:
 
     def _stage_feedback(self, s: int) -> None:
         fb = self.task.compute_feedback(s, self._cur_context, self._last_outputs, self.events)
+        if fb.modulator.shape[0] != self.state.cells.max_cells:
+            raise RuntimeError(f"Task returned modulator of length {fb.modulator.shape[0]}, expected {self.state.cells.max_cells}")
         self._last_fb = fb
         self.metrics.record_task_sample(s, fb.loss_value, fb.correct, counted=fb.loss_active)
         if fb.loss_active:
@@ -1902,7 +1904,8 @@ class BrainRuntime:
             self.metrics.cumulative_pruned += int(info["lost_synapses"])
 
             self.lesion_tracker.record_lesion(
-                s, info, lost_keys_np, pre_keys, new_cells, new_syn, pre_acc, pre_loss, chance
+                s, info, lost_keys_np, pre_keys, new_cells, new_syn, pre_acc, pre_loss, chance,
+                structural_created_total=int(self.metrics.cumulative_created),
             )
             self._refresh_metrics(force_structure=True)
             return {"lesion": info, "synapses_lost": n_before_syn - len(new_syn), "alive_lost": n_before_alive - info["post_alive_cells"]}
@@ -1958,6 +1961,8 @@ class BrainRuntime:
         self.cfg = new_cfg
         self.task = create_task(new_cfg, self.state.cells, self.rng, task_name=name)
         self.plasticity_engine.reset_rls_state()
+        self._last_outputs = None
+        self._last_outputs_detached = None
         s = self.lifetime_step
         self.events.emit(
             s,

@@ -322,6 +322,7 @@ class LesionTracker:
         task_acc: float,
         task_loss: float,
         chance_level: float,
+        structural_created_total: int = 0,
     ) -> None:
         pre_keys_t = torch.as_tensor(pre_keys_np, dtype=torch.long) if len(pre_keys_np) else torch.empty(0, dtype=torch.long)
         lost_keys_t = torch.as_tensor(lost_keys_np, dtype=torch.long) if len(lost_keys_np) else torch.empty(0, dtype=torch.long)
@@ -344,6 +345,7 @@ class LesionTracker:
             "functional_recovery_step": None,
             "currently_recovered": False,
             "recovery_threshold": max(float(chance_level), float(task_acc) * self.recovery_fraction),
+            "created_at_lesion": int(structural_created_total),
         }
         cur_keys_t = torch.as_tensor(edge_keys_sorted(synapses, cells.max_cells), dtype=torch.long)
         case["_cur_keys_cache"] = cur_keys_t
@@ -469,6 +471,12 @@ class LesionTracker:
                         "synapses_now": case.get("current_synapse_count"),
                         "synapses_immediately_after_lesion": info.get("synapses_after_lesion", 0),
                         "net_synapses_added_since_lesion": case.get("current_synapse_count", 0) - info.get("synapses_after_lesion", 0),
+                        "gross_synapses_created_since_lesion": max(
+                            0,
+                            int(case.get("structural_created_total_now", case.get("created_at_lesion", 0)))
+                            - int(case.get("created_at_lesion", 0)),
+                        ),
+                        "exact_lost_edge_reformation_fraction": conn.get("synaptic_regrowth_fraction_of_lost") if conn else None,
                     },
                     "functional_recovery_step": frs,
                     "functional_recovery_time_steps": (frs - case["applied_step"]) if frs is not None else None,
