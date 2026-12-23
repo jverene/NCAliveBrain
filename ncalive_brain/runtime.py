@@ -982,7 +982,7 @@ class BrainRuntime:
             "max_synapses_budget": int(cfg.budgets.max_synapses),
             "max_in_degree_budget": int(cfg.budgets.max_in_degree),
             "max_out_degree_budget": int(cfg.budgets.max_out_degree),
-            "step_timings_ms": timings,
+            "step_timings_ms": timings if timings else dict(self.metrics.latest.get("step_timings_ms", {})),
             "task_details": self._last_task_metrics,
             "reward_ema": round(float(self.reward_ema), 6),
             "latest_event_seq": int(self.events.seq_counter),

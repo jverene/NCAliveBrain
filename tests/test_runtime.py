@@ -241,3 +241,10 @@ def test_inspector_pathways_filters_bundles():
     rb = rt.region_bundles()
     assert len(rb["region_names"]) == len(rt.cfg.geometry.region_names)
     assert len(rb["counts"]) == len(rb["region_names"]) ** 2
+
+
+def test_stage_timings_preserved_after_step_refresh():
+    rt = BrainRuntime({"geometry": {"num_cells": 100}})
+    m = rt.step(20)
+    assert len(m["step_timings_ms"]) >= 8
+    assert all(v >= 0.0 for v in m["step_timings_ms"].values())
