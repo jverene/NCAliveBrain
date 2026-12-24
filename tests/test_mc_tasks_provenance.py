@@ -117,7 +117,9 @@ def test_task_matrix_matches_prepare_tick_and_sensory_delay_and_delay_reward_rol
     assert t.out_start_ticks - t.cue_end_ticks == round(cfg.task.reward_delay_ms / cfg.plant.dt_ms)
 
     t.delay_reward(30.0)  # out_start -> 220
-    target, m_env = t.target_and_menv_matrix(0, 2 * t.period_ticks, 1)
+    k_plus = next(k for k in range(40) if t.cue_at_trial(k) == t.rewarded_cue_in_block(k // t.block_trials))
+    start = k_plus * t.period_ticks
+    target, m_env = t.target_and_menv_matrix(start, 2 * t.period_ticks, 1)
     expected_prob = cfg.task.target_high_rate_hz * cfg.plant.dt_ms / 1000.0
     assert abs(float(target.max().item()) - expected_prob) < 1e-7
 
@@ -131,14 +133,15 @@ def test_task_matrix_matches_prepare_tick_and_sensory_delay_and_delay_reward_rol
         tick = 0
 
     e = E()
-    for tick in range(2 * t.period_ticks):
+    for i in range(2 * t.period_ticks):
+        tick = start + i
         e.tick = tick
         t.prepare_tick(e)
-        assert abs(float(e.state.m_env[0].item()) - float(m_env[tick, 0].item())) < 1e-7
+        assert abs(float(e.state.m_env[0].item()) - float(m_env[i, 0].item())) < 1e-7
         inf = t.trial_info_at_tick(tick)
         c_plus = t.rewarded_cue_in_block(inf["trial_index"] // t.block_trials)
         exp_t = expected_prob if (inf["anticip_active"] and inf["cue"] == c_plus) else 0.0
-        assert abs(float(target[tick, 0].item()) - exp_t) < 1e-7
+        assert abs(float(target[i, 0].item()) - exp_t) < 1e-7
 
     out_before = t.out_start_ticks
     try:
@@ -177,18 +180,35 @@ def test_contingency_reversal_and_shuffled_control_marginals():
     assert 0.46 < frac < 0.54
     assert abs(float(corr)) < 0.06
 
-    # Clone probe with common seed 777 keeps same sensory/readout populations but new stream
+    # Clone probe with common seed 777 keeps same sensory/readout populations and SAME contingency c_plus,
+    # while generating new random cue sequences (c_plus must never coin-flip with probe stream_seed!)
     probe = t_rev.clone()
     probe.stream_seed = 777
     assert np.array_equal(probe.sensory_ids, t_rev.sensory_ids)
     assert np.array_equal(probe.readout_ids, t_rev.readout_ids)
     streams_differ = any(t_rev.cue_at_trial(k) != probe.cue_at_trial(k) for k in range(20))
     assert streams_differ
+    assert probe.rewarded_cue_in_block(0) == t_rev.rewarded_cue_in_block(0)
+    assert probe.rewarded_cue_in_block(1) == t_rev.rewarded_cue_in_block(1)
+
+    # Non-reversible task: y_target label must be either y_cue or 1 - y_cue on every stream
+    _, _, t_fixed = _make_task(reversible=False, shuffled=False)
+    for s in (123, 777, 778, 99999):
+        t_fixed.stream_seed = s
+        ys = np.array([t_fixed.trial_info_at_tick(k)["cue"] for k in range(0, 50 * t_fixed.period_ticks, t_fixed.period_ticks)])
+        yt = np.array(
+            [
+                int(t_fixed.trial_info_at_tick(k)["cue"] == t_fixed.rewarded_cue_in_block(0))
+                for k in range(0, 50 * t_fixed.period_ticks, t_fixed.period_ticks)
+            ]
+        )
+        assert np.array_equal(yt, ys) or np.array_equal(yt, 1 - ys)
 
 
 def test_delayed_reward_extra_delay_shifts_menv_onset():
     cfg, topo, t = _make_task()
-    t_out0 = t.out_start_ticks
+    k_rew = next(k for k in range(20) if t.trial_rewarded(k))
+    k_unr = next(k for k in range(20) if not t.trial_rewarded(k))
 
     class E:
         B = 1
@@ -197,20 +217,27 @@ def test_delayed_reward_extra_delay_shifts_menv_onset():
         dtype = torch.float32
         class state:
             m_env = torch.zeros(1)
-        tick = t_out0 - 1
+        tick = 0
 
     e = E()
+    base_rew = k_rew * t.period_ticks + t.out_start_ticks
+    e.tick = base_rew - 1
     t.prepare_tick(e)
     assert float(e.state.m_env[0].item()) == 0.0
-    e.tick = t_out0
+    e.tick = base_rew
     t.prepare_tick(e)
     assert float(e.state.m_env[0].item()) == cfg.task.reward_amplitude
 
-    t.delay_reward(40.0)  # +40 ms extra delay
-    e.tick = t_out0 + 20
+    base_unr = k_unr * t.period_ticks + t.out_start_ticks
+    e.tick = base_unr
+    t.prepare_tick(e)
+    assert float(e.state.m_env[0].item()) == 0.0  # default m_env_unrewarded_amplitude = 0.0
+
+    t.delay_reward(40.0)  # +40 ms extra delay on rewarded trial outcome onset
+    e.tick = base_rew + 20
     t.prepare_tick(e)
     assert float(e.state.m_env[0].item()) == 0.0
-    e.tick = t_out0 + 40
+    e.tick = base_rew + 40
     t.prepare_tick(e)
     assert float(e.state.m_env[0].item()) == cfg.task.reward_amplitude
 

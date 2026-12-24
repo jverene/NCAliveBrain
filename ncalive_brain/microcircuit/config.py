@@ -190,6 +190,7 @@ class TaskConfig:
     target_high_rate_hz: float = 8.0
     min_patch_sep_um: float = 150.0
     extra_reward_delay_ms: float = 0.0
+    contingency_seed: int = -1
     params: dict[str, Any] = field(default_factory=dict)
 
 

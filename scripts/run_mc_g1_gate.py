@@ -767,7 +767,7 @@ def run_calib_part(
     n_te_l0 = 20 if quick else 80
     l0_grid: list[dict[str, Any]] = []
     for cue_amp in ((3.0,) if quick else (2.0, 4.0)):
-        for tonic in (0.03, 0.06):
+        for tonic in ((0.03,) if quick else (0.0, 0.01)):
             for sens_n in ((20,) if quick else (50,)):
                 l0_grid.append(
                     {

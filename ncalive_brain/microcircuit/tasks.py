@@ -81,6 +81,7 @@ class DelayedRewardCueTask:
         self.m_local_inject: torch.Tensor | None = None
         self._positions = positions
         self._is_exc = is_exc
+        self.contingency_seed = int(self.cfg.contingency_seed) if int(self.cfg.contingency_seed) >= 0 else int(self.subset_seed)
 
         self._compute_schedule()
         self._init_populations()
@@ -176,7 +177,9 @@ class DelayedRewardCueTask:
         return _hash_uniform_int(self.stream_seed, trial_idx, 17, 2)
 
     def rewarded_cue_in_block(self, block_idx: int) -> int:
-        base_c_plus = _hash_uniform_int(self.stream_seed, 0, 31, 2)
+        # Contingency identity c_plus depends on contingency_seed (fixed per organism), NOT stream_seed:
+        # a new probe stream_seed generates new random cue sequences with the SAME stimulus-reward mapping.
+        base_c_plus = _hash_uniform_int(self.contingency_seed, 0, 31, 2)
         if not self.reversible:
             return base_c_plus
         return base_c_plus ^ (int(block_idx) & 1)
@@ -282,6 +285,7 @@ class DelayedRewardCueTask:
             "readout_tonic_conductance": self.readout_tonic_conductance,
             "anticip_start_fraction": self.anticip_start_fraction,
             "extra_reward_delay_ms": self.extra_reward_delay_ms,
+            "contingency_seed": self.contingency_seed,
             "cfg_task": asdict(self.cfg),
         }
 
@@ -299,6 +303,8 @@ class DelayedRewardCueTask:
         self.readout_tonic_conductance = float(sd.get("readout_tonic_conductance", cfg_t.readout_tonic_conductance))
         self.anticip_start_fraction = float(sd.get("anticip_start_fraction", self.anticip_start_fraction))
         self.extra_reward_delay_ms = float(sd["extra_reward_delay_ms"])
+        default_cont = int(cfg_t.contingency_seed) if int(cfg_t.contingency_seed) >= 0 else int(self.subset_seed)
+        self.contingency_seed = int(sd.get("contingency_seed", default_cont))
         self._compute_schedule()
         if self.subset_seed != prev_subset or self.N != int(self._positions.shape[0]):
             self._init_populations()
