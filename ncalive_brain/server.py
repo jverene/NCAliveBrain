@@ -33,6 +33,8 @@ from ncalive_brain.checkpoint import code_version
 from ncalive_brain.devices import report_devices
 from ncalive_brain.runtime import COMMAND_SCHEMAS, BrainRuntime
 
+MC_WS_EXTRA_TYPES = {"reward_pulse", "stim_neuromod"}
+
 
 class SimulationService:
     def __init__(self, rt: BrainRuntime):
@@ -185,6 +187,9 @@ def create_app(
 
     @app.get("/api/geometry_edges")
     async def get_geometry_edges(max_edges: int = 10000) -> dict[str, Any]:
+        if getattr(rt, "engine_kind", "legacy") != "legacy" and hasattr(rt, "geometry_edges_message"):
+            return await asyncio.to_thread(rt.geometry_edges_message, max(1, min(int(max_edges), 200000)))
+
         def _q() -> dict[str, Any]:
             with rt.lock:
                 rt.spatial.rebuild_if_needed(
@@ -372,7 +377,10 @@ def create_app(
                         continue
                     if mtype == "command" and isinstance(data.get("command"), dict):
                         cmd = dict(data["command"])
-                    elif isinstance(mtype, str) and mtype in COMMAND_SCHEMAS:
+                    elif isinstance(mtype, str) and (
+                        mtype in COMMAND_SCHEMAS
+                        or (getattr(rt, "engine_kind", "legacy") != "legacy" and mtype in MC_WS_EXTRA_TYPES)
+                    ):
                         cmd = {k: v for k, v in data.items() if k not in ("request_id",)}
                     else:
                         await put_out({"type": "command_result", "ok": False, "error": f"Unknown WS message type {mtype!r}", "request_id": req_id})

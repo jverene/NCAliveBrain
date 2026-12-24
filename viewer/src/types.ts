@@ -137,6 +137,9 @@ export interface MetricsHistoryPoint {
 
 export interface SnapshotMsg {
   type: 'snapshot';
+  engine_kind?: string;
+  cell_class?: number[];
+  cell_class_legend?: Record<string, string>;
   step: number;
   phase: string;
   running: boolean;
@@ -167,6 +170,7 @@ export interface SnapshotMsg {
 
 export interface DeltaMsg {
   type: 'delta';
+  engine_kind?: string;
   step: number;
   phase: string;
   running: boolean;
@@ -226,6 +230,9 @@ export interface CellDetails {
   recent_synapse_events: EventItem[];
   activity_trace: { steps: number[]; activation: number[] };
   lifetime_step: number;
+  engine_kind?: string;
+  position_um?: number[];
+  microcircuit?: Record<string, number | string>;
 }
 
 export interface PathwayResult {

@@ -58,6 +58,8 @@ const store = {
   alive: new Uint8Array(0),
   alpha: new Float32Array(0),
   activation: new Float32Array(0),
+  cellClass: new Uint8Array(0),
+  engineKind: 'legacy',
   regionNames: [] as string[],
   regionCentroids: [] as number[][],
   visibleRegions: new Set<number>(),
@@ -277,6 +279,8 @@ function applySnapshot(msg: SnapshotMsg): void {
   store.alive = Uint8Array.from(msg.alive);
   store.alpha = Float32Array.from(msg.alpha);
   store.activation = Float32Array.from(msg.activation);
+  store.engineKind = msg.engine_kind || 'legacy';
+  store.cellClass = msg.cell_class && msg.cell_class.length === msg.n_allocated ? Uint8Array.from(msg.cell_class) : new Uint8Array(msg.n_allocated);
   store.regionNames = msg.region_names;
   store.regionCentroids = msg.region_centroids || store.regionCentroids;
   store.step = msg.step;
@@ -736,6 +740,22 @@ function renderInspector(): void {
   $('ci-geom-n').textContent = String(cd.geom_neighbor_count);
   $('ci-deg').textContent = `${cd.in_degree} / ${cd.out_degree}`;
   $('ci-elig').textContent = fmt(cd.mean_abs_incoming_eligibility, 5);
+  const mcBox = $('mc-named-fields');
+  const eligLabel = $('ci-elig').previousElementSibling;
+  const subHidden = $('subhead-hidden');
+  if (cd.engine_kind === 'microcircuit' && cd.microcircuit) {
+    const m = cd.microcircuit;
+    mcBox.textContent =
+      `MC named (µm pos ${(cd.position_um || []).map((x) => x.toFixed(1)).join(',')}): ` +
+      `v=${Number(m.v_mv).toFixed(2)}mV gA=${Number(m.g_ampa).toFixed(3)} gN=${Number(m.g_nmda).toFixed(3)} gG=${Number(m.g_gaba).toFixed(3)} ` +
+      `rate~${Number(m.rate_recent_hz).toFixed(1)}Hz class=${String(m.cell_class_label)} PV=${Number(m.c_PV).toFixed(0)} SST=${Number(m.c_SST).toFixed(0)} 5HT3=${Number(m.c_5HT3aR).toFixed(0)} VIP=${Number(m.vip_expr).toFixed(2)}`;
+    if (eligLabel) eligLabel.textContent = 'Mean |in conductance weight|';
+    subHidden.textContent = 'Latent/hidden channels (omitted on microcircuit)';
+  } else {
+    mcBox.textContent = '';
+    if (eligLabel) eligLabel.textContent = 'Mean |in eligibility|';
+    subHidden.textContent = 'Hidden channels (selected state channels)';
+  }
 
   drawHiddenBars(cv('chart-hidden'), cd.hidden);
   drawLineChart(cv('chart-trace'), [{ values: cd.activity_trace.activation, color: '#38bdf8', label: 'activation' }], { minY: -1, maxY: 1, hline: 0, hlineColor: '#1e293b' });
@@ -1427,6 +1447,7 @@ function frameLoop(now: number): void {
           alive: store.alive,
           alpha: store.alpha,
           activation: store.activation,
+          cellClass: store.cellClass,
           colorMode: cm,
           pointSizeBase: numIn('rng-pt-size', 2.4),
           visibleRegions: store.visibleRegions,

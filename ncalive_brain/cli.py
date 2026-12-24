@@ -60,6 +60,27 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("devices", help="Report CPU / CUDA / MPS availability")
 
+    p_serve_mc = sub.add_parser("serve-mc", help="Run microcircuit engine-track service + viewer API (additive track; legacy serve unchanged)")
+    p_serve_mc.add_argument("--config", default=None, help="Microcircuit YAML config path (default: configs/microcircuit/smoke.yaml)")
+    p_serve_mc.add_argument("--arm", default="A", help="Rule arm (default A; also B, C, E-strict, E-assisted)")
+    p_serve_mc.add_argument("--n-cells", type=int, default=None, help="Override graph.num_cells")
+    p_serve_mc.add_argument("--substrate", default=None, choices=["generic", "v1_laminar"], help="Override graph.substrate")
+    p_serve_mc.add_argument("--host", default="127.0.0.1")
+    p_serve_mc.add_argument("--port", type=int, default=8011)
+    p_serve_mc.add_argument("--speed", type=float, default=120.0, help="Simulation speed in ms ticks/s (0 = unlimited bounded slices)")
+    p_serve_mc.add_argument("--resume", default=None, help="Microcircuit checkpoint .pt to resume before serving")
+    p_serve_mc.add_argument("--autostart", action="store_true", help="Start running immediately (default starts paused)")
+
+    p_head_mc = sub.add_parser("headless-mc", help="Run microcircuit engine-track runtime headless")
+    p_head_mc.add_argument("--config", default=None, help="Microcircuit YAML config path (default: configs/microcircuit/smoke.yaml)")
+    p_head_mc.add_argument("--arm", default="A")
+    p_head_mc.add_argument("--n-cells", type=int, default=None)
+    p_head_mc.add_argument("--substrate", default=None, choices=["generic", "v1_laminar"])
+    p_head_mc.add_argument("--steps", type=int, default=2000)
+    p_head_mc.add_argument("--resume", default=None)
+    p_head_mc.add_argument("--save", default=None)
+    p_head_mc.add_argument("--print-interval", type=int, default=200)
+
     args = ap.parse_args(argv)
 
     if args.cmd == "devices":
@@ -131,6 +152,86 @@ def main(argv: list[str] | None = None) -> int:
             ck = rt.save_checkpoint(args.save)
             summary["checkpoint"] = ck["path"]
         print("SUMMARY " + json.dumps({k: v for k, v in summary.items() if k != "metrics"}), flush=True)
+        return 0
+
+    if args.cmd in ("serve-mc", "headless-mc"):
+        import yaml
+
+        from ncalive_brain.microcircuit.config import MicrocircuitConfig
+        from ncalive_brain.microcircuit.runtime_adapter import MicrocircuitRuntime
+
+        cfg_path = Path(args.config) if args.config else (REPO_ROOT / "configs" / "microcircuit" / "smoke.yaml")
+        ov: dict[str, Any] = {}
+        if cfg_path.exists():
+            raw = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
+            if isinstance(raw, dict):
+                if isinstance(raw.get("overrides"), dict):
+                    ov = dict(raw["overrides"])
+                else:
+                    ov = {k: v for k, v in raw.items() if k in ("seed", "device", "dtype", "plant", "graph", "background", "plasticity", "input_diet", "channels", "mechanisms", "mech", "task", "params") and isinstance(v, (dict, str, int, float))}
+        seed = int(ov.get("seed", 42))
+        mc_cfg = MicrocircuitConfig.for_arm(args.arm, seed=seed, overrides=ov)
+        if args.n_cells is not None:
+            mc_cfg.graph.num_cells = int(args.n_cells)
+        if args.substrate is not None:
+            mc_cfg.graph.substrate = str(args.substrate)
+        if args.n_cells is not None and mc_cfg.task.name != "none":
+            exc_est = max(16, int(round(mc_cfg.graph.num_cells * (mc_cfg.graph.e_fraction if mc_cfg.graph.substrate == "generic" else 0.80))))
+            max_sens = max(2, exc_est // 6)
+            if mc_cfg.task.sensory_cells_per_cue > max_sens:
+                mc_cfg.task.sensory_cells_per_cue = max_sens
+            if mc_cfg.task.readout_cells_per_group > max_sens:
+                mc_cfg.task.readout_cells_per_group = max_sens
+        mc_cfg.validate()
+
+        if args.cmd == "serve-mc":
+            import uvicorn
+
+            from ncalive_brain.server import create_app
+
+            rt = MicrocircuitRuntime(mc_cfg, speed_ticks_per_sec=float(args.speed))
+            if args.resume:
+                res = rt.apply_command({"type": "resume_checkpoint", "path": args.resume})
+                if not res.get("ok"):
+                    raise SystemExit(f"Failed to resume checkpoint: {res.get('error')}")
+            if args.autostart:
+                rt.running = True
+            dist = REPO_ROOT / "viewer" / "dist"
+            app = create_app(runtime=rt, viewer_dist=dist if dist.exists() else None, start_worker=True)
+            print(f"NCAlive Brain microcircuit server: http://{args.host}:{args.port}  (engine_kind=microcircuit, API docs: /docs)", flush=True)
+            uvicorn.run(app, host=args.host, port=int(args.port), log_level="info", access_log=False)
+            return 0
+
+        # headless-mc
+        rt = MicrocircuitRuntime(mc_cfg)
+        if args.resume:
+            res = rt.apply_command({"type": "resume_checkpoint", "path": args.resume})
+            if not res.get("ok"):
+                raise SystemExit(f"Failed to resume checkpoint: {res.get('error')}")
+        total_steps = max(0, int(args.steps))
+        interval = max(1, int(args.print_interval))
+        done = 0
+        while done < total_steps:
+            chunk = min(interval, total_steps - done)
+            m = rt.step(chunk)
+            done += chunk
+            print(
+                f"step={rt.lifetime_step} phase=mature N={rt.n_allocated} syn={m.get('synapse_count')} "
+                f"E_rate_Hz={m.get('mean_E_rate_hz_100ms_window', 0.0):.2f} mean_v={m.get('mean_v_mv', 0.0):.2f} "
+                f"mean_s_ampa={m.get('mean_s_ampa', 0.0):.4f} sps={m.get('sim_steps_per_second', 0.0):.1f}",
+                flush=True,
+            )
+        summary_mc = {
+            "engine_kind": "microcircuit",
+            "lifetime_step": rt.lifetime_step,
+            "n_cells": rt.n_allocated,
+            "synapse_count": int(rt.engine.E),
+            "rule_origin": str(mc_cfg.plasticity.rule_origin),
+        }
+        if args.save:
+            ck = rt.save_checkpoint(args.save)
+            summary_mc["checkpoint"] = ck["path"]
+        print("SUMMARY " + json.dumps(summary_mc), flush=True)
         return 0
 
     return 2

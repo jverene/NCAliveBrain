@@ -1,0 +1,32 @@
+# Microcircuit V1-like laminar scaffold config (`ncalive-brain serve-mc --config configs/microcircuit/v1_laminar.yaml`).
+seed: 42
+device: cpu
+graph:
+  substrate: v1_laminar
+  num_cells: 1000
+  mean_in_degree: 40.0
+  extent_um: [500.0, 500.0, 350.0]
+background:
+  enabled: true
+  ext_e_hz: 6200.0
+  ext_i_hz: 3600.0
+  q_bg_e: 0.028
+  q_bg_i: 0.018
+plasticity:
+  plasticity_enabled: true
+  mech_mult_soft: false
+  mech_lr: 0.01
+  mech_tau_elig_ms: 200.0
+task:
+  name: delayed_reward_cue
+  period_ms: 400.0
+  sensory_delay_ms: 10.0
+  cue_duration_ms: 30.0
+  reward_delay_ms: 150.0
+  reward_duration_ms: 20.0
+  reward_amplitude: 1.0
+  m_env_unrewarded_amplitude: -1.0
+  cue_amplitude: 4.0
+  sensory_cells_per_cue: 50
+  readout_cells_per_group: 50
+  readout_tonic_conductance: 0.01

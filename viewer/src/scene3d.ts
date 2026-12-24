@@ -10,6 +10,7 @@ export interface PointVisualState {
   alive: Uint8Array;
   alpha: Float32Array;
   activation: Float32Array;
+  cellClass?: Uint8Array;
   colorMode: string;
   pointSizeBase: number;
   visibleRegions: Set<number>;
@@ -273,7 +274,16 @@ export class Scene3D {
       const act = s.activation[i] || 0;
       const alpha = s.alpha[i] || 0;
       let col: RGB;
-      if (s.colorMode === 'region') {
+      if (s.colorMode === 'cell_class') {
+        const cc = s.cellClass ? s.cellClass[i] : -1;
+        if (cc === 0) col = [0.98, 0.68, 0.22];
+        else if (cc === 1) col = [0.2, 0.85, 0.95];
+        else if (cc === 2) col = [0.35, 0.85, 0.45];
+        else if (cc === 3) col = [0.65, 0.48, 0.98];
+        else if (cc === 4) col = [0.98, 0.3, 0.72];
+        else if (cc === 5) col = [0.55, 0.62, 0.75];
+        else col = regionColor(r);
+      } else if (s.colorMode === 'region') {
         col = regionColor(r);
       } else if (s.colorMode === 'alpha') {
         const k = Math.max(0, Math.min(1, alpha));
