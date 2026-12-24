@@ -193,6 +193,10 @@ def test_committed_d37_wave_plans_register_cleanly_on_temp_copy(tmp_path: Path):
     assert len(w1_jobs) == 4
     tmp_b = tmp_path / "budget_copy.json"
     shutil.copyfile(budget_path, tmp_b)
+    tmp_doc = load_budget(tmp_b)
+    tmp_doc["runs"] = [r for r in tmp_doc["runs"] if r.get("origin") == "historical_or_conservative_reserve"]
+    (tmp_b).write_text(json.dumps(tmp_doc, indent=2, allow_nan=False) + "\n")
+    assert diagnostic_search_count(load_budget(tmp_b)) == 6
     ids1 = register_e_strict_runs_batch(tmp_b, w1_specs)
     assert len(ids1) == 4
 
@@ -202,3 +206,54 @@ def test_committed_d37_wave_plans_register_cleanly_on_temp_copy(tmp_path: Path):
     doc_after = load_budget(tmp_b)
     assert diagnostic_search_count(doc_after) == 6 + 4 + 2 == 12
     assert doc_after["cap"] == 20
+
+
+def test_retry_entries_requires_identical_snapshot_seed_label_and_keeps_budget_count(tmp_path: Path):
+    import shutil
+    import sys
+
+    root = Path(__file__).resolve().parent.parent
+    if str(root / "scripts") not in sys.path:
+        sys.path.insert(0, str(root / "scripts"))
+    import run_mc_d1_wave_screen as ws
+    from ncalive_brain.microcircuit.diagnostic_budget import retry_e_strict_entries
+
+    budget_path = root / "docs" / "data" / "mc_e_diagnostic_budget.json"
+    bdoc = load_budget(budget_path)
+    ladder = json.loads((root / "docs" / "data" / "mc_d1_ladder.json").read_text())
+    wroot = tmp_path / "work"
+
+    w1_jobs, w1_specs = ws.build_wave_jobs(bdoc["allocation_plan"]["wave1_screen"], ladder, wroot)
+    entry_ids = [r["entry_id"] for r in bdoc["runs"] if r["label"] in {s["label"] for s in w1_specs} and r.get("origin") == "logged_run"]
+    assert entry_ids == [7, 8, 9, 10]
+
+    # Verify explicit n_meta_updates default keeps snapshot hash identical to already-registered entries 7..10
+    by_label = {r["label"]: r for r in bdoc["runs"]}
+    for spec in w1_specs:
+        from ncalive_brain.microcircuit.diagnostic_budget import full_flat_paths, flat_sha256
+        sha = flat_sha256(full_flat_paths(spec["meta"], spec["cfg_dict"]))
+        assert sha == by_label[spec["label"]]["snapshot_sha256"]
+
+    tmp_b = tmp_path / "budget_retry.json"
+    shutil.copyfile(budget_path, tmp_b)
+
+    with pytest.raises(ValueError, match="snapshot_sha256"):
+        bad = json.loads(json.dumps(w1_specs))
+        bad[0]["meta"]["lr"] = 0.123
+        retry_e_strict_entries(tmp_b, entry_ids, bad, reason="test")
+
+    with pytest.raises(ValueError, match="label mismatch"):
+        bad2 = json.loads(json.dumps(w1_specs))
+        bad2[1]["label"] = "different_label"
+        retry_e_strict_entries(tmp_b, entry_ids, bad2, reason="test")
+
+    before_search = diagnostic_search_count(load_budget(tmp_b))
+    got = retry_e_strict_entries(tmp_b, entry_ids, w1_specs, reason="unit_test_infra_restart")
+    assert got == entry_ids
+    after = load_budget(tmp_b)
+    assert diagnostic_search_count(after) == before_search
+    for eid in entry_ids:
+        r = [x for x in after["runs"] if x["entry_id"] == eid][0]
+        assert r["status"] == "started"
+        assert len(r["attempts"]) == 2
+        assert r["attempts"][-1]["reason"] == "unit_test_infra_restart"

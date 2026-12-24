@@ -31,7 +31,9 @@ from ncalive_brain.microcircuit.diagnostic_budget import (
     diagnostic_search_count,
     load_budget,
     register_e_strict_runs_batch,
+    retry_e_strict_entries,
 )
+from ncalive_brain.microcircuit.pool_context import make_spawn_context
 from ncalive_brain.microcircuit.provenance import validate_manifest
 
 
@@ -42,6 +44,9 @@ def build_wave_jobs(wave_items: list[dict[str, Any]], ladder: dict[str, Any], ro
         label = str(item["label"])
         seed = int(item["seed"])
         meta_over = {k: v for k, v in dict(item["meta_over"]).items() if v is not None}
+        meta_over.setdefault("n_meta_updates", int(item.get("n_meta_updates", 120)))
+        meta_over.setdefault("B", int(item.get("B", 8)))
+        meta_over.setdefault("num_threads_per_worker", int(item.get("num_threads_per_worker", 1)))
         diet_over = {"mod_env_scale": float(item["diet_mod_env_scale"])}
         cfg_dict, meta = em.d1_overrides(
             "E-strict",
@@ -125,6 +130,8 @@ def main() -> None:
     ap.add_argument("--budget-file", type=str, default="docs/data/mc_e_diagnostic_budget.json")
     ap.add_argument("--work-root", type=str, default=None)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--retry-entry-ids", type=str, default=None)
+    ap.add_argument("--retry-reason", type=str, default="infrastructure_restart_identical_snapshot_taskpolicy_wrapper")
     args = ap.parse_args()
 
     budget_path = ROOT / args.budget_file
@@ -148,13 +155,19 @@ def main() -> None:
         print(f"[dry-run] {args.wave}: {len(jobs)} jobs valid, simulated entry_ids={ids}, current search count={diagnostic_search_count(bdoc)}/{bdoc['cap']}")
         return
 
-    entry_ids = register_e_strict_runs_batch(budget_path, specs)
-    print(f"[{args.wave}] registered budget entry_ids={entry_ids}; search budget now {diagnostic_search_count(load_budget(budget_path))}/{bdoc['cap']}", flush=True)
+    if args.retry_entry_ids:
+        retry_ids = [int(x) for x in args.retry_entry_ids.split(",") if x.strip()]
+        entry_ids = retry_e_strict_entries(budget_path, retry_ids, specs, reason=args.retry_reason)
+        print(f"[{args.wave}] retrying identical-snapshot budget entry_ids={entry_ids} (budget slots unchanged); search count={diagnostic_search_count(load_budget(budget_path))}/{bdoc['cap']}", flush=True)
+    else:
+        entry_ids = register_e_strict_runs_batch(budget_path, specs)
+        print(f"[{args.wave}] registered budget entry_ids={entry_ids}; search budget now {diagnostic_search_count(load_budget(budget_path))}/{bdoc['cap']}", flush=True)
 
+    ctx = make_spawn_context()
     t_start = time.perf_counter()
     train_summaries: list[Any] = []
     try:
-        with mp.get_context("spawn").Pool(max(1, int(args.workers))) as pool:
+        with ctx.Pool(max(1, int(args.workers))) as pool:
             for i, r in enumerate(pool.imap(em.meta_train_worker, jobs, chunksize=1)):
                 train_summaries.append(r)
                 print(f"[{args.wave} train] done {i + 1}/{len(jobs)} wall={time.perf_counter() - t_start:.1f}s label={r.get('label', '')} final_loss_task={r.get('final_loss_task')} rate={r.get('final_mean_rate_hz')}", flush=True)
@@ -188,7 +201,8 @@ def main() -> None:
         for j in jobs
     ]
     t_life0 = time.perf_counter()
-    with mp.get_context("spawn").Pool(max(1, int(args.workers))) as pool:
+    ctx_eval = make_spawn_context()
+    with ctx_eval.Pool(max(1, int(args.workers))) as pool:
         life_recs = list(pool.imap(em.eval_trained_seed_worker, life_jobs, chunksize=1))
         a_life_jobs = [
             {

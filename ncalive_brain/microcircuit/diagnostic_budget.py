@@ -295,6 +295,7 @@ def register_e_strict_runs_batch(
                 f"task timing/reward paths {task_knobs} differ from reference: "
                 "L0/L1 ladder must be re-verified on this exact task config first (ladder_verified_for_task=True)"
             )
+        now_ts = time.time()
         new_entries.append(
             {
                 "entry_id": next_id,
@@ -304,7 +305,7 @@ def register_e_strict_runs_batch(
                 "allowed_axis_overrides": sorted(spec.get("allowed_axis_overrides") or []),
                 "origin": "logged_run",
                 "status": "started",
-                "created_wall_time": time.time(),
+                "created_wall_time": now_ts,
                 "purpose_note": str(spec.get("purpose_note", "")),
                 "knobs_changed": changes,
                 "task_knobs_changed_requiring_ladder": task_knobs,
@@ -313,6 +314,13 @@ def register_e_strict_runs_batch(
                 "input_diet_groups": list(cfg_dict["input_diet"]["allowed_groups"]),
                 "seed": int(cfg_dict["seed"]),
                 "bptt_horizon_ms": float(meta["K_trials_in_win"]) * float(task_config_dict["period_ms"]),
+                "attempts": [
+                    {
+                        "attempt_index": 1,
+                        "status": "started",
+                        "started_wall_time": now_ts,
+                    }
+                ],
             }
         )
         ids.append(next_id)
@@ -359,7 +367,86 @@ def complete_e_strict_run(
     matches = [r for r in doc["runs"] if int(r["entry_id"]) == int(entry_id)]
     if len(matches) != 1:
         raise KeyError(f"entry_id {entry_id} not found in budget file {p}")
+    now_ts = time.time()
     matches[0]["status"] = str(status)
-    matches[0]["completed_wall_time"] = time.time()
+    matches[0]["completed_wall_time"] = now_ts
     matches[0]["outcome"] = outcome
+    attempts = matches[0].get("attempts")
+    if isinstance(attempts, list) and attempts:
+        attempts[-1]["status"] = str(status)
+        attempts[-1]["completed_wall_time"] = now_ts
+        attempts[-1]["outcome"] = outcome
     _atomic_write_json(p, doc)
+
+
+def retry_e_strict_entries(
+    path: str | Path,
+    entry_ids: list[int],
+    specs: list[dict[str, Any]],
+    reason: str = "infrastructure_restart_identical_snapshot",
+) -> list[int]:
+    """Re-start existing budget entries ONLY if snapshot hash, seed, label and purpose match.
+
+    Pure infrastructure restarts never consume a new scientific diagnostic-search slot and
+    can never smuggle a changed config or seed: snapshot_sha256, seed, label and purpose are
+    all verified against the registered entry. Full attempt history is preserved in `attempts`.
+    """
+    p = Path(path)
+    doc = load_budget(p)
+    if len(entry_ids) != len(specs):
+        raise ValueError("entry_ids and specs must have equal length")
+    by_id = {}
+    for eid in entry_ids:
+        found = [r for r in doc["runs"] if int(r["entry_id"]) == int(eid)]
+        if len(found) != 1:
+            raise KeyError(f"entry_id {eid} not found in budget file {p}")
+        if int(eid) in by_id:
+            raise ValueError(f"duplicate entry_id {eid} in retry list")
+        by_id[int(eid)] = found[0]
+
+    now_ts = time.time()
+    for eid, spec in zip(entry_ids, specs):
+        entry = by_id[int(eid)]
+        purpose = spec.get("purpose", "diagnostic_search")
+        cfg_dict = spec["cfg_dict"]
+        meta = spec["meta"]
+        validate_strict_e_cfg_dict(cfg_dict)
+        if purpose != entry.get("purpose"):
+            raise ValueError(f"retry entry {eid} purpose mismatch: {purpose} vs {entry.get('purpose')}")
+        snap_sha = flat_sha256(full_flat_paths(meta, cfg_dict))
+        if snap_sha != entry.get("snapshot_sha256"):
+            raise ValueError(f"retry entry {eid} snapshot_sha256 mismatch (config changed; register a new budget run instead)")
+        if int(cfg_dict["seed"]) != int(entry["seed"]):
+            raise ValueError(f"retry entry {eid} seed mismatch")
+        if str(spec["label"]) != str(entry["label"]):
+            raise ValueError(f"retry entry {eid} label mismatch")
+
+    for eid in entry_ids:
+        entry = by_id[int(eid)]
+        attempts = entry.get("attempts")
+        if not isinstance(attempts, list) or not attempts:
+            attempts = [
+                {
+                    "attempt_index": 1,
+                    "status": entry.get("status", "started"),
+                    "started_wall_time": entry.get("created_wall_time", now_ts),
+                    "completed_wall_time": entry.get("completed_wall_time"),
+                    "outcome": entry.get("outcome"),
+                    "note": "original attempt recorded before attempts-list introduction",
+                }
+            ]
+        prev_status = entry.get("status")
+        attempts.append(
+            {
+                "attempt_index": len(attempts) + 1,
+                "status": "started",
+                "started_wall_time": now_ts,
+                "reason": str(reason),
+                "previous_entry_status": prev_status,
+            }
+        )
+        entry["attempts"] = attempts
+        entry["status"] = "started"
+        entry["previous_outcome_before_retry"] = entry.get("outcome")
+    _atomic_write_json(p, doc)
+    return [int(e) for e in entry_ids]
