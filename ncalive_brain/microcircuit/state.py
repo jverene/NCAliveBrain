@@ -1,0 +1,490 @@
+"""Topology construction, batched lazy edge state, and exact CSR layout."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any
+
+import numpy as np
+import torch
+from scipy.spatial import cKDTree
+
+from ncalive_brain.checkpoint import cpu_clone_tree
+from ncalive_brain.microcircuit.channels import ChannelRegistry
+from ncalive_brain.microcircuit.config import MicrocircuitConfig
+from ncalive_brain.rng import RngBundle
+
+
+def expand_index_ranges(starts: torch.Tensor, lens: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    """Return (expanded_start_offsets, within_segment_positions) for CSR row slices."""
+    device = starts.device
+    total = int(lens.sum().item()) if lens.numel() > 0 else 0
+    if total == 0:
+        empty = torch.zeros(0, dtype=torch.long, device=device)
+        return empty, empty
+    cum = torch.cumsum(lens, dim=0) - lens
+    within = torch.arange(total, device=device, dtype=torch.long) - torch.repeat_interleave(cum, lens)
+    bases = torch.repeat_interleave(starts, lens)
+    return bases + within, within
+
+
+def csr_select_data(ptr: torch.Tensor, data: torch.Tensor, row_ids: torch.Tensor) -> torch.Tensor:
+    if row_ids.numel() == 0:
+        return torch.zeros(0, dtype=torch.long, device=data.device)
+    starts = ptr[row_ids]
+    lens = ptr[row_ids + 1] - starts
+    flat_idx, _ = expand_index_ranges(starts, lens)
+    return data[flat_idx]
+
+
+@dataclass
+class Topology:
+    positions: torch.Tensor  # [N, 3] float, um
+    edge_src: torch.Tensor  # [E] int64, sorted by (delay_ticks, src)
+    edge_dst: torch.Tensor  # [E] int64
+    edge_delay: torch.Tensor  # [E] int64 (ticks)
+    edge_len_um: torch.Tensor  # [E] float
+    edge_src_is_exc: torch.Tensor  # [E] float (1.0 exc, 0.0 inh)
+    group_ptr: torch.Tensor  # [L, N+1] int64, group_ptr[d, s]:group_ptr[d, s+1] slice in edge arrays
+    nonempty_delays: list[int]
+    dst_offsets: torch.Tensor  # [N+1] int64
+    dst_order: torch.Tensor  # [E] int64 global edge indices grouped by dst
+    out_offsets: torch.Tensor  # [N+1] int64
+    out_order: torch.Tensor  # [E] int64 global edge indices grouped by src
+    L: int  # ring buffer length = max_delay_observed + 1 (min_delay >= 1)
+    phenotype_cell: dict[str, np.ndarray]
+
+    @property
+    def N(self) -> int:
+        return int(self.positions.shape[0])
+
+    @property
+    def E(self) -> int:
+        return int(self.edge_src.shape[0])
+
+    def to(self, device: torch.device, dtype: torch.dtype) -> "Topology":
+        f = lambda t: t.to(device=device)
+        ff = lambda t: t.to(device=device, dtype=dtype)
+        return Topology(
+            positions=ff(self.positions),
+            edge_src=f(self.edge_src),
+            edge_dst=f(self.edge_dst),
+            edge_delay=f(self.edge_delay),
+            edge_len_um=ff(self.edge_len_um),
+            edge_src_is_exc=ff(self.edge_src_is_exc),
+            group_ptr=f(self.group_ptr),
+            nonempty_delays=list(self.nonempty_delays),
+            dst_offsets=f(self.dst_offsets),
+            dst_order=f(self.dst_order),
+            out_offsets=f(self.out_offsets),
+            out_order=f(self.out_order),
+            L=self.L,
+            phenotype_cell=self.phenotype_cell,
+        )
+
+    def state_dict(self) -> dict[str, Any]:
+        return {
+            "positions": self.positions.detach().cpu().clone(),
+            "edge_src": self.edge_src.detach().cpu().clone(),
+            "edge_dst": self.edge_dst.detach().cpu().clone(),
+            "edge_delay": self.edge_delay.detach().cpu().clone(),
+            "edge_len_um": self.edge_len_um.detach().cpu().clone(),
+            "edge_src_is_exc": self.edge_src_is_exc.detach().cpu().clone(),
+            "L": self.L,
+            "phenotype_cell": {k: np.asarray(v).copy() for k, v in self.phenotype_cell.items()},
+        }
+
+    @classmethod
+    def from_arrays(
+        cls,
+        positions: np.ndarray,
+        src: np.ndarray,
+        dst: np.ndarray,
+        delay: np.ndarray,
+        len_um: np.ndarray,
+        src_is_exc: np.ndarray,
+        phenotype_cell: dict[str, np.ndarray],
+        device: torch.device,
+        dtype: torch.dtype,
+        sort_canonically: bool = True,
+    ) -> "Topology":
+        n = int(positions.shape[0])
+        src = np.asarray(src, dtype=np.int64)
+        dst = np.asarray(dst, dtype=np.int64)
+        delay = np.asarray(delay, dtype=np.int64)
+        len_um = np.asarray(len_um, dtype=np.float64)
+        src_is_exc = np.asarray(src_is_exc, dtype=np.float64)
+
+        key_in = delay * n + src
+        if sort_canonically:
+            perm = np.argsort(key_in, kind="stable")
+            src, dst, delay, len_um, src_is_exc = (
+                a[perm] for a in (src, dst, delay, len_um, src_is_exc)
+            )
+        key = delay * n + src
+        if not np.all(np.diff(key) >= 0):
+            raise ValueError("edge arrays must be sorted by (delay_ticks, src)")
+
+        e_count = len(src)
+        if e_count == 0:
+            raise ValueError("topology requires at least one synaptic edge")
+        max_d = int(delay.max())
+        L = max_d + 1
+        if L > 4096:
+            raise ValueError(f"delay ring length {L} unreasonably large; check delay units")
+        query = (np.arange(L, dtype=np.int64)[:, None] * n + np.arange(n + 1, dtype=np.int64)[None, :]).ravel()
+        gp = np.searchsorted(key, query, side="left").astype(np.int64).reshape(L, n + 1)
+        gp[-1, -1] = e_count
+
+        dst_order_np = np.argsort(dst, kind="stable").astype(np.int64)
+        dst_counts = np.bincount(dst, minlength=n).astype(np.int64)
+        dst_offsets = np.zeros(n + 1, dtype=np.int64)
+        np.cumsum(dst_counts, out=dst_offsets[1:])
+
+        out_order_np = np.argsort(src, kind="stable").astype(np.int64)
+        out_counts = np.bincount(src, minlength=n).astype(np.int64)
+        out_offsets = np.zeros(n + 1, dtype=np.int64)
+        np.cumsum(out_counts, out=out_offsets[1:])
+
+        nonempty = sorted(int(d) for d in np.unique(delay))
+        t = lambda a, dt=None: torch.as_tensor(np.ascontiguousarray(a), dtype=dt, device=device)
+        return cls(
+            positions=t(positions.astype(np.float64), dtype),
+            edge_src=t(src, torch.long),
+            edge_dst=t(dst, torch.long),
+            edge_delay=t(delay, torch.long),
+            edge_len_um=t(len_um, dtype),
+            edge_src_is_exc=t(src_is_exc, dtype),
+            group_ptr=t(gp, torch.long),
+            nonempty_delays=nonempty,
+            dst_offsets=t(dst_offsets, torch.long),
+            dst_order=t(dst_order_np, torch.long),
+            out_offsets=t(out_offsets, torch.long),
+            out_order=t(out_order_np, torch.long),
+            L=L,
+            phenotype_cell=phenotype_cell,
+        )
+
+
+def _assign_phenotypes(cfg: MicrocircuitConfig, rng_np: np.random.Generator) -> dict[str, np.ndarray]:
+    n = int(cfg.graph.num_cells)
+    perm = rng_np.permutation(n)
+    n_exc = int(round(n * cfg.graph.e_fraction))
+    n_exc = min(max(n_exc, 1), n - 1)
+    is_exc = np.zeros(n, dtype=np.float64)
+    is_exc[perm[:n_exc]] = 1.0
+    is_gaba = 1.0 - is_exc
+
+    gaba_ids = np.where(is_gaba > 0.5)[0]
+    gaba_shuf = rng_np.permutation(gaba_ids)
+    n_in = len(gaba_ids)
+    n_pv = int(round(n_in * cfg.graph.pv_fraction_of_in))
+    n_sst = int(round(n_in * cfg.graph.sst_fraction_of_in))
+    n_sst = min(n_sst, max(0, n_in - n_pv))
+    n_pv = min(n_pv, max(0, n_in - n_sst))
+    c_pv = np.zeros(n, dtype=np.float64)
+    c_sst = np.zeros(n, dtype=np.float64)
+    c_5ht = np.zeros(n, dtype=np.float64)
+    c_pv[gaba_shuf[:n_pv]] = 1.0
+    c_sst[gaba_shuf[n_pv : n_pv + n_sst]] = 1.0
+    rest5 = gaba_shuf[n_pv + n_sst :]
+    c_5ht[rest5] = 1.0
+
+    vip_expr = np.zeros(n, dtype=np.float64)
+    n_vip = int(round(len(rest5) * cfg.graph.vip_fraction_of_5ht3ar))
+    vip_ids = rng_np.permutation(rest5)[:n_vip] if n_vip > 0 else np.array([], dtype=np.int64)
+    vip_expr[vip_ids] = 1.0
+    vip_expr[c_5ht < 0.5] = 0.0
+
+    layer_idx = np.zeros(n, dtype=np.int64)
+    return {
+        "is_exc": is_exc,
+        "is_gaba": is_gaba,
+        "c_PV": c_pv,
+        "c_SST": c_sst,
+        "c_5HT3aR": c_5ht,
+        "vip_expr": vip_expr,
+        "layer_idx": layer_idx,
+    }
+
+
+def build_generic_topology(cfg: MicrocircuitConfig, rng_np: np.random.Generator, device: torch.device, dtype: torch.dtype) -> Topology:
+    n = int(cfg.graph.num_cells)
+    ext = np.asarray(cfg.graph.extent_um, dtype=np.float64)
+    positions = (rng_np.uniform(-0.5, 0.5, size=(n, 3)) * ext[None, :]).astype(np.float64)
+    pheno = _assign_phenotypes(cfg, rng_np)
+    is_exc = pheno["is_exc"]
+
+    tree = cKDTree(positions)
+    r_max = float(cfg.graph.r_max_um) if cfg.graph.r_max_um > 0 else 3.0 * float(cfg.graph.sigma_um)
+    sigma2 = float(cfg.graph.sigma_um) ** 2
+
+    srcs_all: list[np.ndarray] = []
+    dsts_all: list[np.ndarray] = []
+    for i in range(n):
+        cands = np.asarray(tree.query_ball_point(positions[i], r_max), dtype=np.int64)
+        if not cfg.graph.allow_autapses:
+            cands = cands[cands != i]
+        k = int(rng_np.poisson(cfg.graph.mean_in_degree))
+        if k <= 0 or cands.size == 0:
+            continue
+        k = min(k, int(cands.size))
+        diff = positions[cands] - positions[i][None, :]
+        d2 = np.sum(diff * diff, axis=1)
+        w = np.exp(-d2 / (2.0 * sigma2))
+        wsum = float(w.sum())
+        if wsum <= 0.0:
+            chosen = rng_np.choice(cands.size, size=k, replace=False)
+        else:
+            chosen = rng_np.choice(cands.size, size=k, replace=False, p=w / wsum)
+        chosen_src = cands[chosen]
+        srcs_all.append(chosen_src)
+        dsts_all.append(np.full(k, i, dtype=np.int64))
+
+    src_np = np.concatenate(srcs_all).astype(np.int64)
+    dst_np = np.concatenate(dsts_all).astype(np.int64)
+    src_exc = is_exc[src_np]
+    diff = positions[src_np] - positions[dst_np]
+    len_um = np.sqrt(np.sum(diff * diff, axis=1))
+    mean_delay = np.where(
+        src_exc > 0.5, cfg.graph.synaptic_delay_e_ms, cfg.graph.synaptic_delay_i_ms
+    )
+    delay_ms = mean_delay + len_um / float(cfg.graph.cv_um_per_ms) + rng_np.normal(
+        0.0, cfg.graph.delay_jitter_ms, size=len(src_np)
+    )
+    delay_ticks = np.maximum(
+        int(cfg.graph.min_delay_ticks),
+        np.rint(np.maximum(delay_ms, 0.0) / float(cfg.plant.dt_ms)).astype(np.int64),
+    )
+    if int(delay_ticks.max(initial=0)) > int(cfg.graph.max_delay_ticks):
+        raise ValueError(
+            f"max delay {int(delay_ticks.max())} ticks exceeds graph.max_delay_ticks {cfg.graph.max_delay_ticks}; "
+            "increase max_delay_ticks or adjust cv/delays"
+        )
+    return Topology.from_arrays(
+        positions, src_np, dst_np, delay_ticks, len_um, src_exc, pheno, device, dtype
+    )
+
+
+class MicrocircuitState:
+    def __init__(
+        self,
+        cfg: MicrocircuitConfig,
+        reg: ChannelRegistry,
+        topo: Topology,
+        B: int,
+        device: torch.device,
+        dtype: torch.dtype,
+        rng: RngBundle,
+        init_tick: int = 0,
+    ):
+        self.cfg = cfg
+        self.reg = reg
+        self.topo = topo
+        self.B = int(B)
+        self.N = int(topo.N)
+        self.E = int(topo.E)
+        self.device = device
+        self.dtype = dtype
+        self.dt_ms = float(cfg.plant.dt_ms)
+        self.tick = int(init_tick)
+
+        p = cfg.plant
+        cell_ch = torch.zeros((self.B, self.N, reg.n_cell), device=device, dtype=dtype)
+        spread = float(p.v_init_spread_mv)
+        if spread > 0:
+            cell_ch[..., reg.c_idx("v")] = p.v_reset + rng.uniform(
+                (self.B, self.N), device, dtype, low=-spread, high=spread
+            )
+        else:
+            cell_ch[..., reg.c_idx("v")] = p.v_reset
+        for name in ("is_exc", "is_gaba", "c_PV", "c_SST", "c_5HT3aR", "vip_expr"):
+            arr = torch.tensor(topo.phenotype_cell[name], device=device, dtype=dtype)
+            cell_ch[..., reg.c_idx(name)] = arr.unsqueeze(0).expand(self.B, -1)
+        self.cell_ch = cell_ch
+
+        edge_ch = torch.zeros((self.B, self.E, reg.n_edge), device=device, dtype=dtype)
+        s_ampa = torch.clamp(
+            torch.normal(
+                mean=float(cfg.graph.init_s_ampa_mean),
+                std=float(cfg.graph.init_s_ampa_std),
+                size=(self.B, self.E),
+                generator=rng.torch,
+                dtype=torch.float32,
+            ).to(device=device, dtype=dtype),
+            min=float(cfg.graph.s_init_min),
+        )
+        s_gaba = torch.clamp(
+            torch.normal(
+                mean=float(cfg.graph.init_s_gaba_mean),
+                std=float(cfg.graph.init_s_gaba_std),
+                size=(self.B, self.E),
+                generator=rng.torch,
+                dtype=torch.float32,
+            ).to(device=device, dtype=dtype),
+            min=float(cfg.graph.s_init_min),
+        )
+        exc = topo.edge_src_is_exc.unsqueeze(0)
+        nmda_ratio = float(p.nmda_ratio_init)
+        edge_ch[..., reg.e_idx("s_ampa")] = s_ampa * exc
+        edge_ch[..., reg.e_idx("s_nmda")] = s_ampa * nmda_ratio * exc
+        edge_ch[..., reg.e_idx("s_gaba")] = s_gaba * (1.0 - exc)
+
+        k_lat = len(reg.latent_indices)
+        if k_lat > 0 and cfg.input_diet.latent_init_std > 0:
+            edge_ch[..., reg.latent_indices] = rng.randn(
+                (self.B, self.E, k_lat), device, dtype
+            ) * float(cfg.input_diet.latent_init_std)
+        self.edge_ch = edge_ch
+        self.edge_ch_init_cpu = edge_ch.detach().cpu().clone()
+        self.edge_last_t = torch.full(
+            (self.B, self.E), int(init_tick), dtype=torch.long, device=device
+        )
+
+        self.tau_base_ms = torch.tensor(
+            reg.tau_base_ms[reg.latent_indices], device=device, dtype=dtype
+        ) if k_lat > 0 else torch.zeros(0, device=device, dtype=dtype)
+        self.tau_factor = torch.ones(k_lat, device=device, dtype=dtype)
+        fixed_rate = torch.zeros(reg.n_edge, device=device, dtype=dtype)
+        for name, idx in reg.mech_trace_indices.items():
+            tau = {
+                "pre_trace": cfg.plasticity.mech_tau_pre_ms,
+                "post_trace": cfg.plasticity.mech_tau_post_ms,
+                "elig": cfg.plasticity.mech_tau_elig_ms,
+            }[name]
+            fixed_rate[idx] = 1.0 / float(tau)
+        self.fixed_decay_rate = fixed_rate
+
+        self.m_env = torch.zeros(self.B, device=device, dtype=dtype)
+        self.spike_now = torch.zeros(self.B, self.N, device=device, dtype=dtype)
+        self.spike_ring = torch.zeros(
+            self.B, int(topo.L), self.N, device=device, dtype=dtype
+        )
+        self.counters: dict[str, int] = {
+            "edge_rows_gathered": 0,
+            "edge_rows_touched": 0,
+            "edge_head_rows_evaluated": 0,
+            "explicit_bulk_materializations": 0,
+            "dense_all_edge_passes": 0,
+            "ticks": 0,
+        }
+        self.lesioned_mask = torch.zeros(self.N, dtype=torch.bool, device=device)
+
+    def effective_decay_rates(self) -> torch.Tensor:
+        rates = self.fixed_decay_rate.clone()
+        k_lat = len(self.reg.latent_indices)
+        if k_lat > 0:
+            eff_tau = self.tau_base_ms * self.tau_factor
+            rates[self.reg.latent_indices] = 1.0 / eff_tau
+        return rates
+
+    def materialize_rows(self, eids: torch.Tensor, t: int | None = None) -> torch.Tensor:
+        """Read materialized values at tick t for edge ids eids without mutating state."""
+        t_now = self.tick if t is None else int(t)
+        idx_e = self.edge_last_t[:, eids]
+        elapsed_ms = (t_now - idx_e).to(self.dtype) * self.dt_ms
+        rates = self.effective_decay_rates()
+        stored = self.edge_ch[:, eids, :]
+        return stored * torch.exp(-elapsed_ms.unsqueeze(-1) * rates.unsqueeze(0))
+
+    def materialize_all_in_place(self, t: int | None = None, explicit_bulk: bool = True) -> None:
+        """Explicit bulk materialization (never called in normal step())."""
+        t_now = self.tick if t is None else int(t)
+        elapsed_ms = (t_now - self.edge_last_t).to(self.dtype) * self.dt_ms
+        rates = self.effective_decay_rates()
+        new_ch = self.edge_ch * torch.exp(-elapsed_ms.unsqueeze(-1) * rates.unsqueeze(0).unsqueeze(0))
+        if torch.is_grad_enabled() and self.edge_ch.requires_grad:
+            self.edge_ch = new_ch
+        else:
+            self.edge_ch.copy_(new_ch)
+        self.edge_last_t.fill_(t_now)
+        if explicit_bulk:
+            self.counters["explicit_bulk_materializations"] += 1
+
+    def apply_lazy_impulses(
+        self, eids: torch.Tensor, delta: torch.Tensor, touched_b: torch.Tensor, t: int | None = None
+    ) -> torch.Tensor:
+        """Apply impulses on touched rows; untouched (b, e) rows remain bit-identical.
+
+        eids must be unique 1-D int64 indices. delta has shape [B, K, C_edge].
+        touched_b has shape [B, K] bool. Returns materialized pre-impulse vals.
+        """
+        t_now = self.tick if t is None else int(t)
+        if eids.numel() == 0:
+            return torch.zeros((self.B, 0, self.reg.n_edge), device=self.device, dtype=self.dtype)
+        stored = self.edge_ch[:, eids, :]
+        last_t = self.edge_last_t[:, eids]
+        elapsed_ms = (t_now - last_t).to(self.dtype) * self.dt_ms
+        rates = self.effective_decay_rates()
+        mat = stored * torch.exp(-elapsed_ms.unsqueeze(-1) * rates.unsqueeze(0).unsqueeze(0))
+        tb = touched_b.unsqueeze(-1)
+        new_vals = torch.where(tb, mat + delta, stored)
+        new_last = torch.where(touched_b, torch.full_like(last_t, t_now), last_t)
+        if torch.is_grad_enabled() and (delta.requires_grad or self.edge_ch.requires_grad):
+            self.edge_ch = self.edge_ch.index_copy(1, eids, new_vals)
+            self.edge_last_t = self.edge_last_t.index_copy(1, eids, new_last)
+        else:
+            self.edge_ch[:, eids, :] = new_vals
+            self.edge_last_t[:, eids] = new_last
+        self.counters["edge_rows_gathered"] += int(self.B * eids.numel())
+        self.counters["edge_rows_touched"] += int(touched_b.sum().item())
+        return mat
+
+    def clone_shallow_tensors(self) -> "MicrocircuitState":
+        other = MicrocircuitState.__new__(MicrocircuitState)
+        other.cfg = self.cfg
+        other.reg = self.reg
+        other.topo = self.topo
+        other.B = self.B
+        other.N = self.N
+        other.E = self.E
+        other.device = self.device
+        other.dtype = self.dtype
+        other.dt_ms = self.dt_ms
+        other.tick = int(self.tick)
+        other.cell_ch = self.cell_ch.clone()
+        other.edge_ch = self.edge_ch.clone()
+        other.edge_ch_init_cpu = self.edge_ch_init_cpu.clone()
+        other.edge_last_t = self.edge_last_t.clone()
+        other.tau_base_ms = self.tau_base_ms.clone()
+        other.tau_factor = self.tau_factor.clone()
+        other.fixed_decay_rate = self.fixed_decay_rate.clone()
+        other.m_env = self.m_env.clone()
+        other.spike_now = self.spike_now.clone()
+        other.spike_ring = self.spike_ring.clone()
+        other.counters = dict(self.counters)
+        other.lesioned_mask = self.lesioned_mask.clone()
+        return other
+
+    def state_dict(self) -> dict[str, Any]:
+        return cpu_clone_tree(
+            {
+                "tick": int(self.tick),
+                "cell_ch": self.cell_ch,
+                "edge_ch": self.edge_ch,
+                "edge_last_t": self.edge_last_t,
+                "tau_base_ms": self.tau_base_ms,
+                "tau_factor": self.tau_factor,
+                "m_env": self.m_env,
+                "spike_now": self.spike_now,
+                "spike_ring": self.spike_ring,
+                "counters": dict(self.counters),
+                "lesioned_mask": self.lesioned_mask,
+                "edge_ch_init": self.edge_ch_init_cpu,
+                "topology": self.topo.state_dict(),
+            }
+        )
+
+    def load_state_dict(self, sd: dict[str, Any]) -> None:
+        self.tick = int(sd["tick"])
+        self.cell_ch = sd["cell_ch"].to(device=self.device, dtype=self.dtype).clone()
+        self.edge_ch = sd["edge_ch"].to(device=self.device, dtype=self.dtype).clone()
+        self.edge_last_t = sd["edge_last_t"].to(device=self.device, dtype=torch.long).clone()
+        self.tau_base_ms = sd["tau_base_ms"].to(device=self.device, dtype=self.dtype).clone()
+        self.tau_factor = sd["tau_factor"].to(device=self.device, dtype=self.dtype).clone()
+        self.m_env = sd["m_env"].to(device=self.device, dtype=self.dtype).clone()
+        self.spike_now = sd["spike_now"].to(device=self.device, dtype=self.dtype).clone()
+        self.spike_ring = sd["spike_ring"].to(device=self.device, dtype=self.dtype).clone()
+        self.counters = {k: int(v) for k, v in sd["counters"].items()}
+        self.lesioned_mask = sd["lesioned_mask"].to(device=self.device).clone()
+        self.edge_ch_init_cpu = sd["edge_ch_init"].cpu().clone()
