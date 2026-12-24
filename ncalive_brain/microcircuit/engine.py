@@ -69,6 +69,8 @@ class MicrocircuitEngine:
         self.synapses_revision = 0
         self._neuro_drive_source = torch.zeros((self.B, 3), device=self.device, dtype=self.dtype)
         self._neuro_drive_ticks = torch.zeros((3,), dtype=torch.long, device=self.device)
+        self._neuro_spatial_source = torch.zeros((self.B, self.N, 3), device=self.device, dtype=self.dtype)
+        self._neuro_spatial_ticks = torch.zeros((3,), dtype=torch.long, device=self.device)
         self.plasticity_enabled = bool(cfg.plasticity.plasticity_enabled)
         self.modulator_gain = 1.0
         self.dense_reference = False
@@ -93,11 +95,19 @@ class MicrocircuitEngine:
     def set_task(self, task: Any | None) -> None:
         self.task = task
 
-    def stim_neuromodulator(self, field: str, amount_per_tick: float, duration_ms: float = 50.0) -> None:
-        """Inject external source drive `amount_per_tick` into neuromodulator field (DA/ACh/NE) for duration_ms.
+    def stim_neuromodulator(
+        self,
+        field: str,
+        amount_per_tick: float,
+        duration_ms: float = 50.0,
+        cell_ids: list[int] | None = None,
+    ) -> None:
+        """Inject source drive `amount_per_tick` into neuromodulator field (DA/ACh/NE) for duration_ms.
 
-        Checkpointed/cloned source schedule drives `state.neuro_ext_drive` for exactly n_ticks ticks
-        (sets state.neuro_ext_drive before next step). Requires mechanisms.neuromod_fields=True.
+        If cell_ids is None, source is global per organism (`state.neuro_ext_drive`); if cell_ids
+        given, source is spatially localized to those soma cells (`state.neuro_spatial_drive`)
+        and then diffuses/decays physically. Checkpointed/cloned schedule. Requires
+        mechanisms.neuromod_fields=True.
         """
         if not self.cfg.mechanisms.neuromod_fields:
             raise ValueError("stim_neuromodulator requires mechanisms.neuromod_fields=True")
@@ -105,11 +115,19 @@ class MicrocircuitEngine:
         if slot is None:
             raise ValueError(f"unknown neuromodulator field {field!r}; expected DA, ACh, or NE")
         n_ticks = max(1, int(round(float(duration_ms) / float(self.cfg.plant.dt_ms))))
-        self._neuro_drive_source[:, slot] = float(amount_per_tick)
-        self._neuro_drive_ticks[slot] = n_ticks
+        if cell_ids is None:
+            self._neuro_drive_source[:, slot] = float(amount_per_tick)
+            self._neuro_drive_ticks[slot] = n_ticks
+        else:
+            ids = sorted(set(int(i) for i in cell_ids))
+            if any(i < 0 or i >= self.N for i in ids):
+                raise ValueError(f"cell_ids out of range in [0, {self.N})")
+            idx_t = torch.tensor(ids, dtype=torch.long, device=self.device)
+            self._neuro_spatial_source[:, idx_t, slot] = float(amount_per_tick)
+            self._neuro_spatial_ticks[slot] = n_ticks
         self.events.emit(
             self.tick, "neuromodulation", f"stim_{field}",
-            values={"field": field, "amount_per_tick": float(amount_per_tick), "duration_ms": float(duration_ms), "n_ticks": n_ticks},
+            values={"field": field, "amount_per_tick": float(amount_per_tick), "duration_ms": float(duration_ms), "n_ticks": n_ticks, "spatial": cell_ids is not None},
         )
 
     def stimulate_cells(self, cell_ids: list[int] | None = None, amplitude: float | None = None, duration_ms: float = 20.0) -> int:
@@ -139,6 +157,9 @@ class MicrocircuitEngine:
             active = (self._neuro_drive_ticks > 0).to(device=self.device, dtype=self.dtype).unsqueeze(0)
             st.neuro_ext_drive = self._neuro_drive_source.to(device=st.neuro_ext_drive.device, dtype=st.neuro_ext_drive.dtype) * active
             self._neuro_drive_ticks = torch.clamp(self._neuro_drive_ticks - 1, min=0)
+            sp_active = (self._neuro_spatial_ticks > 0).to(device=self.device, dtype=self.dtype).view(1, 1, 3)
+            st.neuro_spatial_drive = self._neuro_spatial_source.to(device=st.neuro_spatial_drive.device, dtype=st.neuro_spatial_drive.dtype) * sp_active
+            self._neuro_spatial_ticks = torch.clamp(self._neuro_spatial_ticks - 1, min=0)
 
         task_sensory: torch.Tensor | None = None
         m_local_inject: torch.Tensor | None = None
@@ -290,6 +311,8 @@ class MicrocircuitEngine:
         other.synapses_revision = int(self.synapses_revision)
         other._neuro_drive_source = self._neuro_drive_source.clone()
         other._neuro_drive_ticks = self._neuro_drive_ticks.clone()
+        other._neuro_spatial_source = self._neuro_spatial_source.clone()
+        other._neuro_spatial_ticks = self._neuro_spatial_ticks.clone()
         other.modulator_gain = float(self.modulator_gain)
         other.dense_reference = bool(self.dense_reference)
         if self.task is None:
@@ -324,6 +347,8 @@ class MicrocircuitEngine:
                 "synapses_revision": self.synapses_revision,
                 "neuro_drive_source": self._neuro_drive_source,
                 "neuro_drive_ticks": self._neuro_drive_ticks,
+                "neuro_spatial_source": self._neuro_spatial_source,
+                "neuro_spatial_ticks": self._neuro_spatial_ticks,
                 "modulator_gain": self.modulator_gain,
                 "dense_reference": self.dense_reference,
                 "stim_buffer": self.stim_buffer,
@@ -349,6 +374,9 @@ class MicrocircuitEngine:
         if "neuro_drive_source" in sd:
             self._neuro_drive_source = sd["neuro_drive_source"].to(device=self.device, dtype=self.dtype).clone()
             self._neuro_drive_ticks = sd["neuro_drive_ticks"].to(device=self.device, dtype=torch.long).clone()
+        if "neuro_spatial_source" in sd:
+            self._neuro_spatial_source = sd["neuro_spatial_source"].to(device=self.device, dtype=self.dtype).clone()
+            self._neuro_spatial_ticks = sd["neuro_spatial_ticks"].to(device=self.device, dtype=torch.long).clone()
         self.modulator_gain = float(sd["modulator_gain"])
         self.dense_reference = bool(sd.get("dense_reference", False))
         self.stim_buffer = sd["stim_buffer"].to(device=self.device, dtype=self.dtype).clone()

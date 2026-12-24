@@ -426,6 +426,7 @@ class MicrocircuitState:
         self.equilibrium_target = eq_target
         self._has_affine = bool((eq_target != 0).any().item())
         self.neuro_ext_drive = torch.zeros((self.B, 3), device=device, dtype=dtype)
+        self.neuro_spatial_drive = torch.zeros((self.B, self.N, 3), device=device, dtype=dtype)
         self._diff_cache: dict[Any, Any] = {}
 
         self.m_env = torch.zeros(self.B, device=device, dtype=dtype)
@@ -573,6 +574,7 @@ class MicrocircuitState:
         other.equilibrium_target = self.equilibrium_target.clone()
         other._has_affine = bool(self._has_affine)
         other.neuro_ext_drive = self.neuro_ext_drive.clone()
+        other.neuro_spatial_drive = self.neuro_spatial_drive.clone()
         other._diff_cache = {}
         other.m_env = self.m_env.clone()
         other.m_env_prev = self.m_env_prev.clone()
@@ -600,6 +602,7 @@ class MicrocircuitState:
                 "lesioned_mask": self.lesioned_mask,
                 "edge_ch_init": self.edge_ch_init_cpu,
                 "neuro_ext_drive": self.neuro_ext_drive,
+                "neuro_spatial_drive": self.neuro_spatial_drive,
                 "topology": self.topo.state_dict(),
             }
         )
@@ -627,6 +630,10 @@ class MicrocircuitState:
             self.neuro_ext_drive = sd["neuro_ext_drive"].to(device=self.device, dtype=self.dtype).clone()
         else:
             self.neuro_ext_drive = torch.zeros((self.B, 3), device=self.device, dtype=self.dtype)
+        if "neuro_spatial_drive" in sd:
+            self.neuro_spatial_drive = sd["neuro_spatial_drive"].to(device=self.device, dtype=self.dtype).clone()
+        else:
+            self.neuro_spatial_drive = torch.zeros((self.B, self.N, 3), device=self.device, dtype=self.dtype)
         if "topology" in sd:
             new_topo = Topology.from_state_dict(sd["topology"], self.device, self.dtype)
             self.topo = new_topo

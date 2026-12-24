@@ -188,55 +188,134 @@ def run_structural_rewire(engine: Any, rng_np: np.random.Generator) -> dict[str,
             src_cat, dst_cat, delay_cat, len_cat = src_k, dst_k, delay_k, len_k
             edge_cat, init_cat = edge_k, init_k
 
-        perm = np.argsort(delay_cat * N + src_cat, kind="stable")
-        src_s = src_cat[perm]
-        dst_s = dst_cat[perm]
-        delay_s = delay_cat[perm]
-        len_s = len_cat[perm]
-        edge_s = edge_cat[perm]
-        init_s = init_cat[perm]
-
-        is_exc_cell = np.asarray(topo.phenotype_cell["is_exc"], dtype=np.float64)
-        src_exc_s = is_exc_cell[src_s]
-
-        new_topo = Topology.from_arrays(
-            positions_np,
-            src_s,
-            dst_s,
-            delay_s,
-            len_s,
-            src_exc_s,
-            topo.phenotype_cell,
-            engine.device,
-            st.dtype,
-            sort_canonically=False,
-            ring_L=L_ring,
+        info = _commit_reassembled(
+            engine, src_cat, dst_cat, delay_cat, len_cat, edge_cat, init_cat, L_ring, t
         )
-        new_edge_t = torch.tensor(edge_s, dtype=st.dtype, device=engine.device).unsqueeze(0)
-        new_edge_init_t = torch.tensor(init_s, dtype=st.dtype, device=torch.device("cpu")).unsqueeze(0)
-
-        st.edge_ch = new_edge_t
-        st.edge_ch_init_cpu = new_edge_init_t
-        st.edge_last_t = torch.full((st.B, new_topo.E), t, dtype=torch.long, device=engine.device)
-        st.topo = new_topo
-        st.N = int(new_topo.N)
-        st.E = int(new_topo.E)
-        engine.topo = new_topo
-        engine.synapses_revision = int(getattr(engine, "synapses_revision", 0)) + 1
-
         st.counters["structural_rewire_events"] = st.counters.get("structural_rewire_events", 0) + 1
         st.counters["structural_edges_pruned"] = st.counters.get("structural_edges_pruned", 0) + n_pruned
         st.counters["structural_edges_born"] = st.counters.get("structural_edges_born", 0) + n_born
-
-        info = {
-            "tick": t,
-            "n_pruned": n_pruned,
-            "n_born": n_born,
-            "E_before": E_before,
-            "E_after": int(new_topo.E),
-            "L_ring_unchanged": int(new_topo.L) == L_ring,
-            "changed": True,
-            "synapses_revision": int(engine.synapses_revision),
-        }
+        info.update({"n_pruned": n_pruned, "n_born": n_born, "changed": True})
         engine.events.emit(t, "structural", "rewire", values=info)
         return info
+
+
+def _commit_reassembled(
+    engine: Any,
+    src_cat: np.ndarray,
+    dst_cat: np.ndarray,
+    delay_cat: np.ndarray,
+    len_cat: np.ndarray,
+    edge_cat: np.ndarray,
+    init_cat: np.ndarray,
+    L_ring: int,
+    t: int,
+) -> dict[str, Any]:
+    """Canonical sort by (delay, src) with ONE stable permutation applied to all edge arrays and state rows."""
+    st = engine.state
+    topo = engine.topo
+    N = int(topo.N)
+    E_before = int(topo.E)
+    if len(src_cat) == 0:
+        raise ValueError("edge reassembly requires at least one remaining synapse")
+    perm = np.argsort(delay_cat * N + src_cat, kind="stable")
+    src_s = src_cat[perm]
+    dst_s = dst_cat[perm]
+    delay_s = delay_cat[perm]
+    len_s = len_cat[perm]
+    edge_s = edge_cat[perm]
+    init_s = init_cat[perm]
+
+    positions_np = topo.positions.detach().cpu().numpy().astype(np.float64)
+    is_exc_cell = np.asarray(topo.phenotype_cell["is_exc"], dtype=np.float64)
+    src_exc_s = is_exc_cell[src_s]
+
+    new_topo = Topology.from_arrays(
+        positions_np,
+        src_s,
+        dst_s,
+        delay_s,
+        len_s,
+        src_exc_s,
+        topo.phenotype_cell,
+        engine.device,
+        st.dtype,
+        sort_canonically=False,
+        ring_L=L_ring,
+    )
+    new_edge_t = torch.tensor(edge_s, dtype=st.dtype, device=engine.device).unsqueeze(0)
+    new_edge_init_t = torch.tensor(init_s, dtype=st.dtype, device=torch.device("cpu")).unsqueeze(0)
+
+    st.edge_ch = new_edge_t
+    st.edge_ch_init_cpu = new_edge_init_t
+    st.edge_last_t = torch.full((st.B, new_topo.E), int(t), dtype=torch.long, device=engine.device)
+    st.topo = new_topo
+    st.N = int(new_topo.N)
+    st.E = int(new_topo.E)
+    engine.topo = new_topo
+    engine.synapses_revision = int(getattr(engine, "synapses_revision", 0)) + 1
+    return {
+        "tick": int(t),
+        "E_before": int(E_before),
+        "E_after": int(new_topo.E),
+        "L_ring_unchanged": int(new_topo.L) == int(L_ring),
+        "synapses_revision": int(engine.synapses_revision),
+    }
+
+
+def lesion_edges(
+    engine: Any,
+    target_dst_cells: list[int] | None = None,
+    fraction: float = 0.5,
+    only_exc: bool = True,
+    seed: int = 12345,
+) -> dict[str, Any]:
+    """Explicitly remove a fraction of synapses (optionally restricted to target cells and exc sources).
+
+    Uses a dedicated numpy Generator seeded by `seed` (never consumes organism RNG streams so
+    subsequent environmental/background RNG stays paired across branches). Rebuilds topology and
+    edge state via `_commit_reassembled` preserving surviving synapse weights and ring length L,
+    emits a logged `lesion` event, and returns removal summary.
+    """
+    if engine.B != 1:
+        raise ValueError("lesion_edges requires B=1 engine")
+    frac = float(fraction)
+    if not (0.0 <= frac <= 1.0):
+        raise ValueError("lesion fraction must be in [0, 1]")
+    st = engine.state
+    topo = engine.topo
+    t = int(st.tick)
+    L_ring = int(st.spike_ring.shape[1])
+    with torch.no_grad():
+        st.materialize_all_in_place(t=t, explicit_bulk=True)
+    E_before = int(topo.E)
+    dst_np = topo.edge_dst.cpu().numpy()
+    src_exc_np = np.asarray(topo.phenotype_cell["is_exc"]) > 0.5
+    tset = set(int(c) for c in target_dst_cells) if target_dst_cells is not None else None
+    src_np = topo.edge_src.cpu().numpy()
+    exc_src_edge = src_exc_np[src_np] if only_exc else np.ones(E_before, dtype=bool)
+    dst_mask = np.array([(tset is None or int(d) in tset) for d in dst_np.tolist()], dtype=bool)
+    elig_mask = dst_mask & exc_src_edge
+    eligible = np.where(elig_mask)[0].astype(np.int64).tolist()
+    rng = np.random.default_rng(int(seed))
+    n_remove = min(len(eligible), int(round(len(eligible) * frac)))
+    if n_remove > 0:
+        rem_ids = np.asarray(rng.choice(np.asarray(eligible, dtype=np.int64), size=n_remove, replace=False), dtype=np.int64)
+    else:
+        rem_ids = np.zeros(0, dtype=np.int64)
+    rem_set = set(rem_ids.tolist())
+    keep = np.array([i for i in range(E_before) if i not in rem_set], dtype=np.int64)
+
+    src_all = topo.edge_src.cpu().numpy()[keep]
+    dst_k = dst_np[keep]
+    delay_k = topo.edge_delay.cpu().numpy()[keep]
+    len_k = topo.edge_len_um.detach().cpu().numpy()[keep].astype(np.float64)
+    edge_k = st.edge_ch[0].detach().cpu().numpy()[keep].copy()
+    init_k = st.edge_ch_init_cpu[0].detach().cpu().numpy()[keep].copy()
+
+    info = _commit_reassembled(
+        engine, src_all, dst_k, delay_k, len_k, edge_k, init_k, L_ring, t
+    )
+    st.counters["lesion_edges_removed"] = st.counters.get("lesion_edges_removed", 0) + int(n_remove)
+    info.update({"n_removed": int(n_remove), "fraction": frac, "only_exc": bool(only_exc), "seed": int(seed)})
+    engine.events.emit(t, "intervention", "synapse_lesion", values=info)
+    return info

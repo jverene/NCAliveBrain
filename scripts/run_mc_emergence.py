@@ -463,11 +463,19 @@ def _life_eng_from_snapshot(cfg: MicrocircuitConfig, life_init_sd: dict[str, Any
 
 
 def _model_tensors_equal(sd1: dict[str, Any], sd2: dict[str, Any]) -> bool:
-    for k, v1 in sd1["model"].items():
-        v2 = sd2["model"][k]
+    m1 = sd1.get("model", sd1)
+    m2 = sd2.get("model", sd2)
+    if not isinstance(m1, dict) or not isinstance(m2, dict):
+        return False
+    if set(m1.keys()) != set(m2.keys()):
+        return False
+    for k, v1 in m1.items():
+        v2 = m2[k]
         if isinstance(v1, torch.Tensor):
             if not torch.equal(v1, v2):
                 return False
+        elif v1 != v2:
+            return False
     return True
 
 
@@ -1091,6 +1099,7 @@ def main() -> None:
                     }
                 )
     life_recs = run_pool(eval_trained_seed_worker, jobs, max(1, int(args.workers)), "d1_life_eval") if jobs else []
+    write_json(work_dir / "d1_life_records_partial.json", life_recs)
 
     a_recs = []
     if not args.skip_a:

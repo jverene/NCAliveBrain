@@ -232,7 +232,9 @@ def step_plant_physics(
         alpha_n = min(0.5, float(mech.neuro_diffusion_alpha) * dt)
         for j, (cname, tau_f) in enumerate((("DA", mech.tau_DA_ms), ("ACh", mech.tau_ACh_ms), ("NE", mech.tau_NE_ms))):
             f0 = cc[..., reg.c_idx(cname)]
-            f_dec = f0 * math.exp(-dt / float(tau_f)) + dt * state.neuro_ext_drive[:, j].unsqueeze(-1)
+            f_dec = f0 * math.exp(-dt / float(tau_f)) + dt * (
+                state.neuro_ext_drive[:, j].unsqueeze(-1) + state.neuro_spatial_drive[..., j]
+            )
             f_nb = neighbor_mean_field(state, f_dec, float(mech.neuro_diffusion_radius_um))
             updates[reg.c_idx(cname)] = torch.clamp(f_dec + alpha_n * (f_nb - f_dec), min=0.0)
 
