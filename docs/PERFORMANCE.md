@@ -129,3 +129,47 @@ Protocol: E-strict frozen `f_theta` (`rule.set_frozen(True)`, `plasticity_enable
 
 - **Default microcircuit meta-training (BPTT) and frozen-rule runtime device: CPU** (`cfg.device = "cpu"`). Single-process runs use `torch.set_num_threads(4)` (or 8 for large BPTT batches where uncontended — benchmark shows 8 threads best for B=16 BPTT medians here, 4 threads adequate for runtime; both CPU configs beat MPS). Parallel multi-seed/sweep runs use `multiprocessing.get_context("spawn")` from real `scripts/*.py` files (never `<stdin>`) with `torch.set_num_threads(1)` per worker and bounded worker count (default 4 on this 8-core M3 leaving headroom for OS/UI and avoiding Low Power Mode saturation).
 - MPS is not used by default for microcircuit spiking rollouts or BPTT on this machine; revisit only if a future workload-specific benchmark shows an MPS advantage.
+
+---
+
+## Microcircuit track — R3 A/B/C frozen-rule runtime throughput, training walls and admission/calibration sweep costs (measured)
+
+All pools below used `ncalive_brain.microcircuit.pool_context.make_spawn_context()` (`taskpolicy -a` spawn wrapper, Mach PRI `~46` workers) on Apple M3 (4 P-cores + 4 E-cores, 8 total threads) under desktop load with macOS Low Power Mode present. Each worker used `torch.set_num_threads(1)` inside multi-seed `Pool`s except single-process B training/throughput which used 4 threads.
+
+### macOS scheduler wrapper impact (D39 measured context)
+
+- Bare `spawn` workers (`sys.executable` without wrapper) inherited Mach PRI `31` (non-app QoS even after `taskpolicy -B` removed nice BG bit) and were starved by desktop apps to **~0.18–0.29 CPU-s/s** per worker (~1.15 cores total across 4 workers). Empirical identical 2.5 s busy-loop A/B: plain `.venv/bin/python` `0.135 CPU/wall` vs `taskpolicy -a .venv/bin/python` **`0.749 CPU/wall`** (`~5.5×` CPU share difference). Post-fix wrapper workers run at Mach PRI `46` at ~`0.75–1.45 CPU-s/s` per worker (`>90%` process CPU shown in `ps` when 4 workers run on 4 P-cores; ~`5.7` cores aggregate measured in D39 when 4 PRI-46 workers also use E-cores). All heavy microcircuit multi-seed scripts updated to `make_spawn_context()` before their official runs.
+
+### Frozen-rule runtime throughput R3 protocol (A mechanistic vs B distilled vs C hybrid residual)
+
+Protocol: `N=1000`, `E=40,050` (`mean_in_degree=40`), `plasticity_enabled=True`, `f_theta` frozen (`set_frozen(True)`), `torch` threads `4`, `ticks=2000` per measured window (single-process back-to-back measurements, same function `measure_runtime_throughput` for all three rules so internal ratios are apples-to-apples; `dt_ms=1.0` -> `ticks/s = bio-ms/s`). Distinct protocol from G0d frozen E-strict throughput table above (which used `edge_init_out_std=0.05` E-strict MLP and longer warmup and got `935.8 ticks/s` for its arm/rule config) — both reported verbatim, never mixed in ratios.
+
+| Rule (`label`) | N | E | Measured ticks | Wall (s) | Ticks/s (= bio-ms/s) | Ratio vs R3 A | Real-time factor vs 1000 Hz | `edge_rows_materialized / (E·tick)` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `A_mechanistic` | 1,000 | 40,050 | 2,000 | 1.544 | **1,295.4** | 1.00× | 1.30× | 0.00952 (`0.95%` of E) |
+| `B_distilled_frozen_f_theta` (`edge_hidden=48`) | 1,000 | 40,050 | 2,000 | 2.124 | **941.6** | 0.73× | 0.94× | 0.00959 (`0.96%` of E) |
+| `C_hybrid_residual_frozen` (A base + MLP residual) | 1,000 | 40,050 | 2,000 | 2.232 | **896.1** | 0.69× | 0.90× | 0.00775 (`0.77%` of E) |
+
+- Interpretation: `B` learned MLP head is `0.73×` A runtime speed (`>1.2×` speedup target failed); `C` computes BOTH mechanistic A updates and MLP residual so is slowest (`0.69×` A). Lazy edge touching is confirmed across all three rules (`<1%` of `E` edge rows materialized per tick on average — O(active touches), never O(E) dense pass per ms; dense all-edge pass counter remains 0 in normal runtime).
+- Note on short-window R3 A (`1295 ticks/s` over 1.54 s wall) vs earlier G0d A (`935.8 ticks/s` over longer window): short 2000-tick runs without long warmup/cache pressure measure higher burst throughput; adoption speedup comparison used simultaneous R3 A vs R3 B in identical windows (`0.73×`), unaffected by cross-protocol absolute differences.
+
+### Training and calibration walls measured (R3, R1, R2, R4)
+
+| Experiment / stage | Parallelism / threads | Work per item | Measured wall | Notes |
+|---|---|---|---:|---|
+| R3 transition `collect` | `Pool(4)` wrapper | 6 streams × `B=12, T=3000` ticks with recording wrapper (250k capped samples/stream) | `37.2 s` total | `1.5M` total transitions (1.25M train + 250k val stream) |
+| R3 B supervised distillation | single process, `torch` threads 4 | 600 Adam steps, batch 16,384 | `10.26 s` | val norm MSE `0.0039` |
+| R3 C residual BPTT `train_c` | `Pool(4)` wrapper, 1 thread/worker | 6 seeds × 60 meta updates × `B=8`, `bptt_horizon_ms=480 ms` (`T_win=480` ticks, `period_ms=240`) | `828.6 s` total pool wall | Per-seed worker walls wave 1 (`s1–s4` running 4-way): `567, 585, 578, 579 s`; wave 2 (`s5–s6` running 2-way, faster per worker with less core contention): `253, 247 s` -> demonstrates multi-worker wall-time contention scales superlinearly on 4 P-cores when 4 heavy BPTT processes run concurrently |
+| R3 A/B/C throughput benchmark | sequential single process, threads 4 | 3 × 2000 ticks | `8.65 s` total stage (including engine builds) | Timed windows 1.54–2.23 s per rule |
+| R3 D36 calibration comparison | single process (`num_threads` default) | CEM on 3 A scalars (`wall_budget=120 s` target loop budget, wall `262.0 s`) + GD on B surrogate (wall `134.8 s`) + holdout stream evals | `264.7 s` total stage wall | CEM reaches target loss `<0.1` at `34.5 s` wall (`<0.01` at `52.1 s`); GD reaches none (`best == start`) |
+| R3 official `eval` (B drift + C life) | Multiple `Pool(4)` stages (4 B regime pools + 1 C pool), 1 thread/worker | 24 B closed-loop runs (`10,000` ticks × 2 engines A&B each) + 6 C functional runs (`3` life arms each + 2 frozen-clone probes per arm) | `375.5 s` total task wall (`<376 s`) | B drift + C vs A functional summary from one complete run |
+| R1 admissions (7 fast mechanisms) | `Pool(4)` wrapper per mech loop | 5 seeds each for `adaptation, stp, gabab, neuromod_fields` (batch 1) and `extracellular_k, spine_turnover, structural_birth` (batch 2) | `14.5 s` and `12.7 s` total batch walls | ~`0.3–2.4 s` worker wall per seed-arm |
+| R1 `synaptic_tag` admission | `Pool(4)` wrapper | 5 seeds × 2 `level1_worker` calls per seed (`N=600`, `n_acq=50` trials at `period=600 ms` + fit/test probes on two streams each) | `412.5 s` total pool wall | Per-seed walls `262, 258, 258, 262` s (wave 1, 4 workers) and `151.7 s` (wave 2, 1 worker alone — single-worker 2.5× speedup from less contention!) |
+| R2 circuit statistics precheck / full | `Pool(4)` wrapper | Precheck 12 bg sims + 1 null; full 10 activity runs (`8 s` run) + 400 null networks (`200` spatial with `10×E` swaps & motif stats, `200` ER) | `31.3 s` precheck; `447.8 s` full | Spatial null one-instance precheck `4.98 s` wall (`~2%` swap acceptance) |
+| R4 CEM calibration (5 starts) | `Pool(2)` wrapper, 1 thread/worker | 5 starts × 6 CEM iters × 10 candidates (`N=600` laminar, external GCaMP sims), sequential iters inside each start | `1,820.5 s` total CEM wall (`~30.3 min`) | Iteration walls `~35–136 s` per 10 candidates (`s0` ~`113–136 s` under concurrent wave-2 load, later iters `35–45 s` after wave-2 ended — clean example of CPU contention across pools doubling iter time when 4 pools run) |
+| R4 CEM baseline + 5-start best losses | — | CEM losses `0.329–2.740` | baseline loss `179.2` | CEM loss computed on `model_seed=42` |
+| R4 `eval` (held-out TFs, cross-session, loco, sensitivity) | `Pool(4)` wrapper, 1 thread/worker | 44 full simulation jobs (`24` held-out stationary + locomotion sims over 6 parameter sets × 2 model seeds, + `20` central-difference sensitivity sims) | `435.2 s` simulation pool wall (`437.1 s` script wall) | `~9.9 s` effective wall per simulation job at 4 workers (`~39.5 s` mean CPU per job) |
+
+### Cross-pool scheduling lesson (measured operational note for future runs)
+
+Per-worker meta-training/CEM/synaptic-tag wall times were roughly **2–3× faster** when fewer than 4 workers ran concurrently (`R3 C` wave 2: `250 s` vs wave 1 `580 s`; `R1 synaptic_tag` wave 2 single worker: `152 s` vs wave 1 `260 s`; `R4 CEM` iters after wave-2 exit: `~36 s` vs concurrent load `~113 s`). Machine has **4 P-cores** (plus 4 slower E-cores); four heavy BPTT processes saturate P-cores and memory bandwidth, so running multiple `Pool(4)` pools simultaneously hurts wall time per job and adds multi-Pool `.py` re-import risk. Keeping ONE heavy `Pool(4)` at a time (or `Pool(2)` when interleaving a light `Pool(2)`) with shell blocking waits is the efficient default policy going forward.

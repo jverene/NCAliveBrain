@@ -1,0 +1,35 @@
+{
+  "code_version": "f3ccd7da0138b5beda2b4c21cb911e973829a739",
+  "runtime_throughput_cpu_N1000": [
+    {
+      "label": "A_mechanistic",
+      "ticks": 2000,
+      "num_threads": 4,
+      "wall_sec": 1.543874500086531,
+      "ticks_per_sec": 1295.4420841123447,
+      "N": 1000,
+      "E": 40050,
+      "edge_rows_materialized_per_tick_over_E": 0.009519550561797752
+    },
+    {
+      "label": "B_distilled_frozen_f_theta",
+      "ticks": 2000,
+      "num_threads": 4,
+      "wall_sec": 2.124124874942936,
+      "ticks_per_sec": 941.5642289174403,
+      "N": 1000,
+      "E": 40050,
+      "edge_rows_materialized_per_tick_over_E": 0.009589300873907615
+    },
+    {
+      "label": "C_hybrid_residual_frozen",
+      "ticks": 2000,
+      "num_threads": 4,
+      "wall_sec": 2.23196708294563,
+      "ticks_per_sec": 896.0705627255522,
+      "N": 1000,
+      "E": 40050,
+      "edge_rows_materialized_per_tick_over_E": 0.007747602996254681
+    }
+  ]
+}

@@ -353,3 +353,79 @@ Reported honestly for breadth (`configs/delayed_xor.yaml` base overridden to tas
 | v1_laminar | 4.378 | 4.920 | 0.874566731755311 | 1.000 | 1.319 | 0.0003 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
 | generic | 4.819 | 4.782 | 0.8717083955922869 | 1.000 | 1.328 | 0.0001 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
 <!-- MC_R2_END -->
+
+<!-- MC_R3_BEGIN -->
+## Microcircuit R3 — A/B/C measured-benefit comparison (mechanistic vs distilled vs hybrid residual)
+
+- Canonical arm label (A/B/C): *distilled and hard-coded microscopic biophysics, potentially producing emergent collective computation and organization*. B plasticity is `distilled_from_teacher`; C is `hybrid_residual` (mechanistic A base + learned residual); neither is emergent credit assignment. A is mechanistic local equations (`mechanistic_teacher`).
+- D36 pre-registered decision outcomes: `B_adopted_over_A_default = False`, `C_adopted_over_A = False` (`B_faster_than_A_runtime=False`, `B_drift_bounded_lt_2hz_final_matched=False`, `B_calibration_efficiency_benefit=False`). Default stays A unless pre-registered benefit rule met. All entries `comparison_type='unmatched_prediction'`, `biological_claim_ceiling='algorithmic_level_only'`.
+
+### Summary of D36 adoption decisions
+
+| Decision metric / flag | Measured value | Pre-registered rule | Claim scope |
+|---|---|---|---|
+| B runtime faster than A (>1.2× at N=1000 threads=4) | False | `B ticks/s > 1.2 * A ticks/s` | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| B matched final E-rate drift < 2 Hz | False | matched `final_abs_rate_E_diff_hz` mean < 2.0 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| B calibration efficiency benefit | False | GD-B time-to-0.1 < 0.5× CEM AND GD-B holdout loss < CEM holdout | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| B adopted over A default | **False** | (runtime AND drift) OR (calibration benefit AND drift) | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| C adopted over A | **False** | ≥5 seeds, paired perm p<0.05, positive C−A on 777 & ind, C E rate <45 Hz all | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+
+### B supervised local-transition distillation (held-out stream regression)
+
+| Metric | Measured value | Note | Claim scope |
+|---|---:|---|---|
+| Training / validation samples | 1250000 / 250000 | first collection stream held out entirely as validation | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| Held-out normalized MSE (by channel std) | 0.0039 | teacher inverse-std weighted local transition regression | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| Strength-group R² | 0.9902 | s_ampa, s_nmda, s_gaba delta prediction | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| Mech-trace group R² | 0.9926 | pre_trace, post_trace, elig delta prediction | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| Training wall (s) | 7.2 | supervised offline distillation (`distilled_from_teacher`) | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+
+- A leaves `e_lat_*` unupdated (constant-zero target) so B's `e_lat` output is trivially ~0 (group R² null when target variance ~0, see `r2_note` in JSON). Wall `7.2 s`.
+
+### Closed-loop summary drift B vs A (N=512, identical initial weights/RNGs, f_theta frozen and verified)
+
+| Horizon (ms) | mean abs Δ mean s_ampa | mean abs Δ E rate (Hz) | Claim scope |
+|---:|---:|---:|---|
+| 500 | 0.0441 | 0.150 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 2000 | 0.2077 | 8.778 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 5000 | 0.1177 | 9.110 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 10000 | 0.6565 | 23.830 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+
+| Held-out / test regime | mean abs Δ mean s_ampa | final abs Δ mean s_ampa | mean abs Δ E rate (Hz) | final E rate A / B (Hz) | f_theta unchanged all | Claim scope |
+|---|---:|---:|---:|---:|---|---|
+| matched | 0.2644 | 0.6565 | 13.395 | 44.86 / 29.17 | True | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| narrow_M | 0.6297 | 0.8497 | 44.201 | 128.71 / 40.77 | True | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| broad_M | 0.4397 | 0.6831 | 22.890 | 38.18 / 30.14 | True | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| stoch_release | 0.2825 | 0.4192 | 3.630 | 25.26 / 29.45 | True | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+
+### C hybrid residual vs paired mechanistic A on held-out functional task metric (frozen-clone probes after life, plasticity OFF on probes)
+
+| Metric | C arm (hybrid, f_theta frozen) | A arm (mechanistic paired) | no_learning | Paired / group stat | Claim scope |
+|---|---:|---:|---:|---|---|
+| O anticipation diff Hz (probe 777) | -0.291 | 10.062 | -0.287 | C−A perm p = 0.9844 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| Gain vs no_learning on 777 (Hz) | -0.004 | +10.349 | 0.0 (by definition) | C−A mean `-10.353` Hz | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| C−A ind held-out stream diff (Hz) | — | — | — | mean `-9.814` Hz | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| C f_theta bitwise unchanged all seeds | True | True (A parameterless) | True | C adopted over A: `False` | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+
+- Seeds `6`; per-seed values in JSON `C_vs_A_functional_life.per_seed`.
+
+### Frozen-rule runtime throughput (CPU, N=1000, plasticity ON, measured)
+
+| Rule | threads | ticks/s | edge rows materialized / (E·tick) | Claim scope |
+|---|---:|---:|---:|---|
+| A_mechanistic | 4 | 1295.4 | 0.00952 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| B_distilled_frozen_f_theta | 4 | 941.6 | 0.00959 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| C_hybrid_residual_frozen | 4 | 896.1 | 0.00775 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+
+### D36 item 5 — Differentiability-enabled calibration test (same summary target, common random numbers)
+
+- Target summary `S*` (names `['mean_E_rate_hz', 'mean_I_rate_hz', 'mean_s_ampa_exc', 'std_s_ampa_exc']`): `[17.3713, 11.0385, 0.8449, 0.5742]`; fixed scales `[2.0, 2.0, 0.05, 0.02]`; `T_cal=1440 ms`, gradient-arm `bptt_horizon_ms=480.0 ms`. Both methods select best-on-target iterate and are scored on identical held-out streams `[54321, 99999]`.
+
+| Method | params optimized | start target loss | best target loss | mean held-out stream loss | wall (s) | stop reason | Claim scope |
+|---|---:|---:|---:|---:|---:|---|---|
+| CEM on A scalars (`mech_lr, mech_tau_elig_ms, mech_a_plus`) | 3 | 93.7572 | 0.0008 | 21.6788 | 262.0 | wall_budget | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| Gradient (Adam) on distilled-B network | 3910 | 26.5153 | 26.5153 | 11268.0811 | 134.8 | wall_budget | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+
+- Adoption rationale (verbatim from summary): D36 quantitative pre-registration: B replaces A default iff (B runtime > 1.2x A AND matched final closed-loop E-rate divergence < 2 Hz) OR (B reaches target calibration loss 0.1 in < 0.5x CEM wall time to 0.1 AND B mean held-out summary loss < CEM mean held-out loss AND matched E-rate divergence < 2 Hz). C replaces A only if >=5 seeds, paired perm p<0.05, positive mean C-A on both 777 and ind probes, and C probe E rate <45 Hz on all seeds. A/B/C label: distilled and hard-coded microscopic biophysics, potentially producing emergent collective computation and organization
+- Canonical label on all A/B/C rows: *distilled and hard-coded microscopic biophysics, potentially producing emergent collective computation and organization*. B distilled (`distilled_from_teacher`), C hybrid (`hybrid_residual`); neither is emergent learning machinery.
+<!-- MC_R3_END -->

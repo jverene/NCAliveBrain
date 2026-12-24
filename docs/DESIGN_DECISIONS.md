@@ -730,3 +730,83 @@ Measured mean over 5 graph seeds of `observed`, spatial-null mean, `enrichment_r
 - Honest interpretation: overall rate (`~4.4 Hz`) and asynchronous-irregular CV (`~0.87`) are in cortical range, but **cell-type rate profile correlation with PD14 full column is weak (`r = 0.319`)** because default scaffold uses uniform conductance-LIF kinetics across PV/SST/5HT3aR exc/inh classes (adaptation default off, intrinsic kinetics not specialized by class) and subsampled `N=1200, deg=40` fan-in with flat background compresses class-specific rate heterogeneity. Potjans caveats in JSON explicitly state: PD14 uses `iaf_psc_exp` current-based synapses at full density (`~77,169` neurons, `K_CC ~1500–2900`) and NEST background; PD14 `full_mean_rates` are **simulated model reference values** from `parameter_definitions.py`, NOT direct experimental in-vivo measurements; comparison is qualitative model-prior benchmark (`comparison_type='unmatched_prediction'`). Potential future improvement (not retroactively claimed here): class-specific intrinsic/adaptation conductance calibration — requires separate pre-registered ablation rather than silently changing default plant.
 
 Tests: added committed-artifact test `tests/test_mc_r2_results.py` checking `n_null>=20` spatial & ER, `>=5` graph seeds, exact preservation flags True, per-seed `n_null` and comparison keys present, activity means positive with CV not None, Potjans 8-element arrays & caveats & `unmatched_prediction` tag, manifest valid, `_contains_forbidden` None on summary JSON and manifest, `EXPERIMENTS.md` `MC_R2` block and `Claim scope` column. Passed (`1 passed`).
+
+---
+
+## D49. R3 measured A/B/C comparison (mechanistic A vs distilled B vs hybrid residual C) and adoption outcome: A remains default
+
+All runs executed under D36/D38 pre-registered protocols (`scripts/run_mc_r3_abc.py`), canonical A/B/C label *"distilled and hard-coded microscopic biophysics, potentially producing emergent collective computation and organization"* (`ABC_CANONICAL_LABEL`). B `mechanism_origin="distilled_from_teacher"` (`training_signal="teacher_local_transition_regression_inverse_variance_weighted"`), C `mechanism_origin="hybrid_residual"` (mechanistic A base equations plus meta-learned local `f_theta` residual trained offline with functional BPTT, `bptt_horizon_ms = K_trials_in_win(2) × period_ms(240) = 480.0 ms`). Neither B nor C is emergent plasticity. `f_theta` verified bitwise unchanged during life on all B closed-loop arms (`f_theta_unchanged_all=True` all 4 regimes) and all C functional life arms (`C_f_theta_unchanged_all=True`); paired C/A life-init state bitwise equal on all 6 seeds (`ac_life_init_state_bitwise_equal=True`, `c_init_equals_a_bitwise=True` checked inside workers before life).
+
+### Stage wall times and setup details (all measured)
+
+- `--part collect --workers 4`: `37.2 s` wall. 6 rich `M_env`/sensory burst collection streams (seeds `100, 117, 134, 151, 168, 185`, `B=12` organisms, `T_ms=3000` each) producing `250,000` capped local transition samples per stream (`1.25M` training transitions from streams `1..5` and `250,000` held-out validation transitions from stream `0` — validation stream never used for supervised gradient steps).
+- `--part train_b` (supervised distillation, single process `torch.set_num_threads(4)`, `600` Adam steps, `batch_size=16384`, `lr=0.002`): `10.26 s` wall. `B` `LearnedRule` MLP (`edge_hidden=48, edge_layers=2`, `learn_ds_gain=0.5`).
+  - **Important input-diet disclosure on B's regression accuracy:** `B` distillation head was given `R3_ALLOWED_GROUPS = ["edge_strength", "pre_event", "post_event", "mod_env", "edge_latent", "pre_trace", "post_trace", "elig"]` — **including mechanistic `pre_trace`, `post_trace`, `elig` channels as head INPUTS** (as designed by D36 R3 `R3_ALLOWED_GROUPS`, never an `E-strict` arm!). Therefore B's excellent teacher-trace `R²` partly reflects access to teacher trace states directly. A's own outputs also leave `e_lat` unupdated (`target variance ~0`, `r2=None` with note, `mse=0.0`).
+
+### 1. Supervised one-step teacher-forced distillation B (held-out stream `0`)
+
+| Metric | Measured value | Claim scope |
+|---|---:|---|
+| Held-out normalized MSE (by channel std) | **0.0039** | Model distillation metric (`unmatched_prediction`, `algorithmic_level_only`) |
+| Strength-group delta R² (`s_ampa, s_nmda, s_gaba`) | **0.9902** (`mse=1.22e-5`, target std `0.0354`) | Same |
+| Mech-trace group delta R² (`pre_trace, post_trace, elig`) | **0.9926** (`mse=0.00191`, target std `0.525`) | Same (note `elig` etc. supplied as B inputs!) |
+| `e_lat` group | `r2=None` (constant-zero target, `mse=0.0`) | Same |
+
+### 2. Closed-loop rollout drift B vs A (`N=512`, `10,000 ms` horizon, `6` seeds `11,22,33,44,55,66` per regime, identical initial weights & RNGs)
+
+| Regime | Mean abs Δ mean `s_ampa` | Final abs Δ `s_ampa` | Mean abs Δ E rate Hz | Final abs Δ E rate Hz | Final mean E rate A / B Hz | `f_theta` unchanged all | Claim scope |
+|---|---:|---:|---:|---:|---|---|---|
+| `matched` (`width 8–32 ms, amp ±1`) | `0.2644` | `0.6565` | `13.395` | **`23.830`** | `44.86 / 29.17` | True | `unmatched_prediction`, `algorithmic_level_only` |
+| `narrow_M` (`width 2–4 ms, amp ±1.5`) | `0.6297` | `0.8497` | `44.201` | **`91.780`** | `128.71 / 40.77` | True | Same |
+| `broad_M` (`width 60–90 ms, amp ±0.5`) | `0.4397` | `0.6831` | `22.890` | **`17.644`** | `38.18 / 30.14` | True | Same |
+| `stoch_release` (`release_prob=0.7` both) | `0.2825` | `0.4192` | `3.630` | **`4.193`** | `25.26 / 29.45` | True | Same |
+
+- Horizon progression on `matched` (`500 ms` -> `2000` -> `5000` -> `10000` ms): mean abs Δ E rate `(Hz)` goes `0.15 -> 8.78 -> 9.11 -> 23.83` — **compounding closed-loop drift**: starts near-identical (`0.15 Hz` divergence at 0.5 s) and grows ~150× by 10 s. One-step regression R² `0.99` did NOT translate into persistent closed-loop equivalence (validating blueprint warning "Closed-loop rollout accuracy matters").
+- Pre-registered drift gate `matched final abs Δ E rate < 2 Hz`: measured **`23.83 Hz`** -> `B_drift_bounded_lt_2hz_final_matched = False` on every regime (smallest final diff `4.19 Hz` on `stoch_release`, still > 2 Hz). Also A `narrow_M` itself reaches high mean E rate `128.7 Hz` under `amp ±1.5` 2–4 ms bursts (A is not guaranteed bounded under extreme narrow high-amplitude `M` pulses — recorded honestly; B stays lower at `40.8 Hz` due to divergent weaker plasticity rather than superiority, `s_ampa` diff `0.85`).
+
+### 3. Frozen-rule runtime throughput (`N=1000, E=40,050`, CPU `threads=4`, `ticks=2000`, plasticity ON)
+
+| Rule | Ticks/s (measured) | Ratio vs A | Mean `edge_rows_materialized / (E·tick)` | Claim scope |
+|---|---:|---:|---:|---|
+| `A_mechanistic` | **1295.4** | `1.00×` | `0.00952` | `unmatched_prediction`, `algorithmic_level_only` |
+| `B_distilled_frozen_f_theta` | **941.6** | `0.73×` | `0.00959` | Same |
+| `C_hybrid_residual_frozen` | **896.1** | `0.69×` | `0.00775` | Same |
+
+- `B` is **slower** than A (`0.73×`), failing pre-registered `B_faster_than_A_runtime` (`> 1.2×`) -> `False`. MLP forward (`hidden=48`, 2 layers) on ~`0.9–1%` of E rows per tick costs more CPU per ms than A's analytic trace updates; all three rules touch a tiny fraction of `E` per tick (`0.77–0.96%` materialized, never O(E) dense pass). Cross-reference G0d separate throughput protocol (`E-strict` frozen `f_theta` `edge_init_out_std=0.05`, warmup 200 ticks, 1000–2000 measured ticks: `A` mechanistic reference earlier measured at `935.8 ticks/s` under that protocol — different rule/config/window, both recorded verbatim in PERFORMANCE.md; R3 adoption rule uses internal R3 A vs R3 B measured in the SAME function/protocol back-to-back, `1295.4` vs `941.6`, so internal ratio comparison is apples-to-apples).
+
+### 4. D36 item 5 — Calibration / differentiability benefit test (same summary target, common random numbers)
+
+- Target summary vector (4 scalars `['mean_E_rate_hz', 'mean_I_rate_hz', 'mean_s_ampa_exc', 'std_s_ampa_exc']`): `S* = [17.3713, 11.0385, 0.8449, 0.5742]` (generated from target `theta_target` on mechanistic plant). Uncalibrated `A` at `theta_start` target loss `93.757`. Both methods run under wall budget `120 s` target loop budget (actual walls `262.0 s` CEM and `134.8 s` GD due to sim step/iteration granularity — `stop_reason='wall_budget'` for both), best-on-target iterate selection for both, scored on identical held-out streams.
+
+| Method | Params optimized | Start target loss | Best target loss | Mean held-out loss | Wall (s) | Wall seconds to loss thresholds 10.0 / 1.0 / 0.1 / 0.01 | Stop reason | Claim scope |
+|---|---:|---:|---:|---:|---:|---|---|---|
+| CEM on A 3 scalars (`mech_lr, mech_tau_elig_ms, mech_a_plus`) | 3 | `93.757` | **0.000752** | **21.68** | `262.0` | t(10)=`17.1 s`, t(1)=`34.5 s`, t(0.1)=`34.5 s`, t(0.01)=`52.1 s` | `wall_budget` | `unmatched_prediction`, `algorithmic_level_only` |
+| Gradient (Adam) on distilled B network weights | many (`n_params` in JSON) | `26.515` | **`26.515`** (never improved on start!) | **`11268.08`** | `134.8` | all `None` (never reached even 10.0) | `wall_budget` | Same |
+
+- Threshold keys `'10.0','1.0','0.1','0.01'` in `times_to_thresholds_wall_sec` are target LOSS values and reported numbers are WALL SECONDS. Pre-registered `B_calibration_efficiency_benefit` rule: `t_GD(0.1) < 0.5 * t_CEM(0.1)` AND `mean_holdout_loss_GD < mean_holdout_loss_CEM`. Measured `t_GD(0.1) = None` (never reached loss `0.1` — best loss `26.52` > `0.1`, in fact GD never improved on its own initial target loss `26.515` at all) -> `B_calibration_efficiency_benefit = False`. Also GD-B mean held-out loss `11,268` vs CEM `21.68` — catastrophic generalization failure of GD-on-B-surrogate iterates under best-on-target selection here (surrogate mismatch plus optimizer instability; report measured outcome without rescue/tuning!). CEM on A's 3 interpretable scalar parameters found loss `<0.001` in `~34.5 s` wall to `<0.1` loss with vastly better held-out transfer — a clear positive demonstration that hard-coded mechanistic structure makes calibration tractable compared to tuning a surrogate MLP's internal weights on short-horizon summaries.
+
+### 5. C hybrid residual functional life evaluation (40 life trials, probes on frozen clones `plasticity OFF` with `f_theta` frozen, `6` meta-trained seeds `1–6`)
+
+| Arm / metric | Mean value (Hz unless noted) | Paired comparison | Claim scope |
+|---|---:|---|---|
+| `C` O anticipation diff (`777`) | `-0.291 Hz` | vs `no_learning` paired gain mean **`-0.004 Hz`** (per-seed `-1.29, -0.59, +0.44, -0.67, +1.48, +0.60`) | `unmatched_prediction`, `algorithmic_level_only` |
+| `A` O anticipation diff (`777`) (mechanistic paired) | `+10.06 Hz` | `A` gain vs `no_learning` mean **`+10.35 Hz`** | Same |
+| `no_learning` O anticipation diff (`777`) | `-0.287 Hz` | `plasticity_enabled=False` control from identical life-init snapshot | Same |
+| `C − A` difference (`777` / `ind`) | mean **`-10.35 Hz`** (`std 6.78`) / **`-9.81 Hz`** | One-sided perm p for `C > A` = **`0.9844`** (`C` worse on 5/6 seeds, only seed 5 slightly positive `+1.17 Hz`) | Same |
+| `C` probe mean E rate | `8.56–8.63 Hz` (`max 8.63 Hz`) | Stable `<45 Hz` on all seeds; `f_theta` bitwise unchanged all True | Same |
+
+- Pre-registered `C_adopted_over_A` rule (`>=5` seeds, paired perm p `<0.05`, positive mean `C−A` on both `777` and `ind`, `C` E rate `<45 Hz` all seeds): **`False`** (`C` fails learning magnitude AND sign of `C−A`). Mechanistically: C's learned residual, although trained by offline BPTT on multi-trial segment objective and starting from A bitwise, **neutralized** A's local plasticity during frozen-rule life (`C` gain over `no_learning` ≈ `0.00 Hz` while remaining firing-rate stable around `8.6 Hz`). C's local forward-pass `ds` impulses offset or override A's useful reward-gated synaptic increments rather than improving them. That is a clean negative hybrid result on this life protocol (not an emergence claim about C).
+
+### Adoption decision (D36 pre-registered rule, unchanged A default)
+
+- `B_adopted_over_A_default = False` (all routes False: `B_faster_than_A_runtime=False`, `B_drift_bounded=False`, `B_calibration_efficiency_benefit=False`).
+- `C_adopted_over_A = False`.
+- **Default microcircuit mechanistic reference plasticity rule remains A** (`MechanisticRule`, `mechanism_origin="mechanistic_teacher"`). B and C remain implemented and tested comparison arms with documented negative adoption evidence; C checkpoints `results/mc_experiments/r3/C_rule_seed{1..6}.pt` retained on disk (gitignored `*.pt`) for R5 continual-learning comparison arm C on seeds `1–6` as pre-registered in `docs/R5_PREREGISTRATION.md` (and R5 reports their measured behaviour honestly rather than assuming C learns).
+
+### Harness bugs caught and fixed during R3 official runs (logged honestly, fixed before final committed results)
+
+1. `run_mc_r3_abc.py` `eval` summary block read `r["mean_abs_rate_E_diff"]` and `r["final_abs_rate_E_diff"]` while `eval_B_closed_loop_worker` returns `"mean_abs_rate_E_diff_hz"` and `"final_abs_rate_E_diff_hz"` -> fixed two RHS key strings after regime 1 pool finished (`~70.7 s` lost first partial pass, re-ran full `eval` cleanly from scratch; no checkpoints/sims mixed across partial runs — `r3_summary.json` written only at end of complete `eval`).
+2. Added `f_theta` bitwise equality checks in `eval_B_closed_loop_worker` (`f_theta_unchanged_during_closed_loop` and regime `f_theta_unchanged_all`) and `eval_C_functional_worker` (`C_f_theta_unchanged`, `A_f_theta_unchanged`, summary `C_f_theta_unchanged_all`) before running `eval` — verified True on all runs.
+3. Fixed `render_r3_markdown` and `render_r2_markdown` / `render_g1_markdown` / all microcircuit renderers: (a) added real `Claim scope` table columns (rule 12) and C comparison/throughput/calibration summary tables; (b) replaced internal `" | "` pipe inside `claim_scope_label` strings with `"/"` inside Markdown table cells so every table has uniform pipe counts; added zero-simulation `--part render` on G1/R2/R3/R4 and re-rendered saved G1/R1/R2/R4 blocks; added `tests/test_mc_markdown_tables.py` enforcing uniform pipe counts and `Claim scope` header on every table in every `MC_*` block of `docs/EXPERIMENTS.md`.
+4. R3 pools in `main()` (`--part eval` etc.) use `ctx = make_spawn_context()` (edited earlier before running R3) — all R3 multi-seed runs used wrapper-boosted Mach PRI 46 workers.
+5. Committed-artifact tests added: `tests/test_mc_r3_results.py` (`B/C` adoption booleans independently recomputed from measured sub-criteria, all 4 regimes `n_seeds>=5`, `f_theta_unchanged_all` True, throughput positive and `B_faster` formula consistency, `differentiability_calibration` present with losses, manifests valid & `_contains_forbidden` None, every table header in `MC_R3` has `Claim scope`); passed alongside global table test (`2 passed`).
