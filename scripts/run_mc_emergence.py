@@ -62,11 +62,13 @@ from ncalive_brain.microcircuit.evaluation import (
     summary_stats,
 )
 from ncalive_brain.microcircuit.interventions import set_modulator_gain
+from ncalive_brain.microcircuit.pool_context import boost_self, make_spawn_context
 from ncalive_brain.microcircuit.meta import functional_objective_loss, rollout_window, tbptt_detach
-from ncalive_brain.microcircuit.provenance import build_base_manifest, validate_manifest
+from ncalive_brain.microcircuit.provenance import build_base_manifest, claim_scope_label, validate_manifest
 from ncalive_brain.microcircuit.state import MicrocircuitState
 from ncalive_brain.microcircuit.tasks import (
     DelayedRewardCueTask,
+    DelayedXORTask,
     create_task_for_engine,
     ridge_sanity_check,
     seed_for_c_plus,
@@ -123,14 +125,14 @@ D1_META_DEFAULTS = {
 }
 
 
+def make_cue_task(cfg_t: Any, dt_ms: float, pos: torch.Tensor, is_exc: torch.Tensor, **kw: Any) -> Any:
+    cls = DelayedXORTask if str(getattr(cfg_t, "name", "")) == "delayed_xor" else DelayedRewardCueTask
+    return cls(cfg_t, dt_ms, pos, is_exc, **kw)
+
+
 def boost_worker_priority() -> None:
     """Move worker process out of macOS Darwin background priority so it is not starved by desktop apps."""
-    try:
-        import os
-        import subprocess
-        subprocess.run(["taskpolicy", "-B", "-p", str(os.getpid())], capture_output=True, check=False)
-    except Exception:
-        pass
+    boost_self()
 
 D1_LIFE_DEFAULTS = {
     "n_life_trials": 40,
@@ -253,7 +255,7 @@ def meta_train_worker(job: dict[str, Any]) -> dict[str, Any]:
 
     # Precompute anticipation tick mask within period (fixed relative to phase_origin=0)
     probe_cfg_task = cfg.task
-    tmp_task = DelayedRewardCueTask(
+    tmp_task = make_cue_task(
         probe_cfg_task,
         float(cfg.plant.dt_ms),
         topo_pos,
@@ -297,7 +299,7 @@ def meta_train_worker(job: dict[str, Any]) -> dict[str, Any]:
         eng.rule.sync_tau_to_state(eng.state)
 
         stream_seeds_b = [int(seed) * 1009 + ep * 100000 + b * 37 + 1000 for b in range(B)]
-        task = DelayedRewardCueTask(
+        task = make_cue_task(
             cfg.task,
             float(cfg.plant.dt_ms),
             topo_pos,
@@ -521,6 +523,8 @@ def eval_one_life_arm(
 
     rule_sd_before = eng.rule.state_dict()
     s_idx = eng.reg.e_idx("s_ampa")
+    sn_idx = eng.reg.e_idx("s_nmda")
+    sg_idx = eng.reg.e_idx("s_gaba")
     s_init_mean = float(eng.state.edge_ch[0, :, s_idx].mean().item())
 
     from ncalive_brain.microcircuit.evaluation import PreOutcomeRecorder
@@ -536,6 +540,8 @@ def eval_one_life_arm(
     rule_sd_after = eng.rule.state_dict()
     f_theta_unchanged = _model_tensors_equal(rule_sd_before, rule_sd_after)
     s_after_mean = float(eng.state.edge_ch[0, :, s_idx].mean().item())
+    sn_after_mean = float(eng.state.edge_ch[0, :, sn_idx].mean().item())
+    sg_after_mean = float(eng.state.edge_ch[0, :, sg_idx].mean().item())
     t_life = int(eng.tick)
 
     # Reset modulator gain and shuffled flag for clean readout probes (plasticity OFF on probes anyway)
@@ -573,6 +579,8 @@ def eval_one_life_arm(
         "life_anticip_diff_last_quarter_hz": dd_slice(slice(max(0, len(y_t) - max(k * 2, 2 * k)), len(y_t))),
         "s_ampa_init_mean": s_init_mean,
         "s_ampa_end_mean": s_after_mean,
+        "s_nmda_end_mean": sn_after_mean,
+        "s_gaba_end_mean": sg_after_mean,
         "probe_777_o_anticip": p_777["o_anticip"],
         "probe_777_o_postcue": p_777["o_postcue"],
         "probe_777_mean_e_rate_hz": p_777["mean_e_rate_hz"],
@@ -745,6 +753,8 @@ def summarize_arm_life_runs(records: list[dict[str, Any]]) -> dict[str, Any]:
         ridge_ta = [float(r["life_arms"][m]["ridge_777"]["o_anticip_bins"]["target"]["accuracy"]) for r in records]
         e_rates = [float(r["life_arms"][m]["probe_777_mean_e_rate_hz"]) for r in records]
         s_means = [float(r["life_arms"][m]["s_ampa_end_mean"]) for r in records]
+        sn_means = [float(r["life_arms"][m].get("s_nmda_end_mean", 0.0)) for r in records]
+        sg_means = [float(r["life_arms"][m].get("s_gaba_end_mean", 0.0)) for r in records]
         out["per_life_arm_probes"][m] = {
             "o_anticip_diff_777_hz": summary_stats(r777),
             "o_anticip_diff_ind_hz": summary_stats(rind),
@@ -753,6 +763,8 @@ def summarize_arm_life_runs(records: list[dict[str, Any]]) -> dict[str, Any]:
             "ridge_target_acc_777_o_anticip": summary_stats(ridge_ta),
             "probe_mean_e_rate_hz": summary_stats(e_rates),
             "s_ampa_end_mean": summary_stats(s_means),
+            "s_nmda_end_mean": summary_stats(sn_means),
+            "s_gaba_end_mean": summary_stats(sg_means),
         }
 
     def paired_diff_stats(a_vals: list[float], b_vals: list[float]) -> dict[str, Any]:
@@ -852,18 +864,20 @@ def summarize_arm_life_runs(records: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def render_d1_markdown(summary: dict[str, Any]) -> str:
+    cs_scope = claim_scope_label("unmatched_prediction", "algorithmic_level_only")
     lines = [
         "## Microcircuit D1 — `E-strict` emergence existence proof and mandatory controls (frozen `f_theta` during life)",
         "",
-        f"- Plant/task: `N={summary['plant']['num_cells']}`, `mean_in_degree={summary['plant']['mean_in_degree']}`; task `delayed_reward_cue` (`period_ms={summary['task']['period_ms']}`, trace delay `reward_delay_ms={summary['task']['reward_delay_ms']}` cue-offset-to-outcome). Three-level ladder on exact D1 plant/task: L0 pass `{summary['ladder']['l0_pass']}`, L1 pass `{summary['ladder']['l1_pass']}`.",
+        f"- Plant/task: `N={summary['plant']['num_cells']}`, `mean_in_degree={summary['plant']['mean_in_degree']}`; task `{summary['task'].get('name', 'delayed_reward_cue')}` (`period_ms={summary['task']['period_ms']}`, trace delay `reward_delay_ms={summary['task']['reward_delay_ms']}` cue-offset-to-outcome). Three-level ladder on exact D1 plant/task: L0 pass `{summary['ladder']['l0_pass']}`, L1 pass `{summary['ladder']['l1_pass']}`.",
         f"- Anti-rescue / diet integrity: `E-strict` inputs strictly `{summary['strict_diet_groups']}`; `K_latent` per arm in table; offline BPTT horizon `bptt_horizon_ms` reported per arm; `f_theta` verified **bitwise unchanged during life** across all life arms: `{summary['all_f_theta_bitwise_unchanged_during_life']}`.",
         "- Functional target is scored ONLY on pre-outcome anticipation windows of trials `>=1` within each multi-trial BPTT window (never before reward in the same trial). `segment_rate` mode minimizes squared error between segment mean readout firing rate (Hz) and target segment rate; `per_tick` mode minimizes per-tick rate MSE in Hz². Emergence claim is about the frozen local rule's forward-pass impulses at life, not BPTT lacking temporal credit.",
         "- Per-seed convergence criterion (for `k/n` D3 seed fractions): directional on that seed — `(contingent - no_learning) > 0` on both `777` and individual held-out probe, `(contingent - shuffled_M_env) > 0` and `(contingent - zero_modulator) > 0` on `777`, and contingent probe mean E rate `< 45 Hz`. Group D1 existence uses paired permutation tests below.",
+        f"- Claim ceiling: `biological_claim_ceiling='algorithmic_level_only'`, `comparison_type='unmatched_prediction'`. **Claim scope (all rows):** {cs_scope}. Arm input diets (`mode`, `allowed_groups`, `K_latent`, `mechanism_origin`, `n_meta_updates` per arm in JSON `arm_diets`): `{json.dumps(summary.get('arm_diets', {}), sort_keys=True)}`.",
         "",
         "### Per-arm summary (O anticipation differential rate Hz on frozen clones with plasticity OFF, c_plus minus other cue)",
         "",
-        "| Arm | n seeds | loss_mode | BPTT horizon (ms) | Probe diff 777 (mean ± std Hz) | Probe diff ind-heldout (Hz) | Life contingent vs no_learning Δ (777 Hz), perm p | vs no_learning (ind Hz), perm p | contingent vs shuffled_M_env Δ (777 Hz), p | contingent vs zero_modulator Δ (777 Hz), p | Above-chance vs no_learning | Emergent reward-gated claim supported | Per-seed converged k/n |",
-        "|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---|---|---:|",
+        "| Arm | n seeds | loss_mode | BPTT horizon (ms) | Probe diff 777 (mean ± std Hz) | Probe diff ind-heldout (Hz) | Life contingent vs no_learning Δ (777 Hz), perm p | vs no_learning (ind Hz), perm p | contingent vs shuffled_M_env Δ (777 Hz), p | contingent vs zero_modulator Δ (777 Hz), p | Above-chance vs no_learning | Emergent reward-gated claim supported | Per-seed converged k/n | Claim scope |",
+        "|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---|---|---:|---|",
     ]
     for arm_key, blk in summary["arms"].items():
         pa = blk["per_life_arm_probes"]["contingent"]
@@ -881,8 +895,22 @@ def render_d1_markdown(summary: dict[str, Any]) -> str:
             f"| {arm_key} | {blk['n_seeds']} | {blk.get('loss_mode', 'segment_rate')} | {blk['bptt_horizon_ms']:.1f} | {pa['o_anticip_diff_777_hz']['mean']:.3f} ± {pa['o_anticip_diff_777_hz']['std']:.3f} | "
             f"{pa['o_anticip_diff_ind_hz']['mean']:.3f} ± {pa['o_anticip_diff_ind_hz']['std']:.3f} | "
             f"{fmt_c(nl777)} | {fmt_c(nli)} | {fmt_c(cs)} | {fmt_c(cz)} | "
-            f"{blk['above_chance_vs_no_learning_preregistered']} | **{blk['emergent_reward_gated_credit_assignment_supported']}** | {blk.get('n_seeds_converged', 0)}/{blk['n_seeds']} |"
+            f"{blk['above_chance_vs_no_learning_preregistered']} | **{blk['emergent_reward_gated_credit_assignment_supported']}** | {blk.get('n_seeds_converged', 0)}/{blk['n_seeds']} | {cs_scope} |"
         )
+    lines += [
+        "",
+        "### Post-life synaptic channel means (life contingent arm vs no_learning control, mean across seeds)",
+        "",
+        "| Arm | Life mode | s_ampa end mean | s_nmda end mean | s_gaba end mean | Probe mean E rate Hz (777) | Claim scope |",
+        "|---|---|---:|---:|---:|---:|---|",
+    ]
+    for arm_key, blk in summary["arms"].items():
+        for m in ("contingent", "no_learning"):
+            pr = blk["per_life_arm_probes"][m]
+            lines.append(
+                f"| {arm_key} | {m} | {pr['s_ampa_end_mean']['mean']:.5f} | {pr['s_nmda_end_mean']['mean']:.5f} | {pr['s_gaba_end_mean']['mean']:.5f} | "
+                f"{pr['probe_mean_e_rate_hz']['mean']:.3f} | {cs_scope} |"
+            )
     lines += [
         "",
         "- `shuffled_M_env` life: `task.shuffled_reward=True` during acquisition (same `M_env` marginal probability and outcome timing window, broken cue contingency), probed afterward on clean held-out streams. `zero_modulator` life: `set_modulator_gain(0.0)` during acquisition (plasticity ON, `M_env` blocked from head inputs and touches). `no_learning` life: `plasticity_enabled=False` from identical initial snapshot. All life arms branch from a bitwise-identical life-start engine snapshot.",
@@ -907,7 +935,7 @@ def run_pool(fn: Any, jobs: list[Any], workers: int, label: str) -> list[Any]:
             results.append(fn(j))
             print(f"[{label}] done {len(results)}/{len(jobs)} wall={time.perf_counter() - t0:.1f}s", flush=True)
         return results
-    ctx = mp.get_context("spawn")
+    ctx = make_spawn_context()
     with ctx.Pool(workers) as pool:
         for r in pool.imap(fn, jobs, chunksize=1):
             results.append(r)

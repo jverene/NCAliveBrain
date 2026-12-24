@@ -61,7 +61,8 @@ from ncalive_brain.microcircuit.evaluation import (
 )
 from ncalive_brain.microcircuit.interventions import scale_latent_decay, scramble_channel
 from ncalive_brain.microcircuit.plasticity import apply_plasticity_at_tick
-from ncalive_brain.microcircuit.provenance import build_base_manifest, validate_manifest
+from ncalive_brain.microcircuit.pool_context import boost_self, make_spawn_context
+from ncalive_brain.microcircuit.provenance import build_base_manifest, claim_scope_label, validate_manifest
 from ncalive_brain.microcircuit.tasks import create_task_for_engine
 
 PREREG_REL_PATH = "docs/data/mc_d2_prereg_scale_latent_decay.json"
@@ -229,22 +230,33 @@ def run_lag_for_seed(job: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def rule_sd_sha256(rule_sd: dict[str, Any]) -> str:
+    h = hashlib.sha256()
+    m = rule_sd.get("model", rule_sd)
+    for k in sorted(m.keys()):
+        v = m[k]
+        if isinstance(v, torch.Tensor):
+            h.update(k.encode("utf-8"))
+            h.update(str(tuple(v.shape)).encode("utf-8"))
+            h.update(v.detach().cpu().contiguous().numpy().tobytes())
+        else:
+            h.update(k.encode("utf-8"))
+            h.update(repr(v).encode("utf-8"))
+    return h.hexdigest()
+
+
 def _direct_lazy_touch(st: Any, rule: Any, t: int, pre_val: float, post_val: float, m_val: float, mod_gain: float = 1.0) -> None:
     """Apply exact lazy impulse at tick t on all E synapses of clone with explicit event/mod values.
 
-    Executes the exact lazy equations of apply_plasticity_at_tick on pair set (b=0, all e)
-    without ring-wraparound ambiguity: materialize stored rows from edge_last_t under current
-    effective decay rates, compute local impulse via rule.compute_delta_pairs, commit at t.
+    Materializes rows to tick t via official `st.materialize_rows` (exact lazy exponential and
+    affine equilibrium semantics), computes rule.compute_delta_pairs locally, and commits at t.
+    Only called on dedicated probe clones.
     """
     E = int(st.E)
     b_idx = torch.zeros(E, dtype=torch.long, device=st.device)
     e_pair = torch.arange(E, dtype=torch.long, device=st.device)
-    b_lin = e_pair.clone()
-    stored = st.edge_ch[0]
-    last_t = st.edge_last_t[0]
-    elapsed_ms = (int(t) - last_t).to(st.dtype) * st.dt_ms
-    rates = st.effective_decay_rates()
-    mat_p = stored * torch.exp(-elapsed_ms.unsqueeze(-1) * rates.unsqueeze(0))
+    with torch.no_grad():
+        mat_p = st.materialize_rows(e_pair, t=int(t))[0]
     prev_m = st.m_env
     st.m_env = torch.tensor([m_val], dtype=st.dtype, device=st.device)
     pre_ev = torch.full((E,), float(pre_val), dtype=st.dtype, device=st.device)
@@ -257,7 +269,6 @@ def _direct_lazy_touch(st: Any, rule: Any, t: int, pre_val: float, post_val: flo
     st.edge_last_t[0] = int(t)
     st.counters["edge_rows_materialized"] += E
     st.counters["edge_plasticity_rows_updated"] += E
-    _ = b_lin
 
 
 def _read_lazy_latent_at(st: Any, t: int) -> np.ndarray:
@@ -341,11 +352,14 @@ def run_tau_for_seed(job: dict[str, Any]) -> dict[str, Any]:
     pair_sep_ms = float(job.get("pair_sep_ms", 10.0))
     T_obs_ms = float(job.get("T_obs_ms", 1500.0))
 
+    dt_ms = float(eng.cfg.plant.dt_ms)
     t_axis, z_clean = measure_clean_impulse_traces(eng, pair_sep_ms=pair_sep_ms, T_obs_ms=T_obs_ms)
     # Impulse onset after post spike (time since post spike >= 1 ms)
     mask_t = t_axis >= pair_sep_ms
     t_rel = t_axis[mask_t] - pair_sep_ms
     K_lat = z_clean.shape[-1]
+    if K_lat == 0:
+        raise ValueError("D2 tau analysis requires K_latent > 0")
 
     per_channel = []
     rng = np.random.default_rng(1000 + seed)
@@ -373,6 +387,8 @@ def run_tau_for_seed(job: dict[str, Any]) -> dict[str, Any]:
         )
 
     # Reward-modulated Delta-s weights: vary M_env delay across R_rew repeats to decorrelate channels
+    z_feats: list[np.ndarray] = []
+    ds_targets: list[np.ndarray] = []
     R_rew = int(job.get("n_rew_repeats", 8))
     delays_rew = np.geomspace(max(pair_sep_ms + 15.0, 20.0), 400.0, R_rew)
     # Latent state vector at M_env time (dr) comes from deterministic lazy decay of z_after_post:
@@ -398,6 +414,9 @@ def run_tau_for_seed(job: dict[str, Any]) -> dict[str, Any]:
         "T_obs_ms": T_obs_ms,
         "per_channel": per_channel,
         "ds_on_z_linear_r2": float(r2_w),
+        "ds_on_z_linear_r2_note": "in-sample linear ridge R^2 on materialized e_lat at M_env time predicting paired-isolated ds (K features vs R_rew*E samples)",
+        "ds_regression_n_samples": int(Xz.shape[0]),
+        "ds_regression_delays_from_pre_ms": [float(x) for x in delays_rew],
         "ds_channel_linear_weights": w.tolist(),
         "ds_channel_abs_weight_share": w_share.tolist(),
         "top_weight_channel": int(np.argmax(w_share)),
@@ -495,6 +514,13 @@ def run_scramble_for_seed(job: dict[str, Any]) -> dict[str, Any]:
 
     n_post = int(job.get("post_branch_life_trials", 12))
     n_pr = int(job.get("scramble_probe_trials", 20))
+    nl_eng = MicrocircuitEngine(base_eng.cfg, B=1, device="cpu")
+    nl_eng.set_task(create_task_for_engine(base_eng.cfg, nl_eng.topo))
+    nl_eng.load_state_dict(branch_sd)
+    nl_eng.rule.set_frozen(True)
+    nl_eng.plasticity_enabled = False
+    nl_res = _life_perf_plastic_only(nl_eng, n_post, n_probe_trials=n_pr)
+
     clean_eng = MicrocircuitEngine(base_eng.cfg, B=1, device="cpu")
     clean_eng.set_task(create_task_for_engine(base_eng.cfg, clean_eng.topo))
     clean_eng.load_state_dict(branch_sd)
@@ -539,8 +565,12 @@ def run_scramble_for_seed(job: dict[str, Any]) -> dict[str, Any]:
         "branch_tick": int(pre.tick),
         "clean_probe_delay_hz": clean_res["delay_hz"],
         "clean_probe_imm_hz": clean_res["imm_hz"],
-        "clean_gain_delay_hz": clean_res["delay_hz"],
-        "clean_gain_imm_hz": clean_res["imm_hz"],
+        "nl_probe_delay_hz": nl_res["delay_hz"],
+        "nl_probe_imm_hz": nl_res["imm_hz"],
+        "clean_gain_delay_hz": float(clean_res["delay_hz"] - nl_res["delay_hz"]),
+        "clean_gain_imm_hz": float(clean_res["imm_hz"] - nl_res["imm_hz"]),
+        "clean_gain_definition": "clean_probe_rate_diff - paired no_learning_probe_rate_diff on identical branch_sd post-branch life segment (frozen f_theta)",
+        "clean_post_mean_e_rate_hz": clean_res["e_rate_hz"],
         "per_channel": per_channel,
         "s_ampa_permute_positive_control": w_sel,
         "wall_sec": time.perf_counter() - t0,
@@ -555,28 +585,41 @@ def measure_delay_curve(
     n_life_trials: int,
     seed_offset: int = 0,
 ) -> dict[str, Any]:
-    """Measure paired acquisition gain g(D) across reward-delay grid with optional tau_factor scaling."""
+    """Measure paired acquisition gain g(D) across reward-delay grid with optional tau_factor scaling.
+
+    period_ms is held FIXED across every delay D in the curve (`fixed_period_ms` computed once
+    from max(delays_ms) and task timing margins) so trial frequency is never confounded with delay.
+    """
+    max_d = float(max(delays_ms))
+    eng0 = load_base_from_ckpt(ckpt_path)[0]
+    t0c = eng0.task.cfg
+    fixed_period_ms = max(
+        float(t0c.period_ms),
+        float(np.ceil((float(t0c.sensory_delay_ms) + float(t0c.cue_duration_ms) + max_d + float(t0c.reward_duration_ms) + 30.0) / 10.0) * 10.0),
+    )
     gains = []
     per_seed_detail = []
     for d in delays_ms:
         eng = load_base_from_ckpt(ckpt_path)[0]
         eng.plasticity_enabled = True
+        eng.task.cfg.period_ms = fixed_period_ms
         set_task_reward_delay_ms(eng, float(d))
-        eng.task.phase_origin_tick = eng.tick
+        eng.task.cfg.period_ms = fixed_period_ms
+        eng.task._compute_schedule()
+        eng.task.phase_origin_tick = int(eng.tick)
         if gamma != 1.0:
             scale_latent_decay(eng, channel=channel_k, factor=gamma)
         perf = _life_perf_pair(eng, n_life_trials, n_probe_trials=20)
         gains.append(float(perf["gain_delay_hz"]))
-        per_seed_detail.append({"delay_ms": float(d), **perf})
-    # Use equal-delay period for task target? gain already computed vs matched no_learning per delay
+        per_seed_detail.append({"delay_ms": float(d), "period_ms": float(eng.task.cfg.period_ms), **perf})
     curve = delta_50_from_curve(delays_ms, gains, reference_delay_count=2)
-    # Log-delay AUC (trapezoid over log(delay))
     x = np.log(np.asarray(delays_ms, dtype=np.float64))
     y = np.asarray(gains, dtype=np.float64)
     auc_log = float(np.sum(0.5 * (y[1:] + y[:-1]) * np.diff(x)))
     return {
         "gamma": float(gamma),
         "channel_k": int(channel_k),
+        "period_ms_fixed": float(fixed_period_ms),
         "delays_ms": [float(d) for d in delays_ms],
         "gains_hz": gains,
         "Delta_50_ms": curve["Delta_50_ms"],
@@ -613,8 +656,11 @@ def run_menv_timing_for_seed(job: dict[str, Any]) -> dict[str, Any]:
     for sh in shifts_ms:
         eng = base_eng.clone()
         eng.plasticity_enabled = True
-        perf = _life_perf_pair(eng, n_life, use_delay_reward_fn_ms=float(sh))
-        curves.append({"extra_delay_ms": float(sh), **perf})
+        try:
+            perf = _life_perf_pair(eng, n_life, use_delay_reward_fn_ms=float(sh))
+            curves.append({"extra_delay_ms": float(sh), **perf})
+        except ValueError as exc:
+            curves.append({"extra_delay_ms": float(sh), "skipped_due_to_phase_bounds": True, "error": str(exc)})
     blocked = _life_perf_pair(base_eng.clone(), n_life, mod_block_in_reward_window=True)
     return {
         "seed": int(job["seed"]),
@@ -624,17 +670,24 @@ def run_menv_timing_for_seed(job: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _pool_entry_fn_job(pair: tuple[Any, dict[str, Any]]) -> dict[str, Any]:
+    fn, job = pair
+    boost_self()
+    torch.set_num_threads(1)
+    return fn(job)
+
+
 def run_pool(fn: Any, jobs: list[Any], workers: int, label: str) -> list[Any]:
     t0 = time.perf_counter()
     results: list[Any] = []
     if workers <= 1 or len(jobs) <= 1:
         for j in jobs:
-            results.append(fn(j))
+            results.append(_pool_entry_fn_job((fn, j)))
             print(f"[{label}] {len(results)}/{len(jobs)} wall={time.perf_counter() - t0:.1f}s", flush=True)
         return results
-    ctx = mp.get_context("spawn")
+    ctx = make_spawn_context()
     with ctx.Pool(workers) as pool:
-        for r in pool.imap(fn, jobs, chunksize=1):
+        for r in pool.imap(_pool_entry_fn_job, [(fn, j) for j in jobs], chunksize=1):
             results.append(r)
             print(f"[{label}] {len(results)}/{len(jobs)} wall={time.perf_counter() - t0:.1f}s", flush=True)
     return results
@@ -662,7 +715,260 @@ def _agg_curves(curves: list[dict[str, Any]], delays_ms: list[float]) -> dict[st
         "per_seed_curve_auc_log_delay": [float(c["curve_auc_log_delay"]) for c in curves],
         "per_seed_Delta_50_ms": per_seed_d50,
         "n_seeds_with_uncensored_Delta_50": sum(1 for v in per_seed_d50 if v is not None),
+        "period_ms_fixed": float(curves[0]["period_ms_fixed"]) if curves and "period_ms_fixed" in curves[0] else None,
     }
+
+
+def build_d2_manifest(ckpt_path: str, seed: int, comparison_type: str, experiment: str) -> dict[str, Any]:
+    eng, ck = load_base_from_ckpt(ckpt_path)
+    manifest = build_base_manifest(
+        eng, eng.rule, seed=int(seed), code_version=code_version(), comparison_type=comparison_type,
+        convergence_evidence=f"see docs/data/mc_d2_* for {experiment} multi-seed summary",
+        causal_ablation_evidence=f"branch-clone interventions/probes with plasticity OFF and f_theta frozen for {experiment}",
+        extra={
+            "arm": str(ck.get("arm", experiment)), "experiment": experiment,
+            "bptt_horizon_ms": float(ck.get("bptt_horizon_ms", 0.0)),
+            "training_signal": ck.get("training_signal", eng.rule.training_signal),
+            "mechanism_origin": eng.rule.mechanism_origin,
+            "f_theta_frozen_during_probes": True,
+        },
+    )
+    return validate_manifest(manifest)
+
+
+def build_d2_official_summary(arm: str, work_dir: Path, out_data: Path) -> dict[str, Any]:
+    files = {
+        "lag": out_data / f"mc_d2_lag_{arm}.json",
+        "tau": out_data / f"mc_d2_tau_{arm}.json",
+        "scramble": out_data / f"mc_d2_scramble_{arm}.json",
+        "scale_sweep": out_data / f"mc_d2_scale_sweep_{arm}.json",
+        "menv": out_data / f"mc_d2_menv_{arm}.json",
+    }
+    parts: dict[str, Any] = {}
+    missing = []
+    for k, p in files.items():
+        if p.exists():
+            parts[k] = json.loads(p.read_text(encoding="utf-8"))
+        else:
+            missing.append(str(p.relative_to(ROOT)))
+    ck_list = sorted(work_dir.glob(f"rules/{arm}_seed*.pt"))
+    ck_meta: dict[str, Any] = {}
+    if ck_list:
+        ck0 = load_checkpoint_file(str(ck_list[0]), map_location="cpu")
+        ck_meta = {
+            "ckpt_example": str(ck_list[0].relative_to(ROOT)) if ck_list[0].is_relative_to(ROOT) else str(ck_list[0]),
+            "n_checkpoint_files_matching_arm": len(ck_list),
+            "training_signal": ck0.get("training_signal"),
+            "mechanism_origin": "meta_learned_functional_objective" if str(ck0.get("cfg_dict", {}).get("plasticity", {}).get("rule_origin")) == "E" else str(ck0.get("arm")),
+            "bptt_horizon_ms": float(ck0.get("bptt_horizon_ms", 0.0)),
+            "rule_frozen_flag": bool(ck0.get("rule_frozen", True)),
+            "input_diet": {
+                "mode": ck0["cfg_dict"]["input_diet"]["mode"],
+                "allowed_groups": list(ck0["cfg_dict"]["input_diet"]["allowed_groups"]),
+                "K_latent": int(ck0["cfg_dict"]["input_diet"]["K_latent"]),
+                "latent_tau_prior": ck0["cfg_dict"]["input_diet"].get("latent_tau_prior"),
+            },
+        }
+
+    d1_above_chance = None
+    d1_summary_path = out_data / "mc_d1_summary.json"
+    if d1_summary_path.exists():
+        d1s = json.loads(d1_summary_path.read_text(encoding="utf-8"))
+        if arm in d1s.get("arms", {}):
+            d1_above_chance = bool(d1s["arms"][arm]["above_chance_vs_no_learning_preregistered"])
+    clean_gain_sc = parts.get("scramble", {}).get("clean_gain_delay_mean_hz")
+    trace_claim_licensed = bool(
+        d1_above_chance is True and clean_gain_sc is not None and float(clean_gain_sc) > 0.0 and str(parts.get("scramble", {}).get("arm", arm)) != ""
+    )
+    arm_diet_mode = (ck_meta.get("input_diet") or {}).get("mode")
+    strict_diet = arm_diet_mode == "E-strict"
+    mechan_origin = ck_meta.get("mechanism_origin")
+    emergence_mechanism_claim_licensed = bool(trace_claim_licensed and strict_diet and mechan_origin == "meta_learned_functional_objective")
+
+    manifests = [build_d2_manifest(str(ck_list[0]), 0, "unmatched_prediction", "mc_d2_official_summary")] if ck_list else []
+    return {
+        "record_type": "measured_D2_causal_mechanism_identification_summary",
+        "arm": arm,
+        "strict_E_diet": strict_diet,
+        "ckpt_meta": ck_meta,
+        "present_parts": [k for k in files if k in parts],
+        "missing_parts_files": missing,
+        "parts": parts,
+        "d1_above_chance_vs_no_learning_preregistered": d1_above_chance,
+        "baseline_above_chance_learning_for_trace_claims": trace_claim_licensed,
+        "emergent_strict_latent_mechanism_claim_licensed": emergence_mechanism_claim_licensed,
+        "interpretation_gate_note": (
+            "Trace-specific causal mechanism claims are licensed on this arm (D1 above-chance paired criterion passed and positive paired clean gain in D2 scramble branch protocol)."
+            if trace_claim_licensed else
+            "Baseline arm does NOT satisfy the above-chance learning gate on the recorded controls (D1 above-chance flag or D2 clean paired gain <= 0); per blueprint section 7 line 'only trace-specific claims on arms showing above-chance learning', all D2 trace readouts below are reported as descriptive/negative mechanism measurements ONLY and NOT as evidence of an emergent credit-assignment trace."
+        ),
+        "allowed_claim_wording_when_licensed": "the network discovered how to use generic multiscale latent state for credit assignment (and for strict E-strict only: Hand-specifying an eligibility equation is not necessary for this mechanism to arise in this class of functionally optimized artificial networks.)",
+        "comparison_types_present": sorted({str(v.get("comparison_type", "unmatched_prediction")) for v in parts.values()} | {"unmatched_prediction"}),
+        "controlled_perturbation_matched_count": 0,
+        "biological_claim_ceiling": "algorithmic_level_only",
+        "manifests": manifests,
+        "code_version": code_version(),
+    }
+
+
+def render_d2_markdown(s: dict[str, Any]) -> str:
+    cs_un = claim_scope_label("unmatched_prediction", "algorithmic_level_only")
+    cs_il = claim_scope_label("in_silico_model_reliance_only", "algorithmic_level_only")
+    cm = s.get("ckpt_meta") or {}
+    idt = cm.get("input_diet") or {}
+    lines = [
+        f"## Microcircuit D2 — Causal mechanism identification (`arm={s['arm']}`)",
+        "",
+        f"- Arm `{s['arm']}`: `input_diet.mode='{idt.get('mode')}'`, `allowed_groups={idt.get('allowed_groups')}`, `K_latent={idt.get('K_latent')}`, `latent_tau_prior='{idt.get('latent_tau_prior')}'`, `mechanism_origin={cm.get('mechanism_origin')}`, offline BPTT truncation horizon `bptt_horizon_ms={cm.get('bptt_horizon_ms')} ms`, `rule_frozen={cm.get('rule_frozen_flag')}` (`f_theta` frozen in every probe/intervention; plasticity OFF on readout probes). `biological_claim_ceiling='algorithmic_level_only'`; `controlled_perturbation_matched` count `0`.",
+        f"- **Trace-claim ladder gate (`baseline_above_chance_learning_for_trace_claims`):** `{s['baseline_above_chance_learning_for_trace_claims']}` (D1 `above_chance_vs_no_learning_preregistered` on this arm = `{s['d1_above_chance_vs_no_learning_preregistered']}`; strict `E-strict` emergence-mechanism claim additionally requires strict diet and would be `{s['emergent_strict_latent_mechanism_claim_licensed']}`).",
+        f"- **Interpretation gate:** {s['interpretation_gate_note']}",
+        f"- Missing D2 part JSONs not present at summary time: `{s['missing_parts_files']}` (present: `{s['present_parts']}`).",
+        "",
+    ]
+    parts = s.get("parts", {})
+    if "lag" in parts:
+        lag = parts["lag"]
+        lines += [
+            "### 1. Blind per-channel latent lag decoding (unlabelled `e_lat_k` alone -> past pre–post coincidence; blocked CV + circular-shift nulls)",
+            "",
+            "| Channel | τ_base init ms (mean) | Best lag ms (offset 10 ms sep) | Max mean AUC (offset 10) | Mean frac syn above null95 at any lag | Max mean AUC (offset 0 sync) | Claim scope |",
+            "|---|---:|---:|---:|---:|---:|---|",
+        ]
+        for ch in lag.get("channels", []):
+            lags = ch["sep10_lag_profile"]
+            best_l = max(lags, key=lambda r: r["mean_auc_across_seeds"])["lag_ms"] if lags else None
+            lines.append(
+                f"| {ch['channel']} | {ch['tau_base_ms_mean']:.1f} | {best_l} | {ch['max_mean_auc']:.3f} | {ch['mean_frac_syn_any_lag_above_null95']:.3f} | {ch['off0_max_mean_auc']:.3f} | {cs_un} |"
+            )
+        lines.append(f"- {cs_un} (`comparison_type='unmatched_prediction'`). Circular-shift nulls preserve marginal autocorrelation; decoding above null95 on a trace is a necessary consistency check, not by itself proof of causal use.")
+        lines.append("")
+
+    if "tau" in parts:
+        tau = parts["tau"]
+        lines += [
+            "### 2. Empirical latent trace timescale `tau_emp` and `ds` linear weighting (isolated pre–post pair impulse on clean clone)",
+            "",
+            f"- `ds_on_z` in-sample linear ridge R² mean `{tau.get('mean_ds_on_z_linear_r2'):.4f}`; top-weight channel per seed `{tau.get('top_weight_channel_per_seed')}`. Note `ds` weight fit uses in-sample linear ridge over `R_rew*E` pair samples with `K` features (overfitting negligible at that ratio, reported as in-sample fit).",
+            "",
+            "| Channel | τ_emp ms (mean ± sd across seeds) | Mean exp fit R² | Frac seeds single-exp good (R²≥0.8) | Mean |linear weight| share for ds | Mean linear weight (ds per z) | Claim scope |",
+            "|---|---:|---:|---:|---:|---:|---|",
+        ]
+        for ch in tau.get("channels", []):
+            ts = ch["tau_emp_ms_summary"]
+            m = ts.get("mean")
+            sd = ts.get("std")
+            m_s = f"{m:.2f}" if m is not None else "n/a"
+            sd_s = f"{sd:.2f}" if sd is not None else "n/a"
+            lines.append(
+                f"| {ch['channel']} | {m_s} ± {sd_s} | {ch['mean_r2']:.3f} | {ch['frac_seeds_single_exp_good']:.3f} | {ch['mean_abs_weight_share_for_ds']:.4f} | {ch['mean_linear_weight_for_ds']:+.5f} | {cs_un} |"
+            )
+        lines.append(f"- {cs_un}. Single-exponential claims only where `R^2 >= 0.8`; per-seed bootstrap CI95 and poor-fit flags are in JSON (`boot_tau_ci95_ms`, `single_exp_fit_good`).")
+        lines.append("")
+
+    if "scramble" in parts:
+        sc = parts["scramble"]
+        scs = sc.get("claim_scope", cs_il)
+        rnull = sc.get("random_channel_selection_null", {})
+        tch = rnull.get("target_channel", "")
+        lines += [
+            "### 3. Scramble selectivity `S_sel(k) = L_delay - L_imm` (clone-only mid-life scrambles, frozen-clone probes, `f_theta` frozen)",
+            "",
+            f"- Definition: `{sc.get('definition')}`",
+            f"- Clean branch acquisition vs paired `no_learning` on identical post-branch snapshot: delayed O diff gain `{sc.get('clean_gain_delay_mean_hz', 0.0):+.3f} Hz` (raw clean O delay diff `{sc.get('clean_probe_delay_diff_mean_hz', 0.0):+.3f} Hz`), immediate O diff gain `{sc.get('clean_gain_imm_mean_hz', 0.0):+.3f} Hz`; `s_ampa` permute damage positive control mean `S_sel` `{sc.get('s_ampa_positive_control_S_sel_mean', 0.0):+.4f}`.",
+            f"- `comparison_type='in_silico_model_reliance_only'`. {scs}",
+            "",
+            "| Channel | Mode | S_sel mean Hz (boot 95% CI) | L_delay Hz | L_imm Hz | S_sel − other-latent mean (one-sided perm p) | Frac seeds S_sel > 0 | Candidate (`ds` weight rule) | Claim scope |",
+            "|---|---|---:|---:|---:|---|---:|---|---|",
+        ]
+        for row in sc.get("per_channel_summary", []):
+            ci = row.get("S_sel_boot_ci95_ms_hz") or [None, None]
+            ci_s = f"{ci[0]:+.3f}, {ci[1]:+.3f}" if ci[0] is not None else "n/a"
+            cand = "**yes**" if row["channel"] == tch and row["mode"] == "permute" else ""
+            lines.append(
+                f"| {row['channel']} | {row['mode']} | {row['S_sel_mean']:+.4f} ({ci_s}) | {row['L_delay_mean']:+.3f} | {row['L_imm_mean']:+.3f} | "
+                f"{row['mean_S_sel_minus_other_latent_mean']:+.4f} (p={row['perm_p_vs_other_latent_mean']:.4f}) | {row.get('frac_seeds_S_sel_positive', 0.0):.2f} | {cand} | {scs} |"
+            )
+        if rnull:
+            lines.append(
+                f"- Random-channel permutation null (2000 draws, `{rnull.get('mode')}`): pre-declared target `{rnull.get('target_channel')}` (`{rnull.get('target_channel_selected_by')}`) mean `S_sel = {rnull.get('target_mean_S_sel'):+.4f}` vs random single-channel null mean `{rnull.get('random_single_channel_mean_S_sel_null_mean'):+.4f}` and null 95th pct `{rnull.get('random_single_channel_mean_S_sel_null_95'):+.4f}` -> exceeds random-channel null95: `{rnull.get('target_exceeds_random_single_channel_null95')}`; half-channel random subset null95 `{rnull.get('random_half_channel_subset_mean_S_sel_null_95'):+.4f}`."
+            )
+        lines.append("")
+
+    if "scale_sweep" in parts:
+        sw = parts["scale_sweep"]
+        scs = sw.get("claim_scope", cs_il)
+        base = sw.get("baseline_agg", {})
+        lines += [
+            "### 4. Pre-registered `scale_latent_decay` directional and `Delta_50` shift test (`tau_new = gamma * tau_old`, non-retroactive at clone life start)",
+            "",
+            f"- Preregistration git verification: `matches_head_blob={sw.get('prereg_git_verification', {}).get('matches_head_blob')}`, commit `{str(sw.get('prereg_git_verification', {}).get('commit', ''))[:10]}`, sha256 `{str(sw.get('prereg_sha256_at_run', ''))[:16]}…`, `prereg_created_at_unix < scale_sweep_started_unix` = `{sw.get('prereg_strictly_precedes_sweep')}`; checkpoint rule SHA-256 verified equal to prereg hashes on all seeds: `{sw.get('ckpt_rule_hash_verified_all')}`.",
+            f"- Target channel `e_lat_{sw.get('channel_k')}` (selected by highest `ds` weight share); fixed `period_ms={base.get('period_ms_fixed')}` held constant across all reward delays (trial frequency unconfounded); `delays_ms={base.get('delays_ms')}`, `n_life_trials` per delay from prereg.",
+            f"- Baseline `Delta_50_ms = {base.get('Delta_50_ms')}` (`censoring={base.get('censoring')}`, `g_ref={base.get('g_ref_hz')}` Hz, log-delay AUC `{base.get('curve_auc_log_delay', 0.0):.3f}`).",
+            f"- **Outcomes summary:** point `Delta_50` ratio band+direction all pass = `{sw.get('point_band_and_direction_all_pass')}`; direction-only match all = `{sw.get('direction_match_all')}`; pre-registered `overall_pass` (point pass OR declared censored log-AUC direction+perm fallback) all pass = **`{sw.get('all_predictions_pass')}`**. **Claim scope:** {scs}.",
+            "",
+            "| gamma (tau factor) | Predicted direction | Predicted ratio band | Observed `Delta_50` ms (censoring) | Observed ratio obs/base | Direction match | Ratio in band | Point pass | Fallback AUC dir ok / perm p | Overall pass | Claim scope |",
+            "|---:|---|---|---:|---:|---|---|---|---|---|---|",
+        ]
+        preds_by_g = {}
+        prereg_p = ROOT / "docs" / "data" / "mc_d2_prereg_scale_latent_decay.json"
+        if prereg_p.exists():
+            pr_o = json.loads(prereg_p.read_text(encoding="utf-8"))
+            preds_by_g = {float(p["gamma"]): p for p in pr_o.get("predictions", [])}
+        for e in sw.get("evaluation", []):
+            g = float(e["gamma"])
+            pe = e["point_prediction_evaluation"]
+            pr = preds_by_g.get(g, {})
+            ag = e["observed_agg_curve"]
+            rat = pe.get("observed_ratio")
+            rat_s = f"{rat:.3f}" if rat is not None else "n/a"
+            band = pr.get("predicted_ratio_band")
+            band_s = f"[{band[0]:.2f}, {band[1]:.2f}]" if band else "n/a"
+            fb_p = e.get("fallback_log_auc_permutation_p_one_sided")
+            fb_ps = f"{fb_p:.4f}" if fb_p is not None else "n/a"
+            lines.append(
+                f"| {g} | {pr.get('predicted_direction', 'n/a')} | {band_s} | {ag.get('Delta_50_ms')} ({ag.get('censoring')}) | {rat_s} | {pe.get('direction_match')} | {pe.get('ratio_in_band')} | {pe.get('pass')} | {e.get('fallback_log_auc_direction_match')} / {fb_ps} | **{e.get('overall_pass')}** | {scs} |"
+            )
+            _ = p_str
+        tc = sw.get("quantitative_tau_emp_correspondence", {})
+        lines.append(
+            f"- Quantitative `tau_emp` correspondence: baseline `tau_emp` mean `{tc.get('tau_emp_ms_baseline_mean')}` ms; baseline `Delta_50 / tau_emp` ratio `{tc.get('baseline_Delta50_over_tau_emp_ratio')}`; per-gamma ratios (`Delta_50 / tau_emp_base` and `Delta_50 / (gamma*tau_emp_base)` and obs/base `Delta_50` ratio) in JSON `quantitative_tau_emp_correspondence` (`{tc.get('by_gamma')}`). Per-seed curves and censoring counts in JSON (`n_seeds_with_uncensored_Delta_50`)."
+        )
+        lines.append("")
+
+    if "menv" in parts:
+        m = parts["menv"]
+        cs_m = m.get("claim_scope", cs_un)
+        lines += [
+            "### 5. `M_env` timing interventions (`delay_reward(extra_delay_ms)` and outcome-window `zero_modulator` blocking)",
+            "",
+            f"- `comparison_type='unmatched_prediction'`. {cs_m}",
+            "",
+            "| Extra reward delay shift (ms) | Mean gain delay Hz (pl − nl) | Mean pl delay Hz | Mean nl delay Hz | Paired gain diff vs 0 shift Hz | Perm p vs 0 shift (one-sided +diff) | Claim scope |",
+            "|---:|---:|---:|---:|---:|---:|---|",
+        ]
+        for r in m.get("delay_reward_shift_curves_summary", []):
+            gd = r.get("mean_gain_delay_hz")
+            pd = r.get("mean_pl_delay_hz")
+            nd = r.get("mean_nl_delay_hz")
+            dd = r.get("paired_gain_diff_vs_0shift_hz")
+            pp = r.get("perm_p_one_sided_vs_0shift")
+            lines.append(
+                f"| {r['extra_delay_ms']:+.0f} | {gd if gd is not None else float('nan'):+.3f} | {pd if pd is not None else float('nan'):+.3f} | {nd if nd is not None else float('nan'):+.3f} | "
+                f"{dd if dd is not None else 'n/a'} | {f'{pp:.4f}' if pp is not None else 'n/a'} | {cs_m} |"
+            )
+        ob = m.get("outcome_window_mod_blocked", {})
+        lines.append(
+            f"- Outcome-window `M_env` block (`modulator_gain=0` during `[out_start, out_end)` of life acquisition, plasticity ON otherwise): blocked gain delay `{ob.get('mean_gain_delay_hz', 0.0):+.3f} Hz` vs unblocked 0-shift `{ob.get('unblocked_0shift_mean_gain_delay_hz')}` Hz -> paired unblocked−blocked drop `{ob.get('paired_unblocked_minus_blocked_gain_drop_hz')}` Hz (one-sided perm p `{ob.get('perm_p_one_sided_unblocked_gt_blocked')}`). Positive drop means acquisition depended on contingent `M_env` timing in the outcome window rather than tonic plasticity drift. Skipped out-of-period shifts count: `{m.get('skipped_shifts_due_to_phase_bounds_count', 0)}`."
+        )
+        lines.append("")
+
+    lines += [
+        "### Biological claim ceiling summary (D2)",
+        "",
+        "- Even when all trace-causal gates pass on a strict `E-strict` arm with positive above-chance learning, the licensed statement is algorithmic-level only: *\"Hand-specifying an eligibility equation is not necessary for this mechanism to arise in this class of functionally optimized artificial networks.\"* With generic log-spaced/learnable `tau_k` filters, credit via latent state is described as *\"the network discovered how to use generic multiscale latent state for credit assignment\"*.",
+        "- In-silico `scale_latent_decay` and channel scrambles are `comparison_type='in_silico_model_reliance_only'`: they demonstrate what our model's credit assignment relies on, never that a biological pathway or molecule is necessary in vivo without matched biological perturbation data (`controlled_perturbation_matched` never used here). Initial `tau` prior ablation (D2 item 6) is reported in its own `MC_D2_TAU_PRIOR` block and `docs/data/mc_d2_tau_prior_ablation.json`.",
+    ]
+    return "\n".join(lines)
 
 
 def main() -> None:
@@ -724,7 +1030,11 @@ def main() -> None:
                     "off0_max_mean_auc": max(c["sync_lag_offset0"]["max_mean_auc"] for c in chs),
                 }
             )
-        summary_lag = {"arm": arm, "seeds": seeds, "channels": compact, "code_version": code_version()}
+        summary_lag = {
+            "arm": arm, "seeds": seeds, "channels": compact, "code_version": code_version(),
+            "comparison_type": "unmatched_prediction", "claim_scope": claim_scope_label("unmatched_prediction", "algorithmic_level_only"),
+            "manifest": build_d2_manifest(ckpts[0], seeds[0], "unmatched_prediction", "mc_d2_blind_lag_decoding"),
+        }
         write_json(out_data / f"mc_d2_lag_{arm}.json", summary_lag)
         print(f"[d2 lag] wrote {out_data / f'mc_d2_lag_{arm}.json'}", flush=True)
         return
@@ -753,6 +1063,8 @@ def main() -> None:
             "channels": compact,
             "mean_ds_on_z_linear_r2": float(np.mean([r["ds_on_z_linear_r2"] for r in res])),
             "top_weight_channel_per_seed": [r["top_weight_channel"] for r in res],
+            "comparison_type": "unmatched_prediction", "claim_scope": claim_scope_label("unmatched_prediction", "algorithmic_level_only"),
+            "manifest": build_d2_manifest(ckpts[0], seeds[0], "unmatched_prediction", "mc_d2_tau_emp_and_ds_weights"),
             "code_version": code_version(),
         }
         write_json(out_data / f"mc_d2_tau_{arm}.json", summary_tau)
@@ -794,14 +1106,76 @@ def main() -> None:
             row["perm_p_vs_other_latent_mean"] = paired_permutation_p_one_sided(diffs)
             row["control_S_sel_mean_per_seed"] = ctrl_means_per_seed
 
+        # Bootstrap 95% CIs of S_sel across seeds per channel/mode
+        for row in ch_summary:
+            vals = np.asarray(row["S_sel_values_per_seed"], dtype=np.float64)
+            rng_ci = np.random.default_rng(12345 + int(row["channel"].split("_")[-1]) + (0 if row["mode"] == "permute" else 1000))
+            boots = [float(rng_ci.choice(vals, size=len(vals), replace=True).mean()) for _ in range(2000)] if len(vals) else [0.0]
+            row["S_sel_boot_ci95_ms_hz"] = [float(np.percentile(boots, 2.5)), float(np.percentile(boots, 97.5))]
+            row["frac_seeds_S_sel_positive"] = float(np.mean([1.0 if v > 0 else 0.0 for v in vals])) if len(vals) else 0.0
+            diffs = np.asarray([a - b for a, b in zip(row["S_sel_values_per_seed"], row["control_S_sel_mean_per_seed"])], dtype=np.float64)
+            bd = [float(rng_ci.choice(diffs, size=len(diffs), replace=True).mean()) for _ in range(2000)] if len(diffs) else [0.0]
+            row["S_sel_minus_other_latent_boot_ci95_hz"] = [float(np.percentile(bd, 2.5)), float(np.percentile(bd, 97.5))]
+
+        # Random-channel-selection permutation null: pre-declared target channel selected by highest ds weight share in tau part (never by S_sel itself)
+        tau_p = out_data / f"mc_d2_tau_{arm}.json"
+        target_k = int(args.channel) if args.channel is not None else 0
+        if tau_p.exists():
+            tau_obj = json.loads(tau_p.read_text())
+            target_k = int(max(range(len(tau_obj["channels"])), key=lambda i: tau_obj["channels"][i]["mean_abs_weight_share_for_ds"]))
+        rng_rc = np.random.default_rng(987654)
+        rand_null_means_per_draw = []
+        rand_half_means_per_draw = []
+        K = max(1, K)
+        for _ in range(2000):
+            sels_draw = []
+            half_draw = []
+            for r in res:
+                vals_map = {int(e["channel"].split("_")[-1]): float(e["S_sel"]) for e in r["per_channel"] if e["mode"] == "permute"}
+                ks_all = sorted(vals_map.keys())
+                k_pick = int(rng_rc.choice(ks_all))
+                sels_draw.append(vals_map[k_pick])
+                sub = rng_rc.choice(ks_all, size=max(1, K // 2), replace=False)
+                half_draw.append(float(np.mean([vals_map[int(kk)] for kk in sub])))
+            rand_null_means_per_draw.append(float(np.mean(sels_draw)))
+            rand_half_means_per_draw.append(float(np.mean(half_draw)))
+        tgt_perm_vals = [float(e["S_sel"]) for r in res for e in r["per_channel"] if e["mode"] == "permute" and e["channel"] == f"e_lat_{target_k}"]
+        tgt_mean = float(np.mean(tgt_perm_vals)) if tgt_perm_vals else 0.0
+        rand_null_block = {
+            "target_channel_selected_by": "argmax mean_abs_weight_share_for_ds from mc_d2_tau summary (or --channel if given); NEVER selected by S_sel",
+            "target_channel": f"e_lat_{target_k}",
+            "mode": "permute",
+            "target_mean_S_sel": tgt_mean,
+            "random_single_channel_mean_S_sel_null_mean": float(np.mean(rand_null_means_per_draw)),
+            "random_single_channel_mean_S_sel_null_95": float(np.percentile(rand_null_means_per_draw, 95)),
+            "target_exceeds_random_single_channel_null95": bool(tgt_mean > float(np.percentile(rand_null_means_per_draw, 95))),
+            "random_half_channel_subset_mean_S_sel_null_95": float(np.percentile(rand_half_means_per_draw, 95)),
+            "n_null_draws": 2000,
+        }
+
+        eng_m, _ = load_base_from_ckpt(ckpts[0])
+        manifest = build_base_manifest(
+            eng_m, eng_m.rule, seed=seeds[0], code_version=code_version(), comparison_type="in_silico_model_reliance_only",
+            convergence_evidence=f"S_sel per-seed fractions in JSON ({len(seeds)} seeds)",
+            causal_ablation_evidence="paired mid-life branch clones: channel permute/zero vs unperturbed clone, s_ampa permute damage control, other-latent and random-channel nulls",
+            extra={"arm": arm, "comparison_type": "in_silico_model_reliance_only", "experiment": "mc_d2_scramble_selectivity"},
+        )
+        manifest = validate_manifest(manifest)
         summary_sc = {
             "arm": arm,
             "seeds": seeds,
-            "definition": "S_sel = L_delay - L_imm with L_c = clean_probe_diff_c - scrambled_probe_diff_c measured on frozen clones (plasticity OFF) after N post-scramble life trials; delayed metric = O anticipation diff (Hz), immediate metric = O post-cue diff (Hz); scramble applied at populated mid-life branch tick",
+            "comparison_type": "in_silico_model_reliance_only",
+            "claim_scope": claim_scope_label("in_silico_model_reliance_only", "algorithmic_level_only"),
+            "definition": "S_sel = L_delay - L_imm with L_c = clean_probe_diff_c - scrambled_probe_diff_c measured on frozen clones (plasticity OFF, f_theta frozen) after N post-scramble life trials; delayed metric = O anticipation diff (Hz), immediate metric = O post-cue diff (Hz); scramble applied at populated mid-life branch tick",
             "per_channel_summary": ch_summary,
+            "random_channel_selection_null": rand_null_block,
             "s_ampa_positive_control_S_sel_mean": float(np.mean([r["s_ampa_permute_positive_control"]["S_sel"] for r in res])),
+            "clean_probe_delay_diff_mean_hz": float(np.mean([r["clean_probe_delay_hz"] for r in res])),
+            "clean_probe_imm_diff_mean_hz": float(np.mean([r["clean_probe_imm_hz"] for r in res])),
             "clean_gain_delay_mean_hz": float(np.mean([r["clean_gain_delay_hz"] for r in res])),
             "clean_gain_imm_mean_hz": float(np.mean([r["clean_gain_imm_hz"] for r in res])),
+            "clean_gain_delay_definition": "clean_probe_delay_hz - nl_probe_delay_hz (paired no_learning branch from same post-branch snapshot)",
+            "manifest": manifest,
             "code_version": code_version(),
         }
         write_json(out_data / f"mc_d2_scramble_{arm}.json", summary_sc)
@@ -825,19 +1199,37 @@ def main() -> None:
                 channel_k = int(max(range(len(tau_s["channels"])), key=lambda i: tau_s["channels"][i]["mean_abs_weight_share_for_ds"]))
             tau_emp_info = tau_s["channels"][channel_k]
 
-        preds = [scale_latent_decay_prediction(g, reference_Delta50_ms=agg_base["Delta_50_ms"]) for g in (0.5, 2.0)]
+        preds = []
+        tau_emp_mean = tau_emp_info.get("tau_emp_ms_summary", {}).get("mean") if tau_emp_info else None
+        for g in (0.5, 2.0):
+            p = scale_latent_decay_prediction(g, reference_Delta50_ms=agg_base["Delta_50_ms"])
+            p["tau_emp_ms_baseline_channel"] = float(tau_emp_mean) if tau_emp_mean is not None else None
+            p["tau_eff_ms_predicted_channel"] = (float(tau_emp_mean) * float(g)) if tau_emp_mean is not None else None
+            preds.append(p)
+        ckpt_rule_hashes = [rule_sd_sha256(load_checkpoint_file(p, map_location="cpu")["life_init_engine_sd"]["rule"]) for p in ckpts]
+        eng_m, _ = load_base_from_ckpt(ckpts[0])
+        manifest = build_base_manifest(
+            eng_m, eng_m.rule, seed=seeds[0], code_version=code_version(), comparison_type="in_silico_model_reliance_only",
+            extra={"arm": arm, "experiment": "mc_d2_scale_latent_decay_prereg"},
+        )
+        manifest = validate_manifest(manifest)
         prereg = {
             "protocol": "D2 scale_latent_decay Delta_50 shift pre-registration (committed before running scale_sweep)",
             "arm": arm,
             "seeds": seeds,
+            "work_dir": str(work_dir.relative_to(ROOT)) if work_dir.is_relative_to(ROOT) else str(work_dir),
+            "ckpt_paths": [str(Path(p).resolve()) for p in ckpts],
+            "ckpt_rule_sha256": ckpt_rule_hashes,
             "channel_k": int(channel_k),
             "channel_name": f"e_lat_{channel_k}",
             "tau_emp_info": tau_emp_info,
             "delays_ms": delays_ms,
+            "period_ms_fixed": agg_base.get("period_ms_fixed"),
             "n_life_trials": int(args.n_life_trials),
             "gammas": [0.5, 2.0],
             "baseline_curve": agg_base,
             "predictions": preds,
+            "manifest": manifest,
             "censoring_fallback_rule": (
                 "If baseline Delta_50_ms is None (right-censored) OR a gamma condition Delta_50_ms is censored, point-ratio evaluation is marked non-evaluable; "
                 "pre-declared fallback tests log-delay AUC of acquisition gain: gamma=0.5 (faster trace decay, shorter tau) must DECREASE curve_auc_log_delay vs baseline, "
@@ -865,23 +1257,42 @@ def main() -> None:
         delays_ms = prereg["delays_ms"]
         channel_k = int(prereg["channel_k"])
         n_life = int(prereg["n_life_trials"])
-        delays_expected_seeds = prereg["seeds"]
-        if seeds != delays_expected_seeds:
-            print(f"[scale_sweep] note CLI seeds {seeds} differs from prereg seeds {delays_expected_seeds}; using prereg seeds", flush=True)
-            seeds = list(delays_expected_seeds)
-            ckpts = [str(work_dir / "rules" / f"{arm}_seed{s}.pt") for s in seeds]
+        arm_pr = str(prereg["arm"])
+        if arm != arm_pr:
+            print(f"[scale_sweep] note CLI --arm={arm} differs from prereg arm={arm_pr}; using prereg arm", flush=True)
+        arm = arm_pr
+        delays_expected_seeds = [int(x) for x in prereg["seeds"]]
+        seeds = list(delays_expected_seeds)
+        ckpts = list(prereg["ckpt_paths"])
+        if len(ckpts) != len(seeds):
+            raise SystemExit(f"prereg ckpt_paths length {len(ckpts)} != seeds length {len(seeds)}")
+        for pth, exp_h in zip(ckpts, prereg["ckpt_rule_sha256"]):
+            if not Path(pth).exists():
+                raise SystemExit(f"prereg checkpoint missing: {pth}")
+            actual_h = rule_sd_sha256(load_checkpoint_file(pth, map_location="cpu")["life_init_engine_sd"]["rule"])
+            if actual_h != exp_h:
+                raise SystemExit(f"checkpoint rule hash mismatch for {pth}: current {actual_h} != prereg {exp_h} — refusing scale_sweep on different rule weights")
 
+        all_jobs = []
+        for gamma in prereg["gammas"]:
+            for p, s in zip(ckpts, seeds):
+                all_jobs.append(
+                    {"ckpt_path": p, "seed": s, "delays_ms": delays_ms, "gamma": float(gamma), "channel_k": channel_k, "n_life_trials": n_life}
+                )
+        all_curves = run_pool(run_delay_curve_worker, all_jobs, workers, "d2_scale_sweep_single_pool")
         results_gamma = {}
         for gamma in prereg["gammas"]:
-            jobs = [
-                {"ckpt_path": p, "seed": s, "delays_ms": delays_ms, "gamma": float(gamma), "channel_k": channel_k, "n_life_trials": n_life}
-                for p, s in zip(ckpts, seeds)
-            ]
-            curves = run_pool(run_delay_curve_worker, jobs, workers, f"d2_scale_g{gamma}")
-            results_gamma[str(gamma)] = {"agg": _agg_curves(curves, delays_ms), "per_seed": curves}
+            g_f = float(gamma)
+            curves = [c for c in all_curves if abs(float(c["gamma"]) - g_f) < 1e-9]
+            results_gamma[str(g_f)] = {"agg": _agg_curves(curves, delays_ms), "per_seed": curves}
 
-        # Baseline per-seed AUC from prereg baseline per-seed curves? Recompute per-seed baseline AUC from prereg baseline_curve per_seed not saved there -> load base curves saved below
-        # prereg saved agg only; recompute baseline per-seed from committed baseline? Do not recompute if avoidable: prereg stores per-seed baselines below in updated prereg? Use baseline per-seed AUC recorded in prereg if present else skip paired AUC test and report mean diff.
+        tau_emp_base = None
+        if prereg.get("tau_emp_info"):
+            tau_emp_base = prereg["tau_emp_info"].get("tau_emp_ms_summary", {}).get("mean")
+        tau_corr = {"tau_emp_ms_baseline_mean": tau_emp_base, "by_gamma": {}}
+        if tau_emp_base and float(tau_emp_base) > 0:
+            b_d50s = [float(x) for x in prereg["baseline_curve"].get("per_seed_Delta_50_ms", []) if x is not None]
+            tau_corr["baseline_Delta50_over_tau_emp_ratio"] = (float(np.mean(b_d50s)) / float(tau_emp_base)) if b_d50s else None
         eval_out = []
         for pred in prereg["predictions"]:
             g = float(pred["gamma"])
@@ -900,10 +1311,21 @@ def main() -> None:
             overall_pass = bool(
                 ev["pass"] or (agg_g["Delta_50_ms"] is None and auc_dir_ok and (auc_perm_p is not None and auc_perm_p < 0.05))
             )
+            d50_ratio = (float(agg_g["Delta_50_ms"]) / float(tau_emp_base)) if (tau_emp_base and agg_g["Delta_50_ms"] is not None) else None
+            d50_eff_ratio = (float(agg_g["Delta_50_ms"]) / (float(tau_emp_base) * g)) if (tau_emp_base and agg_g["Delta_50_ms"] is not None) else None
+            if tau_emp_base and float(tau_emp_base) > 0:
+                tau_corr["by_gamma"][str(g)] = {
+                    "Delta50_over_tau_emp_baseline_ratio": d50_ratio,
+                    "Delta50_over_predicted_scaled_tau_emp_ratio": d50_eff_ratio,
+                    "observed_Delta50_over_baseline_Delta50_ratio": ev.get("observed_ratio"),
+                    "predicted_Delta50_ratio_central": pred.get("predicted_ratio_central"),
+                    "predicted_Delta50_ratio_band": pred.get("predicted_ratio_band"),
+                }
             eval_out.append(
                 {
                     "gamma": g,
                     "point_prediction_evaluation": ev,
+                    "direction_match_only": bool(ev.get("direction_match", False)),
                     "observed_agg_curve": agg_g,
                     "baseline_agg_auc_log_delay": base_auc,
                     "fallback_log_auc_direction_match": bool(auc_dir_ok),
@@ -911,51 +1333,95 @@ def main() -> None:
                     "overall_pass": overall_pass,
                 }
             )
+        now_ts = time.time()
         out = {
             "arm": arm,
             "channel_k": channel_k,
+            "comparison_type": "in_silico_model_reliance_only",
+            "claim_scope": claim_scope_label("in_silico_model_reliance_only", "algorithmic_level_only"),
             "prereg_git_verification": ver,
             "prereg_sha256_at_run": sha256_file(prereg_path),
             "prereg_created_at_unix": prereg["created_at_unix"],
-            "scale_sweep_started_unix": time.time(),
+            "scale_sweep_started_unix": now_ts,
+            "prereg_strictly_precedes_sweep": bool(prereg["created_at_unix"] < now_ts),
+            "ckpt_rule_hash_verified_all": True,
             "baseline_agg": prereg["baseline_curve"],
             "gammas_results": results_gamma,
             "evaluation": eval_out,
+            "quantitative_tau_emp_correspondence": tau_corr,
+            "point_band_and_direction_all_pass": bool(all(e["point_prediction_evaluation"]["pass"] for e in eval_out)),
+            "direction_match_all": bool(all(e["direction_match_only"] for e in eval_out)),
             "all_predictions_pass": bool(all(e["overall_pass"] for e in eval_out)),
             "code_version": code_version(),
         }
         write_json(out_data / f"mc_d2_scale_sweep_{arm}.json", out)
-        print(f"[d2 scale_sweep] all_predictions_pass={out['all_predictions_pass']}", flush=True)
+        print(f"[d2 scale_sweep] point_band_and_direction_all_pass={out['point_band_and_direction_all_pass']} all_predictions_pass={out['all_predictions_pass']} direction_match_all={out['direction_match_all']}", flush=True)
         return
 
     if args.part == "menv":
         jobs = [{"ckpt_path": p, "seed": s, "n_life_trials": int(args.n_life_trials)} for p, s in zip(ckpts, seeds)]
         res = run_pool(run_menv_timing_for_seed, jobs, workers, "d2_menv")
         write_json(d2_dir / f"d2_menv_{arm}.json", res)
-        shifts = res[0]["delay_reward_shift_curves"]
+        valid_shift_idxs = [i for i, row in enumerate(res[0]["delay_reward_shift_curves"]) if "gain_delay_hz" in row]
         compact_shifts = []
-        for i, row in enumerate(shifts):
-            compact_shifts.append(
-                {
-                    "extra_delay_ms": row["extra_delay_ms"],
-                    "mean_gain_delay_hz": float(np.mean([r["delay_reward_shift_curves"][i]["gain_delay_hz"] for r in res])),
-                    "mean_pl_delay_hz": float(np.mean([r["delay_reward_shift_curves"][i]["pl_delay_hz"] for r in res])),
-                    "mean_nl_delay_hz": float(np.mean([r["delay_reward_shift_curves"][i]["nl_delay_hz"] for r in res])),
-                }
-            )
+        for i in valid_shift_idxs:
+            extra_ms = float(res[0]["delay_reward_shift_curves"][i]["extra_delay_ms"])
+            gains_i = [r["delay_reward_shift_curves"][i]["gain_delay_hz"] for r in res if "gain_delay_hz" in r["delay_reward_shift_curves"][i]]
+            row_c = {
+                "extra_delay_ms": extra_ms,
+                "mean_gain_delay_hz": float(np.mean(gains_i)) if gains_i else None,
+                "mean_pl_delay_hz": float(np.mean([r["delay_reward_shift_curves"][i]["pl_delay_hz"] for r in res if "gain_delay_hz" in r["delay_reward_shift_curves"][i]])),
+                "mean_nl_delay_hz": float(np.mean([r["delay_reward_shift_curves"][i]["nl_delay_hz"] for r in res if "gain_delay_hz" in r["delay_reward_shift_curves"][i]])),
+                "paired_gain_diff_vs_0shift_hz": None,
+                "perm_p_one_sided_vs_0shift": None,
+            }
+            zero_idx = next((j for j, r in enumerate(res[0]["delay_reward_shift_curves"]) if abs(float(r.get("extra_delay_ms", 999)) - 0.0) < 1e-6 and "gain_delay_hz" in r), None)
+            if abs(extra_ms) > 1e-9 and zero_idx is not None and len(gains_i) >= 2:
+                diffs = [float(r["delay_reward_shift_curves"][i]["gain_delay_hz"]) - float(r["delay_reward_shift_curves"][zero_idx]["gain_delay_hz"]) for r in res if "gain_delay_hz" in r["delay_reward_shift_curves"][i] and "gain_delay_hz" in r["delay_reward_shift_curves"][zero_idx]]
+                row_c["paired_gain_diff_vs_0shift_hz"] = float(np.mean(diffs))
+                row_c["perm_p_one_sided_vs_0shift"] = paired_permutation_p_one_sided(diffs)
+            compact_shifts.append(row_c)
+        blk_gains = [float(r["mod_blocked_in_outcome_window"]["gain_delay_hz"]) for r in res]
+        unblk_gains = []
+        for r in res:
+            zrow = next((row for row in r["delay_reward_shift_curves"] if abs(float(row.get("extra_delay_ms", 999)) - 0.0) < 1e-6 and "gain_delay_hz" in row), None)
+            unblk_gains.append(float(zrow["gain_delay_hz"]) if zrow else None)
+        block_drop_diffs = [u - b for u, b in zip(unblk_gains, blk_gains) if u is not None]
         out_m = {
             "arm": arm,
             "seeds": seeds,
+            "comparison_type": "unmatched_prediction",
+            "claim_scope": claim_scope_label("unmatched_prediction", "algorithmic_level_only"),
             "delay_reward_shift_curves_summary": compact_shifts,
+            "skipped_shifts_due_to_phase_bounds_count": int(sum(1 for r in res for row in r["delay_reward_shift_curves"] if "gain_delay_hz" not in row) // max(1, len(res))),
             "outcome_window_mod_blocked": {
-                "mean_gain_delay_hz": float(np.mean([r["mod_blocked_in_outcome_window"]["gain_delay_hz"] for r in res])),
+                "mean_gain_delay_hz": float(np.mean(blk_gains)),
                 "mean_pl_delay_hz": float(np.mean([r["mod_blocked_in_outcome_window"]["pl_delay_hz"] for r in res])),
                 "mean_nl_delay_hz": float(np.mean([r["mod_blocked_in_outcome_window"]["nl_delay_hz"] for r in res])),
+                "unblocked_0shift_mean_gain_delay_hz": float(np.mean([u for u in unblk_gains if u is not None])) if any(u is not None for u in unblk_gains) else None,
+                "paired_unblocked_minus_blocked_gain_drop_hz": float(np.mean(block_drop_diffs)) if block_drop_diffs else None,
+                "perm_p_one_sided_unblocked_gt_blocked": paired_permutation_p_one_sided(block_drop_diffs) if len(block_drop_diffs) >= 2 else None,
             },
+            "manifest": build_d2_manifest(ckpts[0], seeds[0], "unmatched_prediction", "mc_d2_menv_timing"),
             "code_version": code_version(),
         }
         write_json(out_data / f"mc_d2_menv_{arm}.json", out_m)
         print(f"[d2 menv] wrote {out_data / f'mc_d2_menv_{arm}.json'}", flush=True)
+        return
+
+    if args.part == "summary":
+        summary_obj = build_d2_official_summary(arm, work_dir, out_data)
+        write_json(out_data / "mc_d2_summary.json", summary_obj)
+        md = render_d2_markdown(summary_obj)
+        exp_path = ROOT / "docs" / "EXPERIMENTS.md"
+        existing = exp_path.read_text(encoding="utf-8") if exp_path.exists() else ""
+        begin, end = "<!-- MC_D2_BEGIN -->", "<!-- MC_D2_END -->"
+        if begin in existing and end in existing:
+            new_txt = existing.split(begin)[0] + begin + "\n" + md + "\n" + end + existing.split(end)[1]
+        else:
+            new_txt = existing.rstrip() + "\n\n" + begin + "\n" + md + "\n" + end + "\n"
+        exp_path.write_text(new_txt, encoding="utf-8")
+        print(f"[d2 summary] wrote {out_data / 'mc_d2_summary.json'} and EXPERIMENTS.md MC_D2 block (present parts={summary_obj['present_parts']})", flush=True)
         return
 
     raise SystemExit(f"unknown part {args.part}")
