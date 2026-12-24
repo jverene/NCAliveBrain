@@ -550,12 +550,20 @@ def lesion_seed_worker(job: dict[str, Any]) -> dict[str, Any]:
         r_eng.cfg.mech.structural_interval_ticks = int(iv)
         r_eng.cfg.mech.structural_max_birth_per_event = int(mb)
         r_eng.rule.set_frozen(True)
-        s_before = r_eng.state.edge_ch[0, :, r_eng.reg.e_idx("s_ampa")].detach().clone()
+        s_before = r_eng.state.edge_ch[0, :, r_eng.reg.e_idx("s_ampa")].detach().cpu().numpy().astype(np.float64)
+        src0_l = r_eng.topo.edge_src.detach().cpu().numpy().astype(np.int64).tolist()
+        dst0_l = r_eng.topo.edge_dst.detach().cpu().numpy().astype(np.int64).tolist()
+        map0_sa = {(int(s), int(d)): float(w) for s, d, w in zip(src0_l, dst0_l, s_before.tolist())}
         r_rule_sd0 = r_eng.rule.state_dict()
         with torch.no_grad():
             for _ in range(recovery_ticks):
                 r_eng.step_one()
-        s_after = r_eng.state.edge_ch[0, :, r_eng.reg.e_idx("s_ampa")].detach()
+        s_after = r_eng.state.edge_ch[0, :, r_eng.reg.e_idx("s_ampa")].detach().cpu().numpy().astype(np.float64)
+        src1_l = r_eng.topo.edge_src.detach().cpu().numpy().astype(np.int64).tolist()
+        dst1_l = r_eng.topo.edge_dst.detach().cpu().numpy().astype(np.int64).tolist()
+        map1_sa = {(int(s), int(d)): float(w) for s, d, w in zip(src1_l, dst1_l, s_after.tolist())}
+        common_sa_keys = sorted(set(map0_sa.keys()) & set(map1_sa.keys()))
+        mean_abs_delta_common_pairs = float(np.mean([abs(map1_sa[k] - map0_sa[k]) for k in common_sa_keys])) if common_sa_keys else 0.0
         post_probe = probe_behavioral_snapshot(r_eng, c_ref=0, pool_ids=pool_ids, n_test=int(pr["n_test"]), n_fit=int(pr["n_fit"]), with_ridge=True, stream_seed=777)
 
         pairs_end_set, _, _ = _edge_pair_set_and_src_dst(r_eng)
@@ -587,7 +595,10 @@ def lesion_seed_worker(job: dict[str, Any]) -> dict[str, Any]:
             "removed_during_recovery_pairs_from_imm": removed_during_recovery,
             "net_edge_change": net_change,
             "edge_accounting_identity_exact": bool(exact_identity),
-            "s_ampa_mean_abs_delta_over_recovery": float(torch.mean(torch.abs(s_after - s_before)).item()),
+            "s_ampa_mean_abs_delta_over_recovery": mean_abs_delta_common_pairs,
+            "s_ampa_delta_metric_note": "mean |s_ampa_end - s_ampa_imm| over surviving (src,dst) pairs common to immediate-post-lesion and end (exact identity matching; excludes structural births/removals so topology-size changes cannot corrupt or inflate synaptic plasticity delta)",
+            "n_common_surviving_pairs_for_s_delta": len(common_sa_keys),
+            "s_ampa_global_mean_imm": float(np.mean(s_before)), "s_ampa_global_mean_end": float(np.mean(s_after)),
             "o_anticip_mean_rate_imm_hz": o_imm_rate,
             "o_anticip_mean_rate_post_hz": o_post_rate,
             "functional_recovery_delta_rate_hz": recovery_delta_rate,
