@@ -44,6 +44,17 @@ def _hash_uniform_int(seed: int, key: int, salt: int, mod: int) -> int:
     return int(val % int(mod))
 
 
+def seed_for_c_plus(c_plus: int, base_seed: int) -> int:
+    """Deterministically find a small-offset integer seed whose block-0 base c_plus equals c_plus."""
+    if int(c_plus) not in (0, 1):
+        raise ValueError("c_plus must be 0 or 1")
+    for k in range(10000):
+        cand = int(base_seed) + k
+        if _hash_uniform_int(cand, 0, 31, 2) == int(c_plus):
+            return cand
+    raise RuntimeError("failed to find seed for requested c_plus")
+
+
 class DelayedRewardCueTask:
     name = "delayed_reward_cue"
     supports_reward_delay_shift = True
@@ -63,6 +74,9 @@ class DelayedRewardCueTask:
         block_trials: int | None = None,
         readout_tonic_conductance: float | None = None,
         anticip_start_fraction: float = 0.5,
+        stream_seeds: list[int] | None = None,
+        contingency_seeds: list[int] | None = None,
+        contingency_seed: int | None = None,
     ):
         self.cfg = cfg_task
         self.dt_ms = float(dt_ms)
@@ -81,7 +95,14 @@ class DelayedRewardCueTask:
         self.m_local_inject: torch.Tensor | None = None
         self._positions = positions
         self._is_exc = is_exc
-        self.contingency_seed = int(self.cfg.contingency_seed) if int(self.cfg.contingency_seed) >= 0 else int(self.subset_seed)
+        if contingency_seed is not None:
+            self.contingency_seed = int(contingency_seed)
+        else:
+            self.contingency_seed = int(self.cfg.contingency_seed) if int(self.cfg.contingency_seed) >= 0 else int(self.subset_seed)
+        self.stream_seeds = [int(s) for s in stream_seeds] if stream_seeds is not None else None
+        self.contingency_seeds = [int(s) for s in contingency_seeds] if contingency_seeds is not None else None
+        if self.stream_seeds is not None and self.contingency_seeds is not None and len(self.stream_seeds) != len(self.contingency_seeds):
+            raise ValueError("stream_seeds and contingency_seeds must have equal length when both provided")
 
         self._compute_schedule()
         self._init_populations()
@@ -173,30 +194,36 @@ class DelayedRewardCueTask:
             self._compute_schedule()
             raise
 
-    def cue_at_trial(self, trial_idx: int) -> int:
-        return _hash_uniform_int(self.stream_seed, trial_idx, 17, 2)
+    def cue_at_trial(self, trial_idx: int, stream_seed: int | None = None) -> int:
+        ss = self.stream_seed if stream_seed is None else int(stream_seed)
+        return _hash_uniform_int(ss, trial_idx, 17, 2)
 
-    def rewarded_cue_in_block(self, block_idx: int) -> int:
-        # Contingency identity c_plus depends on contingency_seed (fixed per organism), NOT stream_seed:
-        # a new probe stream_seed generates new random cue sequences with the SAME stimulus-reward mapping.
-        base_c_plus = _hash_uniform_int(self.contingency_seed, 0, 31, 2)
+    def rewarded_cue_in_block(self, block_idx: int, contingency_seed: int | None = None) -> int:
+        # Contingency identity c_plus depends on contingency_seed (fixed per organism), NOT stream_seed.
+        cs = self.contingency_seed if contingency_seed is None else int(contingency_seed)
+        base_c_plus = _hash_uniform_int(cs, 0, 31, 2)
         if not self.reversible:
             return base_c_plus
         return base_c_plus ^ (int(block_idx) & 1)
 
-    def trial_rewarded(self, trial_idx: int) -> bool:
+    def trial_rewarded(
+        self, trial_idx: int, stream_seed: int | None = None, contingency_seed: int | None = None
+    ) -> bool:
+        ss = self.stream_seed if stream_seed is None else int(stream_seed)
         if self.shuffled_reward:
-            u = _hash_uniform_int(self.stream_seed, trial_idx, 53, 100000) / 100000.0
+            u = _hash_uniform_int(ss, trial_idx, 53, 100000) / 100000.0
             return u < self.base_reward_prob
-        c_plus = self.rewarded_cue_in_block(trial_idx // max(1, self.block_trials))
-        return self.cue_at_trial(trial_idx) == c_plus
+        c_plus = self.rewarded_cue_in_block(trial_idx // max(1, self.block_trials), contingency_seed=contingency_seed)
+        return self.cue_at_trial(trial_idx, stream_seed=ss) == c_plus
 
-    def trial_info_at_tick(self, tick: int) -> dict[str, Any]:
+    def trial_info_at_tick(
+        self, tick: int, stream_seed: int | None = None, contingency_seed: int | None = None
+    ) -> dict[str, Any]:
         t_local = int(tick) - self.phase_origin_tick
         trial_idx = t_local // self.period_ticks
         t_rel = t_local % self.period_ticks
-        cue = self.cue_at_trial(trial_idx)
-        reward = self.trial_rewarded(trial_idx)
+        cue = self.cue_at_trial(trial_idx, stream_seed=stream_seed)
+        reward = self.trial_rewarded(trial_idx, stream_seed=stream_seed, contingency_seed=contingency_seed)
         return {
             "trial_index": int(trial_idx),
             "t_rel_ticks": int(t_rel),
@@ -207,21 +234,39 @@ class DelayedRewardCueTask:
             "anticip_active": bool(self.anticip_start_ticks <= t_rel < self.out_start_ticks),
         }
 
+    def _ss_cs_for_b(self, b: int) -> tuple[int, int]:
+        ss = self.stream_seeds[b] if self.stream_seeds is not None else self.stream_seed
+        cs = self.contingency_seeds[b] if self.contingency_seeds is not None else self.contingency_seed
+        return int(ss), int(cs)
+
     def prepare_tick(self, engine: Any) -> torch.Tensor:
         st = engine.state
         B = engine.B
         dev = engine.device
         dtype = engine.dtype
-        inf = self.trial_info_at_tick(engine.tick)
         sens = torch.zeros((B, self.N), device=dev, dtype=dtype)
-        if inf["in_cue"]:
-            cids = self.sensory_tensor[self.sensory_cue_idx == inf["cue"]]
-            sens[:, cids] += float(self.cfg.cue_amplitude)
-        if inf["in_reward"]:
-            m_val = float(self.cfg.reward_amplitude) if inf["rewarded"] else float(self.cfg.m_env_unrewarded_amplitude)
+        m_vals = torch.zeros(B, device=dev, dtype=dtype)
+
+        if self.stream_seeds is None and self.contingency_seeds is None:
+            inf = self.trial_info_at_tick(engine.tick)
+            if inf["in_cue"]:
+                cids = self.sensory_tensor[self.sensory_cue_idx == inf["cue"]]
+                sens[:, cids] += float(self.cfg.cue_amplitude)
+            if inf["in_reward"]:
+                m_vals.fill_(
+                    float(self.cfg.reward_amplitude) if inf["rewarded"] else float(self.cfg.m_env_unrewarded_amplitude)
+                )
         else:
-            m_val = 0.0
-        st.m_env = torch.full((B,), m_val, device=dev, dtype=dtype)
+            for b in range(B):
+                ss, cs = self._ss_cs_for_b(b)
+                inf = self.trial_info_at_tick(engine.tick, stream_seed=ss, contingency_seed=cs)
+                if inf["in_cue"]:
+                    cids = self.sensory_tensor[self.sensory_cue_idx == inf["cue"]]
+                    sens[b].index_add_(0, cids, torch.full((len(cids),), float(self.cfg.cue_amplitude), device=dev, dtype=dtype))
+                if inf["in_reward"]:
+                    m_vals[b] = float(self.cfg.reward_amplitude) if inf["rewarded"] else float(self.cfg.m_env_unrewarded_amplitude)
+
+        st.m_env = m_vals
         if self.readout_tonic_conductance != 0.0:
             sens[:, self.readout_tensor] += self.readout_tonic_conductance
         return sens
@@ -235,38 +280,49 @@ class DelayedRewardCueTask:
         target_high_prob: float | None = None,
         device: torch.device | str | None = None,
         dtype: torch.dtype | None = None,
+        target_low_rate_hz: float = 0.0,
     ) -> tuple[torch.Tensor, torch.Tensor]:
-        """Vectorized functional target [T, B] and environment M_env [T, B] for shared-phase batch.
+        """Vectorized functional target [T, B] and environment M_env [T, B].
 
-        `m_env` is tick-for-tick identical to `prepare_tick` at ticks `start_tick .. start_tick+T-1`.
-        `target` is per-tick readout spike probability (rate_hz * dt_ms / 1000) strictly before M_env.
+        `m_env` column b is tick-for-tick identical to `prepare_tick`'s `state.m_env[b]` at ticks
+        `start_tick .. start_tick+T-1` (for per-b lists of length B when provided).
+        `target` is per-tick readout spike probability (`rate_hz * dt_ms / 1000`) strictly before M_env:
+        `target_high` on c_plus trials' anticipation window and `target_low_rate_hz` (default 0)
+        on non-c_plus trials' anticipation window.
         """
         if target_high_prob is None:
             hz = float(self.cfg.target_high_rate_hz if target_high_rate_hz is None else target_high_rate_hz)
             prob = hz * self.dt_ms / 1000.0
         else:
             prob = float(target_high_prob)
+        low_prob = float(target_low_rate_hz) * self.dt_ms / 1000.0
 
         offsets = np.arange(int(T), dtype=np.int64)
         ticks = int(start_tick) + offsets - int(self.phase_origin_tick)
         rel = np.mod(ticks, self.period_ticks)
         trial_idx = np.floor_divide(ticks, self.period_ticks)
-        cue = np.array([self.cue_at_trial(int(k)) for k in trial_idx], dtype=np.int64)
-        c_plus = np.array(
-            [self.rewarded_cue_in_block(int(k) // max(1, self.block_trials)) for k in trial_idx], dtype=np.int64
-        )
-        rew = np.array([1 if self.trial_rewarded(int(k)) else 0 for k in trial_idx], dtype=np.int64)
-        is_plus = cue == c_plus
-
-        tgt_col = np.where(
-            (rel >= self.anticip_start_ticks) & (rel < self.out_start_ticks) & is_plus, prob, 0.0
-        ).astype(np.float32)
+        ant_mask = (rel >= self.anticip_start_ticks) & (rel < self.out_start_ticks)
         m_in_win = (rel >= self.out_start_ticks) & (rel < self.out_end_ticks)
-        m_val_col = np.where(rew == 1, float(self.cfg.reward_amplitude), float(self.cfg.m_env_unrewarded_amplitude))
-        m_col = np.where(m_in_win, m_val_col, 0.0).astype(np.float32)
 
-        target = torch.empty((int(T), int(B)), dtype=torch.float32).copy_(torch.from_numpy(tgt_col).unsqueeze(1))
-        m_env = torch.empty((int(T), int(B)), dtype=torch.float32).copy_(torch.from_numpy(m_col).unsqueeze(1))
+        tgt_cols = []
+        m_cols = []
+        for b in range(int(B)):
+            ss, cs = self._ss_cs_for_b(b)
+            cue = np.array([self.cue_at_trial(int(k), stream_seed=ss) for k in trial_idx], dtype=np.int64)
+            c_plus = np.array(
+                [self.rewarded_cue_in_block(int(k) // max(1, self.block_trials), contingency_seed=cs) for k in trial_idx],
+                dtype=np.int64,
+            )
+            rew = np.array([1 if self.trial_rewarded(int(k), stream_seed=ss, contingency_seed=cs) else 0 for k in trial_idx], dtype=np.int64)
+            is_plus = cue == c_plus
+            tgt_col = np.where(ant_mask, np.where(is_plus, prob, low_prob), 0.0).astype(np.float32)
+            m_val_col = np.where(rew == 1, float(self.cfg.reward_amplitude), float(self.cfg.m_env_unrewarded_amplitude))
+            m_col = np.where(m_in_win, m_val_col, 0.0).astype(np.float32)
+            tgt_cols.append(tgt_col)
+            m_cols.append(m_col)
+
+        target = torch.from_numpy(np.stack(tgt_cols, axis=1).copy())
+        m_env = torch.from_numpy(np.stack(m_cols, axis=1).copy())
         if device is not None or dtype is not None:
             target = target.to(device=device, dtype=dtype)
             m_env = m_env.to(device=device, dtype=dtype)
@@ -286,6 +342,8 @@ class DelayedRewardCueTask:
             "anticip_start_fraction": self.anticip_start_fraction,
             "extra_reward_delay_ms": self.extra_reward_delay_ms,
             "contingency_seed": self.contingency_seed,
+            "stream_seeds": list(self.stream_seeds) if self.stream_seeds is not None else None,
+            "contingency_seeds": list(self.contingency_seeds) if self.contingency_seeds is not None else None,
             "cfg_task": asdict(self.cfg),
         }
 
@@ -305,6 +363,8 @@ class DelayedRewardCueTask:
         self.extra_reward_delay_ms = float(sd["extra_reward_delay_ms"])
         default_cont = int(cfg_t.contingency_seed) if int(cfg_t.contingency_seed) >= 0 else int(self.subset_seed)
         self.contingency_seed = int(sd.get("contingency_seed", default_cont))
+        self.stream_seeds = [int(x) for x in sd["stream_seeds"]] if sd.get("stream_seeds") is not None else None
+        self.contingency_seeds = [int(x) for x in sd["contingency_seeds"]] if sd.get("contingency_seeds") is not None else None
         self._compute_schedule()
         if self.subset_seed != prev_subset or self.N != int(self._positions.shape[0]):
             self._init_populations()
@@ -313,6 +373,8 @@ class DelayedRewardCueTask:
         t = DelayedRewardCueTask.__new__(DelayedRewardCueTask)
         t.__dict__.update(self.__dict__.copy())
         t.cfg = TaskConfig(**asdict(self.cfg))
+        t.stream_seeds = list(self.stream_seeds) if self.stream_seeds is not None else None
+        t.contingency_seeds = list(self.contingency_seeds) if self.contingency_seeds is not None else None
         return t
 
 

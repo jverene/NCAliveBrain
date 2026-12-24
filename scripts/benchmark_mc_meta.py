@@ -91,22 +91,22 @@ def run_benchmark_point(
         readout_mask = torch.zeros(N, dtype=torch.bool, device=device)
         readout_mask[: max(8, N // 20)] = True
 
-    def current_target() -> torch.Tensor:
+    def current_target_hz() -> torch.Tensor:
         if task is not None:
             tgt, _ = task.target_and_menv_matrix(
                 eng.tick, T_win, B, device=device, dtype=torch.float32
             )
-            return tgt
+            return tgt * (1000.0 / float(cfg.plant.dt_ms))
         tgt = torch.zeros((T_win, B), device=device, dtype=torch.float32)
-        tgt[T_win // 3 : 2 * T_win // 3] = 0.008
+        tgt[T_win // 3 : 2 * T_win // 3] = 8.0
         return tgt
 
     def one_meta_update() -> dict[str, float]:
         opt.zero_grad(set_to_none=True)
-        target_trace = current_target()
+        target_rate_hz = current_target_hz()
         spk, v = rollout_window(eng, T_win, surrogate=True, surrogate_temp=2.0)
         loss, parts = functional_objective_loss(
-            spk, v, eng.state, target_trace, readout_mask,
+            spk, v, eng.state, target_rate_hz, readout_mask,
             w_task=1.0, w_rate=0.01, w_energy=0.001, min_mean_rate_hz=0.5, max_mean_rate_hz=25.0,
         )
         loss.backward()

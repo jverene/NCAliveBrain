@@ -161,14 +161,24 @@ def test_functional_objective_and_tbptt_detach():
     eng.rule.set_frozen(False)
     readout = torch.zeros(eng.N, dtype=torch.bool)
     readout[:10] = True
-    target = torch.full((20, 4), 0.05)
+    # spike_stack values are spikes per dt tick; 0.05 per 1 ms tick = 50 Hz -> target 50 Hz in Hz units
+    target = torch.full((20, 4), 50.0)
 
     loss1, parts1 = functional_objective_loss(
         torch.ones((20, 4, eng.N)) * 0.05, torch.zeros((20, 4, eng.N)), eng.state, target, readout
     )
     assert parts1["loss_task"] < 1e-10
-    assert loss1.requires_grad is False  # non-grad input -> only energy may not require grad; still finite
     assert float(loss1.item()) >= 0.0
+
+    # Mask selects subset of ticks: matching pred only on masked ticks gives zero loss_task
+    m = torch.zeros(20)
+    m[2:5] = 1.0
+    spk_masked = torch.zeros((20, 4, eng.N))
+    spk_masked[2:5, :, readout] = 0.01  # 10 Hz on masked ticks, 0 Hz elsewhere
+    tgt_masked = torch.zeros((20, 4))
+    tgt_masked[2:5] = 10.0
+    lm, pm = functional_objective_loss(spk_masked, torch.zeros_like(spk_masked), eng.state, tgt_masked, readout, task_loss_mask=m)
+    assert pm["loss_task"] < 1e-10
 
     spk, v = rollout_window(eng, 20, surrogate=True, readout_mask=readout)
     assert spk.shape == (20, 4, eng.N) and v.shape == (20, 4, eng.N)

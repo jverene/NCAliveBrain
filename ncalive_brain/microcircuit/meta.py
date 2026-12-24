@@ -96,26 +96,37 @@ def functional_objective_loss(
     spike_stack: torch.Tensor,
     v_stack: torch.Tensor,
     state: MicrocircuitState,
-    target_trace: torch.Tensor,
+    target_rate_hz: torch.Tensor,
     readout_mask: torch.Tensor,
     w_task: float = 1.0,
     w_rate: float = 0.1,
     w_energy: float = 0.01,
     min_mean_rate_hz: float = 0.5,
     max_mean_rate_hz: float = 20.0,
+    task_loss_mask: torch.Tensor | None = None,
 ) -> tuple[torch.Tensor, dict[str, Any]]:
     """High-level functional objective ONLY (never teacher Delta-s or eligibility targets).
 
-    - loss_task: MSE between readout population mean per-tick spike probability
-      ([T_win, B] in [0, 1]; equal to 1/|O| * sum_{i in O} spike_i per tick, so a target
-      rate of r Hz corresponds to r * dt_ms / 1000) and functional target_trace ([T_win, B]).
+    - loss_task: MSE in Hz^2 between readout population mean firing rate (Hz) and
+      target_rate_hz ([T_win, B] in Hz). If task_loss_mask ([T_win] or [T_win, B]) is given,
+      squared error is averaged over masked entries only (e.g. pre-outcome anticipation
+      ticks of scored trials), so target outside scored windows never forces silence.
     - loss_rate: hinge penalty keeping mean population rate inside
       [min_mean_rate_hz, max_mean_rate_hz] (bounded stable activity).
-    - loss_energy: mean squared synaptic strength channels (bounded energy/resource use).
+    - loss_energy: mean squared synaptic strength channels (bounded energy/resource use;
+      s_* do not decay between touches so stored value equals materialized value).
     """
     dt_ms = float(state.cfg.plant.dt_ms)
-    pred_trace = spike_stack[:, :, readout_mask].mean(dim=-1)
-    loss_task = F.mse_loss(pred_trace, target_trace)
+    pred_rate_hz = spike_stack[:, :, readout_mask].mean(dim=-1) * (1000.0 / dt_ms)
+    tgt = target_rate_hz.to(device=pred_rate_hz.device, dtype=pred_rate_hz.dtype)
+    sq = (pred_rate_hz - tgt).pow(2)
+    if task_loss_mask is None:
+        loss_task = sq.mean()
+    else:
+        m = task_loss_mask.to(device=sq.device, dtype=sq.dtype)
+        if m.dim() == 1:
+            m = m.unsqueeze(1).expand_as(sq)
+        loss_task = (sq * m).sum() / m.sum().clamp(min=1.0)
 
     rate_hz = spike_stack.mean(dim=(0, 2)) * (1000.0 / dt_ms)
     loss_rate = (
@@ -139,7 +150,7 @@ def functional_objective_loss(
 
 def training_signal_description(w_task: float, w_rate: float, w_energy: float, min_hz: float, max_hz: float) -> str:
     return (
-        f"functional_objective: {w_task}*MSE(readout_mean_spike_prob, target_trace) "
+        f"functional_objective: {w_task}*MSE_hz2(readout_mean_rate_hz, target_rate_hz, optional mask) "
         f"+ {w_rate}*hinge(rate_hz outside [{min_hz}, {max_hz}])^2 + {w_energy}*mean(s_*^2); "
         "f_theta frozen at test, no teacher Delta-s or trace targets"
     )

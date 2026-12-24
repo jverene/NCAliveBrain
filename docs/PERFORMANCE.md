@@ -96,7 +96,7 @@ Key comparisons (medians):
 
 ### BPTT meta-update with active task and real `M_env` reward pulses
 
-Protocol: same loop with `DelayedRewardCueTask` attached (`period_ms = T_win`, `sensory_delay=5 ms`, `cue_duration = 5% T_win`, `reward_delay = 35% T_win`, `reward_duration = 5% T_win`, `target_trace` from `task.target_and_menv_matrix` at 8 Hz target rate strictly pre-outcome). Warmup = 1, timed = 3. Cue sensory drive elevates network rate to ~13.4–14.35 Hz during these windows.
+Protocol: same loop with `DelayedRewardCueTask` attached (`period_ms = T_win`, `sensory_delay=5 ms`, `cue_duration = 5% T_win`, `reward_delay = 35% T_win`, `reward_duration = 5% T_win`, target from `task.target_and_menv_matrix` at 8 Hz target rate strictly pre-outcome, converted to Hz `target_rate_hz` for `functional_objective_loss` — those benchmark runs predated the Hz² rename but used equivalent per-tick prob target without mask, so tensor shapes and timings are unaffected; timings were measured with per-tick probability MSE scale, loss values differ by constant `(1000/dt_ms)^2`). Warmup = 1, timed = 3. Cue sensory drive elevates network rate to ~13.4–14.35 Hz during these windows.
 
 | Device (threads) | B | N | T_win (ms) | Median (ms) | Min (ms) | Mean (ms) | Bio-ms/s per organism (median) | Mean rate (Hz) | Edge-head rows / (B·E·T) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
