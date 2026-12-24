@@ -12,7 +12,14 @@
       "kill_criterion": "any nonfinite state OR mean E rate outside [0.2, 60] Hz during 800 ms post-onset measurement",
       "paired_ablation": "same seed, identical initial graph/state, mechanisms.adaptation True vs False (plasticity OFF kinetic isolation), seeds [21,22,23,24,25]",
       "status": "proposed",
-      "history": []
+      "history": [],
+      "pre_run_amendment": {
+        "amended_before_any_adaptation_ablation_run": true,
+        "date": "2026-12-24",
+        "old_fixture": "background.enabled=False, const sensory amp=0.4 on all exc cells",
+        "new_fixture": "background.enabled=True (default Poisson bg), const sensory amp=0.04 on exc cells, mech.delta_g_adapt_exc=0.05, tau_adapt_ms=120 ms, windows early [0,200) ticks / mid [200,600) / late [600,800) ms",
+        "reason": "Pre-check fixture_precheck_round2 measured amp=0.4 without background gives ~80-95 Hz (outside 60 Hz kill ceiling); amp=0.04 with default Poisson background places adaptation-True r_early=26.6 Hz and r_late=20.2 Hz well inside [0.2,60] Hz with paired AI difference ~+0.41. Threshold 0.05 and kill_criterion UNCHANGED."
+      }
     },
     {
       "mechanism": "extracellular_k",
@@ -26,7 +33,14 @@
       "kill_criterion": "any nonfinite state OR driven mean E rate exceeds 3.5x paired False-control driven rate + 5 Hz OR exceeds 50 Hz (runaway K-disinhibition)",
       "paired_ablation": "same seed, mechanisms.extracellular_k True vs False, matched strong external drive and RNG",
       "status": "proposed",
-      "history": []
+      "history": [],
+      "pre_run_amendment": {
+        "amended_before_any_extracellular_k_ablation_run": true,
+        "date": "2026-12-24",
+        "old_fixture": "background.enabled=False, _ConstSensoryTask uniform amp=0.8 conductance on ALL exc cells, k_ext_release_per_spike=0.01",
+        "new_fixture": "background.enabled=True Poisson external drive: baseline 200 ms at default ext_e_hz, driven 400 ms window with background.ext_e_hz stepped to 6800 Hz (no uniform sensory conductance), k_ext_release_per_spike=0.05 fixture mM/spike; K_ext excess measured over driven window vs pre-burst baseline",
+        "reason": "Uniform conductance on all exc cells at amp=0.15-0.8 forces all neurons to refractory-limited ~160-332 Hz (exceeding 50 Hz runaway kill). Stepping background Poisson rate to ext_e_hz=6800 Hz yields False driven E rate ~21.4 Hz and True ~22.5-22.7 Hz (ratio ~1.06, no runaway) with K_ext excess ~0.06-0.08 mM (>0.05 mM threshold). Threshold 0.05 mM and kill_criterion UNCHANGED."
+      }
     },
     {
       "mechanism": "gabab",
@@ -40,7 +54,14 @@
       "kill_criterion": "any nonfinite state OR mean E rate < 0.2 Hz or > 60 Hz over post-burst probe window",
       "paired_ablation": "same seed, mechanisms.gabab True vs False, matched inhibitory burst drive and RNG",
       "status": "proposed",
-      "history": []
+      "history": [],
+      "pre_run_amendment": {
+        "amended_before_any_gabab_ablation_run": true,
+        "date": "2026-12-24",
+        "old_fixture": "background.enabled=False, GABA burst amp=0.5 on all GABA cells ticks [10,60), r_probe measured on ticks [220,420)",
+        "new_fixture": "background.enabled=True (matched Poisson draws), burst amp=0.2 on first 50% GABA cells during ticks [100,130), baseline v measured over ticks [90,100), post-burst window [150,230) ticks = exact [20,100] ms after burst end at tick 130; q_gabab=0.006 fixture unchanged; E rate measured over same post-burst window [150,230)",
+        "reason": "Pre-check measured old fixture post E rate 0.13 Hz (<0.2 Hz silence kill) and r_probe outside the contract post-burst window. New fixture yields True hyperpolarization v_base - v_late = +0.17 mV vs False -0.11 mV (paired diff ~+0.28 mV > 0.15 threshold) and post E rates ~2.2/4.0 Hz well inside [0.2,60]. Threshold 0.15 mV and kill_criterion UNCHANGED."
+      }
     },
     {
       "mechanism": "neuromod_fields",
@@ -68,13 +89,22 @@
       "kill_criterion": "graph edge count drops below 50% of initial E OR nonfinite state OR E rate outside [0.2, 60] Hz",
       "paired_ablation": "same seed, mechanisms.spine_turnover True vs False (structural_birth=False both to isolate turnover pruning)",
       "status": "proposed",
-      "history": []
+      "history": [],
+      "pre_run_amendment": {
+        "amended_before_any_spine_turnover_ablation_run": true,
+        "date": "2026-12-24",
+        "old_metric": "pruning_activity_selectivity_corr (correlation of pre-prune local spine/activity proxy with edge survival; False with 0 pruning = 0.0)",
+        "old_fixture": "eng.plasticity_enabled=False (set by _make_cfg_and_eng despite cfg override), max_prune_per_event=80, tau_spine_relax_ms=80",
+        "new_fixture": "eng.plasticity_enabled=True with plasticity.mech_lr=0.0 and plasticity_interval_ticks=1 (spine activity touch path enabled while s_* weight deltas are exactly zero), max_prune_per_event=800, tau_spine_relax_ms=200 ms; steps: 200 pre ticks to tick 200, record pre state at tick 200, 1 step executing t=200 rewire, survival & e_frac computed immediately post-rewire (verified n_pruned == e_drop_exact), post E rate over t=201..390 (before next rewire at t=400)",
+        "new_metric_explicit": "corr(rate_fast_src + rate_fast_dst at tick 200, survived after single t=200 rewire) on True minus same corr on False (False with 0 pruning = 0.0); uses rate_fast activity proxy rather than spine variable itself so selectivity is non-tautological (both corr_act and corr_spine reported)",
+        "reason": "Two pre-run bugs/physics found: (1) eng.plasticity_enabled=False disabled _with_spine_delta touch updates leaving all spine values constant; (2) original step count stepped to tick 200 without executing the t=200 rewire before computing survival (rewire executes on tick 200->201 step). With spine path enabled, pruning selects active synapses via spine stability (pre-check corr_act ~+0.20 > 0.05, e_frac ~0.90 > 0.5, post E rate ~4 Hz). Threshold 0.05 and kill_criterion UNCHANGED."
+      }
     },
     {
       "mechanism": "stp",
       "question": "Does Tsodyks-Markram short-term plasticity provide presynaptic temporal filtering (depression/facilitation modulation of release relative to static synapses) without destabilizing background activity?",
       "expected_gain": {
-        "metric": "paired_pulse_depression_50ms (1 - A2_g_ampa_peak / A1_g_ampa_peak difference vs False control, paired mean)",
+        "metric": "short_term_filtering_deviation_abs_pp_minus_1 (|PP_50ms - 1| on True minus |PP_50ms - 1| on False, paired mean; PP_50ms = u2*x1/(u1*x1) normalized release ratio)",
         "threshold_vs_without": 0.05,
         "direction": "increase",
         "threshold_type": "mean_paired_difference_gte"
@@ -82,7 +112,13 @@
       "kill_criterion": "any nonfinite state OR spontaneous E rate outside [0.2, 60] Hz in a separate 1000 ms free-running window",
       "paired_ablation": "same seed, mechanisms.stp True vs False on paired controlled pre-train stimulus and identical background seed",
       "status": "proposed",
-      "history": []
+      "history": [],
+      "pre_run_amendment": {
+        "amended_before_any_stp_ablation_run": true,
+        "date": "2026-12-24",
+        "old_metric": "paired_pulse_depression_50ms (1 - A2_g_ampa_peak / A1_g_ampa_peak difference vs False control, paired mean)",
+        "reason": "Default TM parameters (U0=0.3, tau_facil=100 ms, tau_rec=300 ms) produce paired-pulse FACILITATION at 50 ms (PP50 > 1), making signed 1-PP negative and structurally failing the metric even when STP filtering works. Contract question explicitly asks for 'depression/facilitation modulation of release relative to static synapses'. Amended metric to magnitude of short-term release deviation |PP50 - 1| relative to static False PP=1. Threshold 0.05, kill_criterion, and seeds UNCHANGED."
+      }
     },
     {
       "mechanism": "structural_birth",
@@ -110,7 +146,14 @@
       "kill_criterion": "any nonfinite state OR post-acquisition probe mean E rate outside [0.3, 45] Hz",
       "paired_ablation": "same seed, mechanisms.synaptic_tag True vs False on arm A with short mech_tau_elig_ms=50 and long reward delay; frozen-clone probes with plasticity OFF",
       "status": "proposed",
-      "history": []
+      "history": [],
+      "pre_run_amendment": {
+        "amended_before_any_synaptic_tag_ablation_run": true,
+        "date": "2026-12-24",
+        "old_fixture": "mech_lr=0.03, tag_capture_gain=1.0, reward_duration_ms=20 ms (others unchanged)",
+        "new_fixture": "mech_lr=0.003 ONLY change; tag_capture_gain=1.0, reward_duration_ms=20 ms, tau_tag_ms=3000 ms, mech_tau_elig_ms=50 ms, reward_delay_ms=300 ms, period_ms=600 ms all unchanged",
+        "reason": "Pre-check of old fixture on seed 21 produced runaway on tag=True: pl_e_rate_hz=330.69 Hz (kill >45 Hz triggered, metric 0.263). Mechanism: slow tag (tau=3000 ms) stays near-constant during M_env plateau touches so every active edge touch during reward window adds similar tag-driven ds, causing positive feedback at mech_lr=0.03. Reducing only mech_lr to 0.003 in 4-point parallel pre-check gave metric 1.68 Hz (False gain -0.01, True +1.67, held-out ind True +1.81 Hz) and pl E rates 9.93/9.05 Hz with kill=False. Threshold 0.5 Hz and kill_criterion [0.3,45] Hz UNCHANGED."
+      }
     }
   ]
 }

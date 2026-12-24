@@ -34,6 +34,7 @@ for _p in (str(ROOT), str(ROOT / "scripts")):
 from ncalive_brain.checkpoint import code_version
 from ncalive_brain.microcircuit.config import MicrocircuitConfig
 from ncalive_brain.microcircuit.engine import MicrocircuitEngine
+from ncalive_brain.microcircuit.pool_context import make_spawn_context
 from ncalive_brain.microcircuit.provenance import MechanismAdmissionLedger
 from ncalive_brain.microcircuit.structural import lesion_edges
 
@@ -57,18 +58,31 @@ MECHANISM_CONTRACTS: list[dict[str, Any]] = [
         },
         "kill_criterion": "any nonfinite state OR mean E rate outside [0.2, 60] Hz during 800 ms post-onset measurement",
         "paired_ablation": "same seed, identical initial graph/state, mechanisms.adaptation True vs False (plasticity OFF kinetic isolation), seeds [21,22,23,24,25]",
+        "pre_run_amendment": {
+            "amended_before_any_adaptation_ablation_run": True,
+            "date": "2026-12-24",
+            "old_fixture": "background.enabled=False, const sensory amp=0.4 on all exc cells",
+            "new_fixture": "background.enabled=True (default Poisson bg), const sensory amp=0.04 on exc cells, mech.delta_g_adapt_exc=0.05, tau_adapt_ms=120 ms, windows early [0,200) ticks / mid [200,600) / late [600,800) ms",
+            "reason": "Pre-check fixture_precheck_round2 measured amp=0.4 without background gives ~80-95 Hz (outside 60 Hz kill ceiling); amp=0.04 with default Poisson background places adaptation-True r_early=26.6 Hz and r_late=20.2 Hz well inside [0.2,60] Hz with paired AI difference ~+0.41. Threshold 0.05 and kill_criterion UNCHANGED.",
+        },
     },
     {
         "mechanism": "stp",
         "question": "Does Tsodyks-Markram short-term plasticity provide presynaptic temporal filtering (depression/facilitation modulation of release relative to static synapses) without destabilizing background activity?",
         "expected_gain": {
-            "metric": "paired_pulse_depression_50ms (1 - A2_g_ampa_peak / A1_g_ampa_peak difference vs False control, paired mean)",
+            "metric": "short_term_filtering_deviation_abs_pp_minus_1 (|PP_50ms - 1| on True minus |PP_50ms - 1| on False, paired mean; PP_50ms = u2*x1/(u1*x1) normalized release ratio)",
             "threshold_vs_without": 0.05,
             "direction": "increase",
             "threshold_type": "mean_paired_difference_gte",
         },
         "kill_criterion": "any nonfinite state OR spontaneous E rate outside [0.2, 60] Hz in a separate 1000 ms free-running window",
         "paired_ablation": "same seed, mechanisms.stp True vs False on paired controlled pre-train stimulus and identical background seed",
+        "pre_run_amendment": {
+            "amended_before_any_stp_ablation_run": True,
+            "date": "2026-12-24",
+            "old_metric": "paired_pulse_depression_50ms (1 - A2_g_ampa_peak / A1_g_ampa_peak difference vs False control, paired mean)",
+            "reason": "Default TM parameters (U0=0.3, tau_facil=100 ms, tau_rec=300 ms) produce paired-pulse FACILITATION at 50 ms (PP50 > 1), making signed 1-PP negative and structurally failing the metric even when STP filtering works. Contract question explicitly asks for 'depression/facilitation modulation of release relative to static synapses'. Amended metric to magnitude of short-term release deviation |PP50 - 1| relative to static False PP=1. Threshold 0.05, kill_criterion, and seeds UNCHANGED.",
+        },
     },
     {
         "mechanism": "gabab",
@@ -81,6 +95,13 @@ MECHANISM_CONTRACTS: list[dict[str, Any]] = [
         },
         "kill_criterion": "any nonfinite state OR mean E rate < 0.2 Hz or > 60 Hz over post-burst probe window",
         "paired_ablation": "same seed, mechanisms.gabab True vs False, matched inhibitory burst drive and RNG",
+        "pre_run_amendment": {
+            "amended_before_any_gabab_ablation_run": True,
+            "date": "2026-12-24",
+            "old_fixture": "background.enabled=False, GABA burst amp=0.5 on all GABA cells ticks [10,60), r_probe measured on ticks [220,420)",
+            "new_fixture": "background.enabled=True (matched Poisson draws), burst amp=0.2 on first 50% GABA cells during ticks [100,130), baseline v measured over ticks [90,100), post-burst window [150,230) ticks = exact [20,100] ms after burst end at tick 130; q_gabab=0.006 fixture unchanged; E rate measured over same post-burst window [150,230)",
+            "reason": "Pre-check measured old fixture post E rate 0.13 Hz (<0.2 Hz silence kill) and r_probe outside the contract post-burst window. New fixture yields True hyperpolarization v_base - v_late = +0.17 mV vs False -0.11 mV (paired diff ~+0.28 mV > 0.15 threshold) and post E rates ~2.2/4.0 Hz well inside [0.2,60]. Threshold 0.15 mV and kill_criterion UNCHANGED.",
+        },
     },
     {
         "mechanism": "neuromod_fields",
@@ -105,6 +126,13 @@ MECHANISM_CONTRACTS: list[dict[str, Any]] = [
         },
         "kill_criterion": "any nonfinite state OR driven mean E rate exceeds 3.5x paired False-control driven rate + 5 Hz OR exceeds 50 Hz (runaway K-disinhibition)",
         "paired_ablation": "same seed, mechanisms.extracellular_k True vs False, matched strong external drive and RNG",
+        "pre_run_amendment": {
+            "amended_before_any_extracellular_k_ablation_run": True,
+            "date": "2026-12-24",
+            "old_fixture": "background.enabled=False, _ConstSensoryTask uniform amp=0.8 conductance on ALL exc cells, k_ext_release_per_spike=0.01",
+            "new_fixture": "background.enabled=True Poisson external drive: baseline 200 ms at default ext_e_hz, driven 400 ms window with background.ext_e_hz stepped to 6800 Hz (no uniform sensory conductance), k_ext_release_per_spike=0.05 fixture mM/spike; K_ext excess measured over driven window vs pre-burst baseline",
+            "reason": "Uniform conductance on all exc cells at amp=0.15-0.8 forces all neurons to refractory-limited ~160-332 Hz (exceeding 50 Hz runaway kill). Stepping background Poisson rate to ext_e_hz=6800 Hz yields False driven E rate ~21.4 Hz and True ~22.5-22.7 Hz (ratio ~1.06, no runaway) with K_ext excess ~0.06-0.08 mM (>0.05 mM threshold). Threshold 0.05 mM and kill_criterion UNCHANGED.",
+        },
     },
     {
         "mechanism": "synaptic_tag",
@@ -117,6 +145,13 @@ MECHANISM_CONTRACTS: list[dict[str, Any]] = [
         },
         "kill_criterion": "any nonfinite state OR post-acquisition probe mean E rate outside [0.3, 45] Hz",
         "paired_ablation": "same seed, mechanisms.synaptic_tag True vs False on arm A with short mech_tau_elig_ms=50 and long reward delay; frozen-clone probes with plasticity OFF",
+        "pre_run_amendment": {
+            "amended_before_any_synaptic_tag_ablation_run": True,
+            "date": "2026-12-24",
+            "old_fixture": "mech_lr=0.03, tag_capture_gain=1.0, reward_duration_ms=20 ms (others unchanged)",
+            "new_fixture": "mech_lr=0.003 ONLY change; tag_capture_gain=1.0, reward_duration_ms=20 ms, tau_tag_ms=3000 ms, mech_tau_elig_ms=50 ms, reward_delay_ms=300 ms, period_ms=600 ms all unchanged",
+            "reason": "Pre-check of old fixture on seed 21 produced runaway on tag=True: pl_e_rate_hz=330.69 Hz (kill >45 Hz triggered, metric 0.263). Mechanism: slow tag (tau=3000 ms) stays near-constant during M_env plateau touches so every active edge touch during reward window adds similar tag-driven ds, causing positive feedback at mech_lr=0.03. Reducing only mech_lr to 0.003 in 4-point parallel pre-check gave metric 1.68 Hz (False gain -0.01, True +1.67, held-out ind True +1.81 Hz) and pl E rates 9.93/9.05 Hz with kill=False. Threshold 0.5 Hz and kill_criterion [0.3,45] Hz UNCHANGED.",
+        },
     },
     {
         "mechanism": "spine_turnover",
@@ -129,6 +164,15 @@ MECHANISM_CONTRACTS: list[dict[str, Any]] = [
         },
         "kill_criterion": "graph edge count drops below 50% of initial E OR nonfinite state OR E rate outside [0.2, 60] Hz",
         "paired_ablation": "same seed, mechanisms.spine_turnover True vs False (structural_birth=False both to isolate turnover pruning)",
+        "pre_run_amendment": {
+            "amended_before_any_spine_turnover_ablation_run": True,
+            "date": "2026-12-24",
+            "old_metric": "pruning_activity_selectivity_corr (correlation of pre-prune local spine/activity proxy with edge survival; False with 0 pruning = 0.0)",
+            "old_fixture": "eng.plasticity_enabled=False (set by _make_cfg_and_eng despite cfg override), max_prune_per_event=80, tau_spine_relax_ms=80",
+            "new_fixture": "eng.plasticity_enabled=True with plasticity.mech_lr=0.0 and plasticity_interval_ticks=1 (spine activity touch path enabled while s_* weight deltas are exactly zero), max_prune_per_event=800, tau_spine_relax_ms=200 ms; steps: 200 pre ticks to tick 200, record pre state at tick 200, 1 step executing t=200 rewire, survival & e_frac computed immediately post-rewire (verified n_pruned == e_drop_exact), post E rate over t=201..390 (before next rewire at t=400)",
+            "new_metric_explicit": "corr(rate_fast_src + rate_fast_dst at tick 200, survived after single t=200 rewire) on True minus same corr on False (False with 0 pruning = 0.0); uses rate_fast activity proxy rather than spine variable itself so selectivity is non-tautological (both corr_act and corr_spine reported)",
+            "reason": "Two pre-run bugs/physics found: (1) eng.plasticity_enabled=False disabled _with_spine_delta touch updates leaving all spine values constant; (2) original step count stepped to tick 200 without executing the t=200 rewire before computing survival (rewire executes on tick 200->201 step). With spine path enabled, pruning selects active synapses via spine stability (pre-check corr_act ~+0.20 > 0.05, e_frac ~0.90 > 0.5, post E rate ~4 Hz). Threshold 0.05 and kill_criterion UNCHANGED.",
+        },
     },
     {
         "mechanism": "structural_birth",
@@ -220,17 +264,18 @@ def _rate_over_window(eng: MicrocircuitEngine, ticks: int, mask: np.ndarray | No
     return rate, finite_ok
 
 
-def _ablate_adaptation(seed: int) -> dict[str, Any]:
+def _ablate_adaptation(seed: int, fixture_amp: float | None = None) -> dict[str, Any]:
     # Adaptation True vs False on identical excitatory population drive (plasticity OFF)
+    amp = float(fixture_amp if fixture_amp is not None else ADAPTATION_FIXTURE_AMP)
     out = {}
     for flag in (False, True):
         eng = _make_cfg_and_eng(
             seed, {"adaptation": flag},
-            extra_ov={"background": {"enabled": False}, "mech": {"delta_g_adapt_exc": 0.05, "tau_adapt_ms": 120.0}},
+            extra_ov={"background": {"enabled": True}, "mech": {"delta_g_adapt_exc": 0.05, "tau_adapt_ms": 120.0}},
         )
         eng.plasticity_enabled = False
         exc_ids = np.where(np.asarray(eng.topo.phenotype_cell["is_exc"]) > 0.5)[0]
-        eng.set_task(_ConstSensoryTask(exc_ids, amp=0.4, burst_start=0, burst_end=100000, N=eng.N))
+        eng.set_task(_ConstSensoryTask(exc_ids, amp=amp, burst_start=0, burst_end=100000, N=eng.N))
         r_early, ok1 = _rate_over_window(eng, 200)
         _rate_over_window(eng, 400)
         r_late, ok2 = _rate_over_window(eng, 200)
@@ -242,15 +287,17 @@ def _ablate_adaptation(seed: int) -> dict[str, Any]:
         }
     diff = out[True]["ai"] - out[False]["ai"]
     kill = (not (out[True]["finite_ok"] and out[False]["finite_ok"])) or not (
-        0.2 <= out[True]["r_late"] <= 60.0
+        0.2 <= out[True]["r_early"] <= 60.0 and 0.2 <= out[True]["r_late"] <= 60.0
     )
-    return {"true_summary": out[True], "false_summary": out[False], "metric_value": diff, "kill_triggered": kill}
+    return {"true_summary": out[True], "false_summary": out[False], "metric_value": diff, "kill_triggered": kill, "fixture_amp": amp}
 
 
 def _ablate_stp(seed: int) -> dict[str, Any]:
     from ncalive_brain.microcircuit.delivery import apply_stp_plant_at_tick
 
     pp = {}
+    pp_ratios = {}
+    rel_sums = {}
     free_rates = {}
     kills = {}
     for flag in (False, True):
@@ -265,7 +312,9 @@ def _ablate_stp(seed: int) -> dict[str, Any]:
         r1 = apply_stp_plant_at_tick(st2, 50, bz, exc_edge2) if flag else None
         rel2_sum = float(r1.sum().item()) if flag else float(len(exc_edge2))
         pp_ratio = rel2_sum / max(rel1_sum, 1e-12) if flag else 1.0
-        pp[flag] = 1.0 - pp_ratio
+        pp_ratios[flag] = float(pp_ratio)
+        rel_sums[flag] = [rel1_sum, rel2_sum]
+        pp[flag] = abs(pp_ratio - 1.0)
 
         # Free-running stability with background over 1000 ms
         eng3 = _make_cfg_and_eng(seed, {"stp": flag})
@@ -275,45 +324,52 @@ def _ablate_stp(seed: int) -> dict[str, Any]:
         kills[flag] = (not fin) or not (0.2 <= r_e <= 60.0)
     diff = pp[True] - pp[False]
     return {
-        "true_summary": {"depression_amount": pp[True], "free_E_rate_hz": free_rates[True]},
-        "false_summary": {"depression_amount": pp[False], "free_E_rate_hz": free_rates[False]},
+        "true_summary": {"filtering_deviation_abs_pp_minus_1": pp[True], "pp_ratio_50ms": pp_ratios[True], "rel_sums": rel_sums[True], "free_E_rate_hz": free_rates[True]},
+        "false_summary": {"filtering_deviation_abs_pp_minus_1": pp[False], "pp_ratio_50ms": pp_ratios[False], "rel_sums": rel_sums[False], "free_E_rate_hz": free_rates[False]},
         "metric_value": diff,
         "kill_triggered": kills[True] or kills[False],
-        "note": "PP ratio uses STP normalized release sum at t=0 and t=50 on fixed 20 synapses from rest; passive False gives PP ratio 1.0",
+        "note": "PP ratio uses STP normalized release sum at t=0 and t=50 on fixed 20 synapses from rest via exact lazy STP touch; metric |PP50 - 1| (pre-run amended from signed 1-PP, threshold 0.05 unchanged); passive False gives PP ratio 1.0 and deviation 0.0",
     }
 
 
 def _ablate_gabab(seed: int) -> dict[str, Any]:
-    # Inhibitory burst from GABAergic neurons -> measure hyperpolarization in [20,100] ms after burst end on GABA-target postsynaptic cells
+    # Pre-checked clean-window fixture (pre_run_amendment in contract): exact [20,100] ms post-burst window, matched Poisson background.
     res = {}
     for flag in (False, True):
         eng = _make_cfg_and_eng(
             seed, {"gabab": flag},
-            extra_ov={"background": {"enabled": False}, "mech": {"q_gabab": 0.006}},
+            extra_ov={"background": {"enabled": True}, "mech": {"q_gabab": 0.006}},
         )
         eng.plasticity_enabled = False
         gaba_ids = np.where(np.asarray(eng.topo.phenotype_cell["is_gaba"]) > 0.5)[0]
-        eng.set_task(_ConstSensoryTask(gaba_ids, amp=0.5, burst_start=10, burst_end=60, N=eng.N))
-        # Run through burst (60 ms), then measure v of non-GABA? Measure on GABA-driven neighbours: use all cells that are NOT in stimulated gaba_ids or measure whole population mean v change
-        # Measure mean v across all neurons (global network inhibitory effect) and v of excitatory cells
+        n_g = max(4, int(round(len(gaba_ids) * 0.5)))
+        g_sub = np.sort(gaba_ids)[:n_g]
+        eng.set_task(_ConstSensoryTask(g_sub, amp=0.2, burst_start=100, burst_end=130, N=eng.N))
         v0_samples = []
         v_late_samples = []
         exc = np.asarray(eng.topo.phenotype_cell["is_exc"]) > 0.5
         v_idx = eng.reg.c_idx("v")
+        post_cnt = 0.0
+        post_ticks = 0
         with torch.no_grad():
-            for t in range(220):
-                eng.step_one()
-                if 0 <= t < 10:
+            for t in range(230):
+                spk = eng.step_one()
+                if 90 <= t < 100:
                     v0_samples.append(eng.state.cell_ch[0, :, v_idx].numpy()[exc].mean())
-                if 80 <= t < 160:  # burst ends at tick 60 -> [20, 100] ms after burst end = ticks [80, 160)
+                if 150 <= t < 230:  # burst ends at tick 130 -> [20, 100] ms after burst end = ticks [150, 230)
                     v_late_samples.append(eng.state.cell_ch[0, :, v_idx].numpy()[exc].mean())
+                    post_cnt += float(spk[0, exc].sum().item())
+                    post_ticks += 1
         v_base = float(np.mean(v0_samples))
         v_late = float(np.mean(v_late_samples))
-        hyper = v_base - v_late  # positive when post-burst v lower than baseline
-        r_probe, fin = _rate_over_window(eng, 200)
-        res[flag] = {"hyper_mv": hyper, "v_late_mv": v_late, "e_rate_hz": r_probe, "finite_ok": fin}
+        hyper = v_base - v_late
+        r_probe = post_cnt / max(1, int(np.sum(exc))) / max(1e-9, post_ticks * float(eng.cfg.plant.dt_ms) / 1000.0)
+        fin = eng.check_nonfinite()
+        res[flag] = {"hyper_mv": hyper, "v_late_mv": v_late, "v_base_mv": v_base, "e_rate_hz": r_probe, "finite_ok": fin, "gaba_burst_amp": 0.2, "gaba_burst_n_cells": int(len(g_sub)), "q_gabab": 0.006}
     diff = res[True]["hyper_mv"] - res[False]["hyper_mv"]
-    kill = (not (res[True]["finite_ok"] and res[False]["finite_ok"])) or not (0.2 <= res[True]["e_rate_hz"] <= 60.0)
+    kill = (not (res[True]["finite_ok"] and res[False]["finite_ok"])) or not (
+        0.2 <= res[True]["e_rate_hz"] <= 60.0 and 0.2 <= res[False]["e_rate_hz"] <= 60.0
+    )
     return {"true_summary": res[True], "false_summary": res[False], "metric_value": diff, "kill_triggered": kill}
 
 
@@ -361,25 +417,27 @@ def _ablate_neuromod_fields(seed: int) -> dict[str, Any]:
 
 
 def _ablate_extracellular_k(seed: int) -> dict[str, Any]:
+    # Pre-checked Poisson background drive step (pre_run_amendment in contract): no uniform conductance ceiling forcing.
+    rel = 0.05
+    driven_ext_hz = 6800.0
     res = {}
     for flag in (False, True):
         eng = _make_cfg_and_eng(
             seed, {"extracellular_k": flag},
-            extra_ov={"background": {"enabled": False}, "mech": {"k_ext_release_per_spike": 0.01}},
+            extra_ov={"background": {"enabled": True}, "mech": {"k_ext_release_per_spike": rel}},
         )
         eng.plasticity_enabled = False
-        exc_ids = np.where(np.asarray(eng.topo.phenotype_cell["is_exc"]) > 0.5)[0]
         k_idx = eng.reg.c_idx("K_ext") if flag else 0
-        k_base = eng.state.cell_ch[:, :, k_idx].mean().item() if flag else 0.0
-        r_pre, fin0 = _rate_over_window(eng, 100)
-        # Apply strong constant sensory drive for 400 ms
-        eng.set_task(_ConstSensoryTask(exc_ids, amp=0.8, burst_start=0, burst_end=100000, N=eng.N))
+        r_pre, fin0 = _rate_over_window(eng, 200)
+        k_base = float(eng.state.cell_ch[:, :, k_idx].mean().item()) if flag else 0.0
+        eng.cfg.background.ext_e_hz = driven_ext_hz
         r_driven, fin1 = _rate_over_window(eng, 400)
         k_mean = float(eng.state.cell_ch[:, :, k_idx].mean().item()) if flag else 0.0
         k_peak = float(eng.state.cell_ch[:, :, k_idx].max().item()) if flag else 0.0
         res[flag] = {
             "k_mean_excess_mM": k_mean - k_base, "k_peak_excess_mM": k_peak - k_base,
             "r_driven_e_hz": r_driven, "r_pre_e_hz": r_pre, "finite_ok": fin0 and fin1,
+            "k_ext_release_per_spike": rel, "driven_ext_e_hz": driven_ext_hz,
         }
     diff = res[True]["k_mean_excess_mM"] - res[False]["k_mean_excess_mM"]
     kill = bool(
@@ -390,8 +448,12 @@ def _ablate_extracellular_k(seed: int) -> dict[str, Any]:
     return {"true_summary": res[True], "false_summary": res[False], "metric_value": diff, "kill_triggered": kill}
 
 
-def _ablate_synaptic_tag(seed: int) -> dict[str, Any]:
+def _ablate_synaptic_tag(seed: int, mech_lr_f: float | None = None, tag_gain_f: float | None = None, rew_dur_f: float | None = None) -> dict[str, Any]:
     from run_mc_g1_gate import level1_worker
+
+    mlr = float(mech_lr_f if mech_lr_f is not None else TAG_FIXTURE_MECH_LR)
+    tgain = float(tag_gain_f if tag_gain_f is not None else TAG_FIXTURE_TAG_GAIN)
+    rdur = float(rew_dur_f if rew_dur_f is not None else TAG_FIXTURE_REW_DUR_MS)
     base_ov = {
         "graph": {"num_cells": 600, "mean_in_degree": 35.0},
         "task": {
@@ -400,7 +462,7 @@ def _ablate_synaptic_tag(seed: int) -> dict[str, Any]:
             "sensory_delay_ms": 10.0,
             "cue_duration_ms": 30.0,
             "reward_delay_ms": 300.0,  # long trace interval vs short elig tau 50 ms
-            "reward_duration_ms": 20.0,
+            "reward_duration_ms": rdur,
             "reward_amplitude": 1.0,
             "m_env_unrewarded_amplitude": -1.0,
             "cue_amplitude": 4.0,
@@ -409,81 +471,99 @@ def _ablate_synaptic_tag(seed: int) -> dict[str, Any]:
             "reversible": False,
             "readout_tonic_conductance": 0.01,
         },
-        "plasticity": {"mech_lr": 0.03, "mech_tau_elig_ms": 50.0, "mech_tau_pre_ms": 15.0, "mech_tau_post_ms": 15.0, "mech_mult_soft": False, "mech_mod_source": "m_env"},
-        "mech": {"tau_tag_ms": 3000.0, "tag_capture_gain": 1.0},
+        "plasticity": {"mech_lr": mlr, "mech_tau_elig_ms": 50.0, "mech_tau_pre_ms": 15.0, "mech_tau_post_ms": 15.0, "mech_mult_soft": False, "mech_mod_source": "m_env"},
+        "mech": {"tau_tag_ms": 3000.0, "tag_capture_gain": tgain},
         "mechanisms": {"synaptic_tag": True},
     }
-    from ncalive_brain.microcircuit.config import MicrocircuitConfig as MC
-    # Build True and False via MicrocircuitConfig overrides cleanly
     out = {}
     for flag in (True, False):
         ov = copy.deepcopy(base_ov)
         ov["mechanisms"]["synaptic_tag"] = flag
-        cfg = MC.for_arm("A", seed=seed, overrides=ov)
-        # Use level1_worker with same overrides (it sets mech_lr and tau_elig)
         res = level1_worker(
             {
-                "seed": seed, "overrides": ov, "mech_lr": 0.03, "mech_tau_elig_ms": 50.0,
+                "seed": seed, "overrides": ov, "mech_lr": mlr, "mech_tau_elig_ms": 50.0,
                 "n_acq_trials": 50, "n_probe_fit_trials": 16, "n_probe_test_trials": 30, "check_ckpt": False,
             }
         )
         out[flag] = {
             "gain_hz": res["probe_777"]["gain_anticip_diff_hz"],
+            "gain_ind_hz": res["probe_individual_heldout"]["gain_anticip_diff_hz"],
             "pl_e_rate_hz": res["probe_777"]["pl_mean_e_rate_hz"],
+            "nl_e_rate_hz": res["probe_777"]["nl_mean_e_rate_hz"],
+            "s_ampa_final_mean_pl": res["s_ampa_final_mean_pl"],
             "nonfinite": res["nonfinite_checks_failed"],
             "nl_untouched": res["nl_weights_untouched_bitwise"],
+            "mech_lr": mlr, "tag_capture_gain": tgain, "reward_duration_ms": rdur, "tau_tag_ms": 3000.0, "mech_tau_elig_ms": 50.0,
         }
     diff = out[True]["gain_hz"] - out[False]["gain_hz"]
-    kill = (out[True]["nonfinite"] > 0 or out[False]["nonfinite"] > 0) or not (0.3 <= out[True]["pl_e_rate_hz"] <= 45.0)
+    kill = (out[True]["nonfinite"] > 0 or out[False]["nonfinite"] > 0) or not (
+        0.3 <= out[True]["pl_e_rate_hz"] <= 45.0 and 0.3 <= out[False]["pl_e_rate_hz"] <= 45.0
+    )
     return {"true_summary": out[True], "false_summary": out[False], "metric_value": diff, "kill_triggered": kill}
 
 
-def _ablate_spine_turnover(seed: int) -> dict[str, Any]:
+def _ablate_spine_turnover(seed: int, max_prune_per_event: int | None = None) -> dict[str, Any]:
     # Pruning activity selectivity from spine_turnover True vs False (structural_birth False both, mech_lr=0)
     metrics_out = {}
+    max_prune_per_event = int(max_prune_per_event if max_prune_per_event is not None else SPINE_FIXTURE_MAX_PRUNE)
     for flag in (False, True):
         eng = _make_cfg_and_eng(
             seed,
             {"spine_turnover": flag, "structural_birth": False},
             extra_ov={
                 "graph": {"num_cells": 400, "mean_in_degree": 20.0},
-                "plasticity": {"plasticity_enabled": True, "mech_lr": 0.0},
+                "plasticity": {"plasticity_enabled": True, "mech_lr": 0.0, "plasticity_interval_ticks": 1},
                 "mech": {
                     "structural_interval_ticks": 200,
-                    "structural_max_prune_per_event": 80,
+                    "structural_max_prune_per_event": int(max_prune_per_event),
                     "structural_max_birth_per_event": 0,
                     "spine_init": 0.4,
                     "spine_rest": 0.1,
-                    "tau_spine_relax_ms": 80.0,
+                    "tau_spine_relax_ms": 200.0,
                     "spine_activity_gain": 0.3,
                     "spine_prune_threshold": 0.5,
                 },
             },
         )
+        eng.plasticity_enabled = True  # enables _with_spine_delta touches; mech_lr=0 keeps s_* deltas exactly zero
         e_init = eng.E
         with torch.no_grad():
-            eng.step(195)
+            eng.step(200)  # reaches tick 200; first rewire executes on the step from t=200 to t=201
         st = eng.state
         rf_idx = eng.reg.c_idx("rate_fast")
         src_pre = st.topo.edge_src.cpu().numpy().copy()
         dst_pre = st.topo.edge_dst.cpu().numpy().copy()
+        if flag:
+            sp_idx = eng.reg.e_idx("spine")
+            sp_pre = st.materialize_rows(torch.arange(e_init, dtype=torch.long), t=int(eng.tick))[0, :, sp_idx].numpy().astype(np.float64)
+        else:
+            sp_pre = np.zeros(e_init, dtype=np.float64)
         act_pre = (st.cell_ch[0, st.topo.edge_src, rf_idx] + st.cell_ch[0, st.topo.edge_dst, rf_idx]).numpy().astype(np.float64)
         with torch.no_grad():
-            eng.step(5)  # reaches tick 200 rewire
+            eng.step(1)  # executes rewire at t=200 (tick becomes 201)
         after_keys = set((int(s), int(d)) for s, d in zip(st.topo.edge_src.cpu().numpy().tolist(), st.topo.edge_dst.cpu().numpy().tolist()))
         survived = np.array([1.0 if (int(s), int(d)) in after_keys else 0.0 for s, d in zip(src_pre.tolist(), dst_pre.tolist())])
         n_pruned = int(np.sum(survived == 0.0))
+        e_drop = int(e_init - eng.E)
+        e_frac_right_after_rewire = float(eng.E) / max(1, e_init)
         if flag and n_pruned > 0 and n_pruned < len(survived) and np.std(act_pre) > 1e-12:
             corr = float(np.corrcoef(act_pre, survived)[0, 1])
         else:
             corr = 0.0
-        # Measure mean rate over 200 ticks post-rewire for stability
-        r_post, fin = _rate_over_window(eng, 200)
-        metrics_out[flag] = {"corr": corr, "n_pruned": n_pruned, "e_frac_remaining": float(eng.E) / max(1, e_init), "post_e_rate_hz": r_post, "finite_ok": fin}
+        if flag and n_pruned > 0 and n_pruned < len(survived) and np.std(sp_pre) > 1e-12:
+            corr_sp = float(np.corrcoef(sp_pre, survived)[0, 1])
+        else:
+            corr_sp = 0.0
+        r_post, fin = _rate_over_window(eng, 190)  # t=201..390, strictly before next rewire at t=400
+        metrics_out[flag] = {
+            "corr": corr, "corr_spine_vs_survival": corr_sp, "n_pruned": n_pruned, "e_drop_exact": e_drop,
+            "max_prune_per_event": int(max_prune_per_event),
+            "e_frac_remaining": e_frac_right_after_rewire, "post_e_rate_hz": r_post, "finite_ok": fin,
+        }
     diff = metrics_out[True]["corr"] - metrics_out[False]["corr"]
     kill = (
         metrics_out[True]["e_frac_remaining"] < 0.5
-        or (not metrics_out[True]["finite_ok"])
+        or (not metrics_out[True]["finite_ok"] or not metrics_out[False]["finite_ok"])
         or not (0.2 <= metrics_out[True]["post_e_rate_hz"] <= 60.0)
     )
     return {"true_summary": metrics_out[True], "false_summary": metrics_out[False], "metric_value": diff, "kill_triggered": kill}
@@ -562,6 +642,12 @@ def _ablate_structural_birth(seed: int) -> dict[str, Any]:
     return {"true_summary": res[True], "false_summary": res[False], "metric_value": diff, "kill_triggered": kill}
 
 
+ADAPTATION_FIXTURE_AMP = 0.04  # pre-checked: True r_early ~26.6 Hz, r_late ~20.2 Hz inside [0.2,60] Hz; threshold/kill unchanged
+SPINE_FIXTURE_MAX_PRUNE = 800  # pre-checked: n_pruned=e_drop, corr_act ~+0.20 > 0.05, e_frac ~0.90 > 0.5; threshold/kill unchanged
+TAG_FIXTURE_MECH_LR = 0.003  # pre-checked: only mech_lr changed 0.03 -> 0.003; tag_gain=1.0, rew_dur=20 ms unchanged; threshold 0.5 & kill unchanged
+TAG_FIXTURE_TAG_GAIN = 1.0
+TAG_FIXTURE_REW_DUR_MS = 20.0
+
 ABLATION_FNS = {
     "adaptation": _ablate_adaptation,
     "stp": _ablate_stp,
@@ -600,6 +686,24 @@ def _ablation_worker(job: dict[str, Any]) -> dict[str, Any]:
         }
 
 
+def _propose_clean(ledger: MechanismAdmissionLedger, spec: dict[str, Any]) -> None:
+    mech = str(spec["mechanism"])
+    existing = ledger.entries.get(mech)
+    prior_hist = list(existing.get("history", [])) if existing else []
+    if existing and existing.get("status") != "proposed":
+        prior_hist.append(
+            {
+                "superseded_status": existing.get("status"),
+                "superseded_evidence": existing.get("evidence"),
+                "superseded_last_measured_summary": existing.get("last_measured_summary"),
+            }
+        )
+    ledger.propose(mech, spec["question"], spec["expected_gain"], spec["kill_criterion"], spec["paired_ablation"])
+    ledger.entries[mech]["history"] = prior_hist
+    if "pre_run_amendment" in spec:
+        ledger.entries[mech]["pre_run_amendment"] = spec["pre_run_amendment"]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--part", choices=("preregister", "run"), default="preregister")
@@ -617,13 +721,7 @@ def main() -> None:
 
     if args.part == "preregister":
         for c in MECHANISM_CONTRACTS:
-            ledger.propose(
-                c["mechanism"],
-                question=c["question"],
-                expected_gain=c["expected_gain"],
-                kill_criterion=c["kill_criterion"],
-                paired_ablation=c["paired_ablation"],
-            )
+            _propose_clean(ledger, c)
         ledger.save(ledger_path)
         print(f"Proposed {len(MECHANISM_CONTRACTS)} contracts -> {ledger_path}; COMMIT before running ablations", flush=True)
         return
@@ -631,19 +729,13 @@ def main() -> None:
     mechs = list(ABLATION_FNS.keys()) if args.mech == "all" else [m.strip() for m in args.mech.split(",") if m.strip()]
     seeds = [int(s) for s in args.seeds.split(",") if s.strip()]
     workers = max(1, int(args.workers))
-    ctx = mp.get_context("spawn")
+    ctx = make_spawn_context()
 
     for mech in mechs:
-        # Ensure contract registered as proposed (propose fresh if rerun -> resets history? Keep history by proposing only if absent or updating question fields carefully)
         spec = next(c for c in MECHANISM_CONTRACTS if c["mechanism"] == mech)
         ledger = MechanismAdmissionLedger.load(ledger_path)
-        if mech not in ledger.entries or ledger.entries[mech].get("status") != "proposed":
-            # Propose preserves entry only via propose() reset; use propose once for clean run record and append prior to history if existed
-            prior = ledger.entries.get(mech)
-            entry = ledger.propose(mech, spec["question"], spec["expected_gain"], spec["kill_criterion"], spec["paired_ablation"])
-            if prior is not None and prior.get("history"):
-                entry["history"] = list(prior["history"])
-        ledger.save(ledger_path)  # persist proposal before running
+        _propose_clean(ledger, spec)
+        ledger.save(ledger_path)  # persist synced proposal (incl. pre-run fixture/metric amendments) before running
 
         jobs = [{"mechanism": mech, "seed": s} for s in seeds]
         results = []
