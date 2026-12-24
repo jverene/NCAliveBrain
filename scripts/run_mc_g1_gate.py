@@ -659,12 +659,28 @@ def invariants_worker(job: dict[str, Any]) -> dict[str, Any]:
 # ----------------------------- Orchestration & reporting -----------------------------
 
 
-def run_pool(fn: Any, jobs: list[Any], workers: int) -> list[Any]:
+def run_pool(fn: Any, jobs: list[Any], workers: int, progress_name: str = "", progress_jsonl: Path | None = None) -> list[Any]:
+    label = progress_name or getattr(fn, "__name__", "pool")
+    t0 = time.perf_counter()
+    results: list[Any] = []
+
+    def _record(i: int, r: Any) -> None:
+        results.append(r)
+        if progress_jsonl is not None:
+            progress_jsonl.parent.mkdir(parents=True, exist_ok=True)
+            with open(progress_jsonl, "a", encoding="utf-8") as f:
+                f.write(json.dumps({"i": i, "result": r}, allow_nan=False) + "\n")
+        print(f"[{label}] completed {len(results)}/{len(jobs)} (wall {time.perf_counter() - t0:.1f}s)", flush=True)
+
     if workers <= 1 or len(jobs) <= 1:
-        return [fn(j) for j in jobs]
+        for i, j in enumerate(jobs):
+            _record(i, fn(j))
+        return results
     ctx = mp.get_context("spawn")
     with ctx.Pool(workers) as pool:
-        return pool.map(fn, jobs)
+        for i, r in enumerate(pool.imap(fn, jobs, chunksize=1)):
+            _record(i, r)
+    return results
 
 
 def write_json(path: Path, obj: Any) -> None:
