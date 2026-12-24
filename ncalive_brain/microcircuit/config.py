@@ -90,10 +90,10 @@ class GraphConfig:
 @dataclass
 class BackgroundConfig:
     enabled: bool = True
-    ext_e_hz: float = 6000.0
-    ext_i_hz: float = 6000.0
-    q_bg_e: float = 0.002
-    q_bg_i: float = 0.003
+    ext_e_hz: float = 6200.0
+    ext_i_hz: float = 3600.0
+    q_bg_e: float = 0.028
+    q_bg_i: float = 0.018
 
 
 @dataclass
@@ -177,10 +177,19 @@ class TaskConfig:
     reward_delay_ms: float = 200.0
     reward_duration_ms: float = 20.0
     reward_amplitude: float = 1.0
+    m_env_unrewarded_amplitude: float = 0.0
     cue_amplitude: float = 3.0
     sensory_cells_per_cue: int = 30
     readout_cells_per_group: int = 30
     sensory_delay_ms: float = 10.0
+    reversible: bool = True
+    shuffled_reward: bool = False
+    base_reward_prob: float = 0.5
+    block_trials: int = 20
+    readout_tonic_conductance: float = 0.03
+    target_high_rate_hz: float = 8.0
+    min_patch_sep_um: float = 150.0
+    extra_reward_delay_ms: float = 0.0
     params: dict[str, Any] = field(default_factory=dict)
 
 
@@ -308,6 +317,8 @@ class MicrocircuitConfig:
             raise ValueError("plasticity.mech_mod_source must be 'm_env' or 'm_local'")
         if pl.s_min < 0 or pl.s_max_ampa < pl.s_min or pl.s_max_nmda < pl.s_min or pl.s_max_gaba < pl.s_min:
             raise ValueError("invalid synaptic strength bounds")
+        if pl.modulator_touch_eps < 0:
+            raise ValueError("modulator_touch_eps must be >= 0")
 
         d = self.input_diet
         if d.mode not in DIET_MODES:
@@ -379,13 +390,31 @@ class MicrocircuitConfig:
         self.channels.validate(self)
         self.mechanisms.validate(self)
         t = self.task
-        known_tasks = ("none", "delayed_reward_cue", "delayed_xor")
+        known_tasks = ("none", "delayed_reward_cue")
         if t.name not in known_tasks:
             raise ValueError(f"task.name must be one of {known_tasks}")
         if t.period_ms <= 0 or t.cue_duration_ms <= 0 or t.reward_delay_ms < 0 or t.reward_duration_ms <= 0:
             raise ValueError("invalid task timing parameters (ms)")
         if t.sensory_cells_per_cue < 1 or t.readout_cells_per_group < 1 or t.sensory_delay_ms < 0:
             raise ValueError("invalid task cell counts or sensory delay")
+        if t.block_trials < 1 or not (0.0 <= t.base_reward_prob <= 1.0):
+            raise ValueError("task.block_trials must be >= 1 and base_reward_prob in [0, 1]")
+        if t.readout_tonic_conductance < 0 or t.target_high_rate_hz < 0 or t.min_patch_sep_um < 0:
+            raise ValueError("task conductance, target rate, and min_patch_sep_um must be >= 0")
+        if t.name == "delayed_reward_cue":
+            dt = float(p.dt_ms)
+            cue_start = int(round(t.sensory_delay_ms / dt))
+            cue_end = cue_start + max(1, int(round(t.cue_duration_ms / dt)))
+            out_start = int(round((t.sensory_delay_ms + t.cue_duration_ms + t.reward_delay_ms) / dt)) + int(
+                round(t.extra_reward_delay_ms / dt)
+            )
+            out_end = out_start + max(1, int(round(t.reward_duration_ms / dt)))
+            period_ticks = max(1, int(round(t.period_ms / dt)))
+            if out_start < cue_end or out_end > period_ticks:
+                raise ValueError(
+                    f"delayed_reward_cue phases must satisfy cue_end ({cue_end}) <= out_start ({out_start}) "
+                    f"and out_end ({out_end}) <= period_ticks ({period_ticks})"
+                )
 
     def canonical_allowed_groups(self) -> list[str]:
         aset = set(self.input_diet.allowed_groups)

@@ -1,9 +1,14 @@
 """Local rule interface, mechanistic A, learned f_theta heads (B/E), hybrid C, and touch sets.
 
+All rule impulses are computed on pair-compacted inputs: one row per actually touched
+(batch, edge) pair. Consequently the MLP and trace equations are evaluated on exactly
+M = number of touched pairs (never on the cross-batch union of edges).
+
 Locality and noninterference guarantees:
-- Edge deltas for eids depend ONLY on mat_vals for those eids, local pre/post event
-  indicators for those eids, and (if group 'mod_env' is allowed) environmental m_env.
-  Plain Linear layers only (no BatchNorm across edges/organisms).
+- Impulses for a pair (b, e=(src->dst)) depend ONLY on materialized edge channels of e
+  in organism b, local pre/post event indicators for e at tick t, and (if group
+  'mod_env' is allowed) environmental m_env of organism b. Plain Linear layers only
+  (no BatchNorm/LayerNorm across edges or organisms).
 - Masked input groups are never read in assemble_edge_inputs, and M_env never drives
   touch_mask when 'mod_env' is not an allowed input group (prevents reward-timing
   side-channel leakage through update scheduling).
@@ -19,8 +24,8 @@ from torch import nn
 
 from ncalive_brain.microcircuit.channels import ChannelRegistry, initial_latent_taus_ms
 from ncalive_brain.microcircuit.config import MicrocircuitConfig
-from ncalive_brain.microcircuit.delivery import compute_arriving_edges
-from ncalive_brain.microcircuit.state import MicrocircuitState, csr_select_data
+from ncalive_brain.microcircuit.delivery import compute_arriving_pairs
+from ncalive_brain.microcircuit.state import MicrocircuitState
 
 
 def learned_out_names(cfg: MicrocircuitConfig) -> list[str]:
@@ -32,7 +37,7 @@ def learned_out_names(cfg: MicrocircuitConfig) -> list[str]:
 
 
 class EdgePlasticityNet(nn.Module):
-    """Shared local edge MLP producing per-event impulse deltas (strictly per-edge inputs)."""
+    """Shared local edge MLP producing per-event impulse deltas (strictly per-pair inputs)."""
 
     def __init__(
         self,
@@ -65,10 +70,7 @@ class EdgePlasticityNet(nn.Module):
 
         tau_init = initial_latent_taus_ms(cfg)
         log_tau = np.log(tau_init) if len(tau_init) > 0 else np.zeros(0, dtype=np.float64)
-        self.log_tau = nn.Parameter(
-            torch.tensor(log_tau, dtype=dtype),
-            requires_grad=bool(d.learn_log_tau),
-        )
+        self.log_tau = nn.Parameter(torch.tensor(log_tau, dtype=dtype), requires_grad=bool(d.learn_log_tau))
 
         gains = []
         for name in self.out_names:
@@ -121,59 +123,61 @@ class LocalRuleInterface:
     def assemble_edge_inputs(
         self,
         state: MicrocircuitState,
-        eids: torch.Tensor,
-        mat_vals: torch.Tensor,
-        pre_event: torch.Tensor,
-        post_spike: torch.Tensor,
+        b_idx: torch.Tensor,
+        e_pair: torch.Tensor,
+        mat_p: torch.Tensor,
+        pre_event_p: torch.Tensor,
+        post_spike_p: torch.Tensor,
         modulator_gain: float = 1.0,
     ) -> torch.Tensor:
+        """Assemble [M, n_edge_in] local input rows from allowed groups ONLY."""
         reg = self.reg
         topo = state.topo
         d = self.cfg.input_diet
-        src_e = topo.edge_src[eids]
-        dst_e = topo.edge_dst[eids]
-        B, K = mat_vals.shape[0], mat_vals.shape[1]
+        src_e = topo.edge_src[e_pair]
+        dst_e = topo.edge_dst[e_pair]
+        M = int(e_pair.numel())
         cols: list[torch.Tensor] = []
         for grp in reg.allowed_groups:
             if grp == "edge_strength":
-                cols.append(mat_vals[..., reg.strength_indices] / float(d.strength_scale))
+                cols.append(mat_p[:, reg.strength_indices] / float(d.strength_scale))
             elif grp == "pre_event":
-                cols.append(pre_event.unsqueeze(-1))
+                cols.append(pre_event_p.unsqueeze(-1))
             elif grp == "post_event":
-                cols.append(post_spike.unsqueeze(-1))
+                cols.append(post_spike_p.unsqueeze(-1))
             elif grp == "pre_rate":
-                rf = state.cell_ch[:, src_e, reg.c_idx("rate_fast")] * float(d.rate_scale_ms)
+                rf = state.cell_ch[b_idx, src_e, reg.c_idx("rate_fast")] * float(d.rate_scale_ms)
                 cols.append(rf.unsqueeze(-1))
             elif grp == "post_rate":
-                rf = state.cell_ch[:, dst_e, reg.c_idx("rate_fast")] * float(d.rate_scale_ms)
+                rf = state.cell_ch[b_idx, dst_e, reg.c_idx("rate_fast")] * float(d.rate_scale_ms)
                 cols.append(rf.unsqueeze(-1))
             elif grp == "post_v":
-                vv = (state.cell_ch[:, dst_e, reg.c_idx("v")] - float(self.cfg.plant.v_leak)) / float(d.post_v_scale)
+                vv = (state.cell_ch[b_idx, dst_e, reg.c_idx("v")] - float(self.cfg.plant.v_leak)) / float(d.post_v_scale)
                 cols.append(vv.unsqueeze(-1))
             elif grp == "edge_latent":
                 if len(reg.latent_indices) > 0:
-                    cols.append(mat_vals[..., reg.latent_indices])
+                    cols.append(mat_p[:, reg.latent_indices])
             elif grp == "mod_env":
-                m = state.m_env * float(modulator_gain) * float(d.mod_env_scale)
-                cols.append(m.unsqueeze(-1).expand(B, K).unsqueeze(-1))
+                m = state.m_env[b_idx] * float(modulator_gain) * float(d.mod_env_scale)
+                cols.append(m.unsqueeze(-1))
             elif grp in ("pre_trace", "post_trace", "elig"):
-                cols.append(mat_vals[..., reg.mech_trace_indices[grp]].unsqueeze(-1))
+                cols.append(mat_p[:, reg.mech_trace_indices[grp]].unsqueeze(-1))
             else:
                 raise ValueError(f"unhandled input group {grp!r}")
         if not cols:
-            return torch.zeros((B, K, 0), device=state.device, dtype=state.dtype)
+            return torch.zeros((M, 0), device=state.device, dtype=state.dtype)
         return torch.cat(cols, dim=-1)
 
-    def compute_delta(
+    def compute_delta_pairs(
         self,
         state: MicrocircuitState,
-        eids: torch.Tensor,
-        mat_vals: torch.Tensor,
-        pre_event: torch.Tensor,
-        post_spike: torch.Tensor,
+        b_idx: torch.Tensor,
+        e_pair: torch.Tensor,
+        mat_p: torch.Tensor,
+        pre_event_p: torch.Tensor,
+        post_spike_p: torch.Tensor,
         tick: int,
         modulator_gain: float,
-        touched_b: torch.Tensor,
     ) -> torch.Tensor:
         raise NotImplementedError
 
@@ -199,46 +203,46 @@ class MechanisticRule(LocalRuleInterface):
             if name not in reg.mech_trace_indices:
                 raise ValueError(f"MechanisticRule requires edge channel {name} (set mech_edge_traces=True)")
 
-    def compute_delta(
+    def compute_delta_pairs(
         self,
         state: MicrocircuitState,
-        eids: torch.Tensor,
-        mat_vals: torch.Tensor,
-        pre_event: torch.Tensor,
-        post_spike: torch.Tensor,
+        b_idx: torch.Tensor,
+        e_pair: torch.Tensor,
+        mat_p: torch.Tensor,
+        pre_event_p: torch.Tensor,
+        post_spike_p: torch.Tensor,
         tick: int,
         modulator_gain: float,
-        touched_b: torch.Tensor,
     ) -> torch.Tensor:
         pl = self.cfg.plasticity
         reg = self.reg
-        B, K = pre_event.shape
-        zeros = torch.zeros_like(pre_event)
+        M = int(e_pair.numel())
+        zeros = torch.zeros(M, device=state.device, dtype=state.dtype)
 
-        pre_old = mat_vals[..., reg.mech_trace_indices["pre_trace"]]
-        post_old = mat_vals[..., reg.mech_trace_indices["post_trace"]]
-        elig_old = mat_vals[..., reg.mech_trace_indices["elig"]]
+        pre_old = mat_p[:, reg.mech_trace_indices["pre_trace"]]
+        post_old = mat_p[:, reg.mech_trace_indices["post_trace"]]
+        elig_old = mat_p[:, reg.mech_trace_indices["elig"]]
 
-        d_pre = pre_event
-        d_post = post_spike
+        d_pre = pre_event_p
+        d_post = post_spike_p
         d_elig = (
-            float(pl.mech_a_plus) * post_spike * (pre_old + pre_event)
-            - float(pl.mech_a_minus) * pre_event * post_old
+            float(pl.mech_a_plus) * post_spike_p * (pre_old + pre_event_p)
+            - float(pl.mech_a_minus) * pre_event_p * post_old
         )
         elig_now = elig_old + d_elig
 
         if pl.mech_mod_source == "m_env":
-            m_sig = (state.m_env * float(modulator_gain)).unsqueeze(1).expand(B, K)
+            m_sig = state.m_env[b_idx] * float(modulator_gain)
         else:
-            dst_e = state.topo.edge_dst[eids]
-            m_sig = state.cell_ch[:, dst_e, reg.c_idx("m_local")] * float(modulator_gain)
+            dst_e = state.topo.edge_dst[e_pair]
+            m_sig = state.cell_ch[b_idx, dst_e, reg.c_idx("m_local")] * float(modulator_gain)
 
         ds = float(pl.mech_lr) * m_sig * elig_now
-        exc = state.topo.edge_src_is_exc[eids].unsqueeze(0)
+        exc = state.topo.edge_src_is_exc[e_pair]
 
-        s_ampa0 = mat_vals[..., reg.e_idx("s_ampa")]
-        s_nmda0 = mat_vals[..., reg.e_idx("s_nmda")]
-        s_gaba0 = mat_vals[..., reg.e_idx("s_gaba")]
+        s_ampa0 = mat_p[:, reg.e_idx("s_ampa")]
+        s_nmda0 = mat_p[:, reg.e_idx("s_nmda")]
+        s_gaba0 = mat_p[:, reg.e_idx("s_gaba")]
         if pl.mech_mult_soft:
             d_ampa = ds * exc * s_ampa0
             d_nmda = ds * exc * s_nmda0
@@ -260,8 +264,7 @@ class MechanisticRule(LocalRuleInterface):
             "post_trace": d_post,
             "elig": d_elig,
         }
-        mask_2d = touched_b.to(pre_event.dtype)
-        cols = [(d_map.get(name, zeros) * mask_2d).unsqueeze(-1) for name in reg.edge_names]
+        cols = [d_map.get(name, zeros).unsqueeze(-1) for name in reg.edge_names]
         return torch.cat(cols, dim=-1)
 
 
@@ -279,17 +282,13 @@ class LearnedRule(LocalRuleInterface):
         super().__init__(cfg, reg)
         self.arm = cfg.input_diet.mode if cfg.plasticity.rule_origin == "E" else cfg.plasticity.rule_origin
         self.mechanism_origin = (
-            "meta_learned_functional_objective"
-            if cfg.plasticity.rule_origin == "E"
-            else "distilled_from_teacher"
+            "meta_learned_functional_objective" if cfg.plasticity.rule_origin == "E" else "distilled_from_teacher"
         )
         self.training_signal = (
             "functional_objective_only" if cfg.plasticity.rule_origin == "E" else "teacher_transition_regression"
         )
         self.out_names = list(out_names) if out_names is not None else learned_out_names(cfg)
         self.model = EdgePlasticityNet(cfg, reg, self.out_names, dtype=dtype).to(device=device)
-        if self.model.log_tau.device != device:
-            self.model.to(device=device)
 
     def parameters(self) -> list[nn.Parameter]:
         return list(self.model.parameters())
@@ -311,20 +310,20 @@ class LearnedRule(LocalRuleInterface):
     def raw_output_map(
         self,
         state: MicrocircuitState,
-        eids: torch.Tensor,
-        mat_vals: torch.Tensor,
-        pre_event: torch.Tensor,
-        post_spike: torch.Tensor,
+        b_idx: torch.Tensor,
+        e_pair: torch.Tensor,
+        mat_p: torch.Tensor,
+        pre_event_p: torch.Tensor,
+        post_spike_p: torch.Tensor,
         modulator_gain: float,
     ) -> dict[str, torch.Tensor]:
-        B, K = pre_event.shape
-        x = self.assemble_edge_inputs(state, eids, mat_vals, pre_event, post_spike, modulator_gain=modulator_gain)
+        x = self.assemble_edge_inputs(state, b_idx, e_pair, mat_p, pre_event_p, post_spike_p, modulator_gain=modulator_gain)
         out = self.model(x)
-        state.counters["edge_head_rows_evaluated"] += int(B * K)
-        exc = state.topo.edge_src_is_exc[eids].unsqueeze(0).to(out.dtype)
+        state.counters["edge_head_rows_evaluated"] += int(e_pair.numel())
+        exc = state.topo.edge_src_is_exc[e_pair].to(out.dtype)
         by_name: dict[str, torch.Tensor] = {}
         for i, name in enumerate(self.out_names):
-            col = out[..., i]
+            col = out[:, i]
             if name in ("s_ampa", "s_nmda"):
                 col = col * exc
             elif name == "s_gaba":
@@ -332,36 +331,35 @@ class LearnedRule(LocalRuleInterface):
             by_name[name] = col
         return by_name
 
-    def compute_delta(
+    def compute_delta_pairs(
         self,
         state: MicrocircuitState,
-        eids: torch.Tensor,
-        mat_vals: torch.Tensor,
-        pre_event: torch.Tensor,
-        post_spike: torch.Tensor,
+        b_idx: torch.Tensor,
+        e_pair: torch.Tensor,
+        mat_p: torch.Tensor,
+        pre_event_p: torch.Tensor,
+        post_spike_p: torch.Tensor,
         tick: int,
         modulator_gain: float,
-        touched_b: torch.Tensor,
     ) -> torch.Tensor:
-        B, K = pre_event.shape
+        M = int(e_pair.numel())
         C = self.reg.n_edge
-        if K == 0:
-            return torch.zeros((B, 0, C), device=state.device, dtype=state.dtype)
-        by_name = self.raw_output_map(state, eids, mat_vals, pre_event, post_spike, modulator_gain)
+        if M == 0:
+            return torch.zeros((0, C), device=state.device, dtype=state.dtype)
+        by_name = self.raw_output_map(state, b_idx, e_pair, mat_p, pre_event_p, post_spike_p, modulator_gain)
         pl = self.cfg.plasticity
-        mask_2d = touched_b.to(mat_vals.dtype)
         cols = []
         for ch_name in self.reg.edge_names:
             if ch_name in by_name:
-                val = mat_vals[..., self.reg.e_idx(ch_name)]
+                val = mat_p[:, self.reg.e_idx(ch_name)]
                 if ch_name in ("s_ampa", "s_nmda", "s_gaba"):
                     smax = pl.s_max_ampa if ch_name == "s_ampa" else (pl.s_max_nmda if ch_name == "s_nmda" else pl.s_max_gaba)
                     new_s = torch.clamp(val + by_name[ch_name], min=float(pl.s_min), max=float(smax))
-                    cols.append(((new_s - val) * mask_2d).unsqueeze(-1))
+                    cols.append((new_s - val).unsqueeze(-1))
                 else:
-                    cols.append((by_name[ch_name] * mask_2d).unsqueeze(-1))
+                    cols.append(by_name[ch_name].unsqueeze(-1))
             else:
-                cols.append(torch.zeros((B, K, 1), device=mat_vals.device, dtype=mat_vals.dtype))
+                cols.append(torch.zeros((M, 1), device=mat_p.device, dtype=mat_p.dtype))
         return torch.cat(cols, dim=-1)
 
 
@@ -401,26 +399,35 @@ class HybridRule(LocalRuleInterface):
     def assemble_edge_inputs(self, *args, **kwargs) -> torch.Tensor:
         return self.residual.assemble_edge_inputs(*args, **kwargs)
 
-    def compute_delta(self, state: MicrocircuitState, eids: torch.Tensor, mat_vals: torch.Tensor, pre_event: torch.Tensor, post_spike: torch.Tensor, tick: int, modulator_gain: float, touched_b: torch.Tensor) -> torch.Tensor:
+    def compute_delta_pairs(
+        self,
+        state: MicrocircuitState,
+        b_idx: torch.Tensor,
+        e_pair: torch.Tensor,
+        mat_p: torch.Tensor,
+        pre_event_p: torch.Tensor,
+        post_spike_p: torch.Tensor,
+        tick: int,
+        modulator_gain: float,
+    ) -> torch.Tensor:
         pl = self.cfg.plasticity
         reg = self.reg
-        B, K = pre_event.shape
-        d_base = self.mech.compute_delta(state, eids, mat_vals, pre_event, post_spike, tick, modulator_gain, touched_b)
-        if K == 0:
+        d_base = self.mech.compute_delta_pairs(state, b_idx, e_pair, mat_p, pre_event_p, post_spike_p, tick, modulator_gain)
+        M = int(e_pair.numel())
+        if M == 0:
             return torch.zeros_like(d_base)
-        by_name = self.residual.raw_output_map(state, eids, mat_vals, pre_event, post_spike, modulator_gain)
-        mask_2d = touched_b.to(mat_vals.dtype)
+        by_name = self.residual.raw_output_map(state, b_idx, e_pair, mat_p, pre_event_p, post_spike_p, modulator_gain)
         cols = []
         for ch_name in reg.edge_names:
-            base_c = d_base[..., reg.e_idx(ch_name)]
+            base_c = d_base[:, reg.e_idx(ch_name)]
             rcol = by_name.get(ch_name, torch.zeros_like(base_c))
             if ch_name in ("s_ampa", "s_nmda", "s_gaba"):
-                cur = mat_vals[..., reg.e_idx(ch_name)]
+                cur = mat_p[:, reg.e_idx(ch_name)]
                 smax = pl.s_max_ampa if ch_name == "s_ampa" else (pl.s_max_nmda if ch_name == "s_nmda" else pl.s_max_gaba)
                 new_s = torch.clamp(cur + base_c + rcol, min=float(pl.s_min), max=float(smax))
-                cols.append(((new_s - cur) * mask_2d).unsqueeze(-1))
+                cols.append((new_s - cur).unsqueeze(-1))
             else:
-                cols.append(((base_c + rcol) * mask_2d).unsqueeze(-1))
+                cols.append((base_c + rcol).unsqueeze(-1))
         return torch.cat(cols, dim=-1)
 
 
@@ -435,77 +442,99 @@ def build_local_rule(cfg: MicrocircuitConfig, reg: ChannelRegistry, device: torc
     raise ValueError(f"unknown rule_origin {origin!r}")
 
 
-def compute_touch_set(
+def compute_touch_pairs(
     state: MicrocircuitState,
     tick: int,
     plasticity_enabled: bool = True,
     modulator_gain: float = 1.0,
     touch_m_local: bool = False,
     touch_m_env: bool = True,
+    arrival_pairs: tuple[torch.Tensor, torch.Tensor] | None = None,
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
-    """Compute (eids unique [K], touched_b [B,K] bool, pre_event [B,K], post_spike [B,K])."""
+    """Return exact compacted unique touched pairs (b_idx [M], e_pair [M], pre_event_p [M], post_spike_p [M]).
+
+    Touch set = union of (1) delayed pre arrivals at tick, (2) incoming edges of cells
+    spiking at tick, (3) phasic M_env rising-edge consolidation ticks (organisms where
+    |M_env * modulator_gain| crosses modulator_touch_eps from inactive to active since
+    previous tick: all E edges of that organism touched ONCE at pulse onset so stored lazy
+    traces are consolidated into s_*/e_lat impulses; during the M_env plateau only pre/post
+    active edges are touched, still receiving M_env in their head inputs), and (4) on
+    plasticity_interval_ticks boundaries, incoming edges of cells with |m_local| > eps.
+    touch_m_env is gated on 'mod_env' being an allowed input group. Rising-edge detection
+    uses only task/environment m_env booleans (no internal float trace thresholds), so
+    lazy and dense touch sets are bitwise identical and head inputs remain strictly local.
+    Uses static padded table gathers and ONE unique on linear pair ids.
+    """
     B, E = state.B, state.E
     device = state.device
     dtype = state.dtype
     pl = state.cfg.plasticity
-
-    empty = (
+    empty4 = (
         torch.zeros(0, dtype=torch.long, device=device),
-        torch.zeros((B, 0), dtype=torch.bool, device=device),
-        torch.zeros((B, 0), dtype=dtype, device=device),
-        torch.zeros((B, 0), dtype=dtype, device=device),
+        torch.zeros(0, dtype=torch.long, device=device),
+        torch.zeros(0, dtype=dtype, device=device),
+        torch.zeros(0, dtype=dtype, device=device),
     )
     if not plasticity_enabled or E == 0:
-        return empty
+        return empty4
 
     topo = state.topo
     pieces: list[torch.Tensor] = []
 
-    _, e_arrive = compute_arriving_edges(state, tick=tick)
-    if e_arrive.numel() > 0:
-        pieces.append(e_arrive)
+    if arrival_pairs is None:
+        b_arr, e_arr = compute_arriving_pairs(state, tick=tick)
+    else:
+        b_arr, e_arr = arrival_pairs
+    if b_arr.numel() > 0:
+        pieces.append(b_arr * E + e_arr)
 
     post_now = state.spike_now
-    post_cells = torch.nonzero((post_now > 0.5).any(dim=0), as_tuple=True)[0]
-    if post_cells.numel() > 0:
-        pieces.append(csr_select_data(topo.dst_offsets, topo.dst_order, post_cells))
+    pb, pn = torch.nonzero(post_now > 0.5, as_tuple=True)
+    if pb.numel() > 0:
+        rows = topo.dst_pad[pn, :]  # [P_post, F_dst] global edge ids or -1
+        p_post = torch.where(rows >= 0, (pb * E).unsqueeze(1) + rows, -1).reshape(-1)
+        pieces.append(p_post)
 
     eps = float(pl.modulator_touch_eps)
-    m_env_eff = state.m_env * float(modulator_gain)
-    is_plast_tick = (int(tick) % int(pl.plasticity_interval_ticks)) == 0
-    ml = state.cell_ch[..., state.reg.c_idx("m_local")]
+    if touch_m_env:
+        m_env_eff = state.m_env * float(modulator_gain)
+        act = m_env_eff.abs() > eps
+        prev_act = (state.m_env_prev * float(modulator_gain)).abs() > eps
+        rise_b = torch.nonzero(act & (~prev_act), as_tuple=True)[0]
+        if rise_b.numel() > 0:
+            pieces.append(((rise_b * E).unsqueeze(1) + topo.all_edge_ids.unsqueeze(0)).reshape(-1))
+            state.counters["modulator_onset_consolidations"] += int(rise_b.numel())
 
-    if is_plast_tick:
-        if touch_m_env and bool((m_env_eff.abs() > eps).any().item()):
-            pieces.append(topo.dst_order)
-        if touch_m_local and bool((ml.abs() > eps).any().item()):
-            ml_cells = torch.nonzero((ml.abs() > eps).any(dim=0), as_tuple=True)[0]
-            pieces.append(csr_select_data(topo.dst_offsets, topo.dst_order, ml_cells))
+    is_plast_tick = (int(tick) % int(pl.plasticity_interval_ticks)) == 0
+    if is_plast_tick and touch_m_local:
+        ml = state.cell_ch[..., state.reg.c_idx("m_local")]
+        lb, ln = torch.nonzero(ml.abs() > eps, as_tuple=True)
+        if lb.numel() > 0:
+            rows_l = topo.dst_pad[ln, :]
+            pieces.append(torch.where(rows_l >= 0, (lb * E).unsqueeze(1) + rows_l, -1).reshape(-1))
 
     if not pieces:
-        return empty
+        return empty4
 
-    eids = torch.unique(torch.cat(pieces, dim=0), sorted=True)
-    K = int(eids.numel())
+    p_u = torch.unique(torch.cat(pieces, dim=0), sorted=True)
+    p_u = p_u[p_u >= 0]
+    if p_u.numel() == 0:
+        return empty4
+
+    b_idx = torch.div(p_u, E, rounding_mode="floor")
+    e_pair = p_u - b_idx * E
     L = int(state.spike_ring.shape[1])
-    d_e = topo.edge_delay[eids]
-    t_idx = (int(tick) - d_e) % L
-    src_e = topo.edge_src[eids]
-    dst_e = topo.edge_dst[eids]
+    t_idx = (int(tick) - topo.edge_delay[e_pair]) % L
+    src_e = topo.edge_src[e_pair]
+    pre_event_p = (state.spike_ring[b_idx, t_idx, src_e] > 0.5).to(dtype)
+    post_spike_p = post_now[b_idx, topo.edge_dst[e_pair]]
+    return b_idx, e_pair, pre_event_p, post_spike_p
 
-    pre_ring = state.spike_ring[:, t_idx, src_e]
-    if pre_ring.shape != (B, K):
-        raise RuntimeError(f"unexpected pre_ring shape {tuple(pre_ring.shape)} != {(B, K)}")
-    pre_event = (pre_ring > 0.5).to(dtype)
-    post_spike = post_now[:, dst_e]
 
-    touched_b = (pre_event > 0.5) | (post_spike > 0.5)
-    if is_plast_tick:
-        if touch_m_env:
-            touched_b = touched_b | (m_env_eff.abs() > eps).unsqueeze(1)
-        if touch_m_local:
-            touched_b = touched_b | (ml[:, dst_e].abs() > eps)
-    return eids, touched_b, pre_event, post_spike
+def _record_m_env_for_next_tick(state: MicrocircuitState, tick: int) -> None:
+    if state._m_env_prev_last_tick != int(tick):
+        state.m_env_prev = state.m_env.detach().clone()
+        state._m_env_prev_last_tick = int(tick)
 
 
 def apply_plasticity_at_tick(
@@ -517,37 +546,49 @@ def apply_plasticity_at_tick(
     touch_m_env: bool = True,
     plasticity_enabled: bool = True,
     dense_reference: bool = False,
+    arrival_pairs: tuple[torch.Tensor, torch.Tensor] | None = None,
 ) -> None:
-    """One plasticity update step in exact lazy mode or exact dense reference mode."""
-    if dense_reference:
-        rates = state.effective_decay_rates()
-        decay_vec = torch.exp(-state.dt_ms * rates)
-        new_edge = (state.edge_ch * decay_vec.view(1, 1, -1)) if tick > 0 else state.edge_ch.clone()
-        state.counters["dense_all_edge_passes"] += 1
-        state.counters["edge_rows_materialized"] += int(state.B * state.E)
-        state.edge_last_t.fill_(int(tick))
-        if plasticity_enabled:
-            eids, touched_b, pre_event, post_spike = compute_touch_set(
-                state, tick, plasticity_enabled=True, modulator_gain=modulator_gain,
-                touch_m_local=touch_m_local, touch_m_env=touch_m_env,
-            )
-            if eids.numel() > 0:
-                mat = new_edge[:, eids, :]
-                delta = rule.compute_delta(state, eids, mat, pre_event, post_spike, tick, modulator_gain, touched_b)
-                upd = torch.where(touched_b.unsqueeze(-1), mat + delta, mat)
-                new_edge = new_edge.index_copy(1, eids, upd)
-            state.counters["edge_plasticity_rows_updated"] += int(touched_b.sum().item()) if eids.numel() > 0 else 0
-        state.edge_ch = new_edge
-        return
+    """One plasticity update step in exact pair-compacted lazy mode or exact dense reference mode."""
+    try:
+        if not dense_reference and not plasticity_enabled:
+            return
+        b_idx, e_pair, pre_event_p, post_spike_p = compute_touch_pairs(
+            state, tick, plasticity_enabled=plasticity_enabled, modulator_gain=modulator_gain,
+            touch_m_local=touch_m_local, touch_m_env=touch_m_env, arrival_pairs=arrival_pairs,
+        )
+        has_t = b_idx.numel() > 0
 
-    if not plasticity_enabled:
-        return
-    eids, touched_b, pre_event, post_spike = compute_touch_set(
-        state, tick, plasticity_enabled=True, modulator_gain=modulator_gain,
-        touch_m_local=touch_m_local, touch_m_env=touch_m_env,
-    )
-    if eids.numel() == 0:
-        return
-    mat = state.materialize_rows(eids, t=tick)
-    delta = rule.compute_delta(state, eids, mat, pre_event, post_spike, tick, modulator_gain, touched_b)
-    state.commit_lazy_rows(eids, mat, delta, touched_b, t=tick)
+        if dense_reference:
+            rates = state.effective_decay_rates()
+            decay_vec = torch.exp(-state.dt_ms * rates)
+            new_edge = (state.edge_ch * decay_vec.view(1, 1, -1)) if tick > 0 else state.edge_ch.clone()
+            state.counters["dense_all_edge_passes"] += 1
+            state.counters["edge_rows_materialized"] += int(state.B * state.E)
+            state.edge_last_t.fill_(int(tick))
+            if has_t:
+                mat_p = new_edge[b_idx, e_pair, :]
+                delta_p = rule.compute_delta_pairs(
+                    state, b_idx, e_pair, mat_p, pre_event_p, post_spike_p, tick, modulator_gain
+                )
+                b_lin = b_idx * state.E + e_pair
+                new_edge = new_edge.reshape(state.B * state.E, state.reg.n_edge).index_copy(
+                    0, b_lin, mat_p + delta_p
+                ).view(state.B, state.E, state.reg.n_edge)
+                state.counters["edge_plasticity_rows_updated"] += int(b_idx.numel())
+            state.edge_ch = new_edge
+            return
+
+        if not has_t:
+            return
+        b_lin = b_idx * state.E + e_pair
+        stored = state.edge_ch.reshape(state.B * state.E, state.reg.n_edge)[b_lin]
+        last_t = state.edge_last_t.reshape(state.B * state.E)[b_lin]
+        elapsed_ms = (int(tick) - last_t).to(state.dtype) * state.dt_ms
+        rates = state.effective_decay_rates()
+        mat_p = stored * torch.exp(-elapsed_ms.unsqueeze(-1) * rates.unsqueeze(0))
+        delta_p = rule.compute_delta_pairs(
+            state, b_idx, e_pair, mat_p, pre_event_p, post_spike_p, tick, modulator_gain
+        )
+        state.commit_compacted_pairs(b_lin, mat_p + delta_p, int(tick))
+    finally:
+        _record_m_env_for_next_tick(state, tick)

@@ -47,6 +47,9 @@ class Topology:
     edge_src_is_exc: torch.Tensor  # [E] float (1.0 exc, 0.0 inh)
     group_ptr: torch.Tensor  # [L, N+1] int64, group_ptr[d, s]:group_ptr[d, s+1] slice in edge arrays
     nonempty_delays: list[int]
+    group_pad: torch.Tensor  # [D_non, N, F_max] int64 global edge ids or -1, rows align with nonempty_delays
+    dst_pad: torch.Tensor  # [N, F_dst_max] int64 global edge ids or -1 for incoming edges per target neuron
+    all_edge_ids: torch.Tensor  # [E] int64 precomputed 0..E-1
     dst_offsets: torch.Tensor  # [N+1] int64
     dst_order: torch.Tensor  # [E] int64 global edge indices grouped by dst
     out_offsets: torch.Tensor  # [N+1] int64
@@ -74,6 +77,9 @@ class Topology:
             edge_src_is_exc=ff(self.edge_src_is_exc),
             group_ptr=f(self.group_ptr),
             nonempty_delays=list(self.nonempty_delays),
+            group_pad=f(self.group_pad),
+            dst_pad=f(self.dst_pad),
+            all_edge_ids=f(self.all_edge_ids),
             dst_offsets=f(self.dst_offsets),
             dst_order=f(self.dst_order),
             out_offsets=f(self.out_offsets),
@@ -147,6 +153,21 @@ class Topology:
         np.cumsum(out_counts, out=out_offsets[1:])
 
         nonempty = sorted(int(d) for d in np.unique(delay))
+        glens = gp[:, 1:] - gp[:, :-1]
+        f_max = max(1, int(glens.max(initial=0)))
+        group_pad_np = np.full((len(nonempty), n, f_max), -1, dtype=np.int64)
+        d_vals = delay
+        pos_in_group = np.arange(e_count, dtype=np.int64) - gp[d_vals, src]
+        nonempty_pos = np.searchsorted(np.asarray(nonempty, dtype=np.int64), d_vals)
+        group_pad_np[nonempty_pos, src, pos_in_group] = np.arange(e_count, dtype=np.int64)
+
+        dlens = dst_offsets[1:] - dst_offsets[:-1]
+        f_dst = max(1, int(dlens.max(initial=0)))
+        dst_pad_np = np.full((n, f_dst), -1, dtype=np.int64)
+        dst_of_dord = dst[dst_order_np]
+        pos_in_dst = np.arange(e_count, dtype=np.int64) - dst_offsets[dst_of_dord]
+        dst_pad_np[dst_of_dord, pos_in_dst] = dst_order_np
+
         t = lambda a, dt=None: torch.as_tensor(np.ascontiguousarray(a), dtype=dt, device=device)
         return cls(
             positions=t(positions.astype(np.float64), dtype),
@@ -157,6 +178,9 @@ class Topology:
             edge_src_is_exc=t(src_is_exc, dtype),
             group_ptr=t(gp, torch.long),
             nonempty_delays=nonempty,
+            group_pad=t(group_pad_np, torch.long),
+            dst_pad=t(dst_pad_np, torch.long),
+            all_edge_ids=torch.arange(e_count, dtype=torch.long, device=device),
             dst_offsets=t(dst_offsets, torch.long),
             dst_order=t(dst_order_np, torch.long),
             out_offsets=t(out_offsets, torch.long),
@@ -354,8 +378,11 @@ class MicrocircuitState:
             }[name]
             fixed_rate[idx] = 1.0 / float(tau)
         self.fixed_decay_rate = fixed_rate
+        self._decay_rates_override: torch.Tensor | None = None
 
         self.m_env = torch.zeros(self.B, device=device, dtype=dtype)
+        self.m_env_prev = torch.zeros(self.B, device=device, dtype=dtype)
+        self._m_env_prev_last_tick = int(init_tick) - 1
         self.spike_now = torch.zeros(self.B, self.N, device=device, dtype=dtype)
         self.spike_ring = torch.zeros(
             self.B, int(topo.L), self.N, device=device, dtype=dtype
@@ -368,11 +395,14 @@ class MicrocircuitState:
             "edge_head_rows_evaluated": 0,
             "explicit_bulk_materializations": 0,
             "dense_all_edge_passes": 0,
+            "modulator_onset_consolidations": 0,
             "ticks": 0,
         }
         self.lesioned_mask = torch.zeros(self.N, dtype=torch.bool, device=device)
 
     def effective_decay_rates(self) -> torch.Tensor:
+        if self._decay_rates_override is not None:
+            return self._decay_rates_override
         rates = self.fixed_decay_rate.clone()
         k_lat = len(self.reg.latent_indices)
         if k_lat > 0:
@@ -440,6 +470,25 @@ class MicrocircuitState:
         self.commit_lazy_rows(eids, mat, delta, touched_b, t=t_now)
         return mat
 
+    def commit_compacted_pairs(self, b_lin: torch.Tensor, new_vals: torch.Tensor, t: int) -> None:
+        """Write new_vals [M, C_edge] to unique flattened row indices b*E + e."""
+        m = int(b_lin.numel())
+        if m == 0:
+            return
+        ec_flat = self.edge_ch.reshape(self.B * self.E, self.reg.n_edge)
+        lt_flat = self.edge_last_t.reshape(self.B * self.E)
+        new_lt = torch.full_like(b_lin, int(t), dtype=torch.long, device=self.device)
+        if torch.is_grad_enabled() and new_vals.requires_grad:
+            self.edge_ch = ec_flat.index_copy(0, b_lin, new_vals).view(self.B, self.E, self.reg.n_edge)
+            self.edge_last_t = lt_flat.index_copy(0, b_lin, new_lt).view(self.B, self.E)
+        else:
+            ec_flat[b_lin] = new_vals
+            lt_flat[b_lin] = new_lt
+        self.counters["edge_rows_gathered"] += m
+        self.counters["edge_rows_touched"] += m
+        self.counters["edge_rows_materialized"] += m
+        self.counters["edge_plasticity_rows_updated"] += m
+
     def clone_shallow_tensors(self) -> "MicrocircuitState":
         other = MicrocircuitState.__new__(MicrocircuitState)
         other.cfg = self.cfg
@@ -459,7 +508,10 @@ class MicrocircuitState:
         other.tau_base_ms = self.tau_base_ms.clone()
         other.tau_factor = self.tau_factor.clone()
         other.fixed_decay_rate = self.fixed_decay_rate.clone()
+        other._decay_rates_override = None
         other.m_env = self.m_env.clone()
+        other.m_env_prev = self.m_env_prev.clone()
+        other._m_env_prev_last_tick = int(self._m_env_prev_last_tick)
         other.spike_now = self.spike_now.clone()
         other.spike_ring = self.spike_ring.clone()
         other.counters = dict(self.counters)
@@ -476,6 +528,7 @@ class MicrocircuitState:
                 "tau_base_ms": self.tau_base_ms,
                 "tau_factor": self.tau_factor,
                 "m_env": self.m_env,
+                "m_env_prev": self.m_env_prev,
                 "spike_now": self.spike_now,
                 "spike_ring": self.spike_ring,
                 "counters": dict(self.counters),
@@ -493,8 +546,15 @@ class MicrocircuitState:
         self.tau_base_ms = sd["tau_base_ms"].to(device=self.device, dtype=self.dtype).clone()
         self.tau_factor = sd["tau_factor"].to(device=self.device, dtype=self.dtype).clone()
         self.m_env = sd["m_env"].to(device=self.device, dtype=self.dtype).clone()
+        self.m_env_prev = (
+            sd["m_env_prev"].to(device=self.device, dtype=self.dtype).clone()
+            if "m_env_prev" in sd
+            else self.m_env.clone()
+        )
+        self._m_env_prev_last_tick = int(self.tick) - 1
         self.spike_now = sd["spike_now"].to(device=self.device, dtype=self.dtype).clone()
         self.spike_ring = sd["spike_ring"].to(device=self.device, dtype=self.dtype).clone()
         self.counters = {k: int(v) for k, v in sd["counters"].items()}
         self.lesioned_mask = sd["lesioned_mask"].to(device=self.device).clone()
         self.edge_ch_init_cpu = sd["edge_ch_init"].cpu().clone()
+        self._decay_rates_override = None

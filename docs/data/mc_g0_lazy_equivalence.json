@@ -1,5 +1,5 @@
 {
-  "code_version": "28bee7300f0688fa9ff1ed9361eed0413edf6950+dirty",
+  "code_version": "21863aa50b54ec3d015a6b7b0b45adbfb2b8354c+dirty",
   "platform": "macOS-26.2-arm64-arm-64bit",
   "lazy_vs_dense_operational_scale": [
     {
@@ -13,7 +13,7 @@
       "max_abs_diff": 5.3290705182007514e-14,
       "touched_row_counts_exact_match_all_ticks": true,
       "lazy_dense_all_edge_passes_lazy": 0,
-      "wall_sec": 1.836
+      "wall_sec": 1.161
     },
     {
       "arm": "E-strict",
@@ -23,10 +23,10 @@
       "B": 3,
       "N": 70,
       "E": 864,
-      "max_abs_diff": 4.6074255521944e-15,
+      "max_abs_diff": 5.88418203051333e-15,
       "touched_row_counts_exact_match_all_ticks": true,
       "lazy_dense_all_edge_passes_lazy": 0,
-      "wall_sec": 3.234
+      "wall_sec": 3.382
     },
     {
       "arm": "B",
@@ -36,10 +36,10 @@
       "B": 3,
       "N": 70,
       "E": 864,
-      "max_abs_diff": 6.217248937900877e-15,
+      "max_abs_diff": 7.327471962526033e-15,
       "touched_row_counts_exact_match_all_ticks": true,
       "lazy_dense_all_edge_passes_lazy": 0,
-      "wall_sec": 3.526
+      "wall_sec": 4.323
     },
     {
       "arm": "C",
@@ -52,7 +52,7 @@
       "max_abs_diff": 5.3290705182007514e-14,
       "touched_row_counts_exact_match_all_ticks": true,
       "lazy_dense_all_edge_passes_lazy": 0,
-      "wall_sec": 3.899
+      "wall_sec": 3.057
     },
     {
       "arm": "E-strict",
@@ -62,10 +62,10 @@
       "B": 3,
       "N": 70,
       "E": 864,
-      "max_abs_diff": 6.556510925292969e-07,
+      "max_abs_diff": 7.748603820800781e-07,
       "touched_row_counts_exact_match_all_ticks": true,
       "lazy_dense_all_edge_passes_lazy": 0,
-      "wall_sec": 1.972
+      "wall_sec": 1.52
     },
     {
       "arm": "A",
@@ -78,7 +78,7 @@
       "max_abs_diff": 5.054473876953125e-05,
       "touched_row_counts_exact_match_all_ticks": true,
       "lazy_dense_all_edge_passes_lazy": 0,
-      "wall_sec": 1.251
+      "wall_sec": 0.69
     }
   ],
   "lazy_vs_dense_scale_sweep": [
@@ -90,10 +90,10 @@
       "B": 3,
       "N": 70,
       "E": 864,
-      "max_abs_diff": 1.3100631690576847e-14,
+      "max_abs_diff": 1.6653345369377348e-14,
       "touched_row_counts_exact_match_all_ticks": true,
       "lazy_dense_all_edge_passes_lazy": 0,
-      "wall_sec": 3.12
+      "wall_sec": 2.031
     },
     {
       "arm": "E-strict",
@@ -103,10 +103,10 @@
       "B": 3,
       "N": 70,
       "E": 864,
-      "max_abs_diff": 1.6093254089355469e-06,
+      "max_abs_diff": 2.1457672119140625e-06,
       "touched_row_counts_exact_match_all_ticks": true,
       "lazy_dense_all_edge_passes_lazy": 0,
-      "wall_sec": 1.915
+      "wall_sec": 1.216
     },
     {
       "arm": "B",
@@ -116,10 +116,10 @@
       "B": 3,
       "N": 70,
       "E": 864,
-      "max_abs_diff": 2.9753977059954195e-14,
+      "max_abs_diff": 6.750155989720952e-14,
       "touched_row_counts_exact_match_all_ticks": true,
       "lazy_dense_all_edge_passes_lazy": 0,
-      "wall_sec": 3.282
+      "wall_sec": 2.544
     },
     {
       "arm": "B",
@@ -129,10 +129,10 @@
       "B": 3,
       "N": 70,
       "E": 864,
-      "max_abs_diff": 3.528594970703125e-05,
+      "max_abs_diff": 5.245208740234375e-05,
       "touched_row_counts_exact_match_all_ticks": true,
       "lazy_dense_all_edge_passes_lazy": 0,
-      "wall_sec": 2.064
+      "wall_sec": 1.374
     },
     {
       "arm": "E-strict",
@@ -142,10 +142,10 @@
       "B": 3,
       "N": 70,
       "E": 864,
-      "max_abs_diff": 9.325873406851315e-14,
+      "max_abs_diff": 1.0746958878371515e-13,
       "touched_row_counts_exact_match_all_ticks": true,
       "lazy_dense_all_edge_passes_lazy": 0,
-      "wall_sec": 3.474
+      "wall_sec": 2.25
     },
     {
       "arm": "E-strict",
@@ -155,10 +155,10 @@
       "B": 3,
       "N": 70,
       "E": 864,
-      "max_abs_diff": 1.239776611328125e-05,
+      "max_abs_diff": 1.52587890625e-05,
       "touched_row_counts_exact_match_all_ticks": true,
       "lazy_dense_all_edge_passes_lazy": 0,
-      "wall_sec": 1.99
+      "wall_sec": 1.379
     },
     {
       "arm": "B",
@@ -168,10 +168,10 @@
       "B": 3,
       "N": 70,
       "E": 864,
-      "max_abs_diff": 5.473843600611872e-12,
+      "max_abs_diff": 5.227374089145087e-12,
       "touched_row_counts_exact_match_all_ticks": true,
       "lazy_dense_all_edge_passes_lazy": 0,
-      "wall_sec": 3.441
+      "wall_sec": 2.8
     },
     {
       "arm": "B",
@@ -181,10 +181,10 @@
       "B": 3,
       "N": 70,
       "E": 864,
-      "max_abs_diff": 0.006749153137207031,
+      "max_abs_diff": 0.008840560913085938,
       "touched_row_counts_exact_match_all_ticks": true,
       "lazy_dense_all_edge_passes_lazy": 0,
-      "wall_sec": 2.059
+      "wall_sec": 1.432
     }
   ],
   "sparse_counters": {
@@ -194,16 +194,19 @@
     "injected_spike_rate_per_neuron_per_ms": 0.004,
     "reward_pulse_duty_cycle_in_phase2": 0.04,
     "plasticity_interval_ticks": 5,
-    "edge_rows_materialized_over_BET": 0.011852401493156367,
-    "edge_head_rows_evaluated_over_BET": 0.011852401493156367,
-    "mean_edge_rows_materialized_per_tick_over_E": 0.011852401493156367,
+    "modulator_schedule": "phasic rising-edge consolidation (all E once per M_env onset) + pre/post touches",
+    "edge_rows_materialized_over_BET": 0.008873985897967649,
+    "edge_head_rows_evaluated_over_BET": 0.008873985897967649,
+    "mean_edge_rows_materialized_per_tick_over_E": 0.008873985897967649,
+    "max_single_tick_materialized_over_E": 1.0,
+    "modulator_onset_consolidations": 2,
     "dense_all_edge_passes": 0,
     "explicit_bulk_materializations": 0,
-    "plasticity_only_wall_sec": 2.182
+    "plasticity_only_wall_sec": 2.676
   },
   "notes": [
     "Lazy runtime never runs dense all-edge passes during normal step(); dense_all_edge_passes == 0 verified.",
     "Lazy vs dense are algebraically identical in exact real arithmetic. Between touches lazy multiplies by exp(-(t-t_last)*dt/tau) in one step whereas dense multiplies by exp(-dt/tau) each tick; IEEE rounding makes those differ by ~eps, and because f_theta (or multiplicative weight updates) reads back state nonlinearly, feedback amplifies rounding differences per touch. Measured at edge_init_out_std=0.02 over 1500 ticks: float64 max diffs are 4.61e-15 (E-strict), 6.22e-15 (B), 5.33e-14 (A and C) \u2014 all < 1e-12. Float32 over 1000 ticks is 6.56e-7 for E-strict and 5.05e-5 for A (A's multiplicative mech_lr*M*elig updates accumulate more float32 rounding across many M-active touches). Under deliberately huge random impulses (edge_init_out_std=0.25) float64 stays < 5.5e-12 over 1500 ticks. Touched-row counts matched 100% exactly on every tick in every run. Deployed learned f_theta uses a zero-initialized residual head trained by gradient descent, not random large initial jumps; unit tests assert strict < 1e-12 (float64) and < 1e-5 (float32 E-strict) at operational scale.",
-    "Exact checkpoint save/resume is bitwise (torch.equal) on CPU for the same lazy runtime with unmaterialized edge_ch and edge_last_t."
+    "Lazy vs dense are algebraically identical in exact real arithmetic. Between touches lazy multiplies by exp(-(t-t_last)*dt/tau) in one step whereas dense multiplies by exp(-dt/tau) each tick; IEEE rounding makes those differ by ~eps, and because f_theta (or multiplicative weight updates) reads back state nonlinearly, feedback amplifies rounding differences per touch. Measured at edge_init_out_std=0.02 over 1500 ticks (float64) and 1000 ticks (float32): float64 max diffs {'A': 5.3291e-14, 'E-strict': 5.884e-15, 'B': 7.327e-15, 'C': 5.3291e-14}, float32 max diffs {'E-strict': 7.748603820800781e-07, 'A': 5.054473876953125e-05}. Touched-row counts matched 100% exactly on every tick in every run (touch sets depend only on discrete pre/post spikes and phasic M_env onset booleans \u2014 zero continuous internal trace thresholds). Float32 A/C accumulate more multiplicative weight rounding than E-strict. Unit tests assert <1e-12 float64 and <1e-5 float32 E-strict at operational scale."
   ]
 }

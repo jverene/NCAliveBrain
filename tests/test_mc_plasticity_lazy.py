@@ -10,7 +10,7 @@ import pytest
 import torch
 
 from ncalive_brain.microcircuit.config import STRICT_E_GROUPS, MicrocircuitConfig, apply_mc_overrides
-from ncalive_brain.microcircuit.delivery import compute_arriving_edges
+from ncalive_brain.microcircuit.delivery import compute_arriving_edges, compute_arriving_pairs
 from ncalive_brain.microcircuit.engine import MicrocircuitEngine
 from ncalive_brain.microcircuit.interventions import (
     scale_latent_decay,
@@ -19,8 +19,10 @@ from ncalive_brain.microcircuit.interventions import (
     zero_modulator,
 )
 from ncalive_brain.microcircuit.plasticity import (
+    LearnedRule,
+    MechanisticRule,
     apply_plasticity_at_tick,
-    compute_touch_set,
+    compute_touch_pairs,
 )
 from ncalive_brain.microcircuit.state import MicrocircuitState, expand_index_ranges
 
@@ -150,25 +152,64 @@ def test_sparse_event_driven_non_OE_counters():
     assert st.counters["explicit_bulk_materializations"] == 0
     assert float(np.mean(per_tick_touched)) < 0.05 * E
     assert sum(1 for x in per_tick_touched if x < 0.05 * E) > 0.7 * len(per_tick_touched)
+    # Full-E materializations occur only on the 2 phasic M_env rising edges (ticks 1000 and 1500),
+    # never on plateau ticks and never on silent ticks.
+    full_ticks = [t for t in range(T) if per_tick_touched[t] >= int(0.95 * E)]
+    assert full_ticks == [1000, 1500]
+    assert st.counters["dense_all_edge_passes"] == 0
+
+
+def test_modulator_phasic_onset_consolidation_once_per_pulse():
+    cfg_e = MicrocircuitConfig.for_arm(
+        "E-strict", seed=12, overrides={"graph": {"num_cells": 60, "mean_in_degree": 10}}
+    )
+    eng_e = MicrocircuitEngine(cfg_e, B=1, device="cpu")
+    st = eng_e.state
+    # Pulse onset at non-multiple-of-interval tick (e.g. 13 with interval 5) still consolidates immediately
+    st.m_env = torch.tensor([1.0])
+    b_rise, e_rise, *_ = compute_touch_pairs(st, tick=13, plasticity_enabled=True, touch_m_env=True, arrival_pairs=None)
+    assert b_rise.numel() == st.E and e_rise.numel() == st.E
+    assert st.counters["modulator_onset_consolidations"] == 1
+
+    # Recording m_env_prev makes plateau tick 18 NOT trigger another all-E touch (no pre/post -> 0 touches)
+    apply_plasticity_at_tick(st, eng_e.rule, 13, plasticity_enabled=True, touch_m_env=True, arrival_pairs=None)
+    st.tick = 14
+    st.m_env = torch.tensor([1.0])
+    b_plat, _, *_ = compute_touch_pairs(st, tick=14, plasticity_enabled=True, touch_m_env=True, arrival_pairs=None)
+    assert b_plat.numel() == 0
+
+    # Same-tick repeated apply_plasticity_at_tick does not double-update m_env_prev or break resume
+    st.tick = 13
+    st.m_env_prev = torch.zeros_like(st.m_env)
+    st._m_env_prev_last_tick = 12
+    apply_plasticity_at_tick(st, eng_e.rule, 13, plasticity_enabled=True, touch_m_env=True, arrival_pairs=None)
+    assert float(st.m_env_prev[0].item()) == 1.0
+    assert st._m_env_prev_last_tick == 13
 
 
 def test_source_audit_no_dense_edge_pass_in_hot_path():
-    sources = [
-        inspect.getsource(MicrocircuitEngine.step_one),
-        inspect.getsource(compute_touch_set),
-        inspect.getsource(compute_arriving_edges),
-        inspect.getsource(MicrocircuitState.materialize_rows),
-        inspect.getsource(MicrocircuitState.commit_lazy_rows),
-        inspect.getsource(expand_index_ranges),
+    import ast
+    import textwrap
+
+    funcs = [
+        MicrocircuitEngine.step_one,
+        compute_touch_pairs,
+        compute_arriving_pairs,
+        apply_plasticity_at_tick,
+        MicrocircuitState.commit_compacted_pairs,
+        MechanisticRule.compute_delta_pairs,
+        LearnedRule.compute_delta_pairs,
     ]
-    forbidden = re.compile(r"torch\.arange\(\s*(E\b|state\.E|self\.E|n_edge|num_edges)")
-    for src in sources:
-        assert not forbidden.search(src)
-    for src in sources[1:]:
-        assert "torch.arange(" not in src or "total" in src
-    cc_src = inspect.getsource(MicrocircuitState.commit_lazy_rows)
-    assert "fill_(" not in cc_src
-    assert "edge_ch *=" not in cc_src
+    for fn in funcs:
+        tree = ast.parse(textwrap.dedent(inspect.getsource(fn)))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call):
+                name = ast.unparse(node.func)
+                assert not name.endswith("repeat_interleave"), f"{fn.__name__} calls {name}"
+                assert not name.endswith(".item"), f"{fn.__name__} calls .item() (sync hazard)"
+                if name == "torch.arange":
+                    arg_src = ast.unparse(node.args[0]) if node.args else ""
+                    assert arg_src not in ("E", "state.E", "self.E", "n_edge", "num_edges")
 
 
 def test_lazy_vs_dense_large_random_impulse_scale_float64():
@@ -247,29 +288,27 @@ def test_input_group_noninterference_and_positive_control():
     d_set = sorted({int(dst_all[e]) for e in eids})
     assert set(s_set).isdisjoint(set(d_set))
 
-    mat = st.materialize_rows(eids)
-    pre_ev = torch.zeros((1, len(eids)))
-    pre_ev[:, ::3] = 1.0
-    post_ev = torch.zeros((1, len(eids)))
-    post_ev[:, 1::4] = 1.0
-    tb = torch.ones((1, len(eids)), dtype=torch.bool)
+    b_idx = torch.zeros(len(eids), dtype=torch.long)
+    mat = st.materialize_rows(eids)[0]
+    pre_ev = torch.zeros(len(eids))
+    pre_ev[::3] = 1.0
+    post_ev = torch.zeros(len(eids))
+    post_ev[1::4] = 1.0
     st.m_env = torch.tensor([0.7])
 
-    d1 = eng.rule.compute_delta(st, eids, mat, pre_ev, post_ev, 10, 1.0, tb)
+    d1 = eng.rule.compute_delta_pairs(st, b_idx, eids, mat, pre_ev, post_ev, 10, 1.0)
     assert float(d1.abs().max().item()) > 0.0
 
-    # Perturb disallowed post_rate (rate_fast of dst cells) and non-diet cell channels -> identical output
     rf_idx = eng.reg.c_idx("rate_fast")
     st.cell_ch[:, d_set, rf_idx] += 500.0
     for cname in ("v", "m_local", "ca", "cell_h_0"):
         st.cell_ch[:, :, eng.reg.c_idx(cname)] = torch.randn_like(st.cell_ch[:, :, eng.reg.c_idx(cname)]) * 100.0
-    mat_same = st.materialize_rows(eids)
-    d2 = eng.rule.compute_delta(st, eids, mat_same, pre_ev, post_ev, 10, 1.0, tb)
+    mat_same = st.materialize_rows(eids)[0]
+    d2 = eng.rule.compute_delta_pairs(st, b_idx, eids, mat_same, pre_ev, post_ev, 10, 1.0)
     assert torch.equal(d1, d2)
 
-    # Positive control: perturb allowed pre_rate (rate_fast of src cells, disjoint from dst) -> output changes
     st.cell_ch[:, s_set, rf_idx] += 10.0
-    d3 = eng.rule.compute_delta(st, eids, st.materialize_rows(eids), pre_ev, post_ev, 10, 1.0, tb)
+    d3 = eng.rule.compute_delta_pairs(st, b_idx, eids, st.materialize_rows(eids)[0], pre_ev, post_ev, 10, 1.0)
     assert not torch.equal(d1, d3)
 
 
@@ -323,17 +362,16 @@ def test_strict_locality_of_edge_impulses():
     st = eng.state
     g = torch.Generator().manual_seed(5)
     eids = torch.randperm(st.E, generator=g)[:120]
-    mat = st.materialize_rows(eids)
-    pre_ev = (torch.rand((1, 120), generator=g) < 0.3).float()
-    post_ev = (torch.rand((1, 120), generator=g) < 0.3).float()
-    tb = torch.ones((1, 120), dtype=torch.bool)
+    b_idx = torch.zeros(120, dtype=torch.long)
+    mat = st.materialize_rows(eids)[0]
+    pre_ev = (torch.rand(120, generator=g) < 0.3).float()
+    post_ev = (torch.rand(120, generator=g) < 0.3).float()
     st.m_env = torch.tensor([0.4])
 
-    d1 = eng.rule.compute_delta(st, eids, mat, pre_ev, post_ev, 0, 1.0, tb)
-    # Perturb ALL cell state channels everywhere (E-strict reads no cell channels directly) and far edge channels
+    d1 = eng.rule.compute_delta_pairs(st, b_idx, eids, mat, pre_ev, post_ev, 0, 1.0)
     st.cell_ch = st.cell_ch + torch.randn_like(st.cell_ch) * 1000.0
     st.edge_ch[:, [e for e in range(st.E) if e not in set(eids.tolist())][:500], :] += 50.0
-    d2 = eng.rule.compute_delta(st, eids, st.materialize_rows(eids), pre_ev, post_ev, 0, 1.0, tb)
+    d2 = eng.rule.compute_delta_pairs(st, b_idx, eids, st.materialize_rows(eids)[0], pre_ev, post_ev, 0, 1.0)
     assert torch.equal(d1, d2)
 
 
@@ -525,6 +563,7 @@ def test_bitwise_checkpoint_resume_cpu_unmaterialized_offsets_and_ring(arm_name,
     assert torch.equal(fresh.state.edge_last_t, ref_last)
     assert torch.equal(fresh.state.spike_ring, ref_ring)
     assert fresh.state.counters == ref_counters
+    assert torch.equal(fresh.state.m_env_prev, eng.state.m_env_prev)
 
     # 2) In-memory state_dict loaded into another clone
     fresh2 = MicrocircuitEngine(cfg, B=1, device="cpu")

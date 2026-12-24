@@ -97,6 +97,7 @@ def measure_sparse_counters() -> dict:
     g = torch.Generator(device="cpu").manual_seed(77)
     T = 2000
     t0 = time.perf_counter()
+    max_tick_mat_frac = 0.0
     for t in range(T):
         pre_spk = (torch.rand((1, st.N), generator=g) < r).float()
         post_spk = (torch.rand((1, st.N), generator=g) < r).float()
@@ -104,10 +105,12 @@ def measure_sparse_counters() -> dict:
         st.spike_now = post_spk
         st.m_env = m_env
         st.spike_ring[:, t % st.spike_ring.shape[1], :] = pre_spk
+        c_t0 = st.counters["edge_rows_materialized"]
         apply_plasticity_at_tick(
             st, eng.rule, tick=t, modulator_gain=1.0, touch_m_local=False, touch_m_env=True,
             plasticity_enabled=True, dense_reference=False,
         )
+        max_tick_mat_frac = max(max_tick_mat_frac, (st.counters["edge_rows_materialized"] - c_t0) / float(E))
         st.tick = t + 1
     wall = time.perf_counter() - t0
     c = st.counters
@@ -118,9 +121,12 @@ def measure_sparse_counters() -> dict:
         "injected_spike_rate_per_neuron_per_ms": r,
         "reward_pulse_duty_cycle_in_phase2": 20.0 / 500.0,
         "plasticity_interval_ticks": 5,
+        "modulator_schedule": "phasic rising-edge consolidation (all E once per M_env onset) + pre/post touches",
         "edge_rows_materialized_over_BET": c["edge_rows_materialized"] / (E * T),
         "edge_head_rows_evaluated_over_BET": c["edge_head_rows_evaluated"] / (E * T),
         "mean_edge_rows_materialized_per_tick_over_E": c["edge_rows_materialized"] / (E * T),
+        "max_single_tick_materialized_over_E": max_tick_mat_frac,
+        "modulator_onset_consolidations": int(c.get("modulator_onset_consolidations", 0)),
         "dense_all_edge_passes": c["dense_all_edge_passes"],
         "explicit_bulk_materializations": c["explicit_bulk_materializations"],
         "plasticity_only_wall_sec": round(wall, 3),
@@ -158,8 +164,22 @@ def main() -> None:
             "Exact checkpoint save/resume is bitwise (torch.equal) on CPU for the same lazy runtime with unmaterialized edge_ch and edge_last_t.",
         ],
     }
+    op = summary["lazy_vs_dense_operational_scale"]
+    sp = summary["sparse_counters"]
+    f64 = {r["arm"]: r["max_abs_diff"] for r in op if r["dtype"] == "torch.float64"}
+    f32 = {r["arm"]: r["max_abs_diff"] for r in op if r["dtype"] == "torch.float32"}
+    summary["notes"][2] = (
+        f"Lazy vs dense are algebraically identical in exact real arithmetic. Between touches lazy multiplies by "
+        f"exp(-(t-t_last)*dt/tau) in one step whereas dense multiplies by exp(-dt/tau) each tick; IEEE rounding makes those "
+        f"differ by ~eps, and because f_theta (or multiplicative weight updates) reads back state nonlinearly, feedback "
+        f"amplifies rounding differences per touch. Measured at edge_init_out_std=0.02 over 1500 ticks (float64) and 1000 ticks (float32): "
+        f"float64 max diffs { {k: round(v, 18) for k, v in f64.items()} }, float32 max diffs { {k: v for k, v in f32.items()} }. "
+        f"Touched-row counts matched 100% exactly on every tick in every run (touch sets depend only on discrete pre/post spikes "
+        f"and phasic M_env onset booleans — zero continuous internal trace thresholds). Float32 A/C accumulate more "
+        f"multiplicative weight rounding than E-strict. Unit tests assert <1e-12 float64 and <1e-5 float32 E-strict at operational scale."
+    )
     out_path = out_dir / "mc_g0_lazy_equivalence.json"
-    out_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    out_path.write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=2))
 
 

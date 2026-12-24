@@ -13,7 +13,7 @@ from ncalive_brain.devices import resolve_device, resolve_dtype
 from ncalive_brain.events import EventBus
 from ncalive_brain.microcircuit.channels import ChannelRegistry
 from ncalive_brain.microcircuit.config import MicrocircuitConfig
-from ncalive_brain.microcircuit.delivery import compute_synaptic_delivery
+from ncalive_brain.microcircuit.delivery import compute_arriving_pairs, compute_synaptic_delivery
 from ncalive_brain.microcircuit.plant import sample_background_conductances, step_plant_physics
 from ncalive_brain.microcircuit.plasticity import LocalRuleInterface, apply_plasticity_at_tick, build_local_rule
 from ncalive_brain.microcircuit.state import MicrocircuitState, Topology, build_generic_topology
@@ -114,11 +114,13 @@ class MicrocircuitEngine:
             m_local_inject = getattr(self.task, "m_local_inject", None)
 
         rp = float(cfg.plasticity.release_prob)
+        b_arr, e_arr = compute_arriving_pairs(st, tick=t)
         syn_a, syn_n, syn_g, _, _ = compute_synaptic_delivery(
             st,
             tick=t,
             release_rng=self.rng_release if rp < 1.0 else None,
             release_prob=rp,
+            arrival_pairs=(b_arr, e_arr),
         )
         bg_a, bg_i = sample_background_conductances(cfg, self.B, self.N, self.device, self.dtype, self.rng_bg)
         bg_n = torch.zeros_like(bg_a)
@@ -151,6 +153,7 @@ class MicrocircuitEngine:
             touch_m_env=touch_m_env,
             plasticity_enabled=self.plasticity_enabled,
             dense_reference=self.dense_reference,
+            arrival_pairs=(b_arr, e_arr),
         )
 
         tau_stim = float(cfg.params.get("stim_tau_ms", 15.0))

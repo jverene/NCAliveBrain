@@ -150,6 +150,22 @@ def test_topology_csr_exactness_and_no_knn_truncation():
         expected = np.where((dly == d) & (src == s))[0]
         assert np.array_equal(np.arange(a, b), expected)
 
+    # Padded tables match CSR slices exactly
+    gpad = topo.group_pad.numpy()
+    for di, d in enumerate(topo.nonempty_delays):
+        for s in range(n):
+            a, b = int(gp[d, s]), int(gp[d, s + 1])
+            row = gpad[di, s]
+            valid = row[row >= 0]
+            assert len(valid) == b - a
+            assert np.array_equal(np.sort(valid), np.arange(a, b))
+
+    dpad = topo.dst_pad.numpy()
+    for i in range(n):
+        a, b = int(topo.dst_offsets[i].item()), int(topo.dst_offsets[i + 1].item())
+        valid = dpad[i][dpad[i] >= 0]
+        assert np.array_equal(np.sort(valid), np.sort(topo.dst_order.numpy()[a:b]))
+
     doff = topo.dst_offsets.numpy()
     dord = topo.dst_order.numpy()
     for i in [0, 1, 50, n - 1]:

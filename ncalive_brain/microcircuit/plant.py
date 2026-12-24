@@ -156,11 +156,8 @@ def step_plant_physics(
     state.cell_ch = torch.cat(cols, dim=-1)
 
     slot = int(state.tick) % int(state.spike_ring.shape[1])
-    if torch.is_grad_enabled() and spike_out.requires_grad:
-        slot_t = torch.tensor([slot], dtype=torch.long, device=state.device)
-        state.spike_ring = state.spike_ring.index_copy(1, slot_t, spike_out.unsqueeze(1))
-    else:
-        state.spike_ring[:, slot, :] = spike_out
+    slot_t = torch.tensor([slot], dtype=torch.long, device=state.device)
+    state.spike_ring = state.spike_ring.index_copy(1, slot_t, spike_out.unsqueeze(1))
     state.spike_now = spike_out
     return spike_out
 
