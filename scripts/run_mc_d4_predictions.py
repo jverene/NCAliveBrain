@@ -239,7 +239,8 @@ def main() -> None:
         frac_starts_better = float(sh["fraction_starts_improving_heldout_vs_baseline"])
         p4_survives = bool(mean_ho_cal < mean_ho_base and n_tf_improved >= 3 and frac_starts_better > 0.5)
 
-        cfg4_diet = {"allowed_groups": ["mechanistic_A_local_traces_and_M_env"], "K_latent": 0}
+        _cfg_a = MicrocircuitConfig.for_arm("A")
+        cfg4_diet = {"allowed_groups": list(_cfg_a.input_diet.allowed_groups), "K_latent": int(_cfg_a.input_diet.K_latent)}
         p4 = _base_fields(
             "D4_P4_summary_fit_generalizes_heldout_temporal_frequencies",
             "Five-parameter summary-stat calibrated cortical point-neuron model generalizes to unseen drifting-grating temporal frequencies",
@@ -322,7 +323,7 @@ def main() -> None:
         "D4_P6_resource_budget_anatomy_vs_function_decoupling",
         "Structural synaptogenesis budget buys gross edge addition and functional compensation without exact blueprint restoration",
         "reference_R5_developmental_lesion_lane", "A_laminar_lesion_recovery", "mechanistic_teacher",
-        "mechanistic local plasticity plus radius/Gaussian spatial structural birth on fixed soma positions (f_theta frozen)", {"allowed_groups": ["mechanistic_A_local_traces_and_M_env"], "K_latent": 0}, "log_spaced", 0.0,
+        "mechanistic local plasticity plus radius/Gaussian spatial structural birth on fixed soma positions (f_theta frozen)", {"allowed_groups": list(MicrocircuitConfig.for_arm("A").input_diet.allowed_groups), "K_latent": int(MicrocircuitConfig.for_arm("A").input_diet.K_latent)}, "log_spaced", 0.0,
         "unmatched_prediction", "mechanistic_teacher_not_emergent",
         "falsifier_rule_fixed_in_D4_generator_before_running_D4; R5 measured values read dynamically from mc_r5_continual_lesions.json",
     )
@@ -340,6 +341,18 @@ def main() -> None:
             for an in r5_rec
         }
         p6_evidence["measured"] = True
+        bvp = ((r5 or {}).get("lesions") or {}).get("aggregate", {}).get("birth_vs_plasticity_only_contrasts")
+        if bvp is not None:
+            p6_evidence["birth_vs_plasticity_only_contrasts"] = bvp
+        by_b = (bvp or {}).get("by_birth_arm", {})
+        gross_by = dev_b.get("budget_arm_names", []) if dev_b else []
+        p6_evidence["model_side_descriptive_components_not_biological_pass"] = {
+            "low_high_gross_added": [r5_rec[an]["gross_added_pairs_present_at_end_mean"] for an in gross_by] if gross_by and all(an in r5_rec for an in gross_by) else None,
+            "low_high_exact_reformation_fraction": [r5_rec[an]["unique_exact_reformation_fraction"]["mean"] for an in gross_by] if gross_by and all(an in r5_rec for an in gross_by) else None,
+            "birth_minus_plasticity_only_rate_diffs_hz": {an: by_b[an]["paired_post_minus_plasticity_only_rate_hz"]["mean"] for an in by_b},
+            "birth_minus_plasticity_only_perm_p_two_sided": {an: by_b[an]["perm_p_two_sided_vs_plasticity_only"] for an in by_b},
+            "note": "Model-side components are descriptive in-silico measurements reported alongside pre-lesion weak-decoding caveat; biological falsification test remains NOT performed (passed_falsifier_test=None).",
+        }
     p6.update({
         "algorithmic_hypothesis": "After a focal excitatory pathway synapse loss on a fixed soma lattice, homeostatic/spatially local synaptogenesis samples physically nearby candidate pairs rather than reading a stored wiring blueprint; recovery of population readout firing therefore depends on bulk excitation restoration and local reweighting more than on re-creating the exact original lost (src, dst) synapses.",
         "distinctive_prediction": "Increasing birth budget cap increases gross newly present synapses and net edge count monotonically on average, whereas exact reformation of originally lost (src,dst) pairs remains small and grows far slower than gross birth, and functional recovery gain over a frozen-edge plasticity-off control can occur without corresponding exact reformation (dissociation between exact anatomy restoration and functional compensation).",
@@ -360,12 +373,13 @@ def main() -> None:
     # Validate every prediction through a manifest mirroring its exact comparison_type/arm/diet fields
     manifests = []
     for i, p in enumerate(predictions):
-        cfg = MicrocircuitConfig.for_arm("A", seed=900 + i)
-        cfg.input_diet.mode = "mechanistic" if p["arm"] in ("A", "A_cem_calibrated", "A_laminar_lesion_recovery") else (p["arm"] if p["arm"] in ("E-strict", "E-assisted", "E-noLatent") else "E-assisted")
+        base_arm = p["arm"] if p["arm"] in ("A", "E-strict", "E-assisted", "E-noLatent") else "A"
+        cfg = MicrocircuitConfig.for_arm(base_arm, seed=900 + i)
         cfg.input_diet.allowed_groups = list(p["input_diet"]["allowed_groups"])
         cfg.input_diet.K_latent = int(p["input_diet"]["K_latent"])
         tp = str(p["latent_tau_prior"])
         cfg.input_diet.latent_tau_prior = tp if tp in ("log_spaced", "uniform_tau", "random_loguniform") else "log_spaced"
+        cfg.validate()
         eng = MicrocircuitEngine(cfg, B=1, device="cpu")
         m = build_base_manifest(
             eng, eng.rule, seed=900 + i, code_version=code_version(), comparison_type=p["comparison_type"],

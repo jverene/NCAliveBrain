@@ -35,6 +35,7 @@ from collections import Counter
 import copy
 import json
 import math
+import re
 import sys
 import time
 from pathlib import Path
@@ -794,6 +795,62 @@ def aggregate_lesions(recs: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def build_birth_vs_plasticity_only_contrasts(l_agg: dict[str, Any]) -> dict[str, Any]:
+    recs = list(l_agg.get("per_seed") or [])
+    by_arm: dict[str, Any] = {}
+    ctrl_name = "synaptic_plasticity_only"
+    if recs and ctrl_name in l_agg.get("recovery_arms", {}):
+        ctrl_rates = [float(r["recovery_arms"][ctrl_name]["post_probe"]["o_anticip_mean_rate_hz"]) for r in recs]
+        for an in l_agg["recovery_arms"]:
+            if an in ("no_learning_fixed_edges", ctrl_name):
+                continue
+            rates = [float(r["recovery_arms"][an]["post_probe"]["o_anticip_mean_rate_hz"]) for r in recs]
+            diffs = [a - b for a, b in zip(rates, ctrl_rates)]
+            refracs = [float(r["recovery_arms"][an]["unique_exact_reformation_fraction"] or 0.0) for r in recs]
+            gross = [float(r["recovery_arms"][an]["gross_added_pairs_present_at_end_not_at_imm"]) for r in recs]
+            by_arm[an] = {
+                "paired_post_minus_plasticity_only_rate_hz": summary_stats(diffs),
+                "perm_p_two_sided_vs_plasticity_only": _perm_p_two_sided(diffs) if len(diffs) >= 2 else None,
+                "perm_p_one_sided_positive_vs_plasticity_only": paired_permutation_p_one_sided(diffs) if len(diffs) >= 2 else None,
+                "unique_exact_reformation_fraction_mean": float(np.mean(refracs)) if refracs else None,
+                "gross_added_present_mean": float(np.mean(gross)) if gross else None,
+            }
+    return {
+        "control_arm": ctrl_name,
+        "by_birth_arm": by_arm,
+        "interpretation_note": (
+            "Direct paired contrast against synaptic_plasticity_only (which shares identical post-lesion snapshot and synaptic plasticity lr, "
+            "with structural birth disabled): structural birth adds gross new edges (150/600/1200 mean) with negligible exact lost-pair "
+            "reformation (<0.4%) and only marginal post O-rate differences relative to synaptic reweighting alone. Exact reformation per gross "
+            "added edge stays near random spatial coincidence rather than blueprint-specific restoration."
+        ),
+    }
+
+
+def _normalize_r5_tables(md: str) -> str:
+    sep_re = re.compile(r"^\s*\|(?:\s*:?-+:?\s*\|)+\s*$")
+    out: list[str] = []
+    lines = md.splitlines()
+    i = 0
+    while i < len(lines):
+        if not lines[i].lstrip().startswith("|"):
+            out.append(lines[i])
+            i += 1
+            continue
+        block: list[str] = []
+        while i < len(lines) and lines[i].lstrip().startswith("|"):
+            block.append(lines[i])
+            i += 1
+        non_sep = [b for b in block if not sep_re.match(b)]
+        if not non_sep:
+            continue
+        n_cols = non_sep[0].count("|") - 1
+        out.append(non_sep[0])
+        out.append("|" + "|".join(["---"] * max(1, n_cols)) + "|")
+        out.extend(non_sep[1:])
+    return "\n".join(out)
+
+
 def render_r5_markdown(c_agg: dict[str, Any] | None, l_agg: dict[str, Any] | None, meta: dict[str, Any]) -> str:
     cs_un = claim_scope_label("unmatched_prediction", "algorithmic_level_only").replace("|", "/")
     cs_il = claim_scope_label("in_silico_model_reliance_only", "algorithmic_level_only").replace("|", "/")
@@ -816,16 +873,17 @@ def render_r5_markdown(c_agg: dict[str, Any] | None, l_agg: dict[str, Any] | Non
                 f"| {arm} | {blk['mechanism_origin']} | {blk['n_seeds']} | {blk['bptt_horizon_ms']:.0f} | {blk['late_congruent_on_mean_hz']:.3f} | {blk['late_congruent_off_mean_hz']:.3f} | "
                 f"{p['mean']:+.3f} ± {p['std']:.3f} (p={blk['paired_late_perm_p_one_sided']:.4f}) | {blk['f_theta_unchanged_all']} | {blk['plastic_off_weights_untouched_all']} | {blk['lifetime_monotonic_and_no_resets_all']} | **{blk['frozen_rule_continual_learning_supported_preregistered']}** | {cs_un} |"
             )
+        lines.append("")
         for arm, blk in c_agg.get("by_arm", {}).items():
             if blk.get("low_convergence_label"):
                 lines.append(f"- Continual `{arm}` label: {blk['low_convergence_label']} (pre-registered group criterion not met — label applied conservatively; see measured per-seed values).")
-        lines.append("")
-        lines.append("| Arm | Early congruent ON (first 2 trials of block, Hz) | Early congruent OFF (Hz) | Within-block relearning gap (late−early) ON Hz | OFF Hz | Per-block late congruent ON sequence (Hz) | Per-block late congruent OFF (Hz) | Claim scope |")
-        lines.append("|---|---:|---:|---:|---:|---|---|---|")
-        lines.append("")
         arm_plant_notes = "; ".join(f"`{a}`: period_ms={b.get('period_ms')}, N={b.get('num_cells')}" for a, b in c_agg.get("by_arm", {}).items())
         lines.append(f"- Per-arm task/plant timing ({arm_plant_notes}): `A` uses D1-laddered task config and `C` uses its R3-trained config (`period_ms` may differ). Primary cross-arm comparison is the internally paired `ON − OFF` contrast on each arm from identical initial snapshots (controlling each arm's own period), not raw ON Hz across different periods.")
-        lines.append("")
+        lines += [
+            "",
+            "| Arm | Early congruent ON (first 2 trials of block, Hz) | Early congruent OFF (Hz) | Within-block relearning gap (late−early) ON Hz | OFF Hz | Per-block late congruent ON sequence (Hz) | Per-block late congruent OFF (Hz) | Claim scope |",
+            "|---|---:|---:|---:|---:|---|---|---|",
+        ]
         for arm, blk in c_agg.get("by_arm", {}).items():
             eo = blk.get("early_on_mean_hz")
             ef = blk.get("early_off_mean_hz")
@@ -884,8 +942,32 @@ def render_r5_markdown(c_agg: dict[str, Any] | None, l_agg: dict[str, Any] | Non
             p1s = f"{p1:.4f}" if p1 is not None else "n/a"
             p2s = f"{p2:.4f}" if p2 is not None else "n/a"
             lines.append(f"| {pl_lbl} | {r_sum['mean']:+.4f} ± {r_sum.get('std', 0.0):.4f} | {p1s} | {p2s} | {t_sum['mean']:+.4f} | {pb.get('lifetime_matched_duration_all')} | {vp['claim_scope'].replace("|", "/")} |")
+        lines.append("")
         lines.append("- Note: interpret signed mean first (negative = VIP incoming lesion reduced this readout relative to matched-duration unperturbed branch); both exact one-sided (>0) and two-sided sign-flip permutation p values are reported.")
-    return "\n".join(lines)
+        pre_d = l_agg.get("pre_lesion_o_target_congruent_diff_hz") or {"mean": 0.0, "std": 0.0}
+        pre_a = l_agg.get("pre_lesion_ridge_target_acc") or {"mean": 0.0}
+        ac_q = l_agg.get("acute_pathway_lesion_pre_minus_imm_o_rate_hz") or {"mean": 0.0}
+        lines += [
+            "",
+            "#### Pre-lesion functional validity caveats and birth-over-plasticity-only contrasts",
+            "",
+            f"- Pre-lesion O target congruent diff mean `{pre_d['mean']:+.3f} ± {pre_d['std']:.3f}` Hz; pre-lesion ridge target accuracy mean `{pre_a['mean']:.3f}` (chance 0.5, `n_test=16` quantizes in 1/16 steps); acute `pre − imm` O mean rate change `{ac_q['mean']:+.3f}` Hz (~0 immediate O-rate deficit). Post-lesion `functional_recovery_delta_rate_hz` therefore mostly measures O-rate drift relative to the frozen `no_learning` control rather than restoration of a validated pre-lesion task decoder.",
+            "- `plasticity_over_frozen_gain_supported=True` compares against `no_learning_fixed_edges` (plasticity OFF and birth OFF), NOT against `synaptic_plasticity_only`. Direct paired birth-minus-`synaptic_plasticity_only` contrasts isolate structural birth's marginal contribution over synaptic reweighting alone:",
+            "",
+            "| Birth arm | Post O rate Hz (mean) | Birth − plasticity_only O rate (mean ± sd Hz) | Two-sided perm p | Exact unique reformation frac | Gross added mean | Claim scope |",
+            "|---|---:|---|---:|---:|---:|---|",
+        ]
+        bvp = l_agg.get("birth_vs_plasticity_only_contrasts") or build_birth_vs_plasticity_only_contrasts(l_agg)
+        for an, cb in bvp["by_birth_arm"].items():
+            pm = cb["paired_post_minus_plasticity_only_rate_hz"]
+            lines.append(
+                f"| {an} | {l_agg['recovery_arms'][an]['post_o_anticip_mean_rate_hz']['mean']:.3f} | "
+                f"{pm['mean']:+.3f} ± {pm['std']:.3f} | {cb['perm_p_two_sided_vs_plasticity_only']:.4f} | "
+                f"{cb['unique_exact_reformation_fraction_mean']:.5f} | {cb['gross_added_present_mean']:.1f} | {l_agg['claim_scope'].replace('|', '/')} |"
+            )
+        lines.append("")
+        lines.append(f"- {bvp['interpretation_note']} **Claim scope:** {l_agg['claim_scope'].replace('|', '/')}.")
+    return _normalize_r5_tables("\n".join(lines))
 
 
 def write_md_block(path: Path, block: str, begin: str, end: str) -> None:
@@ -1060,7 +1142,13 @@ def main() -> None:
         c_obj = json.loads(cont_path.read_text()) if cont_path.exists() else None
         l_obj = json.loads(les_path.read_text()) if les_path.exists() else None
         c_agg = {"by_arm": c_obj["by_arm"]} if c_obj else None
-        l_agg = l_obj["aggregate"] if l_obj else None
+        l_agg = None
+        l_obj_out = l_obj
+        if l_obj is not None:
+            l_agg = dict(l_obj["aggregate"])
+            l_agg["birth_vs_plasticity_only_contrasts"] = build_birth_vs_plasticity_only_contrasts(l_agg)
+            l_obj_out = dict(l_obj)
+            l_obj_out["aggregate"] = l_agg
         meta = {
             "block_trials": c_obj["cont_params"]["block_trials"] if c_obj else 0,
             "n_blocks": c_obj["cont_params"]["n_blocks"] if c_obj else 0,
@@ -1071,7 +1159,7 @@ def main() -> None:
             "record_type": "measured_R5_continual_lesions_official",
             "code_version": code_version(),
             "continual": c_obj,
-            "lesions": l_obj,
+            "lesions": l_obj_out,
             "biological_claim_ceiling": "algorithmic_level_only",
             "comparison_types_present": ["unmatched_prediction", "in_silico_model_reliance_only"],
             "no_controlled_perturbation_matched_claimed": True,

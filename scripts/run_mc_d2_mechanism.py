@@ -928,7 +928,6 @@ def render_d2_markdown(s: dict[str, Any]) -> str:
             lines.append(
                 f"| {g} | {pr.get('predicted_direction', 'n/a')} | {band_s} | {ag.get('Delta_50_ms')} ({ag.get('censoring')}) | {rat_s} | {pe.get('direction_match')} | {pe.get('ratio_in_band')} | {pe.get('pass')} | {e.get('fallback_log_auc_direction_match')} / {fb_ps} | **{e.get('overall_pass')}** | {scs} |"
             )
-            _ = p_str
         tc = sw.get("quantitative_tau_emp_correspondence", {})
         lines.append(
             f"- Quantitative `tau_emp` correspondence: baseline `tau_emp` mean `{tc.get('tau_emp_ms_baseline_mean')}` ms; baseline `Delta_50 / tau_emp` ratio `{tc.get('baseline_Delta50_over_tau_emp_ratio')}`; per-gamma ratios (`Delta_50 / tau_emp_base` and `Delta_50 / (gamma*tau_emp_base)` and obs/base `Delta_50` ratio) in JSON `quantitative_tau_emp_correspondence` (`{tc.get('by_gamma')}`). Per-seed curves and censoring counts in JSON (`n_seeds_with_uncensored_Delta_50`)."
@@ -1027,7 +1026,7 @@ def main() -> None:
                     "sep10_lag_profile": lag_profile,
                     "max_mean_auc": max(p["mean_auc_across_seeds"] for p in lag_profile),
                     "mean_frac_syn_any_lag_above_null95": float(np.mean([c["causal_lag_sep10ms"]["frac_syn_any_lag_above_null95"] for c in chs])),
-                    "off0_max_mean_auc": max(c["sync_lag_offset0"]["max_mean_auc"] for c in chs),
+                    "off0_max_mean_auc": max(c["sync_lag_offset0"]["max_mean_auc_across_lags"] for c in chs),
                 }
             )
         summary_lag = {
