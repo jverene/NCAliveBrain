@@ -113,6 +113,7 @@ class Topology:
         device: torch.device,
         dtype: torch.dtype,
         sort_canonically: bool = True,
+        ring_L: int | None = None,
     ) -> "Topology":
         n = int(positions.shape[0])
         src = np.asarray(src, dtype=np.int64)
@@ -135,7 +136,9 @@ class Topology:
         if e_count == 0:
             raise ValueError("topology requires at least one synaptic edge")
         max_d = int(delay.max())
-        L = max_d + 1
+        L = int(ring_L) if ring_L is not None else (max_d + 1)
+        if L < max_d + 1:
+            raise ValueError(f"ring_L {L} smaller than max_delay + 1 {max_d + 1}")
         if L > 4096:
             raise ValueError(f"delay ring length {L} unreasonably large; check delay units")
         query = (np.arange(L, dtype=np.int64)[:, None] * n + np.arange(n + 1, dtype=np.int64)[None, :]).ravel()
@@ -189,6 +192,20 @@ class Topology:
             phenotype_cell=phenotype_cell,
         )
 
+    @classmethod
+    def from_state_dict(cls, sd: dict[str, Any], device: torch.device, dtype: torch.dtype) -> "Topology":
+        pos = sd["positions"].cpu().numpy().astype(np.float64)
+        src = sd["edge_src"].cpu().numpy().astype(np.int64)
+        dst = sd["edge_dst"].cpu().numpy().astype(np.int64)
+        delay = sd["edge_delay"].cpu().numpy().astype(np.int64)
+        length = sd["edge_len_um"].cpu().numpy().astype(np.float64)
+        src_exc = sd["edge_src_is_exc"].cpu().numpy().astype(np.float64)
+        pheno = {k: np.asarray(v).copy() for k, v in sd["phenotype_cell"].items()}
+        return cls.from_arrays(
+            pos, src, dst, delay, length, src_exc, pheno, device, dtype,
+            sort_canonically=False, ring_L=int(sd["L"]),
+        )
+
 
 def _assign_phenotypes(cfg: MicrocircuitConfig, rng_np: np.random.Generator) -> dict[str, np.ndarray]:
     n = int(cfg.graph.num_cells)
@@ -238,6 +255,8 @@ def build_generic_topology(cfg: MicrocircuitConfig, rng_np: np.random.Generator,
     positions = (rng_np.uniform(-0.5, 0.5, size=(n, 3)) * ext[None, :]).astype(np.float64)
     pheno = _assign_phenotypes(cfg, rng_np)
     is_exc = pheno["is_exc"]
+    pheno["layer_idx"] = np.zeros(n, dtype=np.int64)
+    pheno["pop8_idx"] = np.where(is_exc > 0.5, 0, 1).astype(np.int64)  # generic non-layered label: 0 for exc, 1 for inh
 
     tree = cKDTree(positions)
     r_max = float(cfg.graph.r_max_um) if cfg.graph.r_max_um > 0 else 3.0 * float(cfg.graph.sigma_um)
@@ -270,24 +289,44 @@ def build_generic_topology(cfg: MicrocircuitConfig, rng_np: np.random.Generator,
     src_exc = is_exc[src_np]
     diff = positions[src_np] - positions[dst_np]
     len_um = np.sqrt(np.sum(diff * diff, axis=1))
-    mean_delay = np.where(
-        src_exc > 0.5, cfg.graph.synaptic_delay_e_ms, cfg.graph.synaptic_delay_i_ms
+    delay_ticks = compute_delay_ticks(cfg, src_exc, len_um, rng_np)
+    return Topology.from_arrays(
+        positions, src_np, dst_np, delay_ticks, len_um, src_exc, pheno, device, dtype
     )
-    delay_ms = mean_delay + len_um / float(cfg.graph.cv_um_per_ms) + rng_np.normal(
-        0.0, cfg.graph.delay_jitter_ms, size=len(src_np)
+
+
+def compute_delay_ticks(
+    cfg: MicrocircuitConfig,
+    src_is_exc: np.ndarray,
+    len_um: np.ndarray,
+    rng_np: np.random.Generator,
+) -> np.ndarray:
+    """Shared edge delay formula (ms mean + length/CV + Gaussian jitter, rounded to ticks)."""
+    src_exc = np.asarray(src_is_exc, dtype=np.float64)
+    length = np.asarray(len_um, dtype=np.float64)
+    mean_delay = np.where(src_exc > 0.5, cfg.graph.synaptic_delay_e_ms, cfg.graph.synaptic_delay_i_ms)
+    delay_ms = mean_delay + length / float(cfg.graph.cv_um_per_ms) + rng_np.normal(
+        0.0, cfg.graph.delay_jitter_ms, size=len(src_exc)
     )
     delay_ticks = np.maximum(
         int(cfg.graph.min_delay_ticks),
         np.rint(np.maximum(delay_ms, 0.0) / float(cfg.plant.dt_ms)).astype(np.int64),
     )
-    if int(delay_ticks.max(initial=0)) > int(cfg.graph.max_delay_ticks):
+    if delay_ticks.size > 0 and int(delay_ticks.max(initial=0)) > int(cfg.graph.max_delay_ticks):
         raise ValueError(
             f"max delay {int(delay_ticks.max())} ticks exceeds graph.max_delay_ticks {cfg.graph.max_delay_ticks}; "
             "increase max_delay_ticks or adjust cv/delays"
         )
-    return Topology.from_arrays(
-        positions, src_np, dst_np, delay_ticks, len_um, src_exc, pheno, device, dtype
-    )
+    return delay_ticks
+
+
+def build_topology_for_config(
+    cfg: MicrocircuitConfig, rng_np: np.random.Generator, device: torch.device, dtype: torch.dtype
+) -> Topology:
+    if cfg.graph.substrate == "v1_laminar":
+        from ncalive_brain.microcircuit.laminar import build_laminar_topology
+        return build_laminar_topology(cfg, rng_np, device, dtype)
+    return build_generic_topology(cfg, rng_np, device, dtype)
 
 
 class MicrocircuitState:
@@ -322,9 +361,10 @@ class MicrocircuitState:
             )
         else:
             cell_ch[..., reg.c_idx("v")] = p.v_reset
-        for name in ("is_exc", "is_gaba", "c_PV", "c_SST", "c_5HT3aR", "vip_expr"):
-            arr = torch.tensor(topo.phenotype_cell[name], device=device, dtype=dtype)
-            cell_ch[..., reg.c_idx(name)] = arr.unsqueeze(0).expand(self.B, -1)
+        for name in ("is_exc", "is_gaba", "c_PV", "c_SST", "c_5HT3aR", "vip_expr", "c_L23", "c_L4", "c_L5", "c_L6"):
+            if name in topo.phenotype_cell and name in reg.cell_index:
+                arr = torch.tensor(topo.phenotype_cell[name], device=device, dtype=dtype)
+                cell_ch[..., reg.c_idx(name)] = arr.unsqueeze(0).expand(self.B, -1)
         self.cell_ch = cell_ch
 
         edge_ch = torch.zeros((self.B, self.E, reg.n_edge), device=device, dtype=dtype)
@@ -353,6 +393,13 @@ class MicrocircuitState:
         edge_ch[..., reg.e_idx("s_ampa")] = s_ampa * exc
         edge_ch[..., reg.e_idx("s_nmda")] = s_ampa * nmda_ratio * exc
         edge_ch[..., reg.e_idx("s_gaba")] = s_gaba * (1.0 - exc)
+        if cfg.mechanisms.gabab:
+            edge_ch[..., reg.e_idx("s_gabab")] = edge_ch[..., reg.e_idx("s_gaba")] * float(cfg.mech.gabab_ratio_init)
+        if cfg.mechanisms.stp:
+            edge_ch[..., reg.e_idx("stp_u")] = 0.0
+            edge_ch[..., reg.e_idx("stp_x")] = 1.0
+        if cfg.mechanisms.spine_turnover:
+            edge_ch[..., reg.e_idx("spine")] = float(cfg.mech.spine_init)
 
         k_lat = len(reg.latent_indices)
         if k_lat > 0 and cfg.input_diet.latent_init_std > 0:
@@ -369,16 +416,17 @@ class MicrocircuitState:
             reg.tau_base_ms[reg.latent_indices], device=device, dtype=dtype
         ) if k_lat > 0 else torch.zeros(0, device=device, dtype=dtype)
         self.tau_factor = torch.ones(k_lat, device=device, dtype=dtype)
-        fixed_rate = torch.zeros(reg.n_edge, device=device, dtype=dtype)
-        for name, idx in reg.mech_trace_indices.items():
-            tau = {
-                "pre_trace": cfg.plasticity.mech_tau_pre_ms,
-                "post_trace": cfg.plasticity.mech_tau_post_ms,
-                "elig": cfg.plasticity.mech_tau_elig_ms,
-            }[name]
-            fixed_rate[idx] = 1.0 / float(tau)
-        self.fixed_decay_rate = fixed_rate
+        self.fixed_decay_rate = reg.base_tau_rate_tensor(device, dtype).clone()
         self._decay_rates_override: torch.Tensor | None = None
+        eq_target = torch.zeros(reg.n_edge, device=device, dtype=dtype)
+        if cfg.mechanisms.stp:
+            eq_target[reg.e_idx("stp_x")] = 1.0
+        if cfg.mechanisms.spine_turnover:
+            eq_target[reg.e_idx("spine")] = float(cfg.mech.spine_rest)
+        self.equilibrium_target = eq_target
+        self._has_affine = bool((eq_target != 0).any().item())
+        self.neuro_ext_drive = torch.zeros((self.B, 3), device=device, dtype=dtype)
+        self._diff_cache: dict[Any, Any] = {}
 
         self.m_env = torch.zeros(self.B, device=device, dtype=dtype)
         self.m_env_prev = torch.zeros(self.B, device=device, dtype=dtype)
@@ -396,6 +444,10 @@ class MicrocircuitState:
             "explicit_bulk_materializations": 0,
             "dense_all_edge_passes": 0,
             "modulator_onset_consolidations": 0,
+            "stp_release_updates": 0,
+            "structural_rewire_events": 0,
+            "structural_edges_pruned": 0,
+            "structural_edges_born": 0,
             "ticks": 0,
         }
         self.lesioned_mask = torch.zeros(self.N, dtype=torch.bool, device=device)
@@ -417,14 +469,23 @@ class MicrocircuitState:
         elapsed_ms = (t_now - idx_e).to(self.dtype) * self.dt_ms
         rates = self.effective_decay_rates()
         stored = self.edge_ch[:, eids, :]
-        return stored * torch.exp(-elapsed_ms.unsqueeze(-1) * rates.unsqueeze(0))
+        fac = torch.exp(-elapsed_ms.unsqueeze(-1) * rates.unsqueeze(0))
+        if self._has_affine:
+            tgt = self.equilibrium_target.unsqueeze(0).unsqueeze(0)
+            return tgt + (stored - tgt) * fac
+        return stored * fac
 
     def materialize_all_in_place(self, t: int | None = None, explicit_bulk: bool = True) -> None:
         """Explicit bulk materialization (never called in normal step())."""
         t_now = self.tick if t is None else int(t)
         elapsed_ms = (t_now - self.edge_last_t).to(self.dtype) * self.dt_ms
         rates = self.effective_decay_rates()
-        new_ch = self.edge_ch * torch.exp(-elapsed_ms.unsqueeze(-1) * rates.unsqueeze(0).unsqueeze(0))
+        fac = torch.exp(-elapsed_ms.unsqueeze(-1) * rates.unsqueeze(0).unsqueeze(0))
+        if self._has_affine:
+            tgt = self.equilibrium_target.view(1, 1, -1)
+            new_ch = tgt + (self.edge_ch - tgt) * fac
+        else:
+            new_ch = self.edge_ch * fac
         if torch.is_grad_enabled() and self.edge_ch.requires_grad:
             self.edge_ch = new_ch
         else:
@@ -509,6 +570,10 @@ class MicrocircuitState:
         other.tau_factor = self.tau_factor.clone()
         other.fixed_decay_rate = self.fixed_decay_rate.clone()
         other._decay_rates_override = None
+        other.equilibrium_target = self.equilibrium_target.clone()
+        other._has_affine = bool(self._has_affine)
+        other.neuro_ext_drive = self.neuro_ext_drive.clone()
+        other._diff_cache = {}
         other.m_env = self.m_env.clone()
         other.m_env_prev = self.m_env_prev.clone()
         other._m_env_prev_last_tick = int(self._m_env_prev_last_tick)
@@ -534,6 +599,7 @@ class MicrocircuitState:
                 "counters": dict(self.counters),
                 "lesioned_mask": self.lesioned_mask,
                 "edge_ch_init": self.edge_ch_init_cpu,
+                "neuro_ext_drive": self.neuro_ext_drive,
                 "topology": self.topo.state_dict(),
             }
         )
@@ -557,4 +623,14 @@ class MicrocircuitState:
         self.counters = {k: int(v) for k, v in sd["counters"].items()}
         self.lesioned_mask = sd["lesioned_mask"].to(device=self.device).clone()
         self.edge_ch_init_cpu = sd["edge_ch_init"].cpu().clone()
+        if "neuro_ext_drive" in sd:
+            self.neuro_ext_drive = sd["neuro_ext_drive"].to(device=self.device, dtype=self.dtype).clone()
+        else:
+            self.neuro_ext_drive = torch.zeros((self.B, 3), device=self.device, dtype=self.dtype)
+        if "topology" in sd:
+            new_topo = Topology.from_state_dict(sd["topology"], self.device, self.dtype)
+            self.topo = new_topo
+            self.N = int(new_topo.N)
+            self.E = int(new_topo.E)
+            self._diff_cache = {}
         self._decay_rates_override = None

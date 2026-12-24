@@ -317,6 +317,8 @@ Rules:
    ```
 3. Admission test compares flag `True` vs `False` paired across seeds on the pre-registered `expected_gain` metric and `kill_criterion`. If it fails `expected_gain` or hits `kill_criterion`, set `status = "rejected"`, leave default `False`, record outcome in `docs/IMPLEMENTATION_LOG.md`, and move on. Never leave a mechanism enabled by default because it sounds biological.
 
+**R1 implementation status (D35):** all 8 mechanism flags are now **wired and unit-tested** (plus `graph.substrate="v1_laminar"` V1 laminar scaffold with verified Potjans priors and Rudy/VIP taxonomy), all defaulting to **`False`** (default plant verified bitwise unchanged in G0 lazy/dense checks). `MicrocircuitConfig.reference_profile(...)` enables only flags with `status == "admitted"` in `docs/data/mechanism_admissions.json` (default-deny). Affine equilibrium relaxation (`c + (z - c)*exp(...)`) generalizes lazy decay for mechanistic relaxing states (`stp_x`, `spine`) with exact lazy/dense equivalence tested `<1e-12`; learned lazy channels still decay purely to 0 by `exp`.
+
 ---
 
 ## 11. Parameter provenance, equifinality, and sensitivity (Reference calibration)

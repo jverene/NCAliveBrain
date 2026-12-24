@@ -56,6 +56,13 @@ def membrane_substep(
     refrac: torch.Tensor,
     surrogate: bool = False,
     surrogate_temp: float = 2.0,
+    g_gabab: torch.Tensor | None = None,
+    e_gabab: float | None = None,
+    g_adapt: torch.Tensor | None = None,
+    e_adapt: float | None = None,
+    g_neuro: torch.Tensor | None = None,
+    e_neuro: float | None = None,
+    e_gaba_override: torch.Tensor | None = None,
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
     """Pure one-tick membrane step. Returns (v_next, refrac_next, spike_out, spike_hard, v_pre_reset)."""
     p = cfg.plant
@@ -71,8 +78,28 @@ def membrane_substep(
     gg = g_gaba * conductance_avg_factor(p.tau_gaba_ms, dt)
 
     ge_nmda = m * gn
-    G_tot = gl + ga + ge_nmda + gg
-    numerator = gl * float(p.v_leak) + ga * float(p.e_ampa) + ge_nmda * float(p.e_nmda) + gg * float(p.e_gaba)
+    extras: list[tuple[torch.Tensor, float]] = []
+    if g_gabab is not None and e_gabab is not None:
+        extras.append((g_gabab, float(e_gabab)))
+    if g_adapt is not None and e_adapt is not None:
+        extras.append((g_adapt, float(e_adapt)))
+    if g_neuro is not None and e_neuro is not None:
+        extras.append((g_neuro, float(e_neuro)))
+
+    if not extras and e_gaba_override is None:
+        G_tot = gl + ga + ge_nmda + gg
+        numerator = gl * float(p.v_leak) + ga * float(p.e_ampa) + ge_nmda * float(p.e_nmda) + gg * float(p.e_gaba)
+    else:
+        G_tot = gl + ga + ge_nmda + gg
+        numerator = (
+            gl * float(p.v_leak)
+            + ga * float(p.e_ampa)
+            + ge_nmda * float(p.e_nmda)
+            + (gg * e_gaba_override if e_gaba_override is not None else gg * float(p.e_gaba))
+        )
+        for gx, ex in extras:
+            G_tot = G_tot + gx
+            numerator = numerator + gx * float(ex)
     v_inf = numerator / G_tot
     c_m = float(p.tau_m_ms) * gl
     tau_eff = c_m / G_tot
@@ -103,6 +130,7 @@ def step_plant_physics(
     m_local_inject: torch.Tensor | None = None,
     surrogate: bool = False,
     surrogate_temp: float = 2.0,
+    syn_d_gabab: torch.Tensor | None = None,
 ) -> torch.Tensor:
     """Mutate state.cell_ch / spike_ring / spike_now for one tick and return spike_out [B, N]."""
     cfg = state.cfg
@@ -117,8 +145,46 @@ def step_plant_physics(
 
     v0 = cc[..., reg.c_idx("v")]
     r0 = cc[..., reg.c_idx("refrac")]
+
+    mech = cfg.mech
+    ggb0 = None
+    if cfg.mechanisms.gabab:
+        ggb0 = cc[..., reg.c_idx("g_gabab")] + (syn_d_gabab if syn_d_gabab is not None else 0.0)
+    gad0 = None
+    if cfg.mechanisms.adaptation:
+        gad0 = cc[..., reg.c_idx("g_adapt")]
+    g_neuro = None
+    if cfg.mechanisms.neuromod_fields:
+        da0 = cc[..., reg.c_idx("DA")]
+        ach0 = cc[..., reg.c_idx("ACh")]
+        ne0 = cc[..., reg.c_idx("NE")]
+        g_neuro = da0 * float(mech.neuro_DA_dep_gain) + ach0 * float(mech.neuro_ACh_dep_gain) + ne0 * float(mech.neuro_NE_dep_gain)
+    e_gaba_ov = None
+    k0 = None
+    if cfg.mechanisms.extracellular_k:
+        k0 = cc[..., reg.c_idx("K_ext")]
+        k_base = float(mech.k_ext_base_mM)
+        d_e_k = float(mech.k_ext_gaba_shift_fraction) * float(mech.nernst_rt_over_f_mv) * torch.log(
+            torch.clamp(k_base + k0, min=1e-3) / k_base
+        )
+        e_gaba_ov = float(p.e_gaba) + d_e_k
+
     v1, r1, spike_out, spike_hard, _ = membrane_substep(
-        cfg, v0, ga0, gn0, gg0, r0, surrogate=surrogate, surrogate_temp=surrogate_temp
+        cfg,
+        v0,
+        ga0,
+        gn0,
+        gg0,
+        r0,
+        surrogate=surrogate,
+        surrogate_temp=surrogate_temp,
+        g_gabab=ggb0,
+        e_gabab=(mech.e_gabab_mv if ggb0 is not None else None),
+        g_adapt=gad0,
+        e_adapt=(mech.e_adapt_mv if gad0 is not None else None),
+        g_neuro=g_neuro,
+        e_neuro=(mech.neuro_dep_e_rev_mv if g_neuro is not None else None),
+        e_gaba_override=e_gaba_ov,
     )
 
     ga1 = ga0 * math.exp(-dt / float(p.tau_ampa_ms))
@@ -144,6 +210,32 @@ def step_plant_physics(
         reg.c_idx("rate_fast"): rf1,
         reg.c_idx("m_local"): ml1,
     }
+    if cfg.mechanisms.gabab and ggb0 is not None:
+        updates[reg.c_idx("g_gabab")] = ggb0 * math.exp(-dt / float(mech.tau_gabab_ms))
+    if cfg.mechanisms.adaptation and gad0 is not None:
+        is_exc_c = cc[..., reg.c_idx("is_exc")]
+        c_pv_c = cc[..., reg.c_idx("c_PV")]
+        d_a_cell = is_exc_c * float(mech.delta_g_adapt_exc) + (1.0 - is_exc_c) * (
+            c_pv_c * float(mech.delta_g_adapt_pv) + (1.0 - c_pv_c) * float(mech.delta_g_adapt_sst)
+        )
+        updates[reg.c_idx("g_adapt")] = gad0 * math.exp(-dt / float(mech.tau_adapt_ms)) + d_a_cell * spike_out
+    if cfg.mechanisms.extracellular_k and k0 is not None:
+        from ncalive_brain.microcircuit.mechanisms_r1 import neighbor_mean_field
+        k_tmp = (k0 + float(mech.k_ext_release_per_spike) * spike_out) * math.exp(
+            -dt / float(mech.k_ext_tau_clear_ms)
+        )
+        alpha_k = min(0.5, float(mech.k_ext_diffusion_alpha) * dt)
+        k_nb = neighbor_mean_field(state, k_tmp, float(mech.k_ext_diffusion_radius_um))
+        updates[reg.c_idx("K_ext")] = torch.clamp(k_tmp + alpha_k * (k_nb - k_tmp), min=0.0)
+    if cfg.mechanisms.neuromod_fields:
+        from ncalive_brain.microcircuit.mechanisms_r1 import neighbor_mean_field
+        alpha_n = min(0.5, float(mech.neuro_diffusion_alpha) * dt)
+        for j, (cname, tau_f) in enumerate((("DA", mech.tau_DA_ms), ("ACh", mech.tau_ACh_ms), ("NE", mech.tau_NE_ms))):
+            f0 = cc[..., reg.c_idx(cname)]
+            f_dec = f0 * math.exp(-dt / float(tau_f)) + dt * state.neuro_ext_drive[:, j].unsqueeze(-1)
+            f_nb = neighbor_mean_field(state, f_dec, float(mech.neuro_diffusion_radius_um))
+            updates[reg.c_idx(cname)] = torch.clamp(f_dec + alpha_n * (f_nb - f_dec), min=0.0)
+
     h_taus = p.hidden_cell_tau_ms
     drive = float(p.hidden_cell_drive_gain) * (ga1 - gg1)
     for k in range(int(cfg.channels.cell_hidden)):

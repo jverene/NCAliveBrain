@@ -71,6 +71,9 @@ class GraphConfig:
     sigma_um: float = 150.0
     r_max_um: float = 0.0
     allow_autapses: bool = False
+    substrate: str = "generic"
+    thalamic_input_hz: float = 0.0
+    thalamic_input_q: float = 0.0
     cv_um_per_ms: float = 300.0
     synaptic_delay_e_ms: float = 0.8
     synaptic_delay_i_ms: float = 0.5
@@ -150,6 +153,91 @@ class ChannelsConfig:
 
 
 @dataclass
+class MechanismParams:
+    # Short-term plasticity (Tsodyks-Markram): u utilization relaxes to 0 with tau_facil; x resources relax to 1 with tau_rec
+    stp_U0: float = 0.3
+    stp_tau_rec_ms: float = 300.0
+    stp_tau_facil_ms: float = 100.0
+    # GABA_B slow inhibitory conductance (effective 1-state tail tau from gabab.mod ODE fit; Erev literature -95 mV)
+    tau_gabab_ms: float = 192.6
+    e_gabab_mv: float = -95.0
+    q_gabab: float = 0.004
+    gabab_ratio_init: float = 0.3
+    s_max_gabab: float = 4.0
+    # Spike-frequency adaptation conductance g_adapt
+    tau_adapt_ms: float = 100.0
+    delta_g_adapt_exc: float = 0.006
+    delta_g_adapt_pv: float = 0.0005
+    delta_g_adapt_sst: float = 0.003
+    e_adapt_mv: float = -75.0
+    # Neuromodulator fields (cell-level concentrations with decay, local diffusion, and depolarizing excitability coupling)
+    tau_DA_ms: float = 200.0
+    tau_ACh_ms: float = 100.0
+    tau_NE_ms: float = 300.0
+    neuro_diffusion_radius_um: float = 120.0
+    neuro_diffusion_alpha: float = 0.02
+    neuro_DA_dep_gain: float = 0.002
+    neuro_ACh_dep_gain: float = 0.006
+    neuro_NE_dep_gain: float = 0.004
+    neuro_dep_e_rev_mv: float = -30.0
+    # Extracellular potassium excess field (mM above baseline) with release, clearance, diffusion, and Nernst shift on E_GABA
+    k_ext_base_mM: float = 3.0
+    k_ext_tau_clear_ms: float = 80.0
+    k_ext_release_per_spike: float = 0.003
+    k_ext_diffusion_radius_um: float = 100.0
+    k_ext_diffusion_alpha: float = 0.03
+    k_ext_gaba_shift_fraction: float = 0.5
+    nernst_rt_over_f_mv: float = 26.73
+    # Synaptic tagging & capture (Reference arm A only; never in E diets)
+    tau_tag_ms: float = 3000.0
+    tag_capture_gain: float = 1.0
+    # Spine stability, turnover pruning, and structural birth (fixed soma positions, radius Gaussian P(d) births)
+    spine_init: float = 0.8
+    spine_rest: float = 0.1
+    tau_spine_relax_ms: float = 5000.0
+    spine_activity_gain: float = 0.05
+    spine_prune_threshold: float = 0.25
+    structural_interval_ticks: int = 5000
+    structural_max_prune_per_event: int = 100
+    structural_max_birth_per_event: int = 100
+    structural_birth_radius_um: float = 150.0
+    structural_birth_sigma_um: float = 80.0
+
+    def validate(self, parent: "MicrocircuitConfig") -> None:
+        pos_fields = (
+            "stp_tau_rec_ms", "stp_tau_facil_ms", "tau_gabab_ms", "tau_adapt_ms",
+            "tau_DA_ms", "tau_ACh_ms", "tau_NE_ms", "tau_tag_ms", "tau_spine_relax_ms",
+            "k_ext_tau_clear_ms", "k_ext_base_mM", "nernst_rt_over_f_mv", "structural_interval_ticks",
+        )
+        for f in pos_fields:
+            if float(getattr(self, f)) <= 0:
+                raise ValueError(f"mech.{f} must be > 0")
+        if not (0.0 < self.stp_U0 < 1.0):
+            raise ValueError("mech.stp_U0 must be in (0, 1)")
+        if self.q_gabab < 0 or self.gabab_ratio_init < 0 or self.s_max_gabab < 0:
+            raise ValueError("mech GABA_B conductance parameters must be >= 0")
+        for f in (
+            "neuro_diffusion_radius_um", "structural_birth_radius_um", "k_ext_diffusion_radius_um",
+            "structural_birth_sigma_um", "neuro_diffusion_alpha", "k_ext_diffusion_alpha",
+        ):
+            if float(getattr(self, f)) <= 0:
+                raise ValueError(f"mech.{f} must be > 0")
+        for f in (
+            "delta_g_adapt_exc", "delta_g_adapt_pv", "delta_g_adapt_sst", "neuro_DA_dep_gain",
+            "neuro_ACh_dep_gain", "neuro_NE_dep_gain", "k_ext_release_per_spike", "tag_capture_gain",
+            "spine_activity_gain",
+        ):
+            if float(getattr(self, f)) < 0:
+                raise ValueError(f"mech.{f} must be >= 0")
+        if not (0.0 <= self.k_ext_gaba_shift_fraction <= 1.0):
+            raise ValueError("mech.k_ext_gaba_shift_fraction must be in [0, 1]")
+        if not (0.0 <= self.spine_rest < 1.0 and 0.0 <= self.spine_init <= 1.0 and 0.0 <= self.spine_prune_threshold <= 1.0):
+            raise ValueError("spine parameters must be in [0, 1] with spine_rest < 1")
+        if self.structural_max_prune_per_event < 0 or self.structural_max_birth_per_event < 0:
+            raise ValueError("structural max prune/birth per event must be >= 0")
+
+
+@dataclass
 class MechanismsConfig:
     stp: bool = False
     gabab: bool = False
@@ -161,12 +249,12 @@ class MechanismsConfig:
     adaptation: bool = False
 
     def validate(self, parent: "MicrocircuitConfig") -> None:
-        enabled = [k for k, v in asdict(self).items() if v]
-        if enabled:
-            raise ValueError(
-                f"Mechanism flags {enabled} are reserved for R1 expansion and are not wired in this build stage; "
-                "leaving a True flag unwired is prohibited"
-            )
+        if self.synaptic_tag and parent.plasticity.rule_origin != "A":
+            raise ValueError("mechanisms.synaptic_tag is Reference-only and allowed only with rule_origin 'A'")
+        if self.synaptic_tag and parent.plasticity.mech_mod_source != "m_env":
+            raise ValueError("mechanisms.synaptic_tag capture requires plasticity.mech_mod_source='m_env'")
+        if parent.plasticity.mech_mod_source == "DA" and not self.neuromod_fields:
+            raise ValueError("plasticity.mech_mod_source='DA' requires mechanisms.neuromod_fields=True")
 
 
 @dataclass
@@ -206,6 +294,7 @@ class MicrocircuitConfig:
     input_diet: InputDietConfig = field(default_factory=InputDietConfig)
     channels: ChannelsConfig = field(default_factory=ChannelsConfig)
     mechanisms: MechanismsConfig = field(default_factory=MechanismsConfig)
+    mech: MechanismParams = field(default_factory=MechanismParams)
     task: TaskConfig = field(default_factory=TaskConfig)
     params: dict[str, Any] = field(default_factory=dict)
 
@@ -265,6 +354,29 @@ class MicrocircuitConfig:
             return apply_mc_overrides(cfg, overrides)
         return cfg
 
+    @classmethod
+    def reference_profile(
+        cls,
+        seed: int = 0,
+        ledger_path: str | Path | None = None,
+        rule_origin: str = "A",
+        overrides: dict[str, Any] | None = None,
+    ) -> "MicrocircuitConfig":
+        """Reference lane profile enabling ONLY mechanisms admitted in the admission ledger.
+
+        Mechanism flags are set strictly from `MechanismAdmissionLedger.is_admitted` (default-deny
+        for unregistered or rejected mechanisms) after applying non-mechanism overrides, then validated.
+        """
+        from ncalive_brain.microcircuit.provenance import MechanismAdmissionLedger
+
+        cfg = cls.for_arm(rule_origin, seed=int(seed), overrides=overrides)
+        lp = Path(ledger_path) if ledger_path is not None else (Path(__file__).resolve().parents[2] / "docs" / "data" / "mechanism_admissions.json")
+        ledger = MechanismAdmissionLedger.load(lp)
+        for name in asdict(cfg.mechanisms).keys():
+            setattr(cfg.mechanisms, name, ledger.is_admitted(name))
+        cfg.validate()
+        return cfg
+
     def validate(self) -> None:
         p = self.plant
         if p.dt_ms <= 0:
@@ -294,6 +406,10 @@ class MicrocircuitConfig:
             raise ValueError("graph.mean_in_degree must be >= 0 and sigma_um > 0")
         if g.cv_um_per_ms <= 0 or g.min_delay_ticks < 1 or g.max_delay_ticks < g.min_delay_ticks:
             raise ValueError("require cv_um_per_ms > 0 and 1 <= min_delay_ticks <= max_delay_ticks")
+        if g.substrate not in ("generic", "v1_laminar"):
+            raise ValueError("graph.substrate must be 'generic' or 'v1_laminar'")
+        if g.thalamic_input_hz < 0 or g.thalamic_input_q < 0:
+            raise ValueError("graph.thalamic_input_hz and thalamic_input_q must be >= 0")
         if self.plasticity.release_prob <= 0 or self.plasticity.release_prob > 1.0:
             raise ValueError("plasticity.release_prob must be in (0, 1]")
         if not (0.0 <= g.pv_fraction_of_in <= 1.0 and 0.0 <= g.sst_fraction_of_in <= 1.0):
@@ -314,8 +430,8 @@ class MicrocircuitConfig:
             raise ValueError("plasticity.plasticity_interval_ticks must be >= 1")
         if pl.mech_tau_pre_ms <= 0 or pl.mech_tau_post_ms <= 0 or pl.mech_tau_elig_ms <= 0:
             raise ValueError("mechanistic trace time constants must be > 0")
-        if pl.mech_mod_source not in ("m_env", "m_local"):
-            raise ValueError("plasticity.mech_mod_source must be 'm_env' or 'm_local'")
+        if pl.mech_mod_source not in ("m_env", "m_local", "DA"):
+            raise ValueError("plasticity.mech_mod_source must be 'm_env', 'm_local', or 'DA'")
         if pl.s_min < 0 or pl.s_max_ampa < pl.s_min or pl.s_max_nmda < pl.s_min or pl.s_max_gaba < pl.s_min:
             raise ValueError("invalid synaptic strength bounds")
         if pl.modulator_touch_eps < 0:
@@ -389,6 +505,7 @@ class MicrocircuitConfig:
                 raise ValueError("edge_latent group requested with K_latent=0")
 
         self.channels.validate(self)
+        self.mech.validate(self)
         self.mechanisms.validate(self)
         t = self.task
         known_tasks = ("none", "delayed_reward_cue")

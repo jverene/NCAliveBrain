@@ -236,11 +236,24 @@ class MechanisticRule(LocalRuleInterface):
 
         if pl.mech_mod_source == "m_env":
             m_sig = state.m_env[b_idx] * float(modulator_gain)
+        elif pl.mech_mod_source == "DA":
+            dst_e = state.topo.edge_dst[e_pair]
+            m_sig = state.cell_ch[b_idx, dst_e, reg.c_idx("DA")] * float(modulator_gain)
         else:
             dst_e = state.topo.edge_dst[e_pair]
             m_sig = state.cell_ch[b_idx, dst_e, reg.c_idx("m_local")] * float(modulator_gain)
 
-        ds = float(pl.mech_lr) * m_sig * elig_now
+        d_tag = None
+        if self.cfg.mechanisms.synaptic_tag and "tag" in reg.edge_index:
+            tag_idx = reg.e_idx("tag")
+            tag_old = mat_p[:, tag_idx]
+            tag_now = tag_old + d_elig
+            d_tag = d_elig
+            eff_trace_for_ds = elig_now + float(self.cfg.mech.tag_capture_gain) * tag_now
+        else:
+            eff_trace_for_ds = elig_now
+
+        ds = float(pl.mech_lr) * m_sig * eff_trace_for_ds
         exc = state.topo.edge_src_is_exc[e_pair]
 
         s_ampa0 = mat_p[:, reg.e_idx("s_ampa")]
@@ -269,6 +282,8 @@ class MechanisticRule(LocalRuleInterface):
             "post_trace": d_post,
             "elig": d_elig,
         }
+        if d_tag is not None:
+            d_map["tag"] = d_tag
         cols = [d_map.get(name, zeros).unsqueeze(-1) for name in reg.edge_names]
         return torch.cat(cols, dim=-1)
 
@@ -455,6 +470,7 @@ def compute_touch_pairs(
     touch_m_local: bool = False,
     touch_m_env: bool = True,
     arrival_pairs: tuple[torch.Tensor, torch.Tensor] | None = None,
+    local_mod_channel: str = "m_local",
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
     """Return exact compacted unique touched pairs (b_idx [M], e_pair [M], pre_event_p [M], post_spike_p [M]).
 
@@ -512,7 +528,7 @@ def compute_touch_pairs(
 
     is_plast_tick = (int(tick) % int(pl.plasticity_interval_ticks)) == 0
     if is_plast_tick and touch_m_local:
-        ml = state.cell_ch[..., state.reg.c_idx("m_local")]
+        ml = state.cell_ch[..., state.reg.c_idx(local_mod_channel)]
         lb, ln = torch.nonzero(ml.abs() > eps, as_tuple=True)
         if lb.numel() > 0:
             rows_l = topo.dst_pad[ln, :]
@@ -542,6 +558,25 @@ def _record_m_env_for_next_tick(state: MicrocircuitState, tick: int) -> None:
         state._m_env_prev_last_tick = int(tick)
 
 
+def _with_spine_delta(
+    state: MicrocircuitState,
+    mat_p: torch.Tensor,
+    delta_p: torch.Tensor,
+    pre_event_p: torch.Tensor,
+    post_spike_p: torch.Tensor,
+) -> torch.Tensor:
+    if not state.cfg.mechanisms.spine_turnover:
+        return delta_p
+    sp_idx = state.reg.e_idx("spine")
+    sp_old = mat_p[:, sp_idx]
+    d_sp = float(state.cfg.mech.spine_activity_gain) * (pre_event_p + post_spike_p)
+    sp_new = torch.clamp(sp_old + d_sp, min=0.0, max=1.0)
+    return torch.cat(
+        [((sp_new - sp_old) if j == sp_idx else delta_p[:, j]).unsqueeze(-1) for j in range(state.reg.n_edge)],
+        dim=-1,
+    )
+
+
 def apply_plasticity_at_tick(
     state: MicrocircuitState,
     rule: LocalRuleInterface,
@@ -552,6 +587,7 @@ def apply_plasticity_at_tick(
     plasticity_enabled: bool = True,
     dense_reference: bool = False,
     arrival_pairs: tuple[torch.Tensor, torch.Tensor] | None = None,
+    local_mod_channel: str = "m_local",
 ) -> None:
     """One plasticity update step in exact pair-compacted lazy mode or exact dense reference mode."""
     try:
@@ -560,13 +596,21 @@ def apply_plasticity_at_tick(
         b_idx, e_pair, pre_event_p, post_spike_p = compute_touch_pairs(
             state, tick, plasticity_enabled=plasticity_enabled, modulator_gain=modulator_gain,
             touch_m_local=touch_m_local, touch_m_env=touch_m_env, arrival_pairs=arrival_pairs,
+            local_mod_channel=local_mod_channel,
         )
         has_t = b_idx.numel() > 0
 
         if dense_reference:
+            # Dense reference materializes ALL rows to current tick from their edge_last_t
+            # (handles STP/intervention rows that were already advanced to tick t).
             rates = state.effective_decay_rates()
-            decay_vec = torch.exp(-state.dt_ms * rates)
-            new_edge = (state.edge_ch * decay_vec.view(1, 1, -1)) if tick > 0 else state.edge_ch.clone()
+            elapsed_ms = (int(tick) - state.edge_last_t).to(state.dtype) * state.dt_ms
+            fac = torch.exp(-elapsed_ms.unsqueeze(-1) * rates.view(1, 1, -1))
+            if state._has_affine:
+                tgt = state.equilibrium_target.view(1, 1, -1)
+                new_edge = tgt + (state.edge_ch - tgt) * fac
+            else:
+                new_edge = state.edge_ch * fac
             state.counters["dense_all_edge_passes"] += 1
             state.counters["edge_rows_materialized"] += int(state.B * state.E)
             state.edge_last_t.fill_(int(tick))
@@ -575,6 +619,7 @@ def apply_plasticity_at_tick(
                 delta_p = rule.compute_delta_pairs(
                     state, b_idx, e_pair, mat_p, pre_event_p, post_spike_p, tick, modulator_gain
                 )
+                delta_p = _with_spine_delta(state, mat_p, delta_p, pre_event_p, post_spike_p)
                 b_lin = b_idx * state.E + e_pair
                 new_edge = new_edge.reshape(state.B * state.E, state.reg.n_edge).index_copy(
                     0, b_lin, mat_p + delta_p
@@ -590,10 +635,16 @@ def apply_plasticity_at_tick(
         last_t = state.edge_last_t.reshape(state.B * state.E)[b_lin]
         elapsed_ms = (int(tick) - last_t).to(state.dtype) * state.dt_ms
         rates = state.effective_decay_rates()
-        mat_p = stored * torch.exp(-elapsed_ms.unsqueeze(-1) * rates.unsqueeze(0))
+        fac = torch.exp(-elapsed_ms.unsqueeze(-1) * rates.unsqueeze(0))
+        if state._has_affine:
+            tgt = state.equilibrium_target.unsqueeze(0)
+            mat_p = tgt + (stored - tgt) * fac
+        else:
+            mat_p = stored * fac
         delta_p = rule.compute_delta_pairs(
             state, b_idx, e_pair, mat_p, pre_event_p, post_spike_p, tick, modulator_gain
         )
+        delta_p = _with_spine_delta(state, mat_p, delta_p, pre_event_p, post_spike_p)
         state.commit_compacted_pairs(b_lin, mat_p + delta_p, int(tick))
     finally:
         _record_m_env_for_next_tick(state, tick)

@@ -13,10 +13,14 @@ from ncalive_brain.devices import resolve_device, resolve_dtype
 from ncalive_brain.events import EventBus
 from ncalive_brain.microcircuit.channels import ChannelRegistry
 from ncalive_brain.microcircuit.config import MicrocircuitConfig
-from ncalive_brain.microcircuit.delivery import compute_arriving_pairs, compute_synaptic_delivery
+from ncalive_brain.microcircuit.delivery import (
+    compute_arriving_pairs,
+    compute_extended_delivery,
+    compute_synaptic_delivery,
+)
 from ncalive_brain.microcircuit.plant import sample_background_conductances, step_plant_physics
 from ncalive_brain.microcircuit.plasticity import LocalRuleInterface, apply_plasticity_at_tick, build_local_rule
-from ncalive_brain.microcircuit.state import MicrocircuitState, Topology, build_generic_topology
+from ncalive_brain.microcircuit.state import MicrocircuitState, Topology, build_topology_for_config
 from ncalive_brain.rng import RngBundle
 
 
@@ -44,7 +48,7 @@ class MicrocircuitEngine:
         self.topo = (
             topology.to(self.device, self.dtype)
             if topology is not None
-            else build_generic_topology(cfg, topo_rng.np, self.device, self.dtype)
+            else build_topology_for_config(cfg, topo_rng.np, self.device, self.dtype)
         )
 
         self.master_rng = RngBundle(cfg.seed)
@@ -60,6 +64,11 @@ class MicrocircuitEngine:
         self.rule.sync_tau_to_state(self.state)
 
         self.events = EventBus(capacity=20_000)
+        if (cfg.mechanisms.spine_turnover or cfg.mechanisms.structural_birth) and self.B != 1:
+            raise ValueError("mechanisms.spine_turnover / structural_birth require B=1 runtime engine")
+        self.synapses_revision = 0
+        self._neuro_drive_source = torch.zeros((self.B, 3), device=self.device, dtype=self.dtype)
+        self._neuro_drive_ticks = torch.zeros((3,), dtype=torch.long, device=self.device)
         self.plasticity_enabled = bool(cfg.plasticity.plasticity_enabled)
         self.modulator_gain = 1.0
         self.dense_reference = False
@@ -84,6 +93,25 @@ class MicrocircuitEngine:
     def set_task(self, task: Any | None) -> None:
         self.task = task
 
+    def stim_neuromodulator(self, field: str, amount_per_tick: float, duration_ms: float = 50.0) -> None:
+        """Inject external source drive `amount_per_tick` into neuromodulator field (DA/ACh/NE) for duration_ms.
+
+        Checkpointed/cloned source schedule drives `state.neuro_ext_drive` for exactly n_ticks ticks
+        (sets state.neuro_ext_drive before next step). Requires mechanisms.neuromod_fields=True.
+        """
+        if not self.cfg.mechanisms.neuromod_fields:
+            raise ValueError("stim_neuromodulator requires mechanisms.neuromod_fields=True")
+        slot = {"DA": 0, "ACh": 1, "NE": 2}.get(str(field))
+        if slot is None:
+            raise ValueError(f"unknown neuromodulator field {field!r}; expected DA, ACh, or NE")
+        n_ticks = max(1, int(round(float(duration_ms) / float(self.cfg.plant.dt_ms))))
+        self._neuro_drive_source[:, slot] = float(amount_per_tick)
+        self._neuro_drive_ticks[slot] = n_ticks
+        self.events.emit(
+            self.tick, "neuromodulation", f"stim_{field}",
+            values={"field": field, "amount_per_tick": float(amount_per_tick), "duration_ms": float(duration_ms), "n_ticks": n_ticks},
+        )
+
     def stimulate_cells(self, cell_ids: list[int] | None = None, amplitude: float | None = None, duration_ms: float = 20.0) -> int:
         """Add external excitatory drive to selected cells (sensory/stimulation input, not synaptic edit)."""
         amp = float(amplitude if amplitude is not None else self.cfg.task.cue_amplitude)
@@ -107,22 +135,52 @@ class MicrocircuitEngine:
         t = int(st.tick)
         cfg = self.cfg
 
+        if cfg.mechanisms.neuromod_fields:
+            active = (self._neuro_drive_ticks > 0).to(device=self.device, dtype=self.dtype).unsqueeze(0)
+            st.neuro_ext_drive = self._neuro_drive_source.to(device=st.neuro_ext_drive.device, dtype=st.neuro_ext_drive.dtype) * active
+            self._neuro_drive_ticks = torch.clamp(self._neuro_drive_ticks - 1, min=0)
+
         task_sensory: torch.Tensor | None = None
         m_local_inject: torch.Tensor | None = None
         if self.task is not None:
             task_sensory = self.task.prepare_tick(self)
             m_local_inject = getattr(self.task, "m_local_inject", None)
 
+        if (cfg.mechanisms.spine_turnover or cfg.mechanisms.structural_birth) and t > 0 and (t % int(cfg.mech.structural_interval_ticks)) == 0:
+            from ncalive_brain.microcircuit.structural import run_structural_rewire
+            run_structural_rewire(self, rng_np=self.rng_interv.np)
+
         rp = float(cfg.plasticity.release_prob)
         b_arr, e_arr = compute_arriving_pairs(st, tick=t)
-        syn_a, syn_n, syn_g, _, _ = compute_synaptic_delivery(
-            st,
-            tick=t,
-            release_rng=self.rng_release if rp < 1.0 else None,
-            release_prob=rp,
-            arrival_pairs=(b_arr, e_arr),
-        )
+        syn_gb = None
+        if cfg.mechanisms.stp or cfg.mechanisms.gabab:
+            syn_a, syn_n, syn_g, syn_gb = compute_extended_delivery(
+                st,
+                tick=t,
+                release_rng=self.rng_release if rp < 1.0 else None,
+                release_prob=rp,
+                arrival_pairs=(b_arr, e_arr),
+            )
+        else:
+            syn_a, syn_n, syn_g, _, _ = compute_synaptic_delivery(
+                st,
+                tick=t,
+                release_rng=self.rng_release if rp < 1.0 else None,
+                release_prob=rp,
+                arrival_pairs=(b_arr, e_arr),
+            )
         bg_a, bg_i = sample_background_conductances(cfg, self.B, self.N, self.device, self.dtype, self.rng_bg)
+        if float(cfg.graph.thalamic_input_hz) > 0.0 and float(cfg.graph.thalamic_input_q) > 0.0:
+            from ncalive_brain.microcircuit.laminar import thalamic_rate_factor_per_cell
+            fac = torch.tensor(
+                thalamic_rate_factor_per_cell(self.topo.phenotype_cell),
+                device=self.device,
+                dtype=torch.float32,
+            )
+            lam_th = float(cfg.graph.thalamic_input_hz) * fac * float(cfg.plant.dt_ms) / 1000.0
+            lam_b = lam_th.unsqueeze(0).expand(self.B, -1).cpu().to(torch.float32)
+            k_th = torch.poisson(lam_b, generator=self.rng_bg.torch).to(device=self.device, dtype=self.dtype)
+            bg_a = bg_a + k_th * float(cfg.graph.thalamic_input_q)
         bg_n = torch.zeros_like(bg_a)
 
         sensory = self.stim_buffer + (task_sensory if task_sensory is not None else 0.0)
@@ -140,9 +198,11 @@ class MicrocircuitEngine:
             m_local_inject=m_local_inject,
             surrogate=surrogate,
             surrogate_temp=surrogate_temp,
+            syn_d_gabab=syn_gb,
         )
 
-        touch_m_local = cfg.plasticity.mech_mod_source == "m_local"
+        touch_m_local = cfg.plasticity.mech_mod_source in ("m_local", "DA")
+        local_mod_ch = "DA" if cfg.plasticity.mech_mod_source == "DA" else "m_local"
         touch_m_env = "mod_env" in self.reg.allowed_groups
         apply_plasticity_at_tick(
             st,
@@ -154,6 +214,7 @@ class MicrocircuitEngine:
             plasticity_enabled=self.plasticity_enabled,
             dense_reference=self.dense_reference,
             arrival_pairs=(b_arr, e_arr),
+            local_mod_channel=local_mod_ch,
         )
 
         tau_stim = float(cfg.params.get("stim_tau_ms", 15.0))
@@ -186,7 +247,11 @@ class MicrocircuitEngine:
         elapsed_ms = (t_now - self.state.edge_last_t).to(self.dtype) * self.state.dt_ms
         rates = self.state.effective_decay_rates()
         with torch.no_grad():
-            return self.state.edge_ch * torch.exp(-elapsed_ms.unsqueeze(-1) * rates.view(1, 1, -1))
+            fac = torch.exp(-elapsed_ms.unsqueeze(-1) * rates.view(1, 1, -1))
+            if self.state._has_affine:
+                tgt = self.state.equilibrium_target.view(1, 1, -1)
+                return tgt + (self.state.edge_ch - tgt) * fac
+            return self.state.edge_ch * fac
 
     def rule_manifest_fields(self) -> dict[str, Any]:
         return {
@@ -222,6 +287,9 @@ class MicrocircuitEngine:
         other.events = EventBus(capacity=self.events.capacity)
         other.events.load_state_dict(self.events.state_dict())
         other.plasticity_enabled = bool(self.plasticity_enabled)
+        other.synapses_revision = int(self.synapses_revision)
+        other._neuro_drive_source = self._neuro_drive_source.clone()
+        other._neuro_drive_ticks = self._neuro_drive_ticks.clone()
         other.modulator_gain = float(self.modulator_gain)
         other.dense_reference = bool(self.dense_reference)
         if self.task is None:
@@ -253,6 +321,9 @@ class MicrocircuitEngine:
                 "rng_interv": self.rng_interv.state_dict(),
                 "events": self.events.state_dict(),
                 "plasticity_enabled": self.plasticity_enabled,
+                "synapses_revision": self.synapses_revision,
+                "neuro_drive_source": self._neuro_drive_source,
+                "neuro_drive_ticks": self._neuro_drive_ticks,
                 "modulator_gain": self.modulator_gain,
                 "dense_reference": self.dense_reference,
                 "stim_buffer": self.stim_buffer,
@@ -266,6 +337,7 @@ class MicrocircuitEngine:
             raise ValueError(f"not a microcircuit engine checkpoint: kind={sd.get('kind')!r}")
         self.rule.load_state_dict(sd["rule"])
         self.state.load_state_dict(sd["state"])
+        self.topo = self.state.topo
         self.master_rng.load_state_dict(sd["master_rng"])
         self.rng_state_init.load_state_dict(sd["rng_state_init"])
         self.rng_bg.load_state_dict(sd["rng_bg"])
@@ -273,6 +345,10 @@ class MicrocircuitEngine:
         self.rng_interv.load_state_dict(sd["rng_interv"])
         self.events.load_state_dict(sd["events"])
         self.plasticity_enabled = bool(sd["plasticity_enabled"])
+        self.synapses_revision = int(sd.get("synapses_revision", 0))
+        if "neuro_drive_source" in sd:
+            self._neuro_drive_source = sd["neuro_drive_source"].to(device=self.device, dtype=self.dtype).clone()
+            self._neuro_drive_ticks = sd["neuro_drive_ticks"].to(device=self.device, dtype=torch.long).clone()
         self.modulator_gain = float(sd["modulator_gain"])
         self.dense_reference = bool(sd.get("dense_reference", False))
         self.stim_buffer = sd["stim_buffer"].to(device=self.device, dtype=self.dtype).clone()

@@ -46,9 +46,21 @@ def initial_latent_taus_ms(cfg: MicrocircuitConfig) -> np.ndarray:
 class ChannelRegistry:
     def __init__(self, cfg: MicrocircuitConfig):
         self.cfg = cfg
-        self.cell_names: list[str] = list(BASE_CELL_CHANNELS) + [
+        cell_names = list(BASE_CELL_CHANNELS) + [
             f"cell_h_{k}" for k in range(int(cfg.channels.cell_hidden))
         ]
+        # Optional channels appended after all base channels so base indices never shift
+        if cfg.graph.substrate == "v1_laminar":
+            cell_names += ["c_L23", "c_L4", "c_L5", "c_L6"]
+        if cfg.mechanisms.adaptation:
+            cell_names.append("g_adapt")
+        if cfg.mechanisms.gabab:
+            cell_names.append("g_gabab")
+        if cfg.mechanisms.neuromod_fields:
+            cell_names += ["DA", "ACh", "NE"]
+        if cfg.mechanisms.extracellular_k:
+            cell_names.append("K_ext")
+        self.cell_names: list[str] = cell_names
         self.cell_index = {name: i for i, name in enumerate(self.cell_names)}
         self.n_cell = len(self.cell_names)
 
@@ -56,6 +68,14 @@ class ChannelRegistry:
         edge_names += [f"e_lat_{k}" for k in range(int(cfg.input_diet.K_latent))]
         if cfg.channels.mech_edge_traces:
             edge_names += ["pre_trace", "post_trace", "elig"]
+        if cfg.mechanisms.gabab:
+            edge_names.append("s_gabab")
+        if cfg.mechanisms.stp:
+            edge_names += ["stp_u", "stp_x"]
+        if cfg.mechanisms.synaptic_tag:
+            edge_names.append("tag")
+        if cfg.mechanisms.spine_turnover:
+            edge_names.append("spine")
         self.edge_names: list[str] = edge_names
         self.edge_index = {name: i for i, name in enumerate(self.edge_names)}
         self.n_edge = len(self.edge_names)
@@ -84,6 +104,13 @@ class ChannelRegistry:
             base_rate[self.edge_index["post_trace"]] = 1.0 / pl.mech_tau_post_ms
         if "elig" in self.mech_trace_indices:
             base_rate[self.edge_index["elig"]] = 1.0 / pl.mech_tau_elig_ms
+        if cfg.mechanisms.stp:
+            base_rate[self.edge_index["stp_u"]] = 1.0 / cfg.mech.stp_tau_facil_ms
+            base_rate[self.edge_index["stp_x"]] = 1.0 / cfg.mech.stp_tau_rec_ms
+        if cfg.mechanisms.synaptic_tag:
+            base_rate[self.edge_index["tag"]] = 1.0 / cfg.mech.tau_tag_ms
+        if cfg.mechanisms.spine_turnover:
+            base_rate[self.edge_index["spine"]] = 1.0 / cfg.mech.tau_spine_relax_ms
         self.base_tau_rate_np = base_rate
 
         self.mutable_strength_indices = [0, 1, 2]

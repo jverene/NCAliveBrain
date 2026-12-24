@@ -76,9 +76,48 @@ def test_e_diet_mode_invariants():
         MicrocircuitConfig.from_dict(bad2)
 
 
-def test_unwired_mechanism_flags_raise():
-    with pytest.raises(ValueError, match="not wired"):
-        apply_mc_overrides(MicrocircuitConfig(), {"mechanisms": {"stp": True}})
+def test_mechanism_flags_wired_and_gated_rules():
+    for flag in ("stp", "gabab", "neuromod_fields", "extracellular_k", "adaptation"):
+        cfg = MicrocircuitConfig.for_arm("A", seed=0, overrides={"mechanisms": {flag: True}})
+        assert getattr(cfg.mechanisms, flag) is True
+    cfg_tag = MicrocircuitConfig.for_arm("A", seed=0, overrides={"mechanisms": {"synaptic_tag": True}})
+    assert cfg_tag.mechanisms.synaptic_tag is True
+    with pytest.raises(ValueError, match="synaptic_tag"):
+        MicrocircuitConfig.for_arm("E-strict", seed=0, overrides={"mechanisms": {"synaptic_tag": True}})
+    with pytest.raises(ValueError, match="DA"):
+        MicrocircuitConfig.for_arm("A", seed=0, overrides={"plasticity": {"mech_mod_source": "DA"}})
+    cfg_da = MicrocircuitConfig.for_arm(
+        "A", seed=0, overrides={"plasticity": {"mech_mod_source": "DA"}, "mechanisms": {"neuromod_fields": True}}
+    )
+    assert cfg_da.plasticity.mech_mod_source == "DA"
+    with pytest.raises(ValueError, match="Unknown config key"):
+        apply_mc_overrides(MicrocircuitConfig(), {"mechanisms": {"fake_mechanism": True}})
+
+
+def test_reference_profile_enables_only_admitted_mechanisms(tmp_path):
+    from ncalive_brain.microcircuit.provenance import MechanismAdmissionLedger
+
+    led = MechanismAdmissionLedger()
+    led.propose(
+        "adaptation", question="q", expected_gain={"metric": "m"},
+        kill_criterion="seizure", paired_ablation="paired",
+    )
+    led.record_result("adaptation", passed=True, measured_summary={"gain": 0.2}, evidence_ref="test_run")
+    led.propose(
+        "stp", question="q2", expected_gain={"metric": "m2"},
+        kill_criterion="seizure", paired_ablation="paired2",
+    )
+    led.record_result("stp", passed=False, measured_summary={"gain": -0.1}, evidence_ref="test_fail")
+    p = tmp_path / "adm.json"
+    led.save(p)
+    prof = MicrocircuitConfig.reference_profile(seed=3, ledger_path=p, overrides={"graph": {"num_cells": 80}})
+    assert prof.mechanisms.adaptation is True
+    assert prof.mechanisms.stp is False
+    assert prof.mechanisms.gabab is False
+    assert prof.graph.num_cells == 80
+    # Even if overrides ask for unadmitted stp=True, ledger admission governs default flags
+    prof2 = MicrocircuitConfig.reference_profile(seed=3, ledger_path=p, overrides={"mechanisms": {"stp": True, "gabab": True}})
+    assert prof2.mechanisms.stp is False and prof2.mechanisms.gabab is False
 
 
 def test_channel_registry_strict_e_has_no_elig_or_trace_channels():
