@@ -429,3 +429,71 @@ Reported honestly for breadth (`configs/delayed_xor.yaml` base overridden to tas
 - Adoption rationale (verbatim from summary): D36 quantitative pre-registration: B replaces A default iff (B runtime > 1.2x A AND matched final closed-loop E-rate divergence < 2 Hz) OR (B reaches target calibration loss 0.1 in < 0.5x CEM wall time to 0.1 AND B mean held-out summary loss < CEM mean held-out loss AND matched E-rate divergence < 2 Hz). C replaces A only if >=5 seeds, paired perm p<0.05, positive mean C-A on both 777 and ind probes, and C probe E rate <45 Hz on all seeds. A/B/C label: distilled and hard-coded microscopic biophysics, potentially producing emergent collective computation and organization
 - Canonical label on all A/B/C rows: *distilled and hard-coded microscopic biophysics, potentially producing emergent collective computation and organization*. B distilled (`distilled_from_teacher`), C hybrid (`hybrid_residual`); neither is emergent learning machinery.
 <!-- MC_R3_END -->
+
+<!-- MC_R5_BEGIN -->
+## Microcircuit R5 — Frozen-rule local plasticity, continual learning, lesions and recovery (plus API/CLI/viewer track)
+
+- Canonical `f_theta` never trained during life (online training rejected by API; `f_theta` tensors verified bitwise unchanged on learned arms). Continual learning runs on ONE continuous lifetime per arm (`lifetime_step` strictly monotonic, `0` episodic resets), evaluated on **frozen observational clones** (plasticity OFF, `f_theta` frozen) on held-out streams (`777` test and `778` ridge fit, never written into brain) with paired `plasticity_enabled=False` controls from identical initial weights. Claim ceiling: `algorithmic_level_only`.
+
+### Continual learning under block-reversal contingency (A -> B -> A, c_plus flips every block)
+
+- Block size `10 trials`, `6` blocks (`n_life_trials=60` per life arm), probes at `2` trials into block (`early`) and at block end (`late`). Pre-registered criterion: `>=5` seeds, paired `late_congruent_on - off` mean > 0 and perm p < 0.05, `plastic_off` weights bitwise untouched, `f_theta` (when present) bitwise unchanged, monotonic no-reset lifetime.
+
+| Arm | mechanism_origin | n seeds | BPTT horizon (ms) | Late congruent ON (Hz) | Late congruent OFF (Hz) | Paired ON−OFF diff Hz (mean ± std), perm p | f_theta frozen | plastic_off weights untouched | No-reset monotonic | Supported | Claim scope |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| A | mechanistic_teacher | 6 | 0 | 1.071 | -0.082 | +1.153 ± 0.533 (p=0.0156) | True | True | True | **True** | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| C | hybrid_residual | 6 | 480 | -0.392 | -0.306 | -0.085 ± 0.308 (p=0.7188) | True | True | True | **False** | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+
+- Continual `C` label: low-convergence / anecdotal — weak evidence for constraint-driven generality (pre-registered group criterion not met — label applied conservatively; see measured per-seed values).
+- Per-arm task/plant timing (`A`: period_ms=200.0, N=256; `C`: period_ms=240.0, N=256): `A` uses D1-laddered task config and `C` uses its R3-trained config (`period_ms` may differ). Primary cross-arm comparison is the internally paired `ON − OFF` contrast on each arm from identical initial snapshots (controlling each arm's own period), not raw ON Hz across different periods.
+
+| Arm | Early congruent ON (first 2 trials of block, Hz) | Early congruent OFF (Hz) | Within-block relearning gap (late−early) ON Hz | OFF Hz | Per-block late congruent ON sequence (Hz) | Per-block late congruent OFF (Hz) | Claim scope |
+|---|---|---|---|---|---|---|---|
+| A | -0.233 | 0.207 | +1.303 | -0.289 | +1.90, -0.33, +2.24, -0.07, +2.67, +0.03 | +0.68, -0.70, -0.46, -0.38, +0.50, -0.13 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| C | -0.599 | -0.696 | +0.208 | +0.390 | +1.09, -0.13, -0.66, +0.09, -1.61, -1.13 | +1.48, -0.26, -0.70, -0.57, -0.88, -0.90 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+
+### L4E -> L23E excitatory pathway synapse lesion and recovery on V1 laminar scaffold (fixed soma positions)
+
+- Seeds `6` (`[61, 62, 63, 64, 65, 66]`); pathway synapses removed mean `1468` (`L4E` count fixed somas, `lesion_edges` with dedicated numpy seed so background/task RNGs stay paired).
+- Pre-lesion acquisition: O target congruent diff `1.071 Hz`, ridge target acc `0.344` (imm post-lesion `0.365`). Acute O anticipation rate drop (pre − imm) `+0.122 Hz` (sd `0.169`).
+- **Claim scope (all rows below):** In-silico lesion/intervention on model only — shows what the model relies on, not biological necessity | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) (`comparison_type='in_silico_model_reliance_only'`).
+
+| Recovery arm | Post O anticip rate (Hz) | Recovery delta (post − imm) Hz | Post − no_learning post Hz (mean ± sd), perm p | Unique exact lost-pair reformation frac | Gross added pairs present at end | Net edge change | Stable (<45 Hz all) | Plasticity gain supported | Claim scope |
+|---|---|---|---|---|---|---|---|---|---|
+| no_learning_fixed_edges | 7.229 | +0.054 | +0.000 ± 0.000 (p=1.0000) | 0.0000 | 0.0 | +0.0 | True | **False** | In-silico lesion/intervention on model only — shows what the model relies on, not biological necessity / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| synaptic_plasticity_only | 7.921 | +0.746 | +0.692 ± 0.787 (p=0.0469) | 0.0000 | 0.0 | +0.0 | True | **True** | In-silico lesion/intervention on model only — shows what the model relies on, not biological necessity / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| plasticity_plus_birth_low_budget | 7.840 | +0.665 | +0.610 ± 0.561 (p=0.0312) | 0.0003 | 150.0 | +150.0 | True | **True** | In-silico lesion/intervention on model only — shows what the model relies on, not biological necessity / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| plasticity_plus_birth_standard_budget | 8.030 | +0.854 | +0.800 ± 0.705 (p=0.0156) | 0.0011 | 600.0 | +600.0 | True | **True** | In-silico lesion/intervention on model only — shows what the model relies on, not biological necessity / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| plasticity_plus_birth_high_budget | 8.084 | +0.909 | +0.854 ± 0.648 (p=0.0156) | 0.0035 | 1200.0 | +1200.0 | True | **True** | In-silico lesion/intervention on model only — shows what the model relies on, not biological necessity / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+
+#### Developmental theory lane: birth-budget scaling of exact blueprint restoration vs functional recovery
+
+- Birth-budget caps (`max_birth_per_event` at interval `1000 ticks`): `[25.0, 100.0, 200.0]`.
+- Mean exact unique lost-pair reformation fraction by budget: `[0.0003, 0.0011, 0.0035]` (Pearson r vs budget `0.9804371789955315`).
+- Mean functional recovery gain vs no-learning (Hz) by budget: `[0.6104, 0.8002, 0.8545]` (Pearson r vs budget `0.9238885148643996`).
+- Measured gross added pairs still present at end by budget: `[150.0, 600.0, 1200.0]` (n=3 budget levels: correlations descriptive only, n=3 caveat). Edge accounting identity `gross_added_present - removed_during == net_change` verified exact on all seeds/arms: `True`.
+
+#### VIP incoming-excitatory in-silico lesion — model reliance only (`in_silico_model_reliance_only`)
+
+- VIP cells (`vip_expr > 0.5`, co-expression subset of 5HT3aR — never disjoint taxonomy): mean `25.0` cells/seed; `comparison_type='in_silico_model_reliance_only'`. **Claim scope:** In-silico lesion/intervention on model only — shows what the model relies on, not biological necessity | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim). Shows what the model relies on, NOT biological necessity in vivo.
+
+| Plasticity during recovery | Lesioned − unperturbed O rate (Hz) | Perm p (one-sided >0) | Perm p (two-sided) | Lesioned − unperturbed target diff (Hz) | Matched duration | Claim scope |
+|---|---|---|---|---|---|---|
+| plastic_on | -0.0000 ± 0.1856 | 0.5625 | 1.0000 | +0.0289 | True | In-silico lesion/intervention on model only — shows what the model relies on, not biological necessity / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| plastic_off | +0.0407 ± 0.0854 | 0.2500 | 0.5000 | -0.0506 | True | In-silico lesion/intervention on model only — shows what the model relies on, not biological necessity / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+
+- Note: interpret signed mean first (negative = VIP incoming lesion reduced this readout relative to matched-duration unperturbed branch); both exact one-sided (>0) and two-sided sign-flip permutation p values are reported.
+
+#### Pre-lesion functional validity caveats and birth-over-plasticity-only contrasts
+
+- Pre-lesion O target congruent diff mean `+1.071 ± 1.707` Hz; pre-lesion ridge target accuracy mean `0.344` (chance 0.5, `n_test=16` quantizes in 1/16 steps); acute `pre − imm` O mean rate change `+0.122` Hz (~0 immediate O-rate deficit). Post-lesion `functional_recovery_delta_rate_hz` therefore mostly measures O-rate drift relative to the frozen `no_learning` control rather than restoration of a validated pre-lesion task decoder.
+- `plasticity_over_frozen_gain_supported=True` compares against `no_learning_fixed_edges` (plasticity OFF and birth OFF), NOT against `synaptic_plasticity_only`. Direct paired birth-minus-`synaptic_plasticity_only` contrasts isolate structural birth's marginal contribution over synaptic reweighting alone:
+
+| Birth arm | Post O rate Hz (mean) | Birth − plasticity_only O rate (mean ± sd Hz) | Two-sided perm p | Exact unique reformation frac | Gross added mean | Claim scope |
+|---|---|---|---|---|---|---|
+| plasticity_plus_birth_low_budget | 7.840 | -0.081 ± 0.321 | 0.7500 | 0.00034 | 150.0 | In-silico lesion/intervention on model only — shows what the model relies on, not biological necessity / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| plasticity_plus_birth_standard_budget | 8.030 | +0.109 ± 0.183 | 0.2812 | 0.00114 | 600.0 | In-silico lesion/intervention on model only — shows what the model relies on, not biological necessity / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| plasticity_plus_birth_high_budget | 8.084 | +0.163 ± 0.257 | 0.2188 | 0.00353 | 1200.0 | In-silico lesion/intervention on model only — shows what the model relies on, not biological necessity / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+
+- Direct paired contrast against synaptic_plasticity_only (which shares identical post-lesion snapshot and synaptic plasticity lr, with structural birth disabled): structural birth adds gross new edges (150/600/1200 mean) with negligible exact lost-pair reformation (<0.4%) and only marginal post O-rate differences relative to synaptic reweighting alone. Exact reformation per gross added edge stays near random spatial coincidence rather than blueprint-specific restoration. **Claim scope:** In-silico lesion/intervention on model only — shows what the model relies on, not biological necessity / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim).
+<!-- MC_R5_END -->
