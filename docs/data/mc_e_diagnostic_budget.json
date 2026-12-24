@@ -884,6 +884,218 @@
         },
         "screen_summary_json": "docs/data/mc_d1_wave1_screen.json"
       }
+    },
+    {
+      "entry_id": 11,
+      "label": "W2a_lr1e3_mod4_wE0p01",
+      "purpose": "diagnostic_search",
+      "pre_registration_ref": null,
+      "allowed_axis_overrides": [],
+      "origin": "logged_run",
+      "status": "completed",
+      "created_wall_time": 1798138585.113626,
+      "purpose_note": "D37 pre-registered non-task-knob segment-rate screen on exact laddered D1 plant/task",
+      "knobs_changed": {
+        "cfg.input_diet.mod_env_scale": {
+          "baseline": 1.0,
+          "value": 4.0
+        },
+        "meta.K_trials_in_win": {
+          "baseline": 2,
+          "value": 3
+        },
+        "meta.lr": {
+          "baseline": 0.003,
+          "value": 0.001
+        },
+        "meta.max_hz": {
+          "baseline": 30.0,
+          "value": 20.0
+        },
+        "meta.tgt_high_hz": {
+          "baseline": 13.0,
+          "value": 14.0
+        },
+        "meta.tgt_low_hz": {
+          "baseline": 4.0,
+          "value": 3.0
+        },
+        "meta.w_rate": {
+          "baseline": 0.05,
+          "value": 0.2
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "f141a1cf7a2df3e7bfafbaa5d1814cf85f8893e9db894e54f2c5208261c111ce",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 105,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed",
+          "started_wall_time": 1798138585.113626,
+          "completed_wall_time": 1798139846.187527,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d1_wave2/W2a_lr1e3_mod4_wE0p01/rules/E-strict_seed105.pt",
+            "wall_sec": 1019.0054370829603,
+            "final_loss_task_hz2": 46.65718460083008,
+            "life_screen": {
+              "screen_positive": false,
+              "screen_score_hz": -0.04177109440267257,
+              "gain_vs_no_learning_777_hz": 0.0032633667502075525,
+              "gain_vs_no_learning_ind_hz": -0.34722222222222143,
+              "contingent_minus_shuffled_777_hz": 0.06853070175438702,
+              "contingent_minus_zero_modulator_777_hz": -0.06200396825396837,
+              "contingent_o_anticip_diff_777_hz": -0.029370300751880407,
+              "contingent_probe_mean_e_rate_hz": 10.435365853658537,
+              "contingent_s_ampa_end_mean": 0.13890188932418823,
+              "f_theta_unchanged_all_life_arms": true,
+              "life_init_bitwise_equal_all_arms": true
+            },
+            "screen_summary_json": "docs/data/mc_d1_wave2_screen.json"
+          }
+        }
+      ],
+      "completed_wall_time": 1798139846.187527,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d1_wave2/W2a_lr1e3_mod4_wE0p01/rules/E-strict_seed105.pt",
+        "wall_sec": 1019.0054370829603,
+        "final_loss_task_hz2": 46.65718460083008,
+        "life_screen": {
+          "screen_positive": false,
+          "screen_score_hz": -0.04177109440267257,
+          "gain_vs_no_learning_777_hz": 0.0032633667502075525,
+          "gain_vs_no_learning_ind_hz": -0.34722222222222143,
+          "contingent_minus_shuffled_777_hz": 0.06853070175438702,
+          "contingent_minus_zero_modulator_777_hz": -0.06200396825396837,
+          "contingent_o_anticip_diff_777_hz": -0.029370300751880407,
+          "contingent_probe_mean_e_rate_hz": 10.435365853658537,
+          "contingent_s_ampa_end_mean": 0.13890188932418823,
+          "f_theta_unchanged_all_life_arms": true,
+          "life_init_bitwise_equal_all_arms": true
+        },
+        "screen_summary_json": "docs/data/mc_d1_wave2_screen.json"
+      }
+    },
+    {
+      "entry_id": 12,
+      "label": "W2b_lr2e3_K12_mod6_wE0",
+      "purpose": "diagnostic_search",
+      "pre_registration_ref": null,
+      "allowed_axis_overrides": [],
+      "origin": "logged_run",
+      "status": "completed",
+      "created_wall_time": 1798138585.1139882,
+      "purpose_note": "D37 pre-registered non-task-knob segment-rate screen on exact laddered D1 plant/task",
+      "knobs_changed": {
+        "cfg.input_diet.K_latent": {
+          "baseline": 8,
+          "value": 12
+        },
+        "cfg.input_diet.mod_env_scale": {
+          "baseline": 1.0,
+          "value": 6.0
+        },
+        "meta.K_latent": {
+          "baseline": 8,
+          "value": 12
+        },
+        "meta.K_trials_in_win": {
+          "baseline": 2,
+          "value": 3
+        },
+        "meta.lr": {
+          "baseline": 0.003,
+          "value": 0.002
+        },
+        "meta.max_hz": {
+          "baseline": 30.0,
+          "value": 18.0
+        },
+        "meta.tgt_high_hz": {
+          "baseline": 13.0,
+          "value": 15.0
+        },
+        "meta.tgt_low_hz": {
+          "baseline": 4.0,
+          "value": 2.0
+        },
+        "meta.w_energy": {
+          "baseline": 0.01,
+          "value": 0.0
+        },
+        "meta.w_rate": {
+          "baseline": 0.05,
+          "value": 0.3
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "aa739e16dc575aef3bad4f7f2ccd0f0c08b182b9a4c3848ac22cef496217d376",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 106,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed",
+          "started_wall_time": 1798138585.1139882,
+          "completed_wall_time": 1798139846.192363,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d1_wave2/W2b_lr2e3_K12_mod6_wE0/rules/E-strict_seed106.pt",
+            "wall_sec": 1080.074003500049,
+            "final_loss_task_hz2": 61.164974212646484,
+            "life_screen": {
+              "screen_positive": false,
+              "screen_score_hz": -0.04323960944029892,
+              "gain_vs_no_learning_777_hz": -2.8489191729323426,
+              "gain_vs_no_learning_ind_hz": -1.0736476608187395,
+              "contingent_minus_shuffled_777_hz": -0.2675960735171543,
+              "contingent_minus_zero_modulator_777_hz": -0.13053467000835894,
+              "contingent_o_anticip_diff_777_hz": -3.3351608187134616,
+              "contingent_probe_mean_e_rate_hz": 228.45060975609755,
+              "contingent_s_ampa_end_mean": 0.0,
+              "f_theta_unchanged_all_life_arms": true,
+              "life_init_bitwise_equal_all_arms": true
+            },
+            "screen_summary_json": "docs/data/mc_d1_wave2_screen.json"
+          }
+        }
+      ],
+      "completed_wall_time": 1798139846.192363,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d1_wave2/W2b_lr2e3_K12_mod6_wE0/rules/E-strict_seed106.pt",
+        "wall_sec": 1080.074003500049,
+        "final_loss_task_hz2": 61.164974212646484,
+        "life_screen": {
+          "screen_positive": false,
+          "screen_score_hz": -0.04323960944029892,
+          "gain_vs_no_learning_777_hz": -2.8489191729323426,
+          "gain_vs_no_learning_ind_hz": -1.0736476608187395,
+          "contingent_minus_shuffled_777_hz": -0.2675960735171543,
+          "contingent_minus_zero_modulator_777_hz": -0.13053467000835894,
+          "contingent_o_anticip_diff_777_hz": -3.3351608187134616,
+          "contingent_probe_mean_e_rate_hz": 228.45060975609755,
+          "contingent_s_ampa_end_mean": 0.0,
+          "f_theta_unchanged_all_life_arms": true,
+          "life_init_bitwise_equal_all_arms": true
+        },
+        "screen_summary_json": "docs/data/mc_d1_wave2_screen.json"
+      }
     }
   ],
   "wave2_amended_effective": [

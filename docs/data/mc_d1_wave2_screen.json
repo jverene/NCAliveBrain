@@ -1,0 +1,856 @@
+{
+  "record_type": "preregistered_D37_wave2_screen",
+  "wave": "wave2",
+  "n_runs_registered_this_script": 2,
+  "budget_search_count_after": 12,
+  "budget_cap": 20,
+  "ladder_pass": true,
+  "strict_diet_groups": [
+    "edge_strength",
+    "pre_event",
+    "post_event",
+    "edge_latent",
+    "mod_env"
+  ],
+  "all_f_theta_bitwise_unchanged_during_life": true,
+  "per_config": [
+    {
+      "label": "W2a_lr1e3_mod4_wE0p01",
+      "meta_seed": 105,
+      "budget_entry_id": 11,
+      "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d1_wave2/W2a_lr1e3_mod4_wE0p01/rules/E-strict_seed105.pt",
+      "meta_params": {
+        "B": 8,
+        "K_trials_in_win": 3,
+        "n_meta_updates": 120,
+        "lr": 0.001,
+        "surrogate_temp": 2.0,
+        "w_task": 1.0,
+        "w_rate": 0.2,
+        "w_energy": 0.01,
+        "min_hz": 1.0,
+        "max_hz": 20.0,
+        "tgt_high_hz": 14.0,
+        "tgt_low_hz": 3.0,
+        "max_grad_norm": 5.0,
+        "edge_hidden": 32,
+        "edge_layers": 2,
+        "K_latent": 8,
+        "learn_log_tau": true,
+        "num_threads_per_worker": 1,
+        "loss_mode": "segment_rate"
+      },
+      "bptt_horizon_ms": 600.0,
+      "training_signal": "functional_objective_segment_mean_rate_MSE_hz2: 1.0*segment_mean_rate_MSE_hz2(readout_mean_rate_hz, target_rate_hz[3.0|14.0]) on pre-outcome anticipation segments of trials >=1 in window of 3 trials + 0.2*hinge(mean_rate_hz outside [1.0,20.0])^2 + 0.01*mean(s_*^2); BPTT horizon 600.0 ms (detach between multi-trial windows only); no teacher Delta-s or trace targets; f_theta frozen during life",
+      "mechanism_origin": "meta_learned_functional_objective",
+      "input_diet": {
+        "mode": "E-strict",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "edge_latent",
+          "mod_env"
+        ],
+        "K_latent": 8,
+        "mod_env_scale": 4.0
+      },
+      "curriculum_first_final_loss_hz2": [
+        46.014503479003906,
+        40.891902923583984,
+        34.401947021484375,
+        31.17448616027832,
+        33.91767501831055,
+        46.65718460083008
+      ],
+      "train_wall_sec": 1019.0054370829603,
+      "life_eval": {
+        "screen_positive": false,
+        "screen_score_hz": -0.04177109440267257,
+        "gain_vs_no_learning_777_hz": 0.0032633667502075525,
+        "gain_vs_no_learning_ind_hz": -0.34722222222222143,
+        "contingent_minus_shuffled_777_hz": 0.06853070175438702,
+        "contingent_minus_zero_modulator_777_hz": -0.06200396825396837,
+        "contingent_o_anticip_diff_777_hz": -0.029370300751880407,
+        "contingent_probe_mean_e_rate_hz": 10.435365853658537,
+        "contingent_s_ampa_end_mean": 0.13890188932418823,
+        "f_theta_unchanged_all_life_arms": true,
+        "life_init_bitwise_equal_all_arms": true
+      },
+      "manifest": {
+        "training_signal": "functional_objective_segment_mean_rate_MSE_hz2: 1.0*segment_mean_rate_MSE_hz2(readout_mean_rate_hz, target_rate_hz[3.0|14.0]) on pre-outcome anticipation segments of trials >=1 in window of 3 trials + 0.2*hinge(mean_rate_hz outside [1.0,20.0])^2 + 0.01*mean(s_*^2); BPTT horizon 600.0 ms (detach between multi-trial windows only); no teacher Delta-s or trace targets; f_theta frozen during life",
+        "mechanism_origin": "meta_learned_functional_objective",
+        "arm": "E-strict",
+        "input_diet": {
+          "mode": "E-strict",
+          "allowed_groups": [
+            "edge_strength",
+            "pre_event",
+            "post_event",
+            "edge_latent",
+            "mod_env"
+          ],
+          "K_latent": 8
+        },
+        "latent_tau_prior": "log_spaced",
+        "comparison_type": "unmatched_prediction",
+        "convergence_evidence": "evaluated_in_results_json",
+        "causal_ablation_evidence": "paired life clones from identical state with no_learning, shuffled_M_env, zero_modulator",
+        "biological_claim_ceiling": "algorithmic_level_only",
+        "code_version": "7b03ecce4713c9762fe82c0500c757d293cfc8f9+dirty",
+        "seed": 105,
+        "created_wall_time": 1798139731.4819589,
+        "bptt_horizon_ms": 600.0,
+        "f_theta_frozen_during_life_bitwise_verified": true,
+        "life_init_snapshot_bitwise_equal": true,
+        "device": "cpu",
+        "wall_time_sec": 62.40613958297763,
+        "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+      },
+      "per_life_arm_o_anticip_777": {
+        "contingent": -0.029370300751880407,
+        "no_learning": -0.03263366750208796,
+        "shuffled_M_env": -0.09790100250626743,
+        "zero_modulator": 0.03263366750208796
+      },
+      "per_life_arm_e_rate_777": {
+        "contingent": 10.435365853658537,
+        "no_learning": 11.115243902439024,
+        "shuffled_M_env": 10.540243902439025,
+        "zero_modulator": 10.536585365853659
+      },
+      "low_convergence_label": "low-convergence / anecdotal \u2014 weak evidence for constraint-driven generality"
+    },
+    {
+      "label": "W2b_lr2e3_K12_mod6_wE0",
+      "meta_seed": 106,
+      "budget_entry_id": 12,
+      "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d1_wave2/W2b_lr2e3_K12_mod6_wE0/rules/E-strict_seed106.pt",
+      "meta_params": {
+        "B": 8,
+        "K_trials_in_win": 3,
+        "n_meta_updates": 120,
+        "lr": 0.002,
+        "surrogate_temp": 2.0,
+        "w_task": 1.0,
+        "w_rate": 0.3,
+        "w_energy": 0.0,
+        "min_hz": 1.0,
+        "max_hz": 18.0,
+        "tgt_high_hz": 15.0,
+        "tgt_low_hz": 2.0,
+        "max_grad_norm": 5.0,
+        "edge_hidden": 32,
+        "edge_layers": 2,
+        "K_latent": 12,
+        "learn_log_tau": true,
+        "num_threads_per_worker": 1,
+        "loss_mode": "segment_rate"
+      },
+      "bptt_horizon_ms": 600.0,
+      "training_signal": "functional_objective_segment_mean_rate_MSE_hz2: 1.0*segment_mean_rate_MSE_hz2(readout_mean_rate_hz, target_rate_hz[2.0|15.0]) on pre-outcome anticipation segments of trials >=1 in window of 3 trials + 0.3*hinge(mean_rate_hz outside [1.0,18.0])^2 + 0.0*mean(s_*^2); BPTT horizon 600.0 ms (detach between multi-trial windows only); no teacher Delta-s or trace targets; f_theta frozen during life",
+      "mechanism_origin": "meta_learned_functional_objective",
+      "input_diet": {
+        "mode": "E-strict",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "edge_latent",
+          "mod_env"
+        ],
+        "K_latent": 12,
+        "mod_env_scale": 6.0
+      },
+      "curriculum_first_final_loss_hz2": [
+        55.61614227294922,
+        67.97406005859375,
+        51.96834945678711,
+        56.92170715332031,
+        60.037147521972656,
+        61.164974212646484
+      ],
+      "train_wall_sec": 1080.074003500049,
+      "life_eval": {
+        "screen_positive": false,
+        "screen_score_hz": -0.04323960944029892,
+        "gain_vs_no_learning_777_hz": -2.8489191729323426,
+        "gain_vs_no_learning_ind_hz": -1.0736476608187395,
+        "contingent_minus_shuffled_777_hz": -0.2675960735171543,
+        "contingent_minus_zero_modulator_777_hz": -0.13053467000835894,
+        "contingent_o_anticip_diff_777_hz": -3.3351608187134616,
+        "contingent_probe_mean_e_rate_hz": 228.45060975609755,
+        "contingent_s_ampa_end_mean": 0.0,
+        "f_theta_unchanged_all_life_arms": true,
+        "life_init_bitwise_equal_all_arms": true
+      },
+      "manifest": {
+        "training_signal": "functional_objective_segment_mean_rate_MSE_hz2: 1.0*segment_mean_rate_MSE_hz2(readout_mean_rate_hz, target_rate_hz[2.0|15.0]) on pre-outcome anticipation segments of trials >=1 in window of 3 trials + 0.3*hinge(mean_rate_hz outside [1.0,18.0])^2 + 0.0*mean(s_*^2); BPTT horizon 600.0 ms (detach between multi-trial windows only); no teacher Delta-s or trace targets; f_theta frozen during life",
+        "mechanism_origin": "meta_learned_functional_objective",
+        "arm": "E-strict",
+        "input_diet": {
+          "mode": "E-strict",
+          "allowed_groups": [
+            "edge_strength",
+            "pre_event",
+            "post_event",
+            "edge_latent",
+            "mod_env"
+          ],
+          "K_latent": 12
+        },
+        "latent_tau_prior": "log_spaced",
+        "comparison_type": "unmatched_prediction",
+        "convergence_evidence": "evaluated_in_results_json",
+        "causal_ablation_evidence": "paired life clones from identical state with no_learning, shuffled_M_env, zero_modulator",
+        "biological_claim_ceiling": "algorithmic_level_only",
+        "code_version": "7b03ecce4713c9762fe82c0500c757d293cfc8f9+dirty",
+        "seed": 106,
+        "created_wall_time": 1798139783.933093,
+        "bptt_horizon_ms": 600.0,
+        "f_theta_frozen_during_life_bitwise_verified": true,
+        "life_init_snapshot_bitwise_equal": true,
+        "device": "cpu",
+        "wall_time_sec": 114.85795516590588,
+        "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+      },
+      "per_life_arm_o_anticip_777": {
+        "contingent": -3.3351608187134616,
+        "no_learning": -0.48624164578111895,
+        "shuffled_M_env": -3.0675647451963073,
+        "zero_modulator": -3.2046261487051027
+      },
+      "per_life_arm_e_rate_777": {
+        "contingent": 228.45060975609755,
+        "no_learning": 11.171951219512195,
+        "shuffled_M_env": 228.46463414634147,
+        "zero_modulator": 228.45548780487806
+      },
+      "low_convergence_label": "low-convergence / anecdotal \u2014 weak evidence for constraint-driven generality"
+    }
+  ],
+  "n_screen_positive": 0,
+  "best_screen_positive_label": null,
+  "best_overall_label_by_screen_rule": "W2a_lr1e3_mod4_wE0p01",
+  "A_reference_on_screen_seeds": {
+    "arm": "A",
+    "n_seeds": 2,
+    "seeds": [
+      105,
+      106
+    ],
+    "f_theta_unchanged_all": true,
+    "life_init_bitwise_equal_all": true,
+    "bptt_horizon_ms": 0.0,
+    "loss_mode": "mechanistic",
+    "per_life_arm_probes": {
+      "contingent": {
+        "o_anticip_diff_777_hz": {
+          "n": 2,
+          "mean": 7.128824665831249,
+          "std": 5.7157982749813305,
+          "sem": 4.041679720133669,
+          "values": [
+            11.170504385964918,
+            3.0871449456975792
+          ]
+        },
+        "o_anticip_diff_ind_hz": {
+          "n": 2,
+          "mean": 5.142234308900973,
+          "std": 5.76655179689965,
+          "sem": 4.077567879651213,
+          "values": [
+            9.219802188552187,
+            1.06466642924976
+          ]
+        },
+        "o_postcue_diff_777_hz": {
+          "n": 2,
+          "mean": 13.902464494569758,
+          "std": 8.70296629392716,
+          "sem": 6.1539264828738505,
+          "values": [
+            20.05639097744361,
+            7.748538011695906
+          ]
+        },
+        "ridge_target_acc_777_o_preout": {
+          "n": 2,
+          "mean": 0.925,
+          "std": 0.03535533905932733,
+          "sem": 0.024999999999999963,
+          "values": [
+            0.9,
+            0.95
+          ]
+        },
+        "ridge_target_acc_777_o_anticip": {
+          "n": 2,
+          "mean": 0.7124999999999999,
+          "std": 0.15909902576697318,
+          "sem": 0.11249999999999999,
+          "values": [
+            0.825,
+            0.6
+          ]
+        },
+        "probe_mean_e_rate_hz": {
+          "n": 2,
+          "mean": 21.341463414634145,
+          "std": 9.512310857644884,
+          "sem": 6.726219512195121,
+          "values": [
+            28.067682926829267,
+            14.615243902439024
+          ]
+        },
+        "s_ampa_end_mean": {
+          "n": 2,
+          "mean": 0.960938572883606,
+          "std": 0.12732950686147387,
+          "sem": 0.09003555774688721,
+          "values": [
+            1.0509741306304932,
+            0.8709030151367188
+          ]
+        }
+      },
+      "no_learning": {
+        "o_anticip_diff_777_hz": {
+          "n": 2,
+          "mean": -0.9186377401837915,
+          "std": 0.13153027923856872,
+          "sem": 0.0930059523809521,
+          "values": [
+            -0.8256317878028394,
+            -1.0116436925647436
+          ]
+        },
+        "o_anticip_diff_ind_hz": {
+          "n": 2,
+          "mean": -1.5564465434257087,
+          "std": 0.8154298184392663,
+          "sem": 0.5765959542001204,
+          "values": [
+            -0.9798505892255882,
+            -2.133042497625829
+          ]
+        },
+        "o_postcue_diff_777_hz": {
+          "n": 2,
+          "mean": -2.0217209690893876,
+          "std": 0.6882033417563282,
+          "sem": 0.48663324979114275,
+          "values": [
+            -1.5350877192982448,
+            -2.5083542188805303
+          ]
+        },
+        "ridge_target_acc_777_o_preout": {
+          "n": 2,
+          "mean": 0.6625,
+          "std": 0.12374368670764585,
+          "sem": 0.08750000000000002,
+          "values": [
+            0.75,
+            0.575
+          ]
+        },
+        "ridge_target_acc_777_o_anticip": {
+          "n": 2,
+          "mean": 0.525,
+          "std": 0.03535533905932741,
+          "sem": 0.025000000000000022,
+          "values": [
+            0.55,
+            0.5
+          ]
+        },
+        "probe_mean_e_rate_hz": {
+          "n": 2,
+          "mean": 11.146036585365854,
+          "std": 0.03664882707369234,
+          "sem": 0.025914634146340987,
+          "values": [
+            11.120121951219513,
+            11.171951219512195
+          ]
+        },
+        "s_ampa_end_mean": {
+          "n": 2,
+          "mean": 0.7999268174171448,
+          "std": 0.002235637432411863,
+          "sem": 0.0015808343887329102,
+          "values": [
+            0.7983459830284119,
+            0.8015076518058777
+          ]
+        }
+      },
+      "shuffled_M_env": {
+        "o_anticip_diff_777_hz": {
+          "n": 2,
+          "mean": -0.7538377192982448,
+          "std": 0.041535877654285985,
+          "sem": 0.029370300751880407,
+          "values": [
+            -0.7832080200501252,
+            -0.7244674185463644
+          ]
+        },
+        "o_anticip_diff_ind_hz": {
+          "n": 2,
+          "mean": -1.1461941800483464,
+          "std": 0.9234542979693133,
+          "sem": 0.6529807962099641,
+          "values": [
+            -0.4932133838383823,
+            -1.7991749762583105
+          ]
+        },
+        "o_postcue_diff_777_hz": {
+          "n": 2,
+          "mean": -2.247284878863823,
+          "std": 0.487354297810277,
+          "sem": 0.34461152882205504,
+          "values": [
+            -2.591896407685878,
+            -1.902673350041768
+          ]
+        },
+        "ridge_target_acc_777_o_preout": {
+          "n": 2,
+          "mean": 0.6625,
+          "std": 0.08838834764831845,
+          "sem": 0.0625,
+          "values": [
+            0.725,
+            0.6
+          ]
+        },
+        "ridge_target_acc_777_o_anticip": {
+          "n": 2,
+          "mean": 0.525,
+          "std": 0.03535533905932741,
+          "sem": 0.025000000000000022,
+          "values": [
+            0.55,
+            0.5
+          ]
+        },
+        "probe_mean_e_rate_hz": {
+          "n": 2,
+          "mean": 11.597865853658536,
+          "std": 0.2996580566613723,
+          "sem": 0.21189024390243902,
+          "values": [
+            11.385975609756098,
+            11.809756097560976
+          ]
+        },
+        "s_ampa_end_mean": {
+          "n": 2,
+          "mean": 0.8203966915607452,
+          "std": 0.011922879828398302,
+          "sem": 0.00843074917793274,
+          "values": [
+            0.8119659423828125,
+            0.828827440738678
+          ]
+        }
+      },
+      "zero_modulator": {
+        "o_anticip_diff_777_hz": {
+          "n": 2,
+          "mean": -0.9186377401837915,
+          "std": 0.13153027923856872,
+          "sem": 0.0930059523809521,
+          "values": [
+            -0.8256317878028394,
+            -1.0116436925647436
+          ]
+        },
+        "o_anticip_diff_ind_hz": {
+          "n": 2,
+          "mean": -1.5564465434257087,
+          "std": 0.8154298184392663,
+          "sem": 0.5765959542001204,
+          "values": [
+            -0.9798505892255882,
+            -2.133042497625829
+          ]
+        },
+        "o_postcue_diff_777_hz": {
+          "n": 2,
+          "mean": -2.0217209690893876,
+          "std": 0.6882033417563282,
+          "sem": 0.48663324979114275,
+          "values": [
+            -1.5350877192982448,
+            -2.5083542188805303
+          ]
+        },
+        "ridge_target_acc_777_o_preout": {
+          "n": 2,
+          "mean": 0.6625,
+          "std": 0.12374368670764585,
+          "sem": 0.08750000000000002,
+          "values": [
+            0.75,
+            0.575
+          ]
+        },
+        "ridge_target_acc_777_o_anticip": {
+          "n": 2,
+          "mean": 0.525,
+          "std": 0.03535533905932741,
+          "sem": 0.025000000000000022,
+          "values": [
+            0.55,
+            0.5
+          ]
+        },
+        "probe_mean_e_rate_hz": {
+          "n": 2,
+          "mean": 11.146036585365854,
+          "std": 0.03664882707369234,
+          "sem": 0.025914634146340987,
+          "values": [
+            11.120121951219513,
+            11.171951219512195
+          ]
+        },
+        "s_ampa_end_mean": {
+          "n": 2,
+          "mean": 0.7999268174171448,
+          "std": 0.002235637432411863,
+          "sem": 0.0015808343887329102,
+          "values": [
+            0.7983459830284119,
+            0.8015076518058777
+          ]
+        }
+      }
+    },
+    "paired_vs_no_learning": {
+      "777": {
+        "contingent": {
+          "diff_summary": {
+            "n": 2,
+            "mean": 8.04746240601504,
+            "std": 5.584267995742762,
+            "sem": 3.948673767752717,
+            "values": [
+              11.996136173767757,
+              4.098788638262323
+            ]
+          },
+          "permutation_p_one_sided": 0.25,
+          "sign_test_p_one_sided": 0.25,
+          "n_wins": 2,
+          "n_non_ties": 2
+        },
+        "shuffled_M_env": {
+          "diff_summary": {
+            "n": 2,
+            "mean": 0.16480002088554668,
+            "std": 0.1730661568928547,
+            "sem": 0.12237625313283251,
+            "values": [
+              0.04242376775271417,
+              0.2871762740183792
+            ]
+          },
+          "permutation_p_one_sided": 0.25,
+          "sign_test_p_one_sided": 0.25,
+          "n_wins": 2,
+          "n_non_ties": 2
+        },
+        "zero_modulator": {
+          "diff_summary": {
+            "n": 2,
+            "mean": 0.0,
+            "std": 0.0,
+            "sem": 0.0,
+            "values": [
+              0.0,
+              0.0
+            ]
+          },
+          "permutation_p_one_sided": 1.0,
+          "sign_test_p_one_sided": 1.0,
+          "n_wins": 0,
+          "n_non_ties": 0
+        }
+      },
+      "ind": {
+        "contingent": {
+          "diff_summary": {
+            "n": 2,
+            "mean": 6.698680852326682,
+            "std": 4.951121978460384,
+            "sem": 3.500971925451093,
+            "values": [
+              10.199652777777775,
+              3.197708926875589
+            ]
+          },
+          "permutation_p_one_sided": 0.25,
+          "sign_test_p_one_sided": 0.25,
+          "n_wins": 2,
+          "n_non_ties": 2
+        },
+        "shuffled_M_env": {
+          "diff_summary": {
+            "n": 2,
+            "mean": 0.41025236337736226,
+            "std": 0.10802447953004701,
+            "sem": 0.07638484200984363,
+            "values": [
+              0.4866372053872059,
+              0.3338675213675186
+            ]
+          },
+          "permutation_p_one_sided": 0.25,
+          "sign_test_p_one_sided": 0.25,
+          "n_wins": 2,
+          "n_non_ties": 2
+        },
+        "zero_modulator": {
+          "diff_summary": {
+            "n": 2,
+            "mean": 0.0,
+            "std": 0.0,
+            "sem": 0.0,
+            "values": [
+              0.0,
+              0.0
+            ]
+          },
+          "permutation_p_one_sided": 1.0,
+          "sign_test_p_one_sided": 1.0,
+          "n_wins": 0,
+          "n_non_ties": 0
+        }
+      }
+    },
+    "contingent_contrasts": {
+      "777": {
+        "contingent_minus_shuffled_M_env": {
+          "diff_summary": {
+            "n": 2,
+            "mean": 7.8826623851294935,
+            "std": 5.757334152635616,
+            "sem": 4.07105002088555,
+            "values": [
+              11.953712406015043,
+              3.8116123642439437
+            ]
+          },
+          "permutation_p_one_sided": 0.25,
+          "sign_test_p_one_sided": 0.25,
+          "n_wins": 2,
+          "n_non_ties": 2
+        },
+        "contingent_minus_zero_modulator": {
+          "diff_summary": {
+            "n": 2,
+            "mean": 8.04746240601504,
+            "std": 5.584267995742762,
+            "sem": 3.948673767752717,
+            "values": [
+              11.996136173767757,
+              4.098788638262323
+            ]
+          },
+          "permutation_p_one_sided": 0.25,
+          "sign_test_p_one_sided": 0.25,
+          "n_wins": 2,
+          "n_non_ties": 2
+        }
+      },
+      "ind": {
+        "contingent_minus_shuffled_M_env": {
+          "diff_summary": {
+            "n": 2,
+            "mean": 6.28842848894932,
+            "std": 4.843097498930337,
+            "sem": 3.4245870834412493,
+            "values": [
+              9.71301557239057,
+              2.8638414055080705
+            ]
+          },
+          "permutation_p_one_sided": 0.25,
+          "sign_test_p_one_sided": 0.25,
+          "n_wins": 2,
+          "n_non_ties": 2
+        },
+        "contingent_minus_zero_modulator": {
+          "diff_summary": {
+            "n": 2,
+            "mean": 6.698680852326682,
+            "std": 4.951121978460384,
+            "sem": 3.500971925451093,
+            "values": [
+              10.199652777777775,
+              3.197708926875589
+            ]
+          },
+          "permutation_p_one_sided": 0.25,
+          "sign_test_p_one_sided": 0.25,
+          "n_wins": 2,
+          "n_non_ties": 2
+        }
+      }
+    },
+    "above_chance_vs_no_learning_preregistered": false,
+    "contingent_exceeds_shuffled_and_zero_modulator_mean": false,
+    "emergent_reward_gated_credit_assignment_supported": false,
+    "per_seed_convergence": [
+      {
+        "seed": 105,
+        "converged": true,
+        "gain_vs_no_learning_777_hz": 11.996136173767757,
+        "gain_vs_no_learning_ind_hz": 10.199652777777775,
+        "contingent_minus_shuffled_777_hz": 11.953712406015043,
+        "contingent_minus_zero_modulator_777_hz": 11.996136173767757,
+        "contingent_probe_e_rate_hz": 28.067682926829267,
+        "stability_rate_ok_lt_45hz": true
+      },
+      {
+        "seed": 106,
+        "converged": true,
+        "gain_vs_no_learning_777_hz": 4.098788638262323,
+        "gain_vs_no_learning_ind_hz": 3.197708926875589,
+        "contingent_minus_shuffled_777_hz": 3.8116123642439437,
+        "contingent_minus_zero_modulator_777_hz": 4.098788638262323,
+        "contingent_probe_e_rate_hz": 14.615243902439024,
+        "stability_rate_ok_lt_45hz": true
+      }
+    ],
+    "n_seeds_converged": 2,
+    "convergence_fraction": 1.0,
+    "per_seed_convergence_criterion": "directional on seed: (contingent-no_learning)>0 on both 777 and ind, (contingent-shuffled_M_env)>0 and (contingent-zero_modulator)>0 on 777, and contingent probe_777 mean E rate < 45 Hz",
+    "low_convergence_label": null
+  },
+  "manifests": [
+    {
+      "training_signal": "functional_objective_segment_mean_rate_MSE_hz2: 1.0*segment_mean_rate_MSE_hz2(readout_mean_rate_hz, target_rate_hz[3.0|14.0]) on pre-outcome anticipation segments of trials >=1 in window of 3 trials + 0.2*hinge(mean_rate_hz outside [1.0,20.0])^2 + 0.01*mean(s_*^2); BPTT horizon 600.0 ms (detach between multi-trial windows only); no teacher Delta-s or trace targets; f_theta frozen during life",
+      "mechanism_origin": "meta_learned_functional_objective",
+      "arm": "E-strict",
+      "input_diet": {
+        "mode": "E-strict",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "edge_latent",
+          "mod_env"
+        ],
+        "K_latent": 8
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "unmatched_prediction",
+      "convergence_evidence": "evaluated_in_results_json",
+      "causal_ablation_evidence": "paired life clones from identical state with no_learning, shuffled_M_env, zero_modulator",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "7b03ecce4713c9762fe82c0500c757d293cfc8f9+dirty",
+      "seed": 105,
+      "created_wall_time": 1798139731.4819589,
+      "bptt_horizon_ms": 600.0,
+      "f_theta_frozen_during_life_bitwise_verified": true,
+      "life_init_snapshot_bitwise_equal": true,
+      "device": "cpu",
+      "wall_time_sec": 62.40613958297763,
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    },
+    {
+      "training_signal": "functional_objective_segment_mean_rate_MSE_hz2: 1.0*segment_mean_rate_MSE_hz2(readout_mean_rate_hz, target_rate_hz[2.0|15.0]) on pre-outcome anticipation segments of trials >=1 in window of 3 trials + 0.3*hinge(mean_rate_hz outside [1.0,18.0])^2 + 0.0*mean(s_*^2); BPTT horizon 600.0 ms (detach between multi-trial windows only); no teacher Delta-s or trace targets; f_theta frozen during life",
+      "mechanism_origin": "meta_learned_functional_objective",
+      "arm": "E-strict",
+      "input_diet": {
+        "mode": "E-strict",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "edge_latent",
+          "mod_env"
+        ],
+        "K_latent": 12
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "unmatched_prediction",
+      "convergence_evidence": "evaluated_in_results_json",
+      "causal_ablation_evidence": "paired life clones from identical state with no_learning, shuffled_M_env, zero_modulator",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "7b03ecce4713c9762fe82c0500c757d293cfc8f9+dirty",
+      "seed": 106,
+      "created_wall_time": 1798139783.933093,
+      "bptt_horizon_ms": 600.0,
+      "f_theta_frozen_during_life_bitwise_verified": true,
+      "life_init_snapshot_bitwise_equal": true,
+      "device": "cpu",
+      "wall_time_sec": 114.85795516590588,
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    },
+    {
+      "training_signal": "none_mechanistic_local_equations",
+      "mechanism_origin": "mechanistic_teacher",
+      "arm": "A",
+      "input_diet": {
+        "mode": "mechanistic",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "edge_latent",
+          "mod_env"
+        ],
+        "K_latent": 8
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "unmatched_prediction",
+      "convergence_evidence": "not_evaluated",
+      "causal_ablation_evidence": "not_evaluated",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "7b03ecce4713c9762fe82c0500c757d293cfc8f9+dirty",
+      "seed": 105,
+      "created_wall_time": 1798139846.1721349,
+      "bptt_horizon_ms": 0.0,
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    },
+    {
+      "training_signal": "none_mechanistic_local_equations",
+      "mechanism_origin": "mechanistic_teacher",
+      "arm": "A",
+      "input_diet": {
+        "mode": "mechanistic",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "edge_latent",
+          "mod_env"
+        ],
+        "K_latent": 12
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "unmatched_prediction",
+      "convergence_evidence": "not_evaluated",
+      "causal_ablation_evidence": "not_evaluated",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "7b03ecce4713c9762fe82c0500c757d293cfc8f9+dirty",
+      "seed": 106,
+      "created_wall_time": 1798139845.858912,
+      "bptt_horizon_ms": 0.0,
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    }
+  ],
+  "code_version": "7b03ecce4713c9762fe82c0500c757d293cfc8f9+dirty",
+  "wall_time_total_sec": 1261.1564260410378,
+  "wall_time_life_eval_sec": 178.66955262504052,
+  "claim_ceiling_note": "Single-seed screening runs are diagnostic only, never existence proof. Claim ceiling: algorithmic_level_only."
+}
