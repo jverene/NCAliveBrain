@@ -15,12 +15,16 @@ Pre-registered protocol summary (documented in docs/EXPERIMENTS.md and DESIGN_DE
   Pass (primary view o_preout_bins, target y = cue==c_plus): mean accuracy across calibration
   seeds >= 0.55 and per-seed mean CI95 low > 0.5, plus ridge synthetic sanity check
   noiseless_r2 > 0.99 and binary_sanity_acc >= 0.95. Also reports o_anticip_bins and population.
+- Arm A uses additive updates (mech_mult_soft=False, NMDA increment scaled by nmda_ratio_init)
+  and zero-mean signed outcome M_env (reward_amplitude=+1 rewarded, m_env_unrewarded_amplitude=-1
+  unrewarded in outcome window) so expected weight change tracks cov(trace, outcome). See D32
+  pre-gate amendment for measured rationale (quick-smoke multiplicative runaway).
 - Level 1 primary metric: O differential firing rate (Hz, c_plus trials minus non-c_plus trials)
   in anticipation window [anticip_start, out_start) on frozen clones with plasticity OFF and
   f_theta frozen on common probe stream 777 (primary) and per-seed held-out stream seed*31+90000.
-  Pass requires >=5 fresh organism seeds (8 run), one-sided exact sign-test p < 0.05 for paired
-  gain (plastic vs no-learning) on common 777, mean gain > 0 on per-seed held-out streams, and
-  mean gain > 0 on common 777.
+  Pass requires >=5 fresh organism seeds (8 run), exact paired sign-flip permutation one-sided
+  p < 0.05 for paired gain on common 777, mean gain > 0 on per-seed held-out streams, and mean
+  gain > 0 on common 777. Sign-test p also reported.
 - Fresh gate organism seeds (11, 22, 33, 44, 55, 66, 77, 88) are NEVER used during calibration;
   calibration uses seeds (101, 102, 103) only and writes locked_config.json before gate runs.
 """
@@ -54,6 +58,7 @@ from ncalive_brain.microcircuit.evaluation import (
     canonical_unchanged,
     fit_eval_ridge,
     o_window_features,
+    paired_permutation_p_one_sided,
     probe_frozen_clone,
     record_frozen_run,
     sign_test_p_one_sided,
@@ -82,10 +87,10 @@ BASE_TASK = {
     "reward_delay_ms": 150.0,
     "reward_duration_ms": 20.0,
     "reward_amplitude": 1.0,
-    "m_env_unrewarded_amplitude": 0.0,
+    "m_env_unrewarded_amplitude": -1.0,
     "cue_amplitude": 4.0,
-    "sensory_cells_per_cue": 30,
-    "readout_cells_per_group": 30,
+    "sensory_cells_per_cue": 50,
+    "readout_cells_per_group": 50,
     "reversible": False,
     "block_trials": 20,
     "readout_tonic_conductance": 0.05,
@@ -113,7 +118,13 @@ def make_overrides(
         "graph": _deep_update(BASE_GRAPH, graph_extra or {}),
         "task": _deep_update(BASE_TASK, task_extra or {}),
         "plasticity": _deep_update(
-            {"mech_lr": 0.05, "mech_tau_elig_ms": 250.0, "plasticity_interval_ticks": 5, "mech_mod_source": "m_env"},
+            {
+                "mech_lr": 0.02,
+                "mech_tau_elig_ms": 250.0,
+                "mech_mult_soft": False,
+                "plasticity_interval_ticks": 5,
+                "mech_mod_source": "m_env",
+            },
             plast_extra or {},
         ),
     }
@@ -736,12 +747,12 @@ def run_calib_part(
     ridge_sanity = ridge_sanity_check()
     ridge_ok = ridge_sanity["noiseless_r2"] > 0.99 and ridge_sanity["binary_sanity_acc"] >= 0.95
 
-    n_tr_l0 = 24 if quick else 30
-    n_te_l0 = 20 if quick else 40
+    n_tr_l0 = 24 if quick else 50
+    n_te_l0 = 20 if quick else 80
     l0_grid: list[dict[str, Any]] = []
-    for cue_amp in (3.0, 8.0):
-        for tonic in (0.03, 0.08):
-            for sens_n in ((30,) if not quick else (20,)):
+    for cue_amp in ((3.0,) if quick else (2.0, 4.0)):
+        for tonic in (0.03, 0.06):
+            for sens_n in ((20,) if quick else (50,)):
                 l0_grid.append(
                     {
                         "task_extra": {"cue_amplitude": cue_amp, "readout_tonic_conductance": tonic, "sensory_cells_per_cue": sens_n},
@@ -785,18 +796,18 @@ def run_calib_part(
 
     # Bounded Level 1 calibration on calibration seeds ONLY
     l1_grid = (
-        [{"mech_lr": 0.05, "mech_tau_elig_ms": 250.0}]
+        [{"mech_lr": 0.02, "mech_tau_elig_ms": 250.0}]
         if quick
         else [
-            {"mech_lr": 0.02, "mech_tau_elig_ms": 250.0},
-            {"mech_lr": 0.05, "mech_tau_elig_ms": 250.0},
-            {"mech_lr": 0.1, "mech_tau_elig_ms": 250.0},
-            {"mech_lr": 0.05, "mech_tau_elig_ms": 400.0},
+            {"mech_lr": 0.005, "mech_tau_elig_ms": 250.0},
+            {"mech_lr": 0.015, "mech_tau_elig_ms": 250.0},
+            {"mech_lr": 0.03, "mech_tau_elig_ms": 250.0},
+            {"mech_lr": 0.06, "mech_tau_elig_ms": 250.0},
         ]
     )
-    n_acq = 16 if quick else 50
-    n_fit = 12 if quick else 20
-    n_test = 16 if quick else 30
+    n_acq = 16 if quick else 60
+    n_fit = 12 if quick else 30
+    n_test = 16 if quick else 40
     l1_jobs = []
     for c_idx, c in enumerate(l1_grid):
         for s in calib_seeds:
@@ -818,14 +829,25 @@ def run_calib_part(
     for c_idx, c in enumerate(l1_grid):
         rows = [l1_raw[i] for i in range(len(l1_jobs)) if l1_jobs[i]["calib_idx"] == c_idx]
         gains = [r["probe_777"]["gain_anticip_diff_hz"] for r in rows]
+        mean_pl_e_rate = float(np.mean([r["probe_777"]["pl_mean_e_rate_hz"] for r in rows]))
+        mean_sat = float(np.mean([r["s_ampa_frac_at_max_pl"] for r in rows]))
+        mean_gain_777 = float(np.mean(gains))
+        penalty_rate = 5.0 if mean_pl_e_rate > 25.0 else 0.0
+        penalty_sat = 5.0 if mean_sat > 0.3 else 0.0
+        sel_score = mean_gain_777 - penalty_rate - penalty_sat
         l1_summary.append(
             {
                 "calib_idx": c_idx,
                 **c,
-                "mean_gain_anticip_diff_hz_777": float(np.mean(gains)),
+                "mean_gain_anticip_diff_hz_777": mean_gain_777,
                 "mean_gain_ind_heldout_hz": float(np.mean([r["probe_individual_heldout"]["gain_anticip_diff_hz"] for r in rows])),
                 "n_seeds_positive_gain": int(sum(1 for g in gains if g > 0)),
-                "mean_s_ampa_frac_at_max_pl": float(np.mean([r["s_ampa_frac_at_max_pl"] for r in rows])),
+                "mean_s_ampa_frac_at_max_pl": mean_sat,
+                "mean_pl_probe_e_rate_hz": mean_pl_e_rate,
+                "mean_nl_probe_e_rate_hz": float(np.mean([r["probe_777"]["nl_mean_e_rate_hz"] for r in rows])),
+                "penalty_rate": penalty_rate,
+                "penalty_sat": penalty_sat,
+                "selection_score": sel_score,
                 "mean_pl_ridge_target_acc": float(
                     np.mean([r["probe_777"]["ridge"]["o_preout_bins"]["pl_target"]["accuracy"] for r in rows])
                 ),
@@ -835,14 +857,12 @@ def run_calib_part(
                 "mean_nl_weights_untouched": all(r["nl_weights_untouched_bitwise"] for r in rows),
             }
         )
-    # Pre-registered selection: maximize mean 777 anticipation gain with penalty if >60% weights saturated at max
-    best_l1 = max(
-        l1_summary,
-        key=lambda x: x["mean_gain_anticip_diff_hz_777"] - (1.0 if x["mean_s_ampa_frac_at_max_pl"] > 0.6 else 0.0),
-    )
+    # Pre-registered selection rule (locked_config.json): max selection_score (ties -> smaller mech_lr)
+    best_l1 = max(l1_summary, key=lambda x: (round(x["selection_score"], 9), -x["mech_lr"]))
     chosen_plast = {
         "mech_lr": best_l1["mech_lr"],
         "mech_tau_elig_ms": best_l1["mech_tau_elig_ms"],
+        "mech_mult_soft": False,
         "plasticity_interval_ticks": 5,
         "mech_mod_source": "m_env",
     }
@@ -854,6 +874,8 @@ def run_calib_part(
         "n_acq_trials": n_acq,
         "n_probe_fit_trials": n_fit,
         "n_probe_test_trials": n_test,
+        "l0_n_train_trials": n_tr_l0,
+        "l0_n_test_trials": n_te_l0,
         "chosen_l0_candidate": chosen_l0,
         "chosen_l1_candidate": best_l1,
         "calib_seeds": calib_seeds,
@@ -864,7 +886,8 @@ def run_calib_part(
             "primary_metric": "O differential rate (Hz, c_plus minus other cue) in [anticip_start, out_start) on frozen clone (plasticity OFF, f_theta frozen) on common stream 777",
             "secondary_metric": "same on per-seed held-out stream seed*31+90000",
             "l0_pass_rule": "mean accuracy target on o_preout_bins across >=5 fresh seeds >= 0.55, >=60% of seeds individually l0_pass (per-seed CI95_low>0.5, acc>=0.55, acc>majority), all weights bitwise frozen, ridge_sanity pass",
-            "l1_pass_rule": ">=5 fresh seeds; exact one-sided sign test p < 0.05 on paired gain_777; mean gain_777 > 0 and mean gain_ind_heldout > 0; nl weights bitwise unchanged",
+            "l1_calib_selection_score": "mean_gain_777 - (5.0 if mean_pl_probe_e_rate_hz > 25 Hz else 0) - (5.0 if mean_s_ampa_frac_at_max_pl > 0.3 else 0); tie-break smaller mech_lr",
+            "l1_pass_rule": ">=5 fresh seeds; exact paired sign-flip permutation p_one_sided < 0.05 on per-seed gain_777; mean gain_777 > 0 and mean gain_ind_heldout > 0; nl weights bitwise unchanged; nonfinite checks zero (sign test also reported)",
         },
         "l0_grid_summary": l0_summary,
         "l1_grid_summary": l1_summary,
@@ -911,8 +934,8 @@ def run_gate_part(
         {
             "seed": s,
             "overrides": ov,
-            "n_train_trials": min(30, int(locked["n_acq_trials"])),
-            "n_test_trials": max(20, int(locked["n_probe_test_trials"])),
+            "n_train_trials": int(locked.get("l0_n_train_trials", 50)),
+            "n_test_trials": int(locked.get("l0_n_test_trials", 80)),
         }
         for s in seeds[:n_l0_seeds]
     ]
@@ -944,6 +967,7 @@ def run_gate_part(
     non_ties = sum(1 for g in gains_777 if abs(g) > 1e-12)
     wins = sum(1 for g in gains_777 if g > 1e-12)
     sign_p = sign_test_p_one_sided(wins, non_ties)
+    perm_p = paired_permutation_p_one_sided(gains_777)
     s777 = summary_stats(gains_777)
     sind = summary_stats(gains_ind)
     nl_untouched_all = all(r["nl_weights_untouched_bitwise"] for r in l1_rows)
@@ -958,7 +982,7 @@ def run_gate_part(
     )
     l1_gate_pass = bool(
         len(seeds) >= 5
-        and sign_p < 0.05
+        and perm_p < 0.05
         and s777["mean"] > 0.0
         and sind["mean"] > 0.0
         and nl_untouched_all
@@ -996,6 +1020,7 @@ def run_gate_part(
             "sign_test_wins": wins,
             "sign_test_non_ties": non_ties,
             "sign_test_p_one_sided": sign_p,
+            "paired_permutation_p_one_sided": perm_p,
             "mean_pl_ridge_target_acc_777": ridge_acc_pl,
             "mean_nl_ridge_target_acc_777": ridge_acc_nl,
             "mean_pl_o_anticip_diff_777": float(np.mean([r["probe_777"]["pl_o_anticip"]["diff_hz"] for r in l1_rows])),
@@ -1056,7 +1081,7 @@ def render_g1_markdown(s: dict[str, Any]) -> str:
         "### Level 1 — arm A local plasticity, frozen-clone held-out probes (`f_theta` frozen, plasticity OFF during probe)",
         "",
         f"- Primary internal behavioural metric: `O` differential firing rate (Hz, `c_plus` trials minus other-cue trials) in anticipation window `[{s['l1_per_seed'][0]['probe_777']['anticip_window_ticks'][0]}, {s['l1_per_seed'][0]['probe_777']['anticip_window_ticks'][1]})` ticks, strictly before `M_env` onset.",
-        f"- Common probe `777` paired gain (`plastic` minus `no_learning` from identical initial state): mean **{l1['gain_777_summary_hz']['mean']:.4f} Hz** ± std {l1['gain_777_summary_hz']['std']:.4f} (`n={l1['gain_777_summary_hz']['n']}`); exact one-sided sign test `{l1['sign_test_wins']}/{l1['sign_test_non_ties']}` wins, `p = {l1['sign_test_p_one_sided']:.5f}`.",
+        f"- Common probe `777` paired gain (`plastic` minus `no_learning` from identical initial state): mean **{l1['gain_777_summary_hz']['mean']:.4f} Hz** ± std {l1['gain_777_summary_hz']['std']:.4f} (`n={l1['gain_777_summary_hz']['n']}`); exact paired sign-flip permutation one-sided `p = {l1['paired_permutation_p_one_sided']:.5f}` (primary test); exact one-sided sign test `{l1['sign_test_wins']}/{l1['sign_test_non_ties']}` wins, `p = {l1['sign_test_p_one_sided']:.5f}`.",
         f"- Per-seed independent held-out streams paired gain: mean **{l1['gain_individual_heldout_summary_hz']['mean']:.4f} Hz** ± std {l1['gain_individual_heldout_summary_hz']['std']:.4f}.",
         f"- Raw probe `O` anticipation diff: `plastic` {l1['mean_pl_o_anticip_diff_777']:.4f} Hz vs `no_learning` {l1['mean_nl_o_anticip_diff_777']:.4f} Hz.",
         f"- Paired external ridge observer (fit on separate stream `778` of each frozen clone, tested on `777`, pre-outcome `O` bins) target acc: `plastic` **{l1['mean_pl_ridge_target_acc_777']:.3f}** vs `no_learning` **{l1['mean_nl_ridge_target_acc_777']:.3f}**.",

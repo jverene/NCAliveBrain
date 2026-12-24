@@ -130,3 +130,7 @@ def test_bitwise_state_equal_and_sign_test_math():
     assert not all(bitwise_state_equal(e1, e2).values())
     assert abs(sign_test_p_one_sided(8, 8) - (1.0 / 256.0)) < 1e-15
     assert sign_test_p_one_sided(0, 0) == 1.0
+    from ncalive_brain.microcircuit.evaluation import paired_permutation_p_one_sided
+    assert abs(paired_permutation_p_one_sided([1.0] * 8) - (1.0 / 256.0)) < 1e-15
+    assert paired_permutation_p_one_sided([0.0] * 8) == 1.0
+    assert paired_permutation_p_one_sided([-1.0] * 8) == 1.0

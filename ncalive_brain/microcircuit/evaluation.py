@@ -253,6 +253,29 @@ def sign_test_p_one_sided(n_wins: int, n_non_ties: int) -> float:
     return float(sum(math.comb(n_non_ties, k) for k in range(int(n_wins), int(n_non_ties) + 1)) / (2.0 ** int(n_non_ties)))
 
 
+def paired_permutation_p_one_sided(values: list[float] | np.ndarray) -> float:
+    """Exact paired sign-flip permutation test on per-seed differences (one-sided mean > 0).
+
+    Under the null hypothesis of symmetric zero-centered pairing differences, flipping the
+    sign of each seed's paired difference independently has probability 1/2^n. Enumerates all
+    2^n sign vectors exactly for n <= 20. Includes observed mean in >= count (standard exact P).
+    """
+    v = np.asarray(values, dtype=np.float64).reshape(-1)
+    n = int(v.size)
+    if n == 0:
+        return 1.0
+    if n > 20:
+        raise ValueError(f"exact sign-flip enumeration supports n <= 20, got {n}")
+    obs_mean = float(v.mean())
+    n_perm = 1 << n
+    perm_idx = np.arange(n_perm, dtype=np.int64)[:, None]
+    bit_shifts = np.arange(n, dtype=np.int64)[None, :]
+    signs = 1.0 - 2.0 * (((perm_idx >> bit_shifts) & 1).astype(np.float64))  # +1 or -1
+    perm_means = (signs * v[None, :]).mean(axis=1)
+    count = int(np.sum(perm_means >= obs_mean - 1e-12))
+    return float(count) / float(n_perm)
+
+
 def summary_stats(values: list[float]) -> dict[str, Any]:
     arr = np.asarray(values, dtype=np.float64)
     n = int(arr.size)

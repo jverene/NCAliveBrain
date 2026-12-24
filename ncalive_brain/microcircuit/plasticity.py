@@ -189,8 +189,11 @@ class MechanisticRule(LocalRuleInterface):
     pre_trace/post_trace/elig, with impulses applied at touches):
       pre arrival at synapse:   pre_trace += 1,  elig += -a_minus * post_trace_old
       post spike at cell:       post_trace += 1, elig += +a_plus * (pre_trace_old + pre_event)
-      on any touch with M != 0: relative strength update ds_rel = mech_lr * M * elig_now,
-                                applied multiplicatively to s_* (mech_mult_soft) and clamped.
+      on any touch with M != 0: weight increment ds = mech_lr * M * elig_now. With mech_mult_soft=True
+      applied multiplicatively (ds*s_*); with mech_mult_soft=False applied additively to s_ampa
+      (and s_nmda scaled by nmda_ratio_init so receptor conductance ratio stays fixed), clamped
+      to [s_min, s_max_*]. With zero-mean signed M_env (+A rewarded, -A unrewarded outcome) the
+      expected update is proportional to cov(local trace, outcome), suppressing non-specific drift.
     """
 
     arm = "A"
@@ -248,8 +251,10 @@ class MechanisticRule(LocalRuleInterface):
             d_nmda = ds * exc * s_nmda0
             d_gaba = ds * (1.0 - exc) * s_gaba0
         else:
+            # Additive mode scales NMDA increment by nmda_ratio_init so receptor ratio is preserved
+            nmda_r = float(self.cfg.plant.nmda_ratio_init)
             d_ampa = ds * exc
-            d_nmda = ds * exc
+            d_nmda = ds * nmda_r * exc
             d_gaba = ds * (1.0 - exc)
 
         s_ampa1 = torch.clamp(s_ampa0 + d_ampa, min=float(pl.s_min), max=float(pl.s_max_ampa))

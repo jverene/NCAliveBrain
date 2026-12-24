@@ -159,6 +159,40 @@ def test_sparse_event_driven_non_OE_counters():
     assert st.counters["dense_all_edge_passes"] == 0
 
 
+def test_mechanistic_additive_mode_preserves_nmda_ratio_and_zero_mean_M_cancels():
+    ov = {
+        "graph": {"num_cells": 40, "mean_in_degree": 8},
+        "plasticity": {"mech_mult_soft": False, "mech_lr": 0.1},
+        "params": {},
+    }
+    cfg = MicrocircuitConfig.for_arm("A", seed=7, overrides=ov)
+    eng = MicrocircuitEngine(cfg, B=1, device="cpu")
+    st = eng.state
+    eids = torch.arange(st.E)
+    # Set all elig channel values equal via direct state write on materialized trace channels
+    elig_idx = eng.reg.mech_trace_indices["elig"]
+    st.edge_ch[:, :, elig_idx] = 2.0
+
+    # Excitatory synapses: check d_nmda / d_ampa ratio equals nmda_ratio_init
+    mat = st.materialize_rows(eids)[0]
+    b_idx = torch.zeros(st.E, dtype=torch.long)
+    exc_mask = st.topo.edge_src_is_exc.bool()
+    pre_ev = torch.zeros(st.E)
+    post_ev = torch.zeros(st.E)
+    st.m_env = torch.tensor([1.0])
+    d_pos = eng.rule.compute_delta_pairs(st, b_idx, eids, mat, pre_ev, post_ev, 1, 1.0)
+    da = d_pos[:, eng.reg.e_idx("s_ampa")]
+    dn = d_pos[:, eng.reg.e_idx("s_nmda")]
+    assert torch.all(da[exc_mask] > 0)
+    assert torch.allclose(dn[exc_mask], float(cfg.plant.nmda_ratio_init) * da[exc_mask], rtol=1e-6, atol=1e-7)
+    assert torch.all(da[~exc_mask] == 0)
+
+    # Zero-mean M_env symmetry: +M and -M impulses sum to zero delta on s_ampa (pre-clamp linear regime)
+    st.m_env = torch.tensor([-1.0])
+    d_neg = eng.rule.compute_delta_pairs(st, b_idx, eids, mat, pre_ev, post_ev, 1, 1.0)
+    assert torch.allclose(da + d_neg[:, eng.reg.e_idx("s_ampa")], torch.zeros_like(da), atol=1e-12)
+
+
 def test_modulator_phasic_onset_consolidation_once_per_pulse():
     cfg_e = MicrocircuitConfig.for_arm(
         "E-strict", seed=12, overrides={"graph": {"num_cells": 60, "mean_in_degree": 10}}

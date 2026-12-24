@@ -6,7 +6,10 @@ DelayedRewardCueTask (trace conditioning with optional block-reversal contingenc
   during trial offsets `[sensory_delay_ms, sensory_delay_ms + cue_duration_ms)`.
 - Reward/modulator signal M_env is broadcast globally to synapses (via state.m_env) for
   `reward_duration_ms` starting at `sensory_delay_ms + cue_duration_ms + reward_delay_ms`
-  (so `reward_delay_ms` is the cue-offset-to-outcome trace interval) on rewarded trials.
+  (so `reward_delay_ms` is the cue-offset-to-outcome trace interval): `reward_amplitude`
+  on rewarded trials and `m_env_unrewarded_amplitude` (default 0.0; negative for signed
+  zero-mean outcome valence) on unrewarded trials. M_env is purely modulatory into plasticity
+  and is never injected into membrane conductance.
 - Contingency: in block `b = trial_index // block_trials`, `c_plus(b)` is rewarded and the
   other cue is not. If `reversible=True`, `c_plus` alternates each block so no single static
   mapping solves all blocks without relearning; lifetime clock never resets.
