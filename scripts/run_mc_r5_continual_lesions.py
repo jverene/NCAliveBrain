@@ -344,6 +344,7 @@ def continual_seed_worker(job: dict[str, Any]) -> dict[str, Any]:
     manifest = validate_manifest(manifest)
     return {
         "arm": arm, "seed": seed, "c_ref": int(c_ref_val),
+        "period_ms": float(cfg.task.period_ms), "num_cells": int(cfg.graph.num_cells), "mean_in_degree": float(cfg.graph.mean_in_degree),
         "on": on, "off": off, "on_init_s_ampa_equal_off": on_init_eq_off,
         "manifest": manifest, "ckpt_path": job.get("ckpt_path"),
     }
@@ -397,6 +398,7 @@ def _aggregate_continual_arm(recs: list[dict[str, Any]]) -> dict[str, Any]:
     low_conv_label = None if converged_cont else "low-convergence / anecdotal — weak evidence for constraint-driven generality"
     return {
         "arm": recs[0]["arm"] if recs else "",
+        "period_ms": recs[0].get("period_ms"), "num_cells": recs[0].get("num_cells"), "mean_in_degree": recs[0].get("mean_in_degree"),
         "n_seeds": n,
         "seeds": [int(r["seed"]) for r in recs],
         "mechanism_origin": recs[0]["manifest"]["mechanism_origin"] if recs else None,
@@ -807,8 +809,12 @@ def render_r5_markdown(c_agg: dict[str, Any] | None, l_agg: dict[str, Any] | Non
             if blk.get("low_convergence_label"):
                 lines.append(f"- Continual `{arm}` label: {blk['low_convergence_label']} (pre-registered group criterion not met — label applied conservatively; see measured per-seed values).")
         lines.append("")
-        lines.append("| Arm | Early congruent ON (first 2 trials of block, Hz) | Early congruent OFF (Hz) | Within-block relearning gap (late−early) ON Hz | OFF Hz | Per-block late congruent ON sequence (Hz) | Per-block late congruent OFF (Hz) |")
-        lines.append("|---|---:|---:|---:|---:|---|---|")
+        lines.append("| Arm | Early congruent ON (first 2 trials of block, Hz) | Early congruent OFF (Hz) | Within-block relearning gap (late−early) ON Hz | OFF Hz | Per-block late congruent ON sequence (Hz) | Per-block late congruent OFF (Hz) | Claim scope |")
+        lines.append("|---|---:|---:|---:|---:|---|---|---|")
+        lines.append("")
+        arm_plant_notes = "; ".join(f"`{a}`: period_ms={b.get('period_ms')}, N={b.get('num_cells')}" for a, b in c_agg.get("by_arm", {}).items())
+        lines.append(f"- Per-arm task/plant timing ({arm_plant_notes}): `A` uses D1-laddered task config and `C` uses its R3-trained config (`period_ms` may differ). Primary cross-arm comparison is the internally paired `ON − OFF` contrast on each arm from identical initial snapshots (controlling each arm's own period), not raw ON Hz across different periods.")
+        lines.append("")
         for arm, blk in c_agg.get("by_arm", {}).items():
             eo = blk.get("early_on_mean_hz")
             ef = blk.get("early_off_mean_hz")
@@ -817,7 +823,7 @@ def render_r5_markdown(c_agg: dict[str, Any] | None, l_agg: dict[str, Any] | Non
             ro = ", ".join(f"{x:+.2f}" for x in blk["per_block_late_congruent_on_hz"])
             rf = ", ".join(f"{x:+.2f}" for x in blk["per_block_late_congruent_off_hz"])
             lines.append(
-                f"| {arm} | {eo_s} | {ef_s} | {blk['early_late_relearning_gap_on_hz']['mean']:+.3f} | {blk['early_late_relearning_gap_off_hz']['mean']:+.3f} | {ro} | {rf} |"
+                f"| {arm} | {eo_s} | {ef_s} | {blk['early_late_relearning_gap_on_hz']['mean']:+.3f} | {blk['early_late_relearning_gap_off_hz']['mean']:+.3f} | {ro} | {rf} | {cs_un} |"
             )
 
     if l_agg:
