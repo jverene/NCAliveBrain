@@ -1,3 +1,116 @@
 {
-  "mechanisms": []
+  "mechanisms": [
+    {
+      "mechanism": "adaptation",
+      "question": "Does spike-frequency adaptation produce firing-rate adaptation (early-to-late driven rate drop) beyond passive/refractory transients without silencing or destabilizing the circuit?",
+      "expected_gain": {
+        "metric": "adaptation_index_early_minus_late_over_early (paired True minus False mean on driven probe)",
+        "threshold_vs_without": 0.05,
+        "direction": "increase",
+        "threshold_type": "mean_paired_difference_gte"
+      },
+      "kill_criterion": "any nonfinite state OR mean E rate outside [0.2, 60] Hz during 800 ms post-onset measurement",
+      "paired_ablation": "same seed, identical initial graph/state, mechanisms.adaptation True vs False (plasticity OFF kinetic isolation), seeds [21,22,23,24,25]",
+      "status": "proposed",
+      "history": []
+    },
+    {
+      "mechanism": "extracellular_k",
+      "question": "Does extracellular K_ext accumulation under spiking create a dynamic mM potassium signal that weakens GABA inhibition via Nernst shift without causing runaway seizure/disinhibition?",
+      "expected_gain": {
+        "metric": "k_ext_dynamic_signal_mM (mean K_ext excess above baseline during driven burst minus pre-burst baseline on True; False has no K_ext field = 0.0)",
+        "threshold_vs_without": 0.05,
+        "direction": "increase",
+        "threshold_type": "mean_paired_difference_gte"
+      },
+      "kill_criterion": "any nonfinite state OR driven mean E rate exceeds 3.5x paired False-control driven rate + 5 Hz OR exceeds 50 Hz (runaway K-disinhibition)",
+      "paired_ablation": "same seed, mechanisms.extracellular_k True vs False, matched strong external drive and RNG",
+      "status": "proposed",
+      "history": []
+    },
+    {
+      "mechanism": "gabab",
+      "question": "Does slow GABA_B conductance add a measurable slow inhibitory hyperpolarizing tail beyond GABA_A (temporal integration of inhibition) without suppressing population rates to silence?",
+      "expected_gain": {
+        "metric": "late_post_inhibitory_hyperpolarization_mv (mean (v_baseline - v(t)) over [20, 100] ms after inhibitory burst, True minus False paired)",
+        "threshold_vs_without": 0.15,
+        "direction": "increase",
+        "threshold_type": "mean_paired_difference_gte"
+      },
+      "kill_criterion": "any nonfinite state OR mean E rate < 0.2 Hz or > 60 Hz over post-burst probe window",
+      "paired_ablation": "same seed, mechanisms.gabab True vs False, matched inhibitory burst drive and RNG",
+      "status": "proposed",
+      "history": []
+    },
+    {
+      "mechanism": "neuromod_fields",
+      "question": "Do neuromodulator concentration fields with local diffusion provide spatially localized state-dependent excitability gain modulation (focal field injection changes local rate more than distant rate) while preserving baseline stability?",
+      "expected_gain": {
+        "metric": "local_gain_spatial_contrast_hz ((rate change in stimulated patch vs distant cells on True) minus (same rate-change contrast on False control))",
+        "threshold_vs_without": 0.5,
+        "direction": "increase",
+        "threshold_type": "mean_paired_difference_gte"
+      },
+      "kill_criterion": "any nonfinite state OR global mean E rate outside [0.2, 50] Hz",
+      "paired_ablation": "same seed, mechanisms.neuromod_fields True vs False, focal patch ACh/NE bolus at matched location on branch clones",
+      "status": "proposed",
+      "history": []
+    },
+    {
+      "mechanism": "spine_turnover",
+      "question": "Does spine stability + turnover prune less-active synapses preferentially over more-active synapses (positive activity-survival selectivity) without collapsing synapse number?",
+      "expected_gain": {
+        "metric": "pruning_activity_selectivity_corr (correlation of pre-prune local spine/activity proxy with edge survival; False with 0 pruning = 0.0)",
+        "threshold_vs_without": 0.05,
+        "direction": "increase",
+        "threshold_type": "mean_paired_difference_gte"
+      },
+      "kill_criterion": "graph edge count drops below 50% of initial E OR nonfinite state OR E rate outside [0.2, 60] Hz",
+      "paired_ablation": "same seed, mechanisms.spine_turnover True vs False (structural_birth=False both to isolate turnover pruning)",
+      "status": "proposed",
+      "history": []
+    },
+    {
+      "mechanism": "stp",
+      "question": "Does Tsodyks-Markram short-term plasticity provide presynaptic temporal filtering (depression/facilitation modulation of release relative to static synapses) without destabilizing background activity?",
+      "expected_gain": {
+        "metric": "paired_pulse_depression_50ms (1 - A2_g_ampa_peak / A1_g_ampa_peak difference vs False control, paired mean)",
+        "threshold_vs_without": 0.05,
+        "direction": "increase",
+        "threshold_type": "mean_paired_difference_gte"
+      },
+      "kill_criterion": "any nonfinite state OR spontaneous E rate outside [0.2, 60] Hz in a separate 1000 ms free-running window",
+      "paired_ablation": "same seed, mechanisms.stp True vs False on paired controlled pre-train stimulus and identical background seed",
+      "status": "proposed",
+      "history": []
+    },
+    {
+      "mechanism": "structural_birth",
+      "question": "Does structural synapse birth after an excitatory synapse lesion restore readout population function better than no birth (functional recovery, not just edge count growth)?",
+      "expected_gain": {
+        "metric": "post_lesion_functional_recovery_fraction (O rate recovery toward pre-lesion rate normalized by lesion-induced drop, True minus False paired)",
+        "threshold_vs_without": 0.05,
+        "direction": "increase",
+        "threshold_type": "mean_paired_difference_gte"
+      },
+      "kill_criterion": "any nonfinite state OR post-recovery E rate > 40 Hz OR total edge count exceeds 1.25x initial pre-lesion E",
+      "paired_ablation": "same seed, mechanisms.structural_birth True vs False (spine_turnover=False both to isolate birth) after identical 50% incoming excitatory synapse lesion to O",
+      "status": "proposed",
+      "history": []
+    },
+    {
+      "mechanism": "synaptic_tag",
+      "question": "Does slow synaptic tag trace with M_env capture improve long-delay credit assignment relative to short-eligibility A alone when fast eligibility has decayed before reward?",
+      "expected_gain": {
+        "metric": "long_delay_L1_gain_hz_difference (A_anticipation_diff after long-delay acquisition vs paired no_learning, True minus False paired)",
+        "threshold_vs_without": 0.5,
+        "direction": "increase",
+        "threshold_type": "mean_paired_difference_gte"
+      },
+      "kill_criterion": "any nonfinite state OR post-acquisition probe mean E rate outside [0.3, 45] Hz",
+      "paired_ablation": "same seed, mechanisms.synaptic_tag True vs False on arm A with short mech_tau_elig_ms=50 and long reward delay; frozen-clone probes with plasticity OFF",
+      "status": "proposed",
+      "history": []
+    }
+  ]
 }
