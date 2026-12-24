@@ -268,13 +268,15 @@ def lesion_edges(
     fraction: float = 0.5,
     only_exc: bool = True,
     seed: int = 12345,
+    source_cell_ids: list[int] | None = None,
 ) -> dict[str, Any]:
-    """Explicitly remove a fraction of synapses (optionally restricted to target cells and exc sources).
+    """Explicitly remove a fraction of synapses (optionally restricted to target/source cells and exc sources).
 
     Uses a dedicated numpy Generator seeded by `seed` (never consumes organism RNG streams so
     subsequent environmental/background RNG stays paired across branches). Rebuilds topology and
     edge state via `_commit_reassembled` preserving surviving synapse weights and ring length L,
-    emits a logged `lesion` event, and returns removal summary.
+    emits a logged `lesion` event, and returns removal summary. `source_cell_ids=None` (default)
+    leaves eligibility and RNG consumption bitwise identical to the original signature.
     """
     if engine.B != 1:
         raise ValueError("lesion_edges requires B=1 engine")
@@ -294,7 +296,12 @@ def lesion_edges(
     src_np = topo.edge_src.cpu().numpy()
     exc_src_edge = src_exc_np[src_np] if only_exc else np.ones(E_before, dtype=bool)
     dst_mask = np.array([(tset is None or int(d) in tset) for d in dst_np.tolist()], dtype=bool)
-    elig_mask = dst_mask & exc_src_edge
+    if source_cell_ids is not None:
+        sset = set(int(c) for c in source_cell_ids)
+        src_mask = np.array([int(s) in sset for s in src_np.tolist()], dtype=bool)
+        elig_mask = dst_mask & src_mask & exc_src_edge
+    else:
+        elig_mask = dst_mask & exc_src_edge
     eligible = np.where(elig_mask)[0].astype(np.int64).tolist()
     rng = np.random.default_rng(int(seed))
     n_remove = min(len(eligible), int(round(len(eligible) * frac)))
@@ -317,5 +324,7 @@ def lesion_edges(
     )
     st.counters["lesion_edges_removed"] = st.counters.get("lesion_edges_removed", 0) + int(n_remove)
     info.update({"n_removed": int(n_remove), "fraction": frac, "only_exc": bool(only_exc), "seed": int(seed)})
+    if source_cell_ids is not None:
+        info["source_cell_ids_count"] = int(len(set(int(c) for c in source_cell_ids)))
     engine.events.emit(t, "intervention", "synapse_lesion", values=info)
     return info

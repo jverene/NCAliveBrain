@@ -508,7 +508,7 @@ class MicrocircuitConfig:
         self.mech.validate(self)
         self.mechanisms.validate(self)
         t = self.task
-        known_tasks = ("none", "delayed_reward_cue")
+        known_tasks = ("none", "delayed_reward_cue", "delayed_xor")
         if t.name not in known_tasks:
             raise ValueError(f"task.name must be one of {known_tasks}")
         if t.period_ms <= 0 or t.cue_duration_ms <= 0 or t.reward_delay_ms < 0 or t.reward_duration_ms <= 0:
@@ -532,6 +532,25 @@ class MicrocircuitConfig:
                 raise ValueError(
                     f"delayed_reward_cue phases must satisfy cue_end ({cue_end}) <= out_start ({out_start}) "
                     f"and out_end ({out_end}) <= period_ticks ({period_ticks})"
+                )
+        if t.name == "delayed_xor":
+            dt = float(p.dt_ms)
+            cue1_start = int(round(t.sensory_delay_ms / dt))
+            cue1_end = cue1_start + max(1, int(round(t.cue_duration_ms / dt)))
+            cue_gap_ms = float(t.params.get("cue_gap_ms", 30.0))
+            if cue_gap_ms <= 0:
+                raise ValueError("task.params.cue_gap_ms must be > 0 for delayed_xor")
+            cue2_start = cue1_start + max(1, int(round(cue_gap_ms / dt)))
+            cue2_end = cue2_start + max(1, int(round(t.cue_duration_ms / dt)))
+            out_start = int(round((t.sensory_delay_ms + cue_gap_ms + t.cue_duration_ms + t.reward_delay_ms) / dt)) + int(
+                round(t.extra_reward_delay_ms / dt)
+            )
+            out_end = out_start + max(1, int(round(t.reward_duration_ms / dt)))
+            period_ticks = max(1, int(round(t.period_ms / dt)))
+            if cue1_end > cue2_start or out_start < cue2_end or out_end > period_ticks:
+                raise ValueError(
+                    f"delayed_xor phases must satisfy cue1_end ({cue1_end}) <= cue2_start ({cue2_start}), "
+                    f"cue2_end ({cue2_end}) <= out_start ({out_start}) and out_end ({out_end}) <= period_ticks ({period_ticks})"
                 )
 
     def canonical_allowed_groups(self) -> list[str]:
