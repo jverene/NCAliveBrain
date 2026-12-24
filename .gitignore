@@ -17,6 +17,7 @@ viewer/dist/
 results/
 checkpoints/
 runs/
+data/
 *.log
 *.pt.tmp
 .DS_Store

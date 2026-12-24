@@ -1,0 +1,427 @@
+# Unified Conductance-Based Spiking Graph NCA (Microcircuit Track)
+
+Status: **active engine track** alongside the untouched legacy `BrainRuntime` (M0–M6) control track.
+Repository: `jverene/NCAliveBrain`, branch `main`. Package: `ncalive_brain/microcircuit/`.
+
+> **North star:** NCAlive Brain is a controlled platform for discovering when functionally optimized local rules give rise to persistent neural computation, and for determining whether those mechanisms make valid predictions about biological nervous systems.
+
+Each coherent contribution (emergent plasticity, mechanistic calibration, A/B/C unification comparisons, developmental/response-field scaling laws, circuit statistics, platform instrumentation, etc.) is documented on its own terms with its own evidence and claim ceiling. We do **not** force independent findings into a single paper narrative; if there are 20 contributions, they can become 20 papers.
+
+---
+
+## 1. What this architecture is — and what "unification" does and does not mean
+
+This is a **conductance-based spiking graph neural cellular automaton with mechanistic inductive biases, local plasticity, and real-data calibration hooks**. It is not "just a simple NCA", and putting a mechanism into a channel does not make that mechanism emerge.
+
+Three kinds of unification must be kept separate:
+
+1. **State unification — yes.** Cell and synapse dynamics live in explicit named and latent state tensors (`cell_ch [B, N, C_cell]`, `edge_ch [B, E, C_edge]`), with a channel registry recording each channel's name, units/meaning, decay timescale, laziness, and input-group membership.
+2. **Local update interface unification — mostly.** A single `LocalRuleInterface` (`UnifiedLocalRule`) computes cell updates, edge impulses, and (in Reference expansion only, behind flags) birth/prune scores from **strictly local** inputs. Whether cell and edge heads share one MLP trunk internally or use separate small node and edge networks is an **empirical** choice, not a principle. The invariant is: *every dynamic change is local, explicit, and inspected through one consistent state/update framework.*
+3. **Scientific emergence — no, not by construction.** Moving STP, calcium-dependent plasticity, homeostasis, neuromodulation, or structural turnover from a Python function into a channel updated by a network does **not** make that mechanism emergent. It changes its representation and training method.
+
+**Canonical description of arms A/B/C:** *distilled and hard-coded microscopic biophysics, potentially producing emergent collective computation and organization.* Collective phenomena (assemblies, oscillations, motifs, regional specialization, task strategies, lesion compensation, unexpected uses of free hidden channels) can genuinely emerge even when microscopic biophysics are engineered or distilled.
+
+### Fixed `f_theta` during life (engine-track claim ceiling)
+
+After offline meta-training/calibration, `f_theta` parameters are **frozen during organism life**. Synapses (`s_*`), physiological channels, and unlabelled latent channels continue changing locally during life via forward passes only.
+
+Therefore this track is: **a meta-learned plastic organism whose genetically encoded cellular machinery is fixed, while its synapses and physiological state continue learning locally during life.** It is *not* the strongest original NCAlive ideal in which the learning rules themselves keep changing throughout life.
+
+Consequences enforced in code and tests:
+- No runtime backpropagation, no runtime RLS, and no external decoder writes into organism synapses.
+- External decoders (ridge probes, linear classifiers) are **observers** fit only on recorded activity of frozen observational clones with frozen `f_theta` and (for pure readout probes) frozen plasticity.
+- The legacy `BrainRuntime` (with its own rules, RLS local readout, developmental growth, and M0–M6 milestones) remains untouched as control/fallback.
+
+---
+
+## 2. Orthogonal rule origins: A / B / C / E behind one interface
+
+All arms share the **fixed physical plant**:
+- conductance-based membrane integration with exact exponential step over `dt_ms` and physical driving forces (shunting inhibition, reversal potentials);
+- AMPA, NMDA (with voltage-dependent Mg²⁺ block), and GABA_A receptor conductances with distinct decay time constants (GABA_B only as an admitted Reference option);
+- all-or-none spikes, voltage reset, absolute refractory period;
+- **Dale's law by construction**: synaptic strength channels `s_ampa, s_nmda` are gated by presynaptic `is_exc` and `s_gaba` (and `s_gabab` when admitted) by presynaptic inhibitory transmitter identity (`is_gaba` / phenotype channels), with non-negative conductance quanta `s_* >= 0`;
+- **causal axonal + synaptic delays**: per-edge integer `delay_ticks = round((length_um / cv_um_per_ms + synaptic_delay_ms) / dt_ms)` stored in a spike ring buffer of length `L = max_delay_ticks + 1`. A spike emitted by source `s` at tick `t` can only deliver conductance to target `i` at tick `t + d_{si}` (`d >= 1` by configuration validation for synaptic edges, or `d >= 0` only for explicit zero-delay test fixtures).
+
+| Arm | `arm` label | `mechanism_origin` | What writes edge state during life | Training signal offline |
+|---|---|---|---|---|
+| **A** | `A` | `mechanistic_teacher` (or `hardcoded_physics` for plant) | Explicit mechanistic local plasticity equations (e.g. local pre/post traces + local modulator, homeostatic scaling when admitted) | None required (parameters set from literature / calibrated offline) |
+| **B** | `B` | `distilled_from_teacher` | Learned local `f_theta` trained to match A's transitions | Regression to A's local state increments (1-step + short closed-loop rollout loss) |
+| **C** | `C` | `hybrid_residual` | Fixed mechanistic baseline increment + learned local residual `f_theta` | Functional objective and/or teacher residual + stability regularizers |
+| **E** | `E-strict`, `E-assisted`, `E-noLatent` | `meta_learned_functional_objective` | Learned local `f_theta` edge impulses from diet-permitted local inputs only | **High-level functional objective only** (task performance / delayed reward return + bounded rate/stability + energy/resource penalties). Never teacher `Delta s` targets, never eligibility/dopamine equations. |
+
+Arm **B** is not assumed superior to **A** for being more NCA-like. B or C replaces A as default only if it demonstrates a **measured benefit** over A on pre-specified metrics: lower closed-loop rollout drift, better generalization to held-out input spectra/perturbations, faster calibration via differentiability, or faster wall-clock simulation. Otherwise A remains default and the comparison is reported honestly.
+
+### Mechanisms supplied by a teacher are NOT emergent discoveries
+
+If A's teacher already contains an eligibility trace and dopamine gating and B is trained on A's transitions, reward-gated plasticity in B is **distilled approximation**, not emergence of credit assignment. B can still yield emergent *collective* organization and more compact approximations, and we label it `distilled_from_teacher` in every manifest.
+
+---
+
+## 3. Strict E input diets (`input_diet`) and latent time constants
+
+Edge head inputs are assembled **only** from named input groups controlled by `input_diet` masks. Masked groups are **never read** by the head (not merely zeroed after concatenation — the head's input slice for a disabled group is fixed to a constant zero buffer that cannot carry information, and unit tests verify noninterference by randomizing masked source tensors and asserting identical head outputs).
+
+### `E-strict` (exact allowed inputs)
+
+1. **Instantaneous current pre-synaptic arrival event** at this synapse at tick `t`: `pre_spike = 1` iff a spike emitted by `src` at tick `t - d_{src,dst}` arrives at tick `t` (after axonal delay), else `0`.
+   - **No `pre_rate`. No `pre_trace` / exponentially filtered pre activity.**
+2. **Instantaneous current postsynaptic event** at the soma at tick `t`: `post_spike` (0/1 at tick `t`). No `post_v`, no `post_rate` unless explicitly in an assisted config.
+3. **Current synaptic strength(s)** `s_ampa, s_nmda, s_gaba` (only the transmitter-appropriate strength(s) for that edge carry non-zero biological effect, though all `s_*` values for the edge are local edge state).
+4. **Unlabelled latent edge channels** `e_lat_0 ... e_lat_{K-1}` (`K = K_latent`, configurable including `K = 0` for `E-noLatent`). These are **not** named `elig`, `tag`, `ca_pre`, etc. There is **no** channel named `elig` or `tag` in `E-strict` edge state or inputs.
+5. **Generic environmental modulatory signal** `M_env`: named `M_env` (not `DA`), a scalar (or configured small vector of generic environmental modulatory scalars `M_env_0..`) broadcast identically to synapses (or delivered only through the local post-synaptic cell's `M_local` field — see task spec; in strict delayed-reward tasks `M_env` is a global/scalar environmental outcome signal or local broadcast modulator with no precomputed trace).
+
+Everything else (`pre_rate`, `post_rate`, `pre_trace`, `post_trace`, `elig`, `tag`, `post_v`, STP `u/x`, `ca`, neuromodulator concentrations `DA/ACh/NE`) is **excluded** from `E-strict` edge-head inputs.
+
+### `E-assisted`
+
+`E-strict` plus explicitly listed filtered observations (`pre_rate`, `post_rate`, and/or `post_v`), named in config `input_diet.allowed_groups` and recorded in the manifest. Tests credit assignment **given filtered observations**, not temporal-memory emergence from a memoryless interface.
+
+### Latent time constants `tau_k` and prior ablation
+
+Each latent edge channel `e_lat_k` has a per-channel decay time constant `tau_k` (parameter `log_tau_k`), **learned offline** during meta-training and **frozen at runtime**.
+
+Prior modes (`latent_tau_prior`), all ablatable:
+- `"log_spaced"` (default): initial `tau_k` log-spaced from ~5 ms to ~2,000 ms.
+- `"uniform_tau"`: all `tau_k` start at the same value (e.g. 50 ms), removing pre-built multi-timescale diversity from initialization (learnable `log_tau_k` may still differentiate during training; a fixed-`tau` variant `learn_log_tau=False` is also supported to isolate the prior).
+- `"random_loguniform"`: initial `tau_k` drawn i.i.d. log-uniform in `[5, 2000]` ms per seed.
+
+**Exact claim wording when latent traces carry credit:** *"the network discovered how to use generic multiscale latent state for credit assignment"* — **never** *"temporal memory emerged without any temporal inductive bias"*. The `uniform_tau` and fixed-`tau` ablations quantify how much the initial time-constant distribution prior mattered.
+
+---
+
+## 4. Exact event-driven lazy decay semantics (hard structural condition)
+
+Freezing `tau_k` at runtime is **not sufficient** for lazy decay if `f_theta` applies arbitrary continuous state-dependent residuals every millisecond. Lazy decay is exact **if and only if** lazy channels obey:
+
+> Between touches, lazy channel `k` evolves purely by fixed exponential decay; learned changes happen only as **discrete event-time impulses** at touches.
+
+### State and layout
+
+- `edge_ch` shape `[B, E, C_edge]` stored **unmaterialized** at each row's `edge_last_t[e]`.
+- `edge_last_t` int64 `[B, E]`, initialized to `0` at construction and saved verbatim in checkpoints.
+- Each lazy channel `k` has fixed decay rate at runtime `decay_rate[k] = 1 / tau_k` (`0` for non-decaying channels such as `s_*`, which are still materialized lazily on touch with multiplier `1.0`).
+- Between touches: `z_k(t) = exp(-(t - t_last) * dt_ms / tau_k) * z_k(t_last)` for lazy channels, and `z_k(t) = z_k(t_last)` for non-lazy channels. Unified via `decay_rate[k]` (`0` for non-lazy).
+- **No continuous per-ms learned residual is permitted on lazy edge channels.** Learned updates are impulses `Delta z` added at touch ticks only.
+
+### Topology layout for O(active) gathers
+
+Edges are stored sorted by `(delay_ticks, src)` in CSR layout:
+- `group_offsets` shape `[L, N+1]`: `group_offsets[d, s] : group_offsets[d, s+1]` are the contiguous edge indices with delay bucket `d` and source neuron `s`. This slice is **contiguous directly in `edge_ch`** — no permutation indirection needed to read or write arrived edges.
+- `dst` (`[E]` int64, edge target neuron for each edge in the sorted order), and incoming CSR `dst_offsets` (`[N+1]`) + `dst_order` (`[E]` edge indices sorted by target `dst`), rebuilt only on topology revision (`synapses_revision` bump).
+
+### Touch mask at tick `t` (three sources, unioned without dense `[E]` temporaries where avoidable)
+
+1. **Delayed pre-spike arrivals:** for each delay bucket `d` in `0..L-1`, sources `s` with `spike[s, t-d] == 1` (from ring buffer at `(head - d) % L`) contribute their contiguous slices `[group_offsets[d,s], group_offsets[d,s+1])`. Gathered via vectorized range expansion (`repeat_interleave` on slice lengths + offsets) — cost proportional to **arriving spike edge-events**, never `E`.
+2. **Postsynaptic spikes at tick `t`:** incoming edges (`dst_order` slices for cells with `spike[t] == 1`) — natural STDP-like pairing compares delayed pre arrival at the synapse vs somatic spike `t_i` (biological STDP uses post spike arrival at the synapse, which differs from `t - d` only by local dendritic delay; we use somatic `t_i` and document this choice).
+3. **Scheduled plasticity/modulator ticks:** when `t % plasticity_interval_ticks == 0`, incoming edges of neurons whose local modulatory signal satisfies `|M_local_i| > modulator_touch_eps` (or global `|M_env| > eps` for global-modulator diets — gathered only for active modulator cells, never all edges if `M_local == 0`). Ensures brief reward pulses modify stored latent traces even if neither pre nor post fired on that exact tick.
+
+`touch_mask` is returned as a sorted unique 1-D tensor of touched edge indices `eids` (deduplicated via `torch.unique` on concatenated candidate indices — never materializing an `[E]` boolean mask unless in the explicit dense reference simulator). Work is `O(|eids|)` plus `O(L)` scalar loop over delay buckets (with `L` small, e.g. `<= 30` ticks).
+
+### Touch operation (both lazy and dense reference execute the SAME logic)
+
+At a touch tick:
+1. For `eids`: `elapsed_ms = (t - edge_last_t[eids]) * dt_ms`, `vals = stored[eids] * exp(-elapsed_ms[:, None] * decay_rate[None, :])`.
+2. Compute local impulse `delta = rule.edge_impulse(local_inputs(eids, vals, t))` (MLP forward on `|eids|` rows only).
+3. Write `stored[eids] = vals + delta` (for non-lazy strength channels clamped to `[0, s_max]` and scaled by transmitter gating at delivery time), set `edge_last_t[eids] = t`.
+
+Edges outside `eids` are **never read or written**.
+
+### Dense-vs-lazy equivalence contract
+
+Reference dense simulator:
+- decays `stored` on **all** `E` rows by `exp(-dt_ms * decay_rate)` every tick (`edge_last_t` stays `t` everywhere),
+- computes the **exact same `eids` touch set** and applies impulses computed from the **exact same post-decay `vals` and identical local event/modulator inputs** on `eids`,
+- never applies impulses or residuals to untouched edges.
+
+Tests assert:
+- `float64`: max abs difference `< 1e-12` between lazy unmaterialized state materialized to `t` and dense state after `T` ticks with stochastic spike trains and sparse modulator pulses;
+- `float32`: `< 1e-5` (accumulated rounding only) with identical touch counts.
+- We do **not** claim lazy and dense are bitwise equal to each other. We **do** claim and test **bitwise-exact checkpoint save/resume of the lazy runtime on CPU** (`edge_ch` and `edge_last_t` saved unmaterialized, ring buffer, RNG states, tick counter all restored exactly).
+
+### Non-O(E) complexity verification (deterministic counters, not wall-clock flakiness)
+
+Instrumented per-tick counters (resettable, checkpointed):
+- `edge_rows_materialized` (sum of `len(eids)` at touch ticks + any explicit user-command materializations counted separately),
+- `edge_head_rows_evaluated` (rows passed through `f_theta` edge head),
+- `dense_all_edge_passes` (must be `0` during normal `step()`; only explicit dense-reference test harness or explicit whole-population `scale_latent_decay` commands increment a separate `explicit_bulk_materializations` counter).
+
+Tests assert over multi-second sparse spiking runs: `edge_rows_materialized < 0.05 * E * T` (and scaling sublinearly with `E` at fixed firing rate — doubling `E` at fixed per-neuron rate increases touches by `~2x`, while `E*T` also doubles, so the *ratio* stays constant and tiny; per-tick edge-MLP evaluations never touch silent, non-receiving, non-modulated edges). Static code audit test asserts no `torch.arange(E)` / full-`E` decay inside the per-tick hot path.
+
+### Offline BPTT training with learnable `tau_k`
+
+During meta-training windows, differentiable dense in-window decay on the active slice (or full window tensor `[B, T_win, E_sub, K]` over a bounded candidate set) is used so gradients `dL/d(log_tau_k)` flow cleanly. At fixed `tau_k`, frozen-rule lazy runtime execution is unit-tested to match the dense formula (`< 1e-5` in float32) for identical inputs and touch schedule.
+
+### Non-retroactivity of `scale_latent_decay`
+
+`scale_latent_decay(channel=k, factor=gamma)` is a **logged, clone-only intervention**:
+1. Materialize affected rows (all rows for channel `k`, or rows matching `cell_ids`/`edge_ids` scope) using the **old** `tau` up to current tick `t`, setting their `edge_last_t = t`.
+2. Multiply `tau_factor[k]` by `factor` (`gamma`).
+
+**Fixed convention (stated in every command result and report):** `scale_latent_decay(factor=gamma)` literally multiplies the effective time constant: `tau_eff_k = tau_base_k * tau_factor[k]` (`tau_new = gamma * tau_old`). Therefore `gamma < 1` makes the trace decay **faster** (shorter `tau`) and `gamma > 1` makes it decay **slower** (longer `tau`). Materialization uses `decay_rate_eff[k] = base_decay_rate[k] / tau_factor[k]`. After step 1 materializes all intervals up to `t` with the old rate, only intervals strictly after `t` experience `tau_factor[k]`. Unit test: values materialized at `t` are identical with and without the intervention; post-`t` decay follows `gamma * tau_old`.
+
+---
+
+## 5. Two distinct ablation mechanisms built from G0
+
+1. **Input-group masks (`input_diet` / `InputDiet`):** controls which input groups reach the edge head (and cell head where applicable). Tested by noninterference (mutating masked inputs leaves output unchanged).
+2. **Clone state interventions (logged commands on branch clones; canonical organism never reset):**
+   - `scramble_channel(target=..., mode="zero" | "permute" | "reset_to_init", scope=...)` — materializes target channel to `t` first (for lazy channels, scrambling unmaterialized stale values without materializing would corrupt semantics; we materialize then scramble and reset `edge_last_t = t` for affected rows), then applies mode. `permute` permutes values across edges (breaking synapse-specific trace identity while preserving marginal distribution); `zero` sets to `0`; `reset_to_init` restores initial value distribution draw from a dedicated intervention RNG seeded explicitly (not organism RNG, or organism RNG on the throwaway clone — clone-only so canonical RNG untouched).
+   - `scale_latent_decay(channel=k | name, factor=gamma)` — non-retroactive `tau` scaling above.
+   - `zero_modulator` / `set_modulator_gain(scale)` — blocks/scales `M_env` / `M_local` reaching plasticity on the clone.
+   - `delay_reward(extra_delay_ms)` — shifts future environmental `M_env` delivery by extra delay on the clone.
+
+Every intervention emits an event on the clone's `EventBus`, records pre/post intervention state hashes, and experiments always compare against:
+- paired **unperturbed clone** (identical state at branch tick, identical subsequent stimulus seed), and
+- **control ablations of other latent channels** (e.g. scrambling `e_lat_j` for `j` not implicated, or `K` rotated channels) so selectivity is measured against non-specific perturbation damage.
+
+---
+
+## 6. Three-level failure diagnostic ladder and the anti-rescue rule
+
+Before interpreting **any** negative `E-strict` result, run the ladder on the **exact same plant, task, sensory drive, and local interface**:
+
+- **Level 0 — Information presence (oracle readout):** fit a non-local ridge decoder on recorded activity (e.g. population spike traces / firing-rate features over a window) of a frozen clone to decode the target/cue/outcome at the task readout delay on held-out streams, well above chance. Validate the ridge implementation on a synthetic signal with known linear decodability first (sanity check must recover near-perfect accuracy before trusting real probes).
+  - If Level 0 fails: the target information is not linearly present in the recorded representation (or decoder is broken). Fix sensory drive, stimulus encoding, readout window, or plant time constants. **Do not blame plasticity.**
+- **Level 1 — Local mechanistic learnability (arm A):** arm A's engineered local plasticity learns the task online through the **same local synapses and modulatory signal**, verified on frozen clones with frozen plasticity and frozen `f_theta` on held-out stimulus/reward streams, significantly above paired `plasticity_enabled=False` no-learning controls across `>= 5` seeds.
+  - If Level 1 fails while Level 0 passes: local plasticity signal/interface/reward gating is insufficient or mis-scaled for this task. Fix A and task/modulator coupling first.
+- **Level 2 — `E-strict`:** only when Levels 0 and 1 pass do `E-strict` successes or failures carry scientific meaning about emergent local plasticity.
+
+### Anti-rescue rule (non-negotiable)
+
+**Never "fix" a failing `E-strict` by adding `pre_trace`, `elig`, `pre_rate`/`post_rate`, teacher transition targets, calcium-STDP equations, or named dopamine/tag gating channels.** Doing so creates a **newly named `E-assisted` (or mechanistic) arm** and immediately forfeits any `E-strict` claim.
+
+Permitted bounded diagnostics when `E-strict` fails (each logged in `docs/IMPLEMENTATION_LOG.md` and manifest):
+- objective weight scales (task return vs rate bound vs energy penalty);
+- reward pulse amplitude, width, baseline, and `M_env` scaling into the edge head;
+- reward delay `Delta` and cue duration relative to `tau` prior range and trial period;
+- latent channel count `K_latent`, plasticity interval `plasticity_interval_ticks`, meta-learning rate, BPTT window length / truncation horizon;
+- initial synaptic weight scale / sensory drive gain (within Level 0/1-verified regime).
+
+If `E-strict` still fails after a **bounded, pre-registered budget** (default `<= 20` short diagnostic meta-training runs), record it as a **bounded negative result** with exact configurations tried, continue controls and the Reference lane, and report prominently. Never silently burn unbounded compute or hide negative arms.
+
+---
+
+## 7. Mandatory D1 controls and D2 causal mechanism identification
+
+### D1 controls (all evaluated with `f_theta` frozen, on frozen clones, frozen plasticity during readout probe unless measuring online acquisition, held-out stimulus/reward seeds plus common probe seed `777`, paired initial weights and seeds)
+
+| Control | Purpose |
+|---|---|
+| `E-strict` | Primary emergence arm |
+| `E-assisted` (with `pre_rate`, `post_rate`) | Tests credit assignment given filtered observations; distinguishes temporal memory from credit gating |
+| `E-noLatent` (`K_latent = 0`) | Memoryless edge interface (instant pre/post + `s_*` + `M_env` only); tests whether hidden trace state is necessary |
+| `shuffled_M_env` (time-permuted / trial-shuffled reward, same marginal rate & amplitude) | Breaks reward contingency while preserving reward statistics and any Hebbian/homoeostatic bias of `M_env` presence |
+| `no_learning` (`plasticity_enabled = False`) | Measures unlearned reservoir/readout baseline on identical initial weights |
+| Mechanistic `A` | Positive reference for what engineered local plasticity achieves |
+
+Common **fixed external readout** for comparing task performance fairly: an external linear/ridge observer fit on frozen-clone recorded activity (never writing into the brain), **plus** task-relevant internal behavioural/readout metric where defined (e.g. local output population rate difference or modulated response window). Both are reported so we never confuse an external observer's decoding skill with internal behavioural expression; we report internal expression (e.g. target response-window firing-rate modulation / reward-predictive output signal) as primary behavioural readout and frozen-clone ridge probe as Level 0 / mechanistic diagnostic.
+
+### D2 measurements (only trace-specific claims on arms showing above-chance learning)
+
+1. **Blind latent lag decoding:** from each unlabelled `e_lat_k` alone (and jointly with controls for current `s_*` and current pre/post), decode past pre–post coincidence indicators `pre(t - lag) & post(t - lag + offset)` or `pre(t-lag)*post(t-lag)` at lags `[1, 5, 20, 50, 100, 200, 500]` ms (scaled to `dt_ms`), against **circularly time-shifted permutation nulls** of the target (preserving marginal autocorrelation) and against `E-assisted`/A reference channels. Report decoding `R^2` / AUC above null 95th percentile per channel and per seed.
+2. **Empirical trace timescale `tau_emp`:** impulse response of `e_lat_k` (or the linear combination of `e_lat` weighted by how strongly they predict reward-modulated weight change) to a single isolated pre–post coincidence pair (pre spike then post spike separated by task-relevant STDP offset, with all other drive silenced on a clean probe clone). Fit exponential decay `exp(-t / tau_emp)` (with bootstrap CI over trials/seeds). Also test multi-exponential mixture when single-exponential fit is poor (report fit `R^2`; never force a bad single-exponential fit into a precise number without goodness-of-fit).
+3. **Scramble selectivity:**
+   - `S_sel(k) = [Perf_immediate_loss_scrambled(k) - Perf_delayed_loss_scrambled(k)]` with sign convention made explicit: define `L_delay(k) = Perf_clean_delayed - Perf_scrambled_delayed` (performance loss on delayed task) and `L_imm(k) = Perf_clean_imm - Perf_scrambled_imm` (loss on immediate/zero-delay task or pre-reward baseline). Then `S_sel(k) = L_delay(k) - L_imm(k)`. Positive `S_sel` means scrambling channel `k` selectively hurts delayed credit assignment more than immediate responding.
+   - Compare `S_sel` on candidate trace channels `e_lat_k` against **control latent channels** and **permutation-selected random channels** with paired CIs across seeds.
+4. **`scale_latent_decay` directional test (pre-registered before running):**
+   - Before executing the intervention sweep, write a **pre-registration JSON** (committed or SHA-256 hashed and logged with timestamp before the intervention runs) stating: for channel `k` with estimated `tau_emp`, predicted direction and approximate half-effect delay shift of `Delta_50` (half-maximal learning-performance reward delay) when multiplying `tau_k` by `gamma` (e.g. `gamma = 0.5` and `gamma = 2.0`).
+   - Measure `performance(Delta_reward_delay)` curves across a log-spaced delay grid, estimate `Delta_50` (delay at which delayed-reward learning gain drops to half its peak/low-delay gain, via monotone/logistic fit with analytic unit tests on synthetic curves), and compare observed shift to prediction.
+5. **`M_env` timing interventions:** `delay_reward(extra_delay_ms)` and post-coincidence `zero_modulator` windows to verify that credit depends on **contingent timing** of `M_env` relative to the trace, not tonic `M_env` level.
+6. **Initial `tau` prior ablation:** repeat D1/D2 key metrics under `latent_tau_prior = "log_spaced"`, `"uniform_tau"`, `"random_loguniform"` (and fixed-`tau` non-learnable ablation where compute permits).
+
+Report quantitative correspondence between `tau_emp` (and decoded lag profile) and `Delta_50` / `Delta_50` shifts — e.g. ratio `Delta_50 / tau_emp` across `gamma` conditions with confidence intervals.
+
+---
+
+## 8. Staged convergence (D3) — report each sub-stage as it completes
+
+Never hold results hostage to a full Cartesian matrix. Stage and publish/report each completed stage with `k / n` convergence fractions (a seed/run counts as converged only if pre-registered functional and causal criteria are met, e.g. held-out delayed learning gain above paired shuffled-reward/no-learning threshold AND selectivity `S_sel` above control-channel null):
+
+- **D3a — Independent seeds first:** `>= 6–8` independent meta-training seeds of `E-strict` on the reference minimal plant and task. Report convergence fraction immediately (even if `0/8` or `2/8`).
+- **D3b — Architectures and substrates:** narrow vs wide edge head, 1 vs 2 hidden layers; non-laminar random Erdős–Rényi-like local graph vs laminar slab substrate; varied density/degree; **zero-shot size transfer** (`f_theta` trained at `N_train = 256–512` frozen and run at `N = 1,000–4,000` — local rule is size-equivariant by construction, so size transfer tests whether learned plasticity depends on global population statistics).
+- **D3c — Task families and noise regimes:** varied reward delays `Delta`, temporal cue-memory variants, delayed XOR (only if Levels 0 and 1 pass on delayed XOR first); stochastic synaptic release ON vs OFF, background Poisson noise variation.
+
+If convergence is low (e.g. `1/5` seeds in a condition), label it verbatim: **"low-convergence / anecdotal — weak evidence for constraint-driven generality"**.
+
+---
+
+## 9. What emergence licenses us to say about real brains (claim ceilings)
+
+Emergence in a model is an **existence proof / candidate mechanism generator**, never proof that real brains use the same mechanism. The valid chain is:
+
+`emergence in model -> candidate algorithmic mechanism -> distinctive risky prediction -> biological test`
+
+Even a perfect convergence + causal ablation result licenses only:
+
+> *"Hand-specifying an eligibility equation is not necessary for this mechanism to arise in this class of functionally optimized artificial networks."*
+
+It does **not** establish what biological evolution did, whether evolution faced an equivalent optimization process, or which molecule implements a trace.
+
+### Level-of-claim table
+
+| Model finding | Reasonable biological hypothesis (algorithmic level) | Unjustified leap (forbidden in our claims) |
+|---|---|---|
+| Eligibility-like trace emerges in `e_lat_k` under delayed reward | Some local temporary credit-storage mechanism may support delayed learning; predicts specific trace-decay vs reward-delay trade-off | A particular molecule (e.g. CaMKII, PKA, specific mRNA) *is* the trace, or dopamine must implement `M_env` identically |
+| Convergence across seeds/architectures/substrates | Given sufficiently similar local constraints, this mechanism is a robust computational solution, not one network's lucky trick | Biological evolution was optimizing the same objective or could not have used other solutions |
+| Scramble/`tau` interventions selectively impair delayed learning with predicted `Delta_50` shift | Biological trace candidates should show analogous selective vulnerability to trace perturbation and delay-scaling laws | In-silico lesion of our `e_lat` proves a specific biological pathway is necessary in vivo |
+| New-anatomy lesion recovery in Reference lane | Recovery may be function-directed rather than exact blueprint restoration | The same developmental genes control biological regrowth |
+| Locomotion-state gain modulation matching Allen running condition | Model captures state-dependent gain relationships out of condition | Locomotion in 2P recordings is a clean causal manipulation (running correlates with arousal, pupil, neuromodulators, etc.) |
+
+### `comparison_type` tag on every biological comparison
+
+Every comparison record and table carries `comparison_type` (and report generators print a **`Claim scope`** column derived from `comparison_type` + `biological_claim_ceiling`):
+
+- `"controlled_perturbation_matched"` — **only** when matched real biological pathway intervention/perturbation data exist for the same pathway and readout;
+- `"out_of_condition_natural"` — e.g. locomotion bouts in Allen Visual Coding 2P recordings; valuable held-out natural condition test, **not** clean causal evidence;
+- `"in_silico_model_reliance_only"` — lesions/scrambles inside our model showing what the model relies on (e.g. in-silico VIP-pathway lesion); says nothing by itself about biological necessity without matched biological intervention;
+- `"unmatched_prediction"` — model prediction without corresponding biological ground-truth measurement yet.
+
+Default `biological_claim_ceiling` is `"algorithmic_level_only"` unless explicit matched biological perturbation evidence is registered in the manifest with data provenance.
+
+### Mandatory result manifest fields
+
+Every experiment manifest JSON saved under `results/mc_experiments/` (and aggregated summaries in `docs/data/`) includes:
+- `training_signal` (exact formula/description string, e.g. `"functional_return_minus_rate_and_energy_penalty"` or `"teacher_1step_plus_rollout_regression"` or `"none_mechanistic"`)
+- `mechanism_origin` (`hardcoded_physics` / `mechanistic_teacher` / `distilled_from_teacher` / `hybrid_residual` / `meta_learned_functional_objective` / `fitted_to_data`)
+- `arm`, `input_diet` (with `allowed_groups` list and `K_latent`), `latent_tau_prior`
+- `comparison_type`, `convergence_evidence`, `causal_ablation_evidence`, `biological_claim_ceiling`
+- `code_version`, `seed`, `config` (full resolved config dict), `device`, `wall_time_sec`.
+
+---
+
+## 10. Complexity budget and mechanism admission contracts
+
+**Complexity budget:** *"Every added mechanism must pay for itself through a new capability, a necessary calibration target, or a clear experimental comparison."* A 2,000-cell system with one causally understood discovery beats a 100,000-cell system full of plausible, unidentifiable mechanisms.
+
+Rules:
+1. Every optional biological mechanism beyond core fixed plant + one local plasticity rule sits behind a feature flag in `MicrocircuitConfig.mechanisms` that is **default `False`** outside its own admission run:
+   - `stp` (Tsodyks–Markram `u, x` facilitation/depression),
+   - `gabab` (slow GABA_B conductance),
+   - `neuromod_fields` (`DA`, `ACh`, `NE` spatial local fields with diffusion/decay; kept separate from generic `M_env` used by E),
+   - `extracellular_k` (`K_ext` field with physical spatial buffering),
+   - `synaptic_tag` (`tag` + consolidation/capture — Reference only, never in `E-strict`),
+   - `spine_turnover` (`spine` stability + structural pruning/birth of synapses on **fixed soma positions** — adult plasticity is synapse/spine turnover, not cortical neurogenesis),
+   - `structural_birth` (Gaussian `P(d_lateral, d_depth)` birth with `cKDTree.query_ball_point` radius candidates — **never k-NN truncation**, delays recomputed from length).
+2. Before a mechanism is enabled in any default profile, an entry is written to `docs/data/mechanism_admissions.json`:
+   ```json
+   {
+     "mechanism": "stp",
+     "question": "Does short-term facilitation/depression improve temporal filtering / matched task performance or required circuit statistics?",
+     "expected_gain": {"metric": "...", "threshold_vs_without": "...", "direction": "increase|decrease"},
+     "kill_criterion": "...",
+     "paired_ablation": "same seed, same initial graph, flag True vs False",
+     "status": "proposed | admitted | rejected",
+     "evidence": "path/to/summary.json or measured values"
+   }
+   ```
+3. Admission test compares flag `True` vs `False` paired across seeds on the pre-registered `expected_gain` metric and `kill_criterion`. If it fails `expected_gain` or hits `kill_criterion`, set `status = "rejected"`, leave default `False`, record outcome in `docs/IMPLEMENTATION_LOG.md`, and move on. Never leave a mechanism enabled by default because it sounds biological.
+
+---
+
+## 11. Parameter provenance, equifinality, and sensitivity (Reference calibration)
+
+Real connectivity + calcium/2P measurements do **not** uniquely identify all physiological channels (**equifinality**: different parameter combinations produce similar rates, correlations, motifs, and `DeltaF/F` traces).
+
+1. **Provenance ledger `docs/data/parameter_provenance.json`:** every calibrated or structural parameter (or parameter group) tagged:
+   - `origin` in `{"fixed_physics", "measured", "literature", "inferred", "free_latent"}`,
+   - `source` (dataset name/version + exact query/table, literature URL + table/figure, or optimizer run id),
+   - `constraints_summary` (which dataset/statistic constrains it, or "unconstrained by current data"),
+   - `value` and (for inferred) `spread_across_starts` / sensitivity.
+   Measured quantities are always distinguished from inferred ones. We **never** call the calibrated result *"ground-truth cortical dynamics"* — the phrase *"calibrated model summary-statistic fit"* is used instead.
+2. **Multi-start equifinality:** run `>= 4–5` independent calibration starts (different random seeds / initial parameter draws within priors) to comparable summary-statistic fit quality (within a pre-specified fit tolerance or top quartile of runs). Report spread in inferred physiological parameters and unmeasured internal properties alongside variance in fit loss. Low parameter spread + high fit agreement is evidence of identifiability under those statistics; high parameter spread with low fit spread is direct evidence of equifinality and must be stated.
+3. **Sensitivity analysis:** local sensitivity (finite-difference Jacobian of summary statistics w.r.t. parameter perturbations, or one-at-a-time sweeps) around calibrated points -> parameter sensitivity ranking per summary statistic (which statistics constrain which parameters and which parameters are unconstrained).
+4. **Held-out evaluation:** fit on calibration stimuli/statistics only, then evaluate on:
+   - **held-out stimuli** (orientations, contrasts, temporal/spatial frequencies not used in fitting);
+   - **perturbations / natural conditions** tagged with the exact `comparison_type` above (locomotion = `out_of_condition_natural`; matched optogenetic/pharmacological pathway perturbations only labelled `controlled_perturbation_matched` if we actually obtain matched biological perturbation data and match the pathway/readout).
+
+---
+
+## 12. External GCaMP observation model (stays outside the brain)
+
+The brain produces spikes and intracellular calcium proxy channels (`ca`, optional `ca_slow` for slow indicator binding dynamics internal to a cell if needed — kept minimal: spike train -> external indicator forward model is cleanest, with optional endogenous `ca` for Reference calcium-dependent mechanisms).
+
+**Observation model (outside brain):** `S(t) -> Ca_indicator(t)` (convolution with indicator binding kernel or 2-state ODE per CASCADE-style kinetics, with rise `tau_rise` and decay `tau_decay` specific to GCaMP6f/GCaMP6s — parameters from Rupprecht et al. 2021 / Chen et al. 2013 cited in `parameter_provenance.json`) `-> F(t) = F_0 * (1 + dF/F * Ca_norm(t))` sampled/integrated over **30 Hz camera frame exposures** (`33.333... ms` bins, optional frame phase jitter) `+` shot noise (Poisson scaled by photon budget) and read noise (Gaussian) options.
+
+Unit tests verify:
+- known synthetic spike train -> expected analytic convolution response and peak `dF/F` within tolerance;
+- 30 Hz sampling aliases fast spike timing appropriately (a 10 ms vs 20 ms ISI difference is smoothed into camera bins);
+- observation model has **zero write access** to brain state (pure function `spikes -> dF_over_f`).
+
+Comparisons to real 2P `DeltaF/F` traces compare simulated `DeltaF/F` to measured `DeltaF/F` (with standard neuropil subtraction / baseline normalization choices documented and matched to Allen NWB processing fields used).
+
+---
+
+## 13. Three non-blocking scientific lanes + theory track on one shared platform
+
+Shared platform (Instrument layer): persistent `MicrocircuitRuntime`, exact checkpoint/resume, cloning, lazy event-driven channels, input-group masks, interventions, `EventBus` logging, channel registry, provenance/admission ledgers.
+
+Lanes are **scientifically independent**: neither lane's scientific gates block the other. Physically they share one Apple M3 (8 CPU cores, 24 GiB unified memory, MPS max working set ~19.07 GB), so heavy jobs are interleaved and multi-seed CPU sweeps use bounded `multiprocessing` workers (`torch.set_num_threads(1)` per worker) while package files are never edited during running background training imports.
+
+1. **Discovery lane (emergence — starts right after G1, before real-data calibration):**
+   Minimal fixed plant -> `E-strict` functional training -> D1 existence proof -> D2 causal mechanism ID -> D3 staged convergence -> D4 biological relevance (risky perturbation predictions with falsifiers and claim ceilings).
+   `N_train` small (`256–512` cells) for meta-learning speed; frozen local rule transfers zero-shot to larger `N` (`1,000–4,000`) for size-transfer tests.
+2. **Reference (biological-realism) lane:**
+   G0/G1 vertical slice -> R1 stepwise mechanism expansion under admission contracts + laminar V1-like µm slab scaffold -> R2 circuit statistics vs spatial/degree-preserving nulls -> R3 A/B/C measured-benefit comparison -> R4 external GCaMP + public real-data acquisition/calibration (provenance, sensitivity, equifinality, held-out stimuli/natural conditions) -> R5 reference continual learning & lesion recovery/unmasking + viewer/API integration.
+3. **Developmental theory lane (off critical path — never blocks D or R):**
+   Formalizes relationships between perturbation/selection regimes and developmental/plastic responses using measurements from the platform (e.g. functional recovery vs exact-anatomical reformation scaling laws, compensation vs blueprint restoration under resource constraints, frozen-rule size-transfer scaling laws). Uses `grown` legacy track and microcircuit lesion/reorganization runs as data sources without holding up V1 microcircuit or E milestones.
+
+### Biological scaffold facts used in Reference lane (with verified sources)
+
+- **Conductance/LIF constants (Potjans & Diesmann 2014 Table 5, PMC3920768):** `V_reset = -65 mV`, `theta = -50 mV`, `tau_m = 10 ms`, `tau_ref = 2 ms`, `E_leak ~ -65 mV`, `E_AMPA = E_NMDA = 0 mV`, `E_GABA_A ~ -70 mV`; `d_e = 1.5 +/- 0.75 ms`, `d_i = 0.8 +/- 0.4 ms`; `nu_bg ~ 8 Hz` Poisson external background per synapse (per-neuron external input counts ~1,600–2,900 synapses in full density — scaled to our subsampled fan-in by conductance rescaling so total input drive is preserved, documented in provenance).
+- **NMDA Mg²⁺ block (Jahr & Stevens 1990, PMID 1697902):** `m(v) = 1 / (1 + ([Mg]_mM / 3.57) * exp(-0.062 * v_mV))` with `[Mg] ~ 1 mM`, `E_NMDA = 0 mV`.
+- **Receptor kinetics:** `tau_AMPA ~ 2 ms` (2–5 ms range), `tau_NMDA ~ 100 ms` decay (~2 ms rise approximated or 2-state rise/decay when admitted; default 1-state decay documented), `tau_GABA_A ~ 5 ms`.
+- **Laminar composition (Potjans Table 5):** L2/3 ~34.4% of neurons (E fraction ~0.78), L4 ~35.5% (E ~0.80), L5 ~7.7% (E ~0.82), L6 ~22.5% (E ~0.83); connection probability anchors (L2/3e->L2/3e 0.101, L4e->L2/3e 0.044, L2/3e->L5e 0.100, etc.) used as priors checked against local Gaussian `P(d)` rather than treated as exact on tiny patches.
+- **Interneuron taxonomy (Rudy 2011 PMC3556905; Tremblay 2016 PMC4980915):** GABAergic interneurons (~20% of cortical neurons) comprise non-overlapping PV (~40%), SST (~30%), and 5HT3aR (~30%) groups; **VIP is a co-expressed subset of 5HT3aR** (~40% of 5HT3aR, i.e. ~12% of IN / ~2.4% of all neurons — we use `vip_expr` co-expression fraction of 5HT3aR configurable around 0.4). Represented via phenotype/class channels `c_PV, c_SST, c_5HT3aR` and continuous `vip_expr`, **not** a fake disjoint `PV/SST/VIP` partition. PV fast-spiking non-adapting vs pyramidal adapting profiles can be assigned via `adapt` (AdEx-style adaptation conductance only if admitted — in G0/G1 plain conductance-LIF with fixed per-class parameters is used; per-class adaptation parameters enter R1 with provenance).
+- **Disinhibition / VIP circuit context:** Fu et al. 2014 (*Cell* 156:1139–1152, PMC4041382) VIP disinhibition gain control; Niell & Stryker 2010 locomotion modulation in visual cortex (URL verified before citing directly). VIP lesions in silico are always tagged `in_silico_model_reliance_only`.
+- **Spatial connectivity & motifs:** Gaussian lateral connectivity `P(d)` (Miner & Triesch 2016 LIF-SORN PLOS Comp Biol `10.1371/journal.pcbi.1004759` uses Gaussian half-width ~200 um on 1000x1000 um; Potjans eq. 2/4 area scaling `C ~ 1/(pi r^2)` with lateral Gaussian). Reciprocity and motif enrichment **must** be tested against **spatial/degree-preserving null models** (edge swaps within distance bins preserving in/out degree and spatial distance distribution), because inhomogeneous `P(d)` alone (Jensen's inequality / common-neighbour geometry) boosts reciprocity and clustering above Erdős–Rényi chance (Miner & Triesch 2016; Song et al. 2005 PLOS Biol `10.1371/journal.pbio.0030068`).
+
+---
+
+## 14. Compute and meta-learning plan on Apple M3 (24 GiB)
+
+Measured hardware: Apple M3, 8 CPU cores, 24 GiB unified RAM (`hw.memsize = 25,769,803,776` B), MPS recommended max working set `19,069,665,280` B (~19.07 GB), ~230 GB free disk at start.
+
+- Meta-training bottleneck is sequential BPTT steps and kernel-launch overhead on tiny tensors, not parameter memory.
+- **Batched mini-organisms:** tensors `[B, N, C]` with `B = 16–32` organisms per batch. Shared topology per batch (independent initial `s_*` weights, sensory drives, and RNG draws per batch element) avoids ragged tensors. Local rule `f_theta` is shared across all `B` and all edges/cells (`[B, N, C]` flattened to `[B*N, C]` for MLP calls).
+- **Meta-training plasticity schedule for BPTT:** during differentiable training, evaluate edge-head impulses on a bounded candidate set per window/interval (e.g. active pre/post touched edges gathered with fixed-cap `K_upd` or padded masked slices per plasticity interval `dt_plast` = 5 ms) so BPTT graph shapes are static and small. Runtime uses exact dynamic-size lazy gathers with frozen `f_theta` (numerical equivalence at fixed `tau` unit-tested on unpadded touched sets).
+- **Surrogate spike gradients** (straight-through / sigmoid or atan surrogate on membrane threshold crossing, Neftci et al. 2019 arXiv:1901.09948) only during offline meta-training; at runtime spikes are exact `v >= theta & refractory == 0` with reset.
+- **Truncated BPTT:** windows of ~200–400 ms detached between windows (`detach()` on cell and edge tensors and `edge_last_t` treated as integer offsets within window), so credit assignment horizon is explicit and recorded (`bptt_horizon_ms`). Report task reward delays both **inside** the BPTT horizon and **beyond** it (longer delays than BPTT window that still generalize at frozen test time are especially informative about self-organized trace dynamics rather than backprop-through-time memory alone — and we state BPTT horizon explicitly so nobody confuses backprop's temporal credit with emergent runtime credit!). This is an important honesty point: **offline BPTT has its own temporal horizon; emergence claim is about what the *frozen local rule* does at runtime from instantaneous inputs, not about BPTT having no temporal credit.**
+- **Device benchmark first (G0d):** microbenchmark CPU vs MPS on the actual batched BPTT step (e.g. `B=16, N=256, E~12k, T_win=50` ticks) before committing meta-training device. Small-op Metal dispatch overhead on MPS often makes CPU faster for tiny per-ms ops. Do not rely on `torch.compile` on MPS unless benchmarked working. Record wall-time per meta-update and peak memory for CPU and MPS in `docs/PERFORMANCE.md` and `docs/data/mc_device_benchmark.json`.
+- Multi-seed CPU experiments run via `multiprocessing` with `torch.set_num_threads(1)` per worker (up to ~6 concurrent workers leaving headroom on 8 cores).
+
+---
+
+## 15. Vertical slice (G1) scope — explicit boundary before expansion
+
+Built first and tested before any R1 mechanism expansion:
+1. Fixed positions for `N` cells (`N = 1,000–4,000` default slice; `N = 256` supported for tests/meta-training), positions fixed (adult slice, no soma neurogenesis).
+2. Sparse excitatory/inhibitory connectivity (~20% inhibitory for generic slice; local Gaussian `P(d)` profile or configured radius without 32-NN truncation; total edges ~`N * 30–60` — subsampled from full cortical density with conductance rescaling documented in provenance).
+3. Conductance-based membrane dynamics (`dt_ms = 1.0` default, exact exponential integration; `dt_ms = 2.0` tested against `0.25 ms` reference before optional use).
+4. AMPA, NMDA (with Mg²⁺ block), and GABA_A conductances only.
+5. Axonal + synaptic delays via ring buffer (per-edge integer ticks).
+6. **One local edge-plasticity mechanism** in arm A: mechanistic local pre/post trace-modulated rule gated by local modulator `M_local` (derived from local `M_env` / teaching signal on output-relevant population or global reward `M_env` — exact formula documented), multiplicative/additive bounded updates on transmitter-appropriate `s_*` keeping `0 <= s <= s_max` and Dale's law.
+7. Named cell/edge channels (`v`, `g_ampa`, `g_nmda`, `g_gaba`, `refrac`, `ca` optional trace, phenotype `is_exc`/`is_gaba` + class channels; edge `s_ampa`, `s_nmda`, `s_gaba`) plus a **small number of free hidden channels** (`cell_h_0..` and/or unlabelled `e_lat_*` — named and registered, never sent in per-frame viewer deltas).
+8. Common `LocalRuleInterface` + `InputDiet` + lazy event-driven materialization.
+9. Checkpointing (exact CPU bitwise resume) + `EventBus` event logging + clone/intervention API.
+10. **One simple temporal task** selected after Level 0 oracle check: primary candidate `delayed_reward_cue` (brief sensory cue of class A vs B followed after delay `Delta` by outcome/modulator signal `M_env` whose sign/timing depends on cue and required action, testing whether synapses store cue information across the delay and gate plasticity by delayed `M_env`), alternative `delayed_xor` if needed and passing Level 0/1. Selection rationale and Level 0/1 numbers documented in `docs/EXPERIMENTS.md` and `docs/IMPLEMENTATION_LOG.md`.
+11. Direct mechanistic baseline **A built and evaluated together with the slice** (per approved plan: build mechanistic baseline and smallest unified vertical slice together; do not distill B before A and the slice run stably).
+
+Gate to leave G1 (must all pass and be committed/pushed):
+- plant parameter sweep produces stable asynchronous-irregular-like spontaneous activity (no silence extinction, no global seizure-like synchrony blow-up; target mean excitatory rates ~1–8 Hz and ISI CV ~0.7–1.3 in unforced windows, measured and recorded in `docs/data/mc_g1_plant_sweep.json`);
+- Level 0 oracle decoder above chance on held-out streams (ridge sanity check passes `>= 0.99` on synthetic signal);
+- Level 1 arm A frozen-clone held-out learning gain above paired no-learning controls across `>= 5` seeds;
+- closed-loop stability over long free-running window (no NaN, bounded rates/weights, finite membrane voltages);
+- exact bitwise CPU checkpoint resume mid-run and frozen-clone probes leaving canonical state and RNG bit-identical;
+- full `pytest` (legacy + new) green.
+
+---
+
+## 16. Non-goals / explicitly out of scope for this track
+
+- Distributed volunteer compute, public prompt interfaces.
+- Whole-brain native neuron densities over 1 mm³ (~10^8 synapses) on a 24 GB laptop.
+- Multicompartment cable-equation PDE morphology (point neurons with conductance synapses + dendritic delay approximations).
+- Poiseuille capillary hemodynamics / vascular flow simulation (vascular dataset columns ignored for microcircuit dynamics).
+- Explicit gene-transcription / molecular signalling cascade ODEs (developmental/molecular priors are absorbed into fixed phenotype parameters or latent channels — labelled `free_latent`/`inferred`, never claimed as molecular ground truth).
+- Continuous adult cortical neurogenesis in mature microcircuit slices (developmental soma growth remains in legacy track; microcircuit structural plasticity is synapse/spine turnover on fixed soma positions).

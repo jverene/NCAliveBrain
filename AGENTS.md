@@ -1,0 +1,39 @@
+# NCAlive Brain — Agent Rules
+
+## North star
+
+NCAlive Brain is a controlled platform for discovering when functionally optimized local rules give rise to persistent neural computation, and for determining whether those mechanisms make valid predictions about biological nervous systems.
+
+## Repository and git boundaries
+
+- This repo lives at `/Users/hjiang/Developer/NCAlive/Brain` and is its own git repository (`origin` = `https://github.com/jverene/NCAliveBrain.git`, branch `main`).
+- It is nested inside outer repo `/Users/hjiang/Developer/NCAlive` (where `Brain/` is in `.git/info/exclude`). **Never run git mutations in `/Users/hjiang/Developer/NCAlive` and never modify outer tracked files.**
+- Work on `main` only. Commit in small, tested, logical increments and push to `origin main` regularly. Never amend pushed commits, rebase, reset hard, or force-push.
+- Never commit `results/`, `checkpoints/`, `runs/`, `data/` downloads, `*.pt` checkpoints, or `.log` files. Commit code, tests, YAML configs, docs, and small measured summary JSONs under `docs/data/`.
+- Keep legacy `BrainRuntime` (M0–M6) and legacy tests untouched and green. New microcircuit code lives in `ncalive_brain/microcircuit/` and `tests/test_mc_*.py`; `server.py` / `cli.py` / viewer changes for microcircuit must be additive and preserve legacy behaviour.
+- Python interpreter: `.venv/bin/python` (Python 3.12). Viewer build: `cd viewer && npm run build` (strict `tsc --noEmit` + Vite).
+
+## Non-negotiable scientific rules (microcircuit track)
+
+Read `docs/UNIFIED_MICROCIRCUIT.md` before touching `ncalive_brain/microcircuit/`.
+
+1. **Unification != emergence.** Moving a mechanism into a channel or distilling it from a mechanistic teacher does NOT make it emergent. Arms A/B/C use the exact label: *"distilled and hard-coded microscopic biophysics, potentially producing emergent collective computation and organization."*
+2. **Frozen `f_theta` in life.** After offline training, `f_theta` weights are frozen during organism life. Runtime plasticity is forward-pass local updates to state channels only. No runtime backprop, no runtime RLS, no external decoder writes into organism synapses. External decoders are fit only on recorded activity of frozen clones.
+3. **Strict E diet.** `E-strict` edge-head inputs are ONLY: instantaneous delayed `pre_spike`, instantaneous `post_spike`, current `s_*`, unlabelled `e_lat_0..K-1`, and generic `M_env`. No `pre_rate`, `post_rate`, `pre_trace`, `post_trace`, `elig`, `tag`, `post_v`, STP variables, or named `DA` gating in `E-strict`. There is no channel named `elig` in `E-strict`.
+4. **Anti-rescue rule.** Never rescue a failing `E-strict` by adding traces, rates, eligibility variables, teacher transition targets, or named biological plasticity mechanisms. Any such variant must be named and reported as a new `E-assisted` arm (forfeiting `E-strict` claims). Diagnose objective scales, reward timing/amplitude, `K_latent`, delay ratio, `tau` prior, and optimizer within a bounded, logged budget (`<= 20` short runs unless user approves more), then report negative results honestly if still failing.
+5. **Exact lazy decay semantics.** Lazy edge channels decay ONLY by `exp(-(t - t_last) * dt_ms / tau_eff)` between touches and change by discrete event-time impulses at touches. No continuous per-ms learned residual on lazy edge channels. Runtime touch updates must be O(active touched edges), never O(E) per-ms dense passes (verified via deterministic row counters, not just wall time). `scale_latent_decay` materializes to current tick with old `tau` before applying new `tau` (non-retroactive). `factor` multiplies `tau`.
+6. **Input-group masks must be noninterfering** (masked input groups cannot affect head output; unit-tested by perturbing masked inputs). Clone state interventions run only on branch clones and are paired with unperturbed clones and control-channel ablations.
+7. **Dale's law by construction.** Presynaptic transmitter identity gates which conductance reversal (`E_exc` vs `E_GABA_A`) receives synaptic drive; strengths `s_*` stay non-negative and bounded.
+8. **Three-level failure ladder before interpreting E failure:** Level 0 (non-local oracle ridge decoder decodes target on frozen clone held-out data; validate ridge on synthetic known signal first) -> Level 1 (mechanistic A learns locally and passes frozen-clone held-out tests vs paired `plasticity=False` across >=5 seeds) -> Level 2 (`E-strict` interpretation). Never interpret E failure if L0 or L1 fails.
+9. **Online accuracy is an illusion until checked on frozen clones.** Verify learning with `f_theta` frozen and plasticity frozen on held-out stimulus/reward streams, paired same-seed initial weights, multi-seed mean +/- std, plus common probe seed `777`. Compare readout decoders with paired arms to avoid fixed-random-readout variance illusions.
+10. **Fixed `tau` prior claim wording.** With learnable/log-spaced `tau_k`, say *"the network discovered how to use generic multiscale latent state for credit assignment"* — never *"temporal memory emerged without temporal inductive bias"*. Always state offline BPTT truncation horizon alongside results.
+11. **Complexity budget / mechanism admission.** Optional Reference mechanisms (STP, GABA_B, DA/ACh/NE fields, K_ext, tags, spine turnover, structural birth) default `False` and enter defaults only with an admission contract in `docs/data/mechanism_admissions.json` plus paired ablation meeting `expected_gain` without hitting `kill_criterion`. Failed admissions are marked `rejected` and left off by default. Spatial birth uses radius queries (`query_ball_point`) weighted by Gaussian `P(d)` — never k-NN truncation. Motif/reciprocity enrichment is tested against distance-binned, degree-preserving null networks, never Erdos-Renyi chance alone.
+12. **Claim ceilings and provenance:**
+    - Never say *"evolution did not have to be handed an eligibility equation"*. Say: *"Hand-specifying an eligibility equation is not necessary for this mechanism to arise in this class of functionally optimized artificial networks."*
+    - Never call calibrated dynamics *"ground-truth cortical dynamics"*. Separate `measured`, `literature`, `fixed_physics`, `inferred`, and `free_latent` parameters in `docs/data/parameter_provenance.json`. Run multi-start equifinality (>=4 starts) and sensitivity analyses for calibration claims.
+    - Tag every biological comparison with `comparison_type`: `controlled_perturbation_matched` (only with real matched perturbation data), `out_of_condition_natural` (e.g. locomotion in 2P), `in_silico_model_reliance_only` (our lesions), or `unmatched_prediction`.
+    - Every result manifest carries `training_signal`, `mechanism_origin`, `arm`, `input_diet`, `latent_tau_prior`, `comparison_type`, `convergence_evidence`, `causal_ablation_evidence`, `biological_claim_ceiling` (default `algorithmic_level_only`).
+13. **GCaMP stays outside the brain.** Brain emits spikes/(calcium); external observation model produces 30 Hz `dF/F` with indicator kinetics and noise. Never train fast spikes to directly imitate slow `dF/F`.
+14. **Microcircuit interneuron taxonomy:** PV, SST, and 5HT3aR are non-overlapping classes (~40/30/30% of IN); VIP is a co-expression subset of 5HT3aR (`vip_expr` channel), not a disjoint bucket.
+15. **Log failures honestly.** Append measured outcomes, bugs found, rejected hypotheses, and negative results to `docs/IMPLEMENTATION_LOG.md` and `docs/DESIGN_DECISIONS.md` (continue numbering after D20). Never fabricate dataset measurements (e.g. if MICrONS CAVE anonymous access is blocked, document the exact limitation and never bypass token guards or read private token files).
+16. **Low convergence label:** if convergence in a D3 condition is low (e.g. 1/5 seeds), label it verbatim: `"low-convergence / anecdotal — weak evidence for constraint-driven generality"`.

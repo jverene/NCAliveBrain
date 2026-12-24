@@ -2,6 +2,13 @@
 
 **Persistent off-lattice 3D graph neural cellular automaton research platform.**
 
+> **North star (microcircuit track):** NCAlive Brain is a controlled platform for discovering when functionally optimized local rules give rise to persistent neural computation, and for determining whether those mechanisms make valid predictions about biological nervous systems.
+
+### Engine tracks in this repository
+
+- **Legacy graph-NCA track (`ncalive_brain/runtime.py`, milestones M0–M6):** persistent off-lattice 3D NCA in a brain-shaped scaffold, local RLS readout learning, structural rewiring, developmental soma growth, lesions, 3D viewer, and 24/24 automated milestone acceptance. Remains **untouched as control/fallback** (documented below).
+- **Unified microcircuit track (`ncalive_brain/microcircuit/`):** conductance-based spiking graph NCA with mechanistic inductive biases (AMPA/NMDA/GABA_A driving-force physics, Mg²⁺ block, causal axonal delays, Dale's law), exact event-driven lazy latent edge dynamics, and one `LocalRuleInterface` behind which four rule origins are compared: **A** mechanistic local plasticity, **B** distilled from A, **C** hybrid mechanistic + learned residual, and **E** plasticity meta-learned solely from functional objectives (`E-strict` instantaneous pre/post events + `s_*` + unlabelled `e_lat_*` + `M_env`, vs `E-assisted` with filtered rates). Offline-trained `f_θ` is **frozen during life** (a meta-learned plastic organism with fixed genetically encoded cellular machinery). Discovery (emergence) and Reference (biological calibration) lanes share the instrument but do not block each other scientifically. Full contract and claim ceilings: [`docs/UNIFIED_MICROCIRCUIT.md`](docs/UNIFIED_MICROCIRCUIT.md), decisions D21–D28 in [`docs/DESIGN_DECISIONS.md`](docs/DESIGN_DECISIONS.md), rules in [`AGENTS.md`](AGENTS.md).
+
 Repository: [`github.com/jverene/NCAliveBrain`](https://github.com/jverene/NCAliveBrain) · Specification: [`PRD.md`](PRD.md) · Milestones implemented: **M0–M6**.
 
 NCAlive Brain simulates an irregular 3D population of NCA cells inside a bounded brain-shaped scaffold. It maintains **two distinct sparse graphs** (geometric sensing vs. directed weighted synapses), runs **fast neural activity**, **medium synaptic plasticity**, and **slow structural rewiring** (plus optional developmental growth) in **one continuous lifetime** that is never reset between environmental episodes. It includes an interactive browser 3D viewer, complete lifetime checkpoint/resume, stimulation, structured tasks, local synaptic learning, lesions with separate anatomical/functional recovery tracking, grown developmental morphogenesis, and region-to-region projection controls.
