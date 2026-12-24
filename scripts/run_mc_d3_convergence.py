@@ -460,6 +460,22 @@ def part_gates(args: argparse.Namespace, budget_path: Path, out_dir: Path) -> No
             committed_xor = ROOT / "docs" / "data" / "mc_d3_xor_ladder.json"
             committed_xor.write_text(json.dumps(out, indent=2, allow_nan=False) + "\n", encoding="utf-8")
             print(f"[d3 gates] wrote committed XOR ladder JSON {committed_xor} (ladder_pass={out['ladder_pass']})", flush=True)
+            if not out["ladder_pass"]:
+                doc = load_agg_doc()
+                doc["conditions"]["delayed_xor"] = {
+                    "key": "delayed_xor", "cond_key": "delayed_xor", "sub_stage": "d3c",
+                    "status": "completed_skipped_ladder_gate_failed",
+                    "skipped_due_to_ladder_gate_failure": True, "uninterpretable_due_to_ladder_failure": True,
+                    "arm": ref["ref_arm"], "strict_E_diet": ref["ref_arm"] == "E-strict",
+                    "n_seeds": 0, "n_converged": 0, "low_convergence_label": None,
+                    "ladder_gate": {"ladder_pass": False, "l0_pass": out["l0_pass"], "l1_pass": out["l1_pass"], "l0_mean_acc_target_o_preout_fresh": out["l0_mean_acc_target_o_preout_fresh"], "l1_info": out.get("l1_info")},
+                    "skip_reason": "Rule 8 and D3 pre-registration: delayed_xor E meta-training is forbidden when L0 or L1 fails on DelayedXORTask; this entry records the completed negative gate outcome (0 E runs).",
+                    "completed_at_unix": time.time(),
+                }
+                doc["sub_stages"].setdefault("d3c", {})
+                _refresh_d3_sub_stage_status(doc)
+                save_agg_doc(doc)
+                print("[d3 gates] recorded delayed_xor skip entry in mc_d3_convergence.json due to failed XOR L0/L1 gate (no E XOR training will be allowed)", flush=True)
     else:
         raise SystemExit(f"unknown --gate {gate!r}")
 
@@ -690,6 +706,18 @@ def part_report_d3a(budget_path: Path) -> None:
     print(f"[d3a] reported immediately into mc_d3_convergence.json and EXPERIMENTS.md: {fracs_str}", flush=True)
 
 
+def _refresh_d3_sub_stage_status(doc: dict[str, Any]) -> None:
+    for sub, expected_keys in (("d3b", D3B_META_KEYS), ("d3c", D3C_META_KEYS)):
+        present_meta = [k for k in expected_keys if k in doc["conditions"] and str(doc["conditions"][k].get("status", "")).startswith("completed")]
+        if present_meta:
+            st_obj = doc["sub_stages"].get(sub, {})
+            st_obj["status"] = "completed" if len(present_meta) == len(expected_keys) else "partial_incremental_report"
+            st_obj["expected_meta_conditions"] = list(expected_keys)
+            st_obj["completed_meta_conditions"] = sorted(present_meta)
+            st_obj["last_reported_at_unix"] = time.time()
+            doc["sub_stages"][sub] = st_obj
+
+
 def part_eval(args: argparse.Namespace, budget_path: Path, out_dir: Path) -> None:
     ref = get_reference(budget_path)
     ldir = out_dir / "ladders"
@@ -811,15 +839,7 @@ def part_eval(args: argparse.Namespace, budget_path: Path, out_dir: Path) -> Non
         }
         doc["conditions"][cond_id] = cond_entry
 
-    for sub, expected_keys in (("d3b", D3B_META_KEYS), ("d3c", D3C_META_KEYS)):
-        present_meta = [k for k in expected_keys if k in doc["conditions"] and doc["conditions"][k].get("status") == "completed"]
-        if present_meta:
-            st_obj = doc["sub_stages"].get(sub, {})
-            st_obj["status"] = "completed" if len(present_meta) == len(expected_keys) else "partial_incremental_report"
-            st_obj["expected_meta_conditions"] = list(expected_keys)
-            st_obj["completed_meta_conditions"] = sorted(present_meta)
-            st_obj["last_reported_at_unix"] = time.time()
-            doc["sub_stages"][sub] = st_obj
+    _refresh_d3_sub_stage_status(doc)
     save_agg_doc(doc)
     print(f"[d3 eval] merged conditions {cond_keys} incrementally into docs/data/mc_d3_convergence.json and EXPERIMENTS.md", flush=True)
 
@@ -1026,6 +1046,11 @@ def render_d3_markdown(doc: dict[str, Any]) -> str:
         show_list = ([base_cond] if base_cond is not None else []) + conds
         for c in show_list:
             if c is None:
+                continue
+            if c.get("skipped_due_to_ladder_gate_failure"):
+                lines.append(
+                    f"| {c['cond_key']} (E not trained) | {c['arm']} | 0/0 (gate skip) | — | n/a | n/a | n/a | {c['ladder_gate'].get('ladder_pass')} | True (rule 8 gate failed) | n/a | {cs} |"
+                )
                 continue
             sb = c["summary_block"]
             nl = sb["paired_vs_no_learning"]["777"]["contingent"]

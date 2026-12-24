@@ -1393,7 +1393,7 @@ def run_eval(args: argparse.Namespace, write_docs: bool, update_ledger: bool) ->
         "sensitivity": sens_summary,
         "locomotion": loc_by_thr_out,
         "locomotion_manifests": [m_loc],
-        "manifests": [m_stat, m_stat, m_loc],
+        "manifests": [m_stat, m_loc],
         "manifest_stationary": m_stat,
         "manifest_locomotion": m_loc,
         "comparison_type": "unmatched_prediction",
@@ -1404,7 +1404,7 @@ def run_eval(args: argparse.Namespace, write_docs: bool, update_ledger: bool) ->
         "claim_scope": claim_scope_label("unmatched_prediction", "algorithmic_level_only"),
         "microns_cave_anonymous_status": "Blocked by OAuth redirect to Google sign-in HTML on anonymous probes (documented D40 and mc_r4_microns_cave_probe record); CAVE raw queries NOT obtained; private tokens never read or bypassed. MICrONS priors from anonymous public static CSVs (HTTP 200, measured) + published peer-reviewed values.",
         "microns_static_summary_loaded": bool(microns_loaded),
-        "claim_ceiling_text": "Calibrated model summary-statistic fit only; not ground-truth cortical dynamics. A arm plasticity off during calibration sim; no runtime backprop or external decoder writes into brain.",
+        "claim_ceiling_text": "Calibrated model summary-statistic fit only (not unique biological ground-truth dynamics; subject to equifinality). A arm plasticity off during calibration sim; no runtime backprop or external decoder writes into brain.",
         "wall_time_total_sec": time.perf_counter() - t_start,
     }
 
