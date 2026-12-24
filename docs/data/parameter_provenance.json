@@ -1,0 +1,216 @@
+{
+  "schema_version": 1,
+  "origin_counts": {
+    "fixed_physics": 1,
+    "measured": 0,
+    "literature": 20,
+    "inferred": 10,
+    "free_latent": 3
+  },
+  "parameters": {
+    "plant.dt_ms": {
+      "origin": "fixed_physics",
+      "source": "G0b numerical integration convention (exact exponential step)",
+      "constraints_summary": "Integration timestep; dt=1 ms matches Potjans simulation dt convention",
+      "value": 1.0
+    },
+    "plant.v_reset": {
+      "origin": "literature",
+      "source": "Potjans & Diesmann 2014, Cerebral Cortex, PMC3920768, Table 5 (https://pmc.ncbi.nlm.nih.gov/articles/PMC3920768/)",
+      "constraints_summary": "Point-neuron membrane/voltage reference values in Potjans Table 5 (potjans uses point LIF conductance formulation)",
+      "value": -65.0
+    },
+    "plant.v_theta": {
+      "origin": "literature",
+      "source": "Potjans & Diesmann 2014, Cerebral Cortex, PMC3920768, Table 5 (https://pmc.ncbi.nlm.nih.gov/articles/PMC3920768/)",
+      "constraints_summary": "Point-neuron membrane/voltage reference values in Potjans Table 5 (potjans uses point LIF conductance formulation)",
+      "value": -50.0
+    },
+    "plant.tau_m_ms": {
+      "origin": "literature",
+      "source": "Potjans & Diesmann 2014, Cerebral Cortex, PMC3920768, Table 5 (https://pmc.ncbi.nlm.nih.gov/articles/PMC3920768/)",
+      "constraints_summary": "Point-neuron membrane/voltage reference values in Potjans Table 5 (potjans uses point LIF conductance formulation)",
+      "value": 10.0
+    },
+    "plant.tau_ref_ms": {
+      "origin": "literature",
+      "source": "Potjans & Diesmann 2014, Cerebral Cortex, PMC3920768, Table 5 (https://pmc.ncbi.nlm.nih.gov/articles/PMC3920768/)",
+      "constraints_summary": "Point-neuron membrane/voltage reference values in Potjans Table 5 (potjans uses point LIF conductance formulation)",
+      "value": 2.0
+    },
+    "plant.e_ampa": {
+      "origin": "literature",
+      "source": "Potjans & Diesmann 2014, Cerebral Cortex, PMC3920768, Table 5 (https://pmc.ncbi.nlm.nih.gov/articles/PMC3920768/)",
+      "constraints_summary": "Point-neuron membrane/voltage reference values in Potjans Table 5 (potjans uses point LIF conductance formulation)",
+      "value": 0.0
+    },
+    "plant.e_nmda": {
+      "origin": "literature",
+      "source": "Potjans & Diesmann 2014, Cerebral Cortex, PMC3920768, Table 5 (https://pmc.ncbi.nlm.nih.gov/articles/PMC3920768/)",
+      "constraints_summary": "Point-neuron membrane/voltage reference values in Potjans Table 5 (potjans uses point LIF conductance formulation)",
+      "value": 0.0
+    },
+    "plant.v_leak": {
+      "origin": "literature",
+      "source": "Potjans & Diesmann 2014, Cerebral Cortex, PMC3920768, Table 5 (https://pmc.ncbi.nlm.nih.gov/articles/PMC3920768/)",
+      "constraints_summary": "Leak reversal equal to reset/resting potential (~-65 mV)",
+      "value": -65.0
+    },
+    "plant.e_gaba": {
+      "origin": "literature",
+      "source": "Potjans & Diesmann 2014 PMC3920768 (GABA reversal near -70 mV; literature range -70 to -75 mV)",
+      "constraints_summary": "Inhibitory reversal potential",
+      "value": -70.0
+    },
+    "plant.mg_mM": {
+      "origin": "literature",
+      "source": "Jahr & Stevens 1990, J Neurosci 10:3179, PMID 1697902",
+      "constraints_summary": "Extracellular Mg2+ concentration in Jahr-Stevens voltage-dependent NMDA Mg block m(v)=1/(1+([Mg]/3.57)*exp(-0.062*v))",
+      "value": 1.0
+    },
+    "plant.tau_ampa_ms": {
+      "origin": "literature",
+      "source": "Potjans & Diesmann 2014 PMC3920768 / Destexhe et al. synaptic kinetics (AMPA tau_decay ~2 ms)",
+      "constraints_summary": "AMPA receptor decay time constant",
+      "value": 2.0
+    },
+    "plant.tau_nmda_ms": {
+      "origin": "literature",
+      "source": "Potjans & Diesmann 2014 PMC3920768 (NMDA decay ~100 ms; 1-state decay approximation of 2-state kinetics documented in UNIFIED_MICROCIRCUIT.md)",
+      "constraints_summary": "NMDA decay time constant (single-exponential approximation)",
+      "value": 100.0
+    },
+    "plant.tau_gaba_ms": {
+      "origin": "literature",
+      "source": "Potjans & Diesmann 2014 PMC3920768 (GABA_A fast decay ~5 ms)",
+      "constraints_summary": "GABA_A decay time constant",
+      "value": 5.0
+    },
+    "plant.q_ampa": {
+      "origin": "inferred",
+      "source": "G0b conductance scale in normalized leak units (q_ampa=0.012 per unit s_ampa at leak_conductance=1.0) together with subsampled fan-in mean_in_degree=40 and background",
+      "constraints_summary": "Synaptic EPSP size (~0.5-1 mV per quantum given s_ampa~1 and leak conductance 1) and subsampled connectivity drive; constrained jointly by E/I rate and CV sweep",
+      "value": 0.012
+    },
+    "plant.q_nmda": {
+      "origin": "inferred",
+      "source": "Initial NMDA:AMPA peak conductance ratio nmda_ratio_init*q_nmda vs q_ampa scaled by nmda_ratio_init (s_nmda = nmda_ratio_init*s_ampa so q_nmda*s_nmda is NMDA peak)",
+      "constraints_summary": "Relative NMDA/AMPA conductance ratio consistent with Potjans 0.5 nS AMPA / 0.2 nS NMDA style ratios scaled to subsampled fan-in",
+      "value": 0.004
+    },
+    "plant.q_gaba": {
+      "origin": "inferred",
+      "source": "G0b inhibitory quantum in leak units chosen with E/I balance sweep so I neurons are driven without suppressing E rates",
+      "constraints_summary": "Inhibitory drive balance with ext_i_hz / q_bg_i",
+      "value": 0.025
+    },
+    "plant.nmda_ratio_init": {
+      "origin": "inferred",
+      "source": "Initial s_nmda = nmda_ratio_init * s_ampa",
+      "constraints_summary": "NMDA receptor relative density on excitatory synapses",
+      "value": 0.33
+    },
+    "graph.e_fraction": {
+      "origin": "literature",
+      "source": "Potjans & Diesmann 2014, Cerebral Cortex, PMC3920768, Table 5 (https://pmc.ncbi.nlm.nih.gov/articles/PMC3920768/)",
+      "constraints_summary": "Excitatory neuron fraction (~0.8 across cortical layers; Potjans L2/3 0.78, L4 0.80, L5 0.82, L6 0.83)",
+      "value": 0.8
+    },
+    "graph.mean_in_degree": {
+      "origin": "inferred",
+      "source": "Subsampled fan-in convention (UNIFIED_MICROCIRCUIT.md sec 15) with conductance rescaling documented",
+      "constraints_summary": "Deliberately subsampled from full cortical in-degree (~1000-3000 synapses/neuron) to fit laptop compute; compensating background and q_* calibrated in sweep",
+      "value": 40.0
+    },
+    "graph.cv_um_per_ms": {
+      "origin": "literature",
+      "source": "Potjans & Diesmann 2014 PMC3920768 axonal conduction velocities (cortical CV ~ 150-600 um/ms range; delays d_e ~ 1.5 ms mean with synaptic delay)",
+      "constraints_summary": "Axonal conduction velocity for delay computation",
+      "value": 300.0
+    },
+    "graph.synaptic_delay_e_ms": {
+      "origin": "literature",
+      "source": "Potjans & Diesmann 2014, Cerebral Cortex, PMC3920768, Table 5 (https://pmc.ncbi.nlm.nih.gov/articles/PMC3920768/) (d_e = 1.5 +/- 0.75 ms total delay including axonal + synaptic)",
+      "constraints_summary": "Excitatory synaptic delay component added to length/CV",
+      "value": 0.8
+    },
+    "graph.synaptic_delay_i_ms": {
+      "origin": "literature",
+      "source": "Potjans & Diesmann 2014, Cerebral Cortex, PMC3920768, Table 5 (https://pmc.ncbi.nlm.nih.gov/articles/PMC3920768/) (d_i = 0.8 +/- 0.4 ms total delay)",
+      "constraints_summary": "Inhibitory synaptic delay component added to length/CV",
+      "value": 0.5
+    },
+    "graph.pv_fraction_of_in": {
+      "origin": "literature",
+      "source": "Rudy et al. 2011 Neuron PMC3556905 (PV ~40% of cortical GABAergic IN)",
+      "constraints_summary": "Non-overlapping PV fraction of interneurons",
+      "value": 0.4
+    },
+    "graph.sst_fraction_of_in": {
+      "origin": "literature",
+      "source": "Rudy et al. 2011 Neuron PMC3556905 (SST ~30% of cortical GABAergic IN)",
+      "constraints_summary": "Non-overlapping SST fraction of interneurons",
+      "value": 0.3
+    },
+    "graph.vip_fraction_of_5ht3ar": {
+      "origin": "literature",
+      "source": "Rudy et al. 2011 PMC3556905 / Tremblay et al. 2016 PMC4980915: 5HT3aR ~30% of IN and VIP co-expression subset of 5HT3aR (~40% of 5HT3aR used as parametric prior)",
+      "constraints_summary": "vip_expr co-expression fraction within c_5HT3aR (not disjoint class)",
+      "value": 0.4
+    },
+    "background.ext_e_hz": {
+      "origin": "inferred",
+      "source": "scripts/sweep_mc_background.py run mc_bg_initial_sweep (docs/data/mc_bg_initial_sweep.json, 48-point log-uniform search at N=600, mean_in_degree=40)",
+      "constraints_summary": "Externally driven Poisson background rate into excitatory synapses tuned to target E rate ~4 Hz with irregular spiking; constrained by spontaneous E rate and CV summary stats only (equifinal with q_bg_e)",
+      "value": 6200.0
+    },
+    "background.ext_i_hz": {
+      "origin": "inferred",
+      "source": "scripts/sweep_mc_background.py run mc_bg_initial_sweep",
+      "constraints_summary": "External Poisson background rate into inhibitory neurons; constrains I rate and E/I balance",
+      "value": 3600.0
+    },
+    "background.q_bg_e": {
+      "origin": "inferred",
+      "source": "scripts/sweep_mc_background.py run mc_bg_initial_sweep (top candidate score 0.566)",
+      "constraints_summary": "External excitatory background quantum; constrains depolarizing drive (v_mean_E ~ -52.9 mV) and E firing rate",
+      "value": 0.028
+    },
+    "background.q_bg_i": {
+      "origin": "inferred",
+      "source": "scripts/sweep_mc_background.py run mc_bg_initial_sweep",
+      "constraints_summary": "External inhibitory background quantum; constrains I drive and stabilizes against seizure",
+      "value": 0.018
+    },
+    "plasticity.mech_tau_elig_ms": {
+      "origin": "literature",
+      "source": "3-factor STDP eligibility trace timescale literature prior (e.g. Izhikevich 2007 / Fr\u00e9maux & Gerstner 2016 neuromodulated STDP, eligibility tau ~ 100-1000 ms)",
+      "constraints_summary": "Eligibility trace decay for arm A only (never present in E-strict)",
+      "value": 200.0
+    },
+    "plasticity.mech_lr": {
+      "origin": "inferred",
+      "source": "Initial learning rate prior for arm A delayed-reward rule; to be calibrated in G1 Level 1 sweep",
+      "constraints_summary": "Constrained by Level 1 held-out learning gain on delayed_reward_cue",
+      "value": 0.01
+    },
+    "input_diet.tau_min_ms": {
+      "origin": "free_latent",
+      "source": "E latent filter-bank prior bounds (UNIFIED_MICROCIRCUIT.md sec 3)",
+      "constraints_summary": "Lower bound of log-spaced prior on unlabelled e_lat tau_k; latent channels themselves are free_latent (unlabelled)",
+      "value": 5.0
+    },
+    "input_diet.tau_max_ms": {
+      "origin": "free_latent",
+      "source": "E latent filter-bank prior bounds (UNIFIED_MICROCIRCUIT.md sec 3)",
+      "constraints_summary": "Upper bound of log-spaced prior on unlabelled e_lat tau_k",
+      "value": 2000.0
+    },
+    "channels.cell_hidden": {
+      "origin": "free_latent",
+      "source": "NCA-style unlabelled free hidden cell channels (cell_h_0..) included for state capacity ablation",
+      "constraints_summary": "Unconstrained by named biology; labelled free_latent",
+      "value": 4
+    }
+  }
+}
