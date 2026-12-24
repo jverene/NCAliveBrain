@@ -146,11 +146,14 @@ def test_r1_reference_profile_default_deny_and_ledger_thresholds_unchanged():
     led = MechanismAdmissionLedger.load(ROOT / "docs/data/mechanism_admissions.json")
     for name in ("adaptation", "stp", "gabab", "neuromod_fields", "extracellular_k", "synaptic_tag", "spine_turnover", "structural_birth"):
         e = led.entries[name]
-        assert e["status"] == "proposed"
+        assert e["status"] in ("proposed", "admitted", "rejected")
         assert e["threshold_vs_without"] if "threshold_vs_without" in e else True
         assert "threshold_vs_without" in e["expected_gain"]
         assert isinstance(e["kill_criterion"], str) and len(e["kill_criterion"]) > 10
+    cfg_base = MicrocircuitConfig.for_arm("A", seed=7)
+    for flag_val in vars(cfg_base.mechanisms).values():
+        assert flag_val is False, "base MicrocircuitConfig mechanisms must default False"
     cfg_ref = MicrocircuitConfig.reference_profile(seed=7)
-    for flag_val in vars(cfg_ref.mechanisms).values():
-        assert flag_val is False
+    for name, flag_val in vars(cfg_ref.mechanisms).items():
+        assert bool(flag_val) == bool(led.is_admitted(name)), f"reference_profile.{name} must equal ledger.is_admitted({name})"
     _ = _contains_forbidden, FORBIDDEN_PHRASES

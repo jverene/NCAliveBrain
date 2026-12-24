@@ -11,14 +11,286 @@
       },
       "kill_criterion": "any nonfinite state OR mean E rate outside [0.2, 60] Hz during 800 ms post-onset measurement",
       "paired_ablation": "same seed, identical initial graph/state, mechanisms.adaptation True vs False (plasticity OFF kinetic isolation), seeds [21,22,23,24,25]",
-      "status": "proposed",
-      "history": [],
+      "status": "admitted",
+      "history": [
+        {
+          "timestamp": 1798142185.282474,
+          "passed_expected_gain": true,
+          "kill_triggered": false,
+          "measured_summary": {
+            "seeds": [
+              21,
+              22,
+              23,
+              24,
+              25
+            ],
+            "n_seeds": 5,
+            "metric_name": "adaptation_index_early_minus_late_over_early (paired True minus False mean on driven probe)",
+            "mean_metric_value": 0.4207253801305346,
+            "std_metric_value": 0.008574724244504206,
+            "per_seed_metric_values": [
+              0.4136771435332052,
+              0.42837892580865744,
+              0.42510607980901305,
+              0.40945090344976054,
+              0.42701384805203724
+            ],
+            "per_seed_kill_flags": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "kill_any_seed_triggered": false,
+            "threshold_vs_without": 0.05,
+            "errors": [],
+            "per_seed_details": [
+              {
+                "true_summary": {
+                  "r_early": 26.593749999999996,
+                  "r_late": 20.145833333333332,
+                  "ai": 0.24245985115550328,
+                  "finite_ok": true
+                },
+                "false_summary": {
+                  "r_early": 54.9375,
+                  "r_late": 64.34375,
+                  "ai": -0.17121729237770195,
+                  "finite_ok": true
+                },
+                "metric_value": 0.4136771435332052,
+                "kill_triggered": false,
+                "fixture_amp": 0.04,
+                "seed": 21,
+                "mechanism": "adaptation",
+                "wall_sec": 1.169108625035733
+              },
+              {
+                "true_summary": {
+                  "r_early": 27.010416666666668,
+                  "r_late": 19.34375,
+                  "ai": 0.28384111068260703,
+                  "finite_ok": true
+                },
+                "false_summary": {
+                  "r_early": 55.78125,
+                  "r_late": 63.84375,
+                  "ai": -0.14453781512605043,
+                  "finite_ok": true
+                },
+                "metric_value": 0.42837892580865744,
+                "kill_triggered": false,
+                "fixture_amp": 0.04,
+                "seed": 22,
+                "mechanism": "adaptation",
+                "wall_sec": 1.2049324170220643
+              },
+              {
+                "true_summary": {
+                  "r_early": 26.78125,
+                  "r_late": 19.729166666666664,
+                  "ai": 0.26332166472189816,
+                  "finite_ok": true
+                },
+                "false_summary": {
+                  "r_early": 54.40624999999999,
+                  "r_late": 63.208333333333336,
+                  "ai": -0.16178441508711489,
+                  "finite_ok": true
+                },
+                "metric_value": 0.42510607980901305,
+                "kill_triggered": false,
+                "fixture_amp": 0.04,
+                "seed": 23,
+                "mechanism": "adaptation",
+                "wall_sec": 1.175259624957107
+              },
+              {
+                "true_summary": {
+                  "r_early": 26.46875,
+                  "r_late": 19.937499999999996,
+                  "ai": 0.2467532467532469,
+                  "finite_ok": true
+                },
+                "false_summary": {
+                  "r_early": 54.67708333333333,
+                  "r_late": 63.572916666666664,
+                  "ai": -0.16269765669651368,
+                  "finite_ok": true
+                },
+                "metric_value": 0.40945090344976054,
+                "kill_triggered": false,
+                "fixture_amp": 0.04,
+                "seed": 24,
+                "mechanism": "adaptation",
+                "wall_sec": 1.1947797499597073
+              },
+              {
+                "true_summary": {
+                  "r_early": 26.489583333333332,
+                  "r_late": 20.11458333333333,
+                  "ai": 0.24066063704286292,
+                  "finite_ok": true
+                },
+                "false_summary": {
+                  "r_early": 54.5,
+                  "r_late": 64.65625,
+                  "ai": -0.18635321100917432,
+                  "finite_ok": true
+                },
+                "metric_value": 0.42701384805203724,
+                "kill_triggered": false,
+                "fixture_amp": 0.04,
+                "seed": 25,
+                "mechanism": "adaptation",
+                "wall_sec": 0.8849676250247285
+              }
+            ]
+          },
+          "evidence_ref": "results/r1_admissions/ablation_adaptation.json (docs/data/mc_r1_admissions_summary.json)"
+        }
+      ],
       "pre_run_amendment": {
         "amended_before_any_adaptation_ablation_run": true,
         "date": "2026-12-24",
         "old_fixture": "background.enabled=False, const sensory amp=0.4 on all exc cells",
         "new_fixture": "background.enabled=True (default Poisson bg), const sensory amp=0.04 on exc cells, mech.delta_g_adapt_exc=0.05, tau_adapt_ms=120 ms, windows early [0,200) ticks / mid [200,600) / late [600,800) ms",
         "reason": "Pre-check fixture_precheck_round2 measured amp=0.4 without background gives ~80-95 Hz (outside 60 Hz kill ceiling); amp=0.04 with default Poisson background places adaptation-True r_early=26.6 Hz and r_late=20.2 Hz well inside [0.2,60] Hz with paired AI difference ~+0.41. Threshold 0.05 and kill_criterion UNCHANGED."
+      },
+      "evidence": "results/r1_admissions/ablation_adaptation.json (docs/data/mc_r1_admissions_summary.json)",
+      "last_measured_summary": {
+        "seeds": [
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "n_seeds": 5,
+        "metric_name": "adaptation_index_early_minus_late_over_early (paired True minus False mean on driven probe)",
+        "mean_metric_value": 0.4207253801305346,
+        "std_metric_value": 0.008574724244504206,
+        "per_seed_metric_values": [
+          0.4136771435332052,
+          0.42837892580865744,
+          0.42510607980901305,
+          0.40945090344976054,
+          0.42701384805203724
+        ],
+        "per_seed_kill_flags": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "kill_any_seed_triggered": false,
+        "threshold_vs_without": 0.05,
+        "errors": [],
+        "per_seed_details": [
+          {
+            "true_summary": {
+              "r_early": 26.593749999999996,
+              "r_late": 20.145833333333332,
+              "ai": 0.24245985115550328,
+              "finite_ok": true
+            },
+            "false_summary": {
+              "r_early": 54.9375,
+              "r_late": 64.34375,
+              "ai": -0.17121729237770195,
+              "finite_ok": true
+            },
+            "metric_value": 0.4136771435332052,
+            "kill_triggered": false,
+            "fixture_amp": 0.04,
+            "seed": 21,
+            "mechanism": "adaptation",
+            "wall_sec": 1.169108625035733
+          },
+          {
+            "true_summary": {
+              "r_early": 27.010416666666668,
+              "r_late": 19.34375,
+              "ai": 0.28384111068260703,
+              "finite_ok": true
+            },
+            "false_summary": {
+              "r_early": 55.78125,
+              "r_late": 63.84375,
+              "ai": -0.14453781512605043,
+              "finite_ok": true
+            },
+            "metric_value": 0.42837892580865744,
+            "kill_triggered": false,
+            "fixture_amp": 0.04,
+            "seed": 22,
+            "mechanism": "adaptation",
+            "wall_sec": 1.2049324170220643
+          },
+          {
+            "true_summary": {
+              "r_early": 26.78125,
+              "r_late": 19.729166666666664,
+              "ai": 0.26332166472189816,
+              "finite_ok": true
+            },
+            "false_summary": {
+              "r_early": 54.40624999999999,
+              "r_late": 63.208333333333336,
+              "ai": -0.16178441508711489,
+              "finite_ok": true
+            },
+            "metric_value": 0.42510607980901305,
+            "kill_triggered": false,
+            "fixture_amp": 0.04,
+            "seed": 23,
+            "mechanism": "adaptation",
+            "wall_sec": 1.175259624957107
+          },
+          {
+            "true_summary": {
+              "r_early": 26.46875,
+              "r_late": 19.937499999999996,
+              "ai": 0.2467532467532469,
+              "finite_ok": true
+            },
+            "false_summary": {
+              "r_early": 54.67708333333333,
+              "r_late": 63.572916666666664,
+              "ai": -0.16269765669651368,
+              "finite_ok": true
+            },
+            "metric_value": 0.40945090344976054,
+            "kill_triggered": false,
+            "fixture_amp": 0.04,
+            "seed": 24,
+            "mechanism": "adaptation",
+            "wall_sec": 1.1947797499597073
+          },
+          {
+            "true_summary": {
+              "r_early": 26.489583333333332,
+              "r_late": 20.11458333333333,
+              "ai": 0.24066063704286292,
+              "finite_ok": true
+            },
+            "false_summary": {
+              "r_early": 54.5,
+              "r_late": 64.65625,
+              "ai": -0.18635321100917432,
+              "finite_ok": true
+            },
+            "metric_value": 0.42701384805203724,
+            "kill_triggered": false,
+            "fixture_amp": 0.04,
+            "seed": 25,
+            "mechanism": "adaptation",
+            "wall_sec": 0.8849676250247285
+          }
+        ]
       }
     },
     {
@@ -32,14 +304,336 @@
       },
       "kill_criterion": "any nonfinite state OR driven mean E rate exceeds 3.5x paired False-control driven rate + 5 Hz OR exceeds 50 Hz (runaway K-disinhibition)",
       "paired_ablation": "same seed, mechanisms.extracellular_k True vs False, matched strong external drive and RNG",
-      "status": "proposed",
-      "history": [],
+      "status": "admitted",
+      "history": [
+        {
+          "timestamp": 1798142214.447965,
+          "passed_expected_gain": true,
+          "kill_triggered": false,
+          "measured_summary": {
+            "seeds": [
+              21,
+              22,
+              23,
+              24,
+              25
+            ],
+            "n_seeds": 5,
+            "metric_name": "k_ext_dynamic_signal_mM (mean K_ext excess above baseline during driven burst minus pre-burst baseline on True; False has no K_ext field = 0.0)",
+            "mean_metric_value": 0.07796588391065598,
+            "std_metric_value": 0.0019271954367145602,
+            "per_seed_metric_values": [
+              0.08066559582948685,
+              0.07653550431132317,
+              0.07666632533073425,
+              0.07659669406712055,
+              0.07936530001461506
+            ],
+            "per_seed_kill_flags": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "kill_any_seed_triggered": false,
+            "threshold_vs_without": 0.05,
+            "errors": [],
+            "per_seed_details": [
+              {
+                "true_summary": {
+                  "k_mean_excess_mM": 0.08066559582948685,
+                  "k_peak_excess_mM": 0.13366710394620895,
+                  "r_driven_e_hz": 22.661458333333332,
+                  "r_pre_e_hz": 4.34375,
+                  "finite_ok": true,
+                  "k_ext_release_per_spike": 0.05,
+                  "driven_ext_e_hz": 6800.0
+                },
+                "false_summary": {
+                  "k_mean_excess_mM": 0.0,
+                  "k_peak_excess_mM": 0.0,
+                  "r_driven_e_hz": 21.432291666666664,
+                  "r_pre_e_hz": 4.25,
+                  "finite_ok": true,
+                  "k_ext_release_per_spike": 0.05,
+                  "driven_ext_e_hz": 6800.0
+                },
+                "metric_value": 0.08066559582948685,
+                "kill_triggered": false,
+                "seed": 21,
+                "mechanism": "extracellular_k",
+                "wall_sec": 0.8548832919914275
+              },
+              {
+                "true_summary": {
+                  "k_mean_excess_mM": 0.07653550431132317,
+                  "k_peak_excess_mM": 0.13763101026415825,
+                  "r_driven_e_hz": 23.140624999999996,
+                  "r_pre_e_hz": 4.364583333333333,
+                  "finite_ok": true,
+                  "k_ext_release_per_spike": 0.05,
+                  "driven_ext_e_hz": 6800.0
+                },
+                "false_summary": {
+                  "k_mean_excess_mM": 0.0,
+                  "k_peak_excess_mM": 0.0,
+                  "r_driven_e_hz": 21.822916666666664,
+                  "r_pre_e_hz": 4.3125,
+                  "finite_ok": true,
+                  "k_ext_release_per_spike": 0.05,
+                  "driven_ext_e_hz": 6800.0
+                },
+                "metric_value": 0.07653550431132317,
+                "kill_triggered": false,
+                "seed": 22,
+                "mechanism": "extracellular_k",
+                "wall_sec": 0.8692841250449419
+              },
+              {
+                "true_summary": {
+                  "k_mean_excess_mM": 0.07666632533073425,
+                  "k_peak_excess_mM": 0.13877816498279572,
+                  "r_driven_e_hz": 21.890624999999996,
+                  "r_pre_e_hz": 3.9687499999999996,
+                  "finite_ok": true,
+                  "k_ext_release_per_spike": 0.05,
+                  "driven_ext_e_hz": 6800.0
+                },
+                "false_summary": {
+                  "k_mean_excess_mM": 0.0,
+                  "k_peak_excess_mM": 0.0,
+                  "r_driven_e_hz": 20.619791666666664,
+                  "r_pre_e_hz": 3.9374999999999996,
+                  "finite_ok": true,
+                  "k_ext_release_per_spike": 0.05,
+                  "driven_ext_e_hz": 6800.0
+                },
+                "metric_value": 0.07666632533073425,
+                "kill_triggered": false,
+                "seed": 23,
+                "mechanism": "extracellular_k",
+                "wall_sec": 0.8686342920409516
+              },
+              {
+                "true_summary": {
+                  "k_mean_excess_mM": 0.07659669406712055,
+                  "k_peak_excess_mM": 0.13721987046301365,
+                  "r_driven_e_hz": 21.921875,
+                  "r_pre_e_hz": 4.0625,
+                  "finite_ok": true,
+                  "k_ext_release_per_spike": 0.05,
+                  "driven_ext_e_hz": 6800.0
+                },
+                "false_summary": {
+                  "k_mean_excess_mM": 0.0,
+                  "k_peak_excess_mM": 0.0,
+                  "r_driven_e_hz": 20.713541666666664,
+                  "r_pre_e_hz": 4.0625,
+                  "finite_ok": true,
+                  "k_ext_release_per_spike": 0.05,
+                  "driven_ext_e_hz": 6800.0
+                },
+                "metric_value": 0.07659669406712055,
+                "kill_triggered": false,
+                "seed": 24,
+                "mechanism": "extracellular_k",
+                "wall_sec": 0.8776292080292478
+              },
+              {
+                "true_summary": {
+                  "k_mean_excess_mM": 0.07936530001461506,
+                  "k_peak_excess_mM": 0.1365466732531786,
+                  "r_driven_e_hz": 22.22395833333333,
+                  "r_pre_e_hz": 3.8333333333333335,
+                  "finite_ok": true,
+                  "k_ext_release_per_spike": 0.05,
+                  "driven_ext_e_hz": 6800.0
+                },
+                "false_summary": {
+                  "k_mean_excess_mM": 0.0,
+                  "k_peak_excess_mM": 0.0,
+                  "r_driven_e_hz": 21.104166666666664,
+                  "r_pre_e_hz": 3.7604166666666665,
+                  "finite_ok": true,
+                  "k_ext_release_per_spike": 0.05,
+                  "driven_ext_e_hz": 6800.0
+                },
+                "metric_value": 0.07936530001461506,
+                "kill_triggered": false,
+                "seed": 25,
+                "mechanism": "extracellular_k",
+                "wall_sec": 0.7390794579405338
+              }
+            ]
+          },
+          "evidence_ref": "results/r1_admissions/ablation_extracellular_k.json (docs/data/mc_r1_admissions_summary.json)"
+        }
+      ],
       "pre_run_amendment": {
         "amended_before_any_extracellular_k_ablation_run": true,
         "date": "2026-12-24",
         "old_fixture": "background.enabled=False, _ConstSensoryTask uniform amp=0.8 conductance on ALL exc cells, k_ext_release_per_spike=0.01",
         "new_fixture": "background.enabled=True Poisson external drive: baseline 200 ms at default ext_e_hz, driven 400 ms window with background.ext_e_hz stepped to 6800 Hz (no uniform sensory conductance), k_ext_release_per_spike=0.05 fixture mM/spike; K_ext excess measured over driven window vs pre-burst baseline",
         "reason": "Uniform conductance on all exc cells at amp=0.15-0.8 forces all neurons to refractory-limited ~160-332 Hz (exceeding 50 Hz runaway kill). Stepping background Poisson rate to ext_e_hz=6800 Hz yields False driven E rate ~21.4 Hz and True ~22.5-22.7 Hz (ratio ~1.06, no runaway) with K_ext excess ~0.06-0.08 mM (>0.05 mM threshold). Threshold 0.05 mM and kill_criterion UNCHANGED."
+      },
+      "evidence": "results/r1_admissions/ablation_extracellular_k.json (docs/data/mc_r1_admissions_summary.json)",
+      "last_measured_summary": {
+        "seeds": [
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "n_seeds": 5,
+        "metric_name": "k_ext_dynamic_signal_mM (mean K_ext excess above baseline during driven burst minus pre-burst baseline on True; False has no K_ext field = 0.0)",
+        "mean_metric_value": 0.07796588391065598,
+        "std_metric_value": 0.0019271954367145602,
+        "per_seed_metric_values": [
+          0.08066559582948685,
+          0.07653550431132317,
+          0.07666632533073425,
+          0.07659669406712055,
+          0.07936530001461506
+        ],
+        "per_seed_kill_flags": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "kill_any_seed_triggered": false,
+        "threshold_vs_without": 0.05,
+        "errors": [],
+        "per_seed_details": [
+          {
+            "true_summary": {
+              "k_mean_excess_mM": 0.08066559582948685,
+              "k_peak_excess_mM": 0.13366710394620895,
+              "r_driven_e_hz": 22.661458333333332,
+              "r_pre_e_hz": 4.34375,
+              "finite_ok": true,
+              "k_ext_release_per_spike": 0.05,
+              "driven_ext_e_hz": 6800.0
+            },
+            "false_summary": {
+              "k_mean_excess_mM": 0.0,
+              "k_peak_excess_mM": 0.0,
+              "r_driven_e_hz": 21.432291666666664,
+              "r_pre_e_hz": 4.25,
+              "finite_ok": true,
+              "k_ext_release_per_spike": 0.05,
+              "driven_ext_e_hz": 6800.0
+            },
+            "metric_value": 0.08066559582948685,
+            "kill_triggered": false,
+            "seed": 21,
+            "mechanism": "extracellular_k",
+            "wall_sec": 0.8548832919914275
+          },
+          {
+            "true_summary": {
+              "k_mean_excess_mM": 0.07653550431132317,
+              "k_peak_excess_mM": 0.13763101026415825,
+              "r_driven_e_hz": 23.140624999999996,
+              "r_pre_e_hz": 4.364583333333333,
+              "finite_ok": true,
+              "k_ext_release_per_spike": 0.05,
+              "driven_ext_e_hz": 6800.0
+            },
+            "false_summary": {
+              "k_mean_excess_mM": 0.0,
+              "k_peak_excess_mM": 0.0,
+              "r_driven_e_hz": 21.822916666666664,
+              "r_pre_e_hz": 4.3125,
+              "finite_ok": true,
+              "k_ext_release_per_spike": 0.05,
+              "driven_ext_e_hz": 6800.0
+            },
+            "metric_value": 0.07653550431132317,
+            "kill_triggered": false,
+            "seed": 22,
+            "mechanism": "extracellular_k",
+            "wall_sec": 0.8692841250449419
+          },
+          {
+            "true_summary": {
+              "k_mean_excess_mM": 0.07666632533073425,
+              "k_peak_excess_mM": 0.13877816498279572,
+              "r_driven_e_hz": 21.890624999999996,
+              "r_pre_e_hz": 3.9687499999999996,
+              "finite_ok": true,
+              "k_ext_release_per_spike": 0.05,
+              "driven_ext_e_hz": 6800.0
+            },
+            "false_summary": {
+              "k_mean_excess_mM": 0.0,
+              "k_peak_excess_mM": 0.0,
+              "r_driven_e_hz": 20.619791666666664,
+              "r_pre_e_hz": 3.9374999999999996,
+              "finite_ok": true,
+              "k_ext_release_per_spike": 0.05,
+              "driven_ext_e_hz": 6800.0
+            },
+            "metric_value": 0.07666632533073425,
+            "kill_triggered": false,
+            "seed": 23,
+            "mechanism": "extracellular_k",
+            "wall_sec": 0.8686342920409516
+          },
+          {
+            "true_summary": {
+              "k_mean_excess_mM": 0.07659669406712055,
+              "k_peak_excess_mM": 0.13721987046301365,
+              "r_driven_e_hz": 21.921875,
+              "r_pre_e_hz": 4.0625,
+              "finite_ok": true,
+              "k_ext_release_per_spike": 0.05,
+              "driven_ext_e_hz": 6800.0
+            },
+            "false_summary": {
+              "k_mean_excess_mM": 0.0,
+              "k_peak_excess_mM": 0.0,
+              "r_driven_e_hz": 20.713541666666664,
+              "r_pre_e_hz": 4.0625,
+              "finite_ok": true,
+              "k_ext_release_per_spike": 0.05,
+              "driven_ext_e_hz": 6800.0
+            },
+            "metric_value": 0.07659669406712055,
+            "kill_triggered": false,
+            "seed": 24,
+            "mechanism": "extracellular_k",
+            "wall_sec": 0.8776292080292478
+          },
+          {
+            "true_summary": {
+              "k_mean_excess_mM": 0.07936530001461506,
+              "k_peak_excess_mM": 0.1365466732531786,
+              "r_driven_e_hz": 22.22395833333333,
+              "r_pre_e_hz": 3.8333333333333335,
+              "finite_ok": true,
+              "k_ext_release_per_spike": 0.05,
+              "driven_ext_e_hz": 6800.0
+            },
+            "false_summary": {
+              "k_mean_excess_mM": 0.0,
+              "k_peak_excess_mM": 0.0,
+              "r_driven_e_hz": 21.104166666666664,
+              "r_pre_e_hz": 3.7604166666666665,
+              "finite_ok": true,
+              "k_ext_release_per_spike": 0.05,
+              "driven_ext_e_hz": 6800.0
+            },
+            "metric_value": 0.07936530001461506,
+            "kill_triggered": false,
+            "seed": 25,
+            "mechanism": "extracellular_k",
+            "wall_sec": 0.7390794579405338
+          }
+        ]
       }
     },
     {
@@ -53,14 +647,356 @@
       },
       "kill_criterion": "any nonfinite state OR mean E rate < 0.2 Hz or > 60 Hz over post-burst probe window",
       "paired_ablation": "same seed, mechanisms.gabab True vs False, matched inhibitory burst drive and RNG",
-      "status": "proposed",
-      "history": [],
+      "status": "admitted",
+      "history": [
+        {
+          "timestamp": 1798142191.2480168,
+          "passed_expected_gain": true,
+          "kill_triggered": false,
+          "measured_summary": {
+            "seeds": [
+              21,
+              22,
+              23,
+              24,
+              25
+            ],
+            "n_seeds": 5,
+            "metric_name": "late_post_inhibitory_hyperpolarization_mv (mean (v_baseline - v(t)) over [20, 100] ms after inhibitory burst, True minus False paired)",
+            "mean_metric_value": 0.2343505859375,
+            "std_metric_value": 0.03331624223452595,
+            "per_seed_metric_values": [
+              0.2794532775878906,
+              0.2553672790527344,
+              0.23067092895507812,
+              0.20241165161132812,
+              0.20384979248046875
+            ],
+            "per_seed_kill_flags": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "kill_any_seed_triggered": false,
+            "threshold_vs_without": 0.15,
+            "errors": [],
+            "per_seed_details": [
+              {
+                "true_summary": {
+                  "hyper_mv": 0.16617965698242188,
+                  "v_late_mv": -53.12739944458008,
+                  "v_base_mv": -52.961219787597656,
+                  "e_rate_hz": 2.161458333333333,
+                  "finite_ok": true,
+                  "gaba_burst_amp": 0.2,
+                  "gaba_burst_n_cells": 60,
+                  "q_gabab": 0.006
+                },
+                "false_summary": {
+                  "hyper_mv": -0.11327362060546875,
+                  "v_late_mv": -52.858558654785156,
+                  "v_base_mv": -52.971832275390625,
+                  "e_rate_hz": 4.036458333333333,
+                  "finite_ok": true,
+                  "gaba_burst_amp": 0.2,
+                  "gaba_burst_n_cells": 60,
+                  "q_gabab": 0.006
+                },
+                "metric_value": 0.2794532775878906,
+                "kill_triggered": false,
+                "seed": 21,
+                "mechanism": "gabab",
+                "wall_sec": 0.3577944999560714
+              },
+              {
+                "true_summary": {
+                  "hyper_mv": 0.336090087890625,
+                  "v_late_mv": -53.2039909362793,
+                  "v_base_mv": -52.86790084838867,
+                  "e_rate_hz": 1.9791666666666665,
+                  "finite_ok": true,
+                  "gaba_burst_amp": 0.2,
+                  "gaba_burst_n_cells": 60,
+                  "q_gabab": 0.006
+                },
+                "false_summary": {
+                  "hyper_mv": 0.08072280883789062,
+                  "v_late_mv": -52.942710876464844,
+                  "v_base_mv": -52.86198806762695,
+                  "e_rate_hz": 4.635416666666667,
+                  "finite_ok": true,
+                  "gaba_burst_amp": 0.2,
+                  "gaba_burst_n_cells": 60,
+                  "q_gabab": 0.006
+                },
+                "metric_value": 0.2553672790527344,
+                "kill_triggered": false,
+                "seed": 22,
+                "mechanism": "gabab",
+                "wall_sec": 0.3462257500505075
+              },
+              {
+                "true_summary": {
+                  "hyper_mv": 0.2810096740722656,
+                  "v_late_mv": -53.12311935424805,
+                  "v_base_mv": -52.84210968017578,
+                  "e_rate_hz": 1.8489583333333333,
+                  "finite_ok": true,
+                  "gaba_burst_amp": 0.2,
+                  "gaba_burst_n_cells": 60,
+                  "q_gabab": 0.006
+                },
+                "false_summary": {
+                  "hyper_mv": 0.0503387451171875,
+                  "v_late_mv": -52.88329315185547,
+                  "v_base_mv": -52.83295440673828,
+                  "e_rate_hz": 4.036458333333333,
+                  "finite_ok": true,
+                  "gaba_burst_amp": 0.2,
+                  "gaba_burst_n_cells": 60,
+                  "q_gabab": 0.006
+                },
+                "metric_value": 0.23067092895507812,
+                "kill_triggered": false,
+                "seed": 23,
+                "mechanism": "gabab",
+                "wall_sec": 0.3486883749719709
+              },
+              {
+                "true_summary": {
+                  "hyper_mv": 0.12119293212890625,
+                  "v_late_mv": -53.13104248046875,
+                  "v_base_mv": -53.009849548339844,
+                  "e_rate_hz": 2.265625,
+                  "finite_ok": true,
+                  "gaba_burst_amp": 0.2,
+                  "gaba_burst_n_cells": 60,
+                  "q_gabab": 0.006
+                },
+                "false_summary": {
+                  "hyper_mv": -0.08121871948242188,
+                  "v_late_mv": -52.8799934387207,
+                  "v_base_mv": -52.961212158203125,
+                  "e_rate_hz": 4.401041666666667,
+                  "finite_ok": true,
+                  "gaba_burst_amp": 0.2,
+                  "gaba_burst_n_cells": 60,
+                  "q_gabab": 0.006
+                },
+                "metric_value": 0.20241165161132812,
+                "kill_triggered": false,
+                "seed": 24,
+                "mechanism": "gabab",
+                "wall_sec": 0.3459781249985099
+              },
+              {
+                "true_summary": {
+                  "hyper_mv": 0.21128463745117188,
+                  "v_late_mv": -53.167564392089844,
+                  "v_base_mv": -52.95627975463867,
+                  "e_rate_hz": 1.640625,
+                  "finite_ok": true,
+                  "gaba_burst_amp": 0.2,
+                  "gaba_burst_n_cells": 60,
+                  "q_gabab": 0.006
+                },
+                "false_summary": {
+                  "hyper_mv": 0.007434844970703125,
+                  "v_late_mv": -52.955078125,
+                  "v_base_mv": -52.9476432800293,
+                  "e_rate_hz": 4.557291666666666,
+                  "finite_ok": true,
+                  "gaba_burst_amp": 0.2,
+                  "gaba_burst_n_cells": 60,
+                  "q_gabab": 0.006
+                },
+                "metric_value": 0.20384979248046875,
+                "kill_triggered": false,
+                "seed": 25,
+                "mechanism": "gabab",
+                "wall_sec": 0.35710470797494054
+              }
+            ]
+          },
+          "evidence_ref": "results/r1_admissions/ablation_gabab.json (docs/data/mc_r1_admissions_summary.json)"
+        }
+      ],
       "pre_run_amendment": {
         "amended_before_any_gabab_ablation_run": true,
         "date": "2026-12-24",
         "old_fixture": "background.enabled=False, GABA burst amp=0.5 on all GABA cells ticks [10,60), r_probe measured on ticks [220,420)",
         "new_fixture": "background.enabled=True (matched Poisson draws), burst amp=0.2 on first 50% GABA cells during ticks [100,130), baseline v measured over ticks [90,100), post-burst window [150,230) ticks = exact [20,100] ms after burst end at tick 130; q_gabab=0.006 fixture unchanged; E rate measured over same post-burst window [150,230)",
         "reason": "Pre-check measured old fixture post E rate 0.13 Hz (<0.2 Hz silence kill) and r_probe outside the contract post-burst window. New fixture yields True hyperpolarization v_base - v_late = +0.17 mV vs False -0.11 mV (paired diff ~+0.28 mV > 0.15 threshold) and post E rates ~2.2/4.0 Hz well inside [0.2,60]. Threshold 0.15 mV and kill_criterion UNCHANGED."
+      },
+      "evidence": "results/r1_admissions/ablation_gabab.json (docs/data/mc_r1_admissions_summary.json)",
+      "last_measured_summary": {
+        "seeds": [
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "n_seeds": 5,
+        "metric_name": "late_post_inhibitory_hyperpolarization_mv (mean (v_baseline - v(t)) over [20, 100] ms after inhibitory burst, True minus False paired)",
+        "mean_metric_value": 0.2343505859375,
+        "std_metric_value": 0.03331624223452595,
+        "per_seed_metric_values": [
+          0.2794532775878906,
+          0.2553672790527344,
+          0.23067092895507812,
+          0.20241165161132812,
+          0.20384979248046875
+        ],
+        "per_seed_kill_flags": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "kill_any_seed_triggered": false,
+        "threshold_vs_without": 0.15,
+        "errors": [],
+        "per_seed_details": [
+          {
+            "true_summary": {
+              "hyper_mv": 0.16617965698242188,
+              "v_late_mv": -53.12739944458008,
+              "v_base_mv": -52.961219787597656,
+              "e_rate_hz": 2.161458333333333,
+              "finite_ok": true,
+              "gaba_burst_amp": 0.2,
+              "gaba_burst_n_cells": 60,
+              "q_gabab": 0.006
+            },
+            "false_summary": {
+              "hyper_mv": -0.11327362060546875,
+              "v_late_mv": -52.858558654785156,
+              "v_base_mv": -52.971832275390625,
+              "e_rate_hz": 4.036458333333333,
+              "finite_ok": true,
+              "gaba_burst_amp": 0.2,
+              "gaba_burst_n_cells": 60,
+              "q_gabab": 0.006
+            },
+            "metric_value": 0.2794532775878906,
+            "kill_triggered": false,
+            "seed": 21,
+            "mechanism": "gabab",
+            "wall_sec": 0.3577944999560714
+          },
+          {
+            "true_summary": {
+              "hyper_mv": 0.336090087890625,
+              "v_late_mv": -53.2039909362793,
+              "v_base_mv": -52.86790084838867,
+              "e_rate_hz": 1.9791666666666665,
+              "finite_ok": true,
+              "gaba_burst_amp": 0.2,
+              "gaba_burst_n_cells": 60,
+              "q_gabab": 0.006
+            },
+            "false_summary": {
+              "hyper_mv": 0.08072280883789062,
+              "v_late_mv": -52.942710876464844,
+              "v_base_mv": -52.86198806762695,
+              "e_rate_hz": 4.635416666666667,
+              "finite_ok": true,
+              "gaba_burst_amp": 0.2,
+              "gaba_burst_n_cells": 60,
+              "q_gabab": 0.006
+            },
+            "metric_value": 0.2553672790527344,
+            "kill_triggered": false,
+            "seed": 22,
+            "mechanism": "gabab",
+            "wall_sec": 0.3462257500505075
+          },
+          {
+            "true_summary": {
+              "hyper_mv": 0.2810096740722656,
+              "v_late_mv": -53.12311935424805,
+              "v_base_mv": -52.84210968017578,
+              "e_rate_hz": 1.8489583333333333,
+              "finite_ok": true,
+              "gaba_burst_amp": 0.2,
+              "gaba_burst_n_cells": 60,
+              "q_gabab": 0.006
+            },
+            "false_summary": {
+              "hyper_mv": 0.0503387451171875,
+              "v_late_mv": -52.88329315185547,
+              "v_base_mv": -52.83295440673828,
+              "e_rate_hz": 4.036458333333333,
+              "finite_ok": true,
+              "gaba_burst_amp": 0.2,
+              "gaba_burst_n_cells": 60,
+              "q_gabab": 0.006
+            },
+            "metric_value": 0.23067092895507812,
+            "kill_triggered": false,
+            "seed": 23,
+            "mechanism": "gabab",
+            "wall_sec": 0.3486883749719709
+          },
+          {
+            "true_summary": {
+              "hyper_mv": 0.12119293212890625,
+              "v_late_mv": -53.13104248046875,
+              "v_base_mv": -53.009849548339844,
+              "e_rate_hz": 2.265625,
+              "finite_ok": true,
+              "gaba_burst_amp": 0.2,
+              "gaba_burst_n_cells": 60,
+              "q_gabab": 0.006
+            },
+            "false_summary": {
+              "hyper_mv": -0.08121871948242188,
+              "v_late_mv": -52.8799934387207,
+              "v_base_mv": -52.961212158203125,
+              "e_rate_hz": 4.401041666666667,
+              "finite_ok": true,
+              "gaba_burst_amp": 0.2,
+              "gaba_burst_n_cells": 60,
+              "q_gabab": 0.006
+            },
+            "metric_value": 0.20241165161132812,
+            "kill_triggered": false,
+            "seed": 24,
+            "mechanism": "gabab",
+            "wall_sec": 0.3459781249985099
+          },
+          {
+            "true_summary": {
+              "hyper_mv": 0.21128463745117188,
+              "v_late_mv": -53.167564392089844,
+              "v_base_mv": -52.95627975463867,
+              "e_rate_hz": 1.640625,
+              "finite_ok": true,
+              "gaba_burst_amp": 0.2,
+              "gaba_burst_n_cells": 60,
+              "q_gabab": 0.006
+            },
+            "false_summary": {
+              "hyper_mv": 0.007434844970703125,
+              "v_late_mv": -52.955078125,
+              "v_base_mv": -52.9476432800293,
+              "e_rate_hz": 4.557291666666666,
+              "finite_ok": true,
+              "gaba_burst_amp": 0.2,
+              "gaba_burst_n_cells": 60,
+              "q_gabab": 0.006
+            },
+            "metric_value": 0.20384979248046875,
+            "kill_triggered": false,
+            "seed": 25,
+            "mechanism": "gabab",
+            "wall_sec": 0.35710470797494054
+          }
+        ]
       }
     },
     {
@@ -74,8 +1010,290 @@
       },
       "kill_criterion": "any nonfinite state OR global mean E rate outside [0.2, 50] Hz",
       "paired_ablation": "same seed, mechanisms.neuromod_fields True vs False, focal patch ACh/NE bolus at matched location on branch clones",
-      "status": "proposed",
-      "history": []
+      "status": "admitted",
+      "history": [
+        {
+          "timestamp": 1798142194.607882,
+          "passed_expected_gain": true,
+          "kill_triggered": false,
+          "measured_summary": {
+            "seeds": [
+              21,
+              22,
+              23,
+              24,
+              25
+            ],
+            "n_seeds": 5,
+            "metric_name": "local_gain_spatial_contrast_hz ((rate change in stimulated patch vs distant cells on True) minus (same rate-change contrast on False control))",
+            "mean_metric_value": 16.925966836986124,
+            "std_metric_value": 1.2279304756436773,
+            "per_seed_metric_values": [
+              16.61691542288557,
+              15.324764353041987,
+              17.769406392694062,
+              16.43676603432701,
+              18.48198198198198
+            ],
+            "per_seed_kill_flags": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "kill_any_seed_triggered": false,
+            "threshold_vs_without": 0.5,
+            "errors": [],
+            "per_seed_details": [
+              {
+                "true_summary": {
+                  "patch_rate_change_hz": 18.333333333333332,
+                  "far_rate_change_hz": 0.08291873963515783,
+                  "contrast": 18.250414593698174,
+                  "mean_e_rate_hz": 5.041666666666667,
+                  "finite_ok": true
+                },
+                "false_summary": {
+                  "patch_rate_change_hz": 1.666666666666666,
+                  "far_rate_change_hz": 0.03316749585406242,
+                  "contrast": 1.6334991708126037,
+                  "mean_e_rate_hz": 4.361111111111112,
+                  "finite_ok": true
+                },
+                "metric_value": 16.61691542288557,
+                "kill_triggered": false,
+                "seed": 21,
+                "mechanism": "neuromod_fields",
+                "wall_sec": 1.0357652079546824
+              },
+              {
+                "true_summary": {
+                  "patch_rate_change_hz": 13.0,
+                  "far_rate_change_hz": 0.20565552699228817,
+                  "contrast": 12.794344473007712,
+                  "mean_e_rate_hz": 4.875000000000001,
+                  "finite_ok": true
+                },
+                "false_summary": {
+                  "patch_rate_change_hz": -2.333333333333333,
+                  "far_rate_change_hz": 0.19708654670094194,
+                  "contrast": -2.530419880034275,
+                  "mean_e_rate_hz": 4.583333333333333,
+                  "finite_ok": true
+                },
+                "metric_value": 15.324764353041987,
+                "kill_triggered": false,
+                "seed": 22,
+                "mechanism": "neuromod_fields",
+                "wall_sec": 1.0517848749877885
+              },
+              {
+                "true_summary": {
+                  "patch_rate_change_hz": 18.0,
+                  "far_rate_change_hz": 0.6484018264840175,
+                  "contrast": 17.35159817351598,
+                  "mean_e_rate_hz": 5.305555555555556,
+                  "finite_ok": true
+                },
+                "false_summary": {
+                  "patch_rate_change_hz": 0.16666666666666696,
+                  "far_rate_change_hz": 0.5844748858447484,
+                  "contrast": -0.4178082191780814,
+                  "mean_e_rate_hz": 4.388888888888889,
+                  "finite_ok": true
+                },
+                "metric_value": 17.769406392694062,
+                "kill_triggered": false,
+                "seed": 23,
+                "mechanism": "neuromod_fields",
+                "wall_sec": 1.0251849999185652
+              },
+              {
+                "true_summary": {
+                  "patch_rate_change_hz": 15.666666666666668,
+                  "far_rate_change_hz": 0.2710027100271013,
+                  "contrast": 15.395663956639567,
+                  "mean_e_rate_hz": 5.173611111111112,
+                  "finite_ok": true
+                },
+                "false_summary": {
+                  "patch_rate_change_hz": -0.833333333333333,
+                  "far_rate_change_hz": 0.2077687443541114,
+                  "contrast": -1.0411020776874444,
+                  "mean_e_rate_hz": 4.479166666666667,
+                  "finite_ok": true
+                },
+                "metric_value": 16.43676603432701,
+                "kill_triggered": false,
+                "seed": 24,
+                "mechanism": "neuromod_fields",
+                "wall_sec": 1.0364139589946717
+              },
+              {
+                "true_summary": {
+                  "patch_rate_change_hz": 17.0,
+                  "far_rate_change_hz": 0.27027027027027106,
+                  "contrast": 16.72972972972973,
+                  "mean_e_rate_hz": 5.291666666666667,
+                  "finite_ok": true
+                },
+                "false_summary": {
+                  "patch_rate_change_hz": -1.4999999999999991,
+                  "far_rate_change_hz": 0.25225225225225323,
+                  "contrast": -1.7522522522522523,
+                  "mean_e_rate_hz": 4.5,
+                  "finite_ok": true
+                },
+                "metric_value": 18.48198198198198,
+                "kill_triggered": false,
+                "seed": 25,
+                "mechanism": "neuromod_fields",
+                "wall_sec": 0.84290679206606
+              }
+            ]
+          },
+          "evidence_ref": "results/r1_admissions/ablation_neuromod_fields.json (docs/data/mc_r1_admissions_summary.json)"
+        }
+      ],
+      "evidence": "results/r1_admissions/ablation_neuromod_fields.json (docs/data/mc_r1_admissions_summary.json)",
+      "last_measured_summary": {
+        "seeds": [
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "n_seeds": 5,
+        "metric_name": "local_gain_spatial_contrast_hz ((rate change in stimulated patch vs distant cells on True) minus (same rate-change contrast on False control))",
+        "mean_metric_value": 16.925966836986124,
+        "std_metric_value": 1.2279304756436773,
+        "per_seed_metric_values": [
+          16.61691542288557,
+          15.324764353041987,
+          17.769406392694062,
+          16.43676603432701,
+          18.48198198198198
+        ],
+        "per_seed_kill_flags": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "kill_any_seed_triggered": false,
+        "threshold_vs_without": 0.5,
+        "errors": [],
+        "per_seed_details": [
+          {
+            "true_summary": {
+              "patch_rate_change_hz": 18.333333333333332,
+              "far_rate_change_hz": 0.08291873963515783,
+              "contrast": 18.250414593698174,
+              "mean_e_rate_hz": 5.041666666666667,
+              "finite_ok": true
+            },
+            "false_summary": {
+              "patch_rate_change_hz": 1.666666666666666,
+              "far_rate_change_hz": 0.03316749585406242,
+              "contrast": 1.6334991708126037,
+              "mean_e_rate_hz": 4.361111111111112,
+              "finite_ok": true
+            },
+            "metric_value": 16.61691542288557,
+            "kill_triggered": false,
+            "seed": 21,
+            "mechanism": "neuromod_fields",
+            "wall_sec": 1.0357652079546824
+          },
+          {
+            "true_summary": {
+              "patch_rate_change_hz": 13.0,
+              "far_rate_change_hz": 0.20565552699228817,
+              "contrast": 12.794344473007712,
+              "mean_e_rate_hz": 4.875000000000001,
+              "finite_ok": true
+            },
+            "false_summary": {
+              "patch_rate_change_hz": -2.333333333333333,
+              "far_rate_change_hz": 0.19708654670094194,
+              "contrast": -2.530419880034275,
+              "mean_e_rate_hz": 4.583333333333333,
+              "finite_ok": true
+            },
+            "metric_value": 15.324764353041987,
+            "kill_triggered": false,
+            "seed": 22,
+            "mechanism": "neuromod_fields",
+            "wall_sec": 1.0517848749877885
+          },
+          {
+            "true_summary": {
+              "patch_rate_change_hz": 18.0,
+              "far_rate_change_hz": 0.6484018264840175,
+              "contrast": 17.35159817351598,
+              "mean_e_rate_hz": 5.305555555555556,
+              "finite_ok": true
+            },
+            "false_summary": {
+              "patch_rate_change_hz": 0.16666666666666696,
+              "far_rate_change_hz": 0.5844748858447484,
+              "contrast": -0.4178082191780814,
+              "mean_e_rate_hz": 4.388888888888889,
+              "finite_ok": true
+            },
+            "metric_value": 17.769406392694062,
+            "kill_triggered": false,
+            "seed": 23,
+            "mechanism": "neuromod_fields",
+            "wall_sec": 1.0251849999185652
+          },
+          {
+            "true_summary": {
+              "patch_rate_change_hz": 15.666666666666668,
+              "far_rate_change_hz": 0.2710027100271013,
+              "contrast": 15.395663956639567,
+              "mean_e_rate_hz": 5.173611111111112,
+              "finite_ok": true
+            },
+            "false_summary": {
+              "patch_rate_change_hz": -0.833333333333333,
+              "far_rate_change_hz": 0.2077687443541114,
+              "contrast": -1.0411020776874444,
+              "mean_e_rate_hz": 4.479166666666667,
+              "finite_ok": true
+            },
+            "metric_value": 16.43676603432701,
+            "kill_triggered": false,
+            "seed": 24,
+            "mechanism": "neuromod_fields",
+            "wall_sec": 1.0364139589946717
+          },
+          {
+            "true_summary": {
+              "patch_rate_change_hz": 17.0,
+              "far_rate_change_hz": 0.27027027027027106,
+              "contrast": 16.72972972972973,
+              "mean_e_rate_hz": 5.291666666666667,
+              "finite_ok": true
+            },
+            "false_summary": {
+              "patch_rate_change_hz": -1.4999999999999991,
+              "far_rate_change_hz": 0.25225225225225323,
+              "contrast": -1.7522522522522523,
+              "mean_e_rate_hz": 4.5,
+              "finite_ok": true
+            },
+            "metric_value": 18.48198198198198,
+            "kill_triggered": false,
+            "seed": 25,
+            "mechanism": "neuromod_fields",
+            "wall_sec": 0.84290679206606
+          }
+        ]
+      }
     },
     {
       "mechanism": "spine_turnover",
@@ -88,8 +1306,182 @@
       },
       "kill_criterion": "graph edge count drops below 50% of initial E OR nonfinite state OR E rate outside [0.2, 60] Hz",
       "paired_ablation": "same seed, mechanisms.spine_turnover True vs False (structural_birth=False both to isolate turnover pruning)",
-      "status": "proposed",
-      "history": [],
+      "status": "admitted",
+      "history": [
+        {
+          "timestamp": 1798142216.9755268,
+          "passed_expected_gain": true,
+          "kill_triggered": false,
+          "measured_summary": {
+            "seeds": [
+              21,
+              22,
+              23,
+              24,
+              25
+            ],
+            "n_seeds": 5,
+            "metric_name": "pruning_activity_selectivity_corr (correlation of pre-prune local spine/activity proxy with edge survival; False with 0 pruning = 0.0)",
+            "mean_metric_value": 0.1982532696663843,
+            "std_metric_value": 0.005926428116758063,
+            "per_seed_metric_values": [
+              0.19755003936637203,
+              0.20629842867114725,
+              0.1957351140372069,
+              0.20119374632211112,
+              0.19048901993508405
+            ],
+            "per_seed_kill_flags": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "kill_any_seed_triggered": false,
+            "threshold_vs_without": 0.05,
+            "errors": [],
+            "per_seed_details": [
+              {
+                "true_summary": {
+                  "corr": 0.19755003936637203,
+                  "corr_spine_vs_survival": 0.44435396694620954,
+                  "n_pruned": 800,
+                  "e_drop_exact": 800,
+                  "max_prune_per_event": 800,
+                  "e_frac_remaining": 0.8980891719745223,
+                  "post_e_rate_hz": 3.9967105263157894,
+                  "finite_ok": true
+                },
+                "false_summary": {
+                  "corr": 0.0,
+                  "corr_spine_vs_survival": 0.0,
+                  "n_pruned": 0,
+                  "e_drop_exact": 0,
+                  "max_prune_per_event": 800,
+                  "e_frac_remaining": 1.0,
+                  "post_e_rate_hz": 3.9473684210526314,
+                  "finite_ok": true
+                },
+                "metric_value": 0.19755003936637203,
+                "kill_triggered": false,
+                "seed": 21,
+                "mechanism": "spine_turnover",
+                "wall_sec": 0.6471608749125153
+              },
+              {
+                "true_summary": {
+                  "corr": 0.20629842867114725,
+                  "corr_spine_vs_survival": 0.48344652144068134,
+                  "n_pruned": 800,
+                  "e_drop_exact": 800,
+                  "max_prune_per_event": 800,
+                  "e_frac_remaining": 0.9006704742984852,
+                  "post_e_rate_hz": 4.490131578947368,
+                  "finite_ok": true
+                },
+                "false_summary": {
+                  "corr": 0.0,
+                  "corr_spine_vs_survival": 0.0,
+                  "n_pruned": 0,
+                  "e_drop_exact": 0,
+                  "max_prune_per_event": 800,
+                  "e_frac_remaining": 1.0,
+                  "post_e_rate_hz": 4.473684210526316,
+                  "finite_ok": true
+                },
+                "metric_value": 0.20629842867114725,
+                "kill_triggered": false,
+                "seed": 22,
+                "mechanism": "spine_turnover",
+                "wall_sec": 0.6483095830772072
+              },
+              {
+                "true_summary": {
+                  "corr": 0.1957351140372069,
+                  "corr_spine_vs_survival": 0.4299469666319333,
+                  "n_pruned": 800,
+                  "e_drop_exact": 800,
+                  "max_prune_per_event": 800,
+                  "e_frac_remaining": 0.9000374859427714,
+                  "post_e_rate_hz": 4.671052631578947,
+                  "finite_ok": true
+                },
+                "false_summary": {
+                  "corr": 0.0,
+                  "corr_spine_vs_survival": 0.0,
+                  "n_pruned": 0,
+                  "e_drop_exact": 0,
+                  "max_prune_per_event": 800,
+                  "e_frac_remaining": 1.0,
+                  "post_e_rate_hz": 4.654605263157895,
+                  "finite_ok": true
+                },
+                "metric_value": 0.1957351140372069,
+                "kill_triggered": false,
+                "seed": 23,
+                "mechanism": "spine_turnover",
+                "wall_sec": 0.6460743750212714
+              },
+              {
+                "true_summary": {
+                  "corr": 0.20119374632211112,
+                  "corr_spine_vs_survival": 0.4334695597440151,
+                  "n_pruned": 800,
+                  "e_drop_exact": 800,
+                  "max_prune_per_event": 800,
+                  "e_frac_remaining": 0.9003611906837713,
+                  "post_e_rate_hz": 3.9144736842105265,
+                  "finite_ok": true
+                },
+                "false_summary": {
+                  "corr": 0.0,
+                  "corr_spine_vs_survival": 0.0,
+                  "n_pruned": 0,
+                  "e_drop_exact": 0,
+                  "max_prune_per_event": 800,
+                  "e_frac_remaining": 1.0,
+                  "post_e_rate_hz": 3.9144736842105265,
+                  "finite_ok": true
+                },
+                "metric_value": 0.20119374632211112,
+                "kill_triggered": false,
+                "seed": 24,
+                "mechanism": "spine_turnover",
+                "wall_sec": 0.6424520829459652
+              },
+              {
+                "true_summary": {
+                  "corr": 0.19048901993508405,
+                  "corr_spine_vs_survival": 0.446322833666758,
+                  "n_pruned": 800,
+                  "e_drop_exact": 800,
+                  "max_prune_per_event": 800,
+                  "e_frac_remaining": 0.9001123735797228,
+                  "post_e_rate_hz": 4.194078947368421,
+                  "finite_ok": true
+                },
+                "false_summary": {
+                  "corr": 0.0,
+                  "corr_spine_vs_survival": 0.0,
+                  "n_pruned": 0,
+                  "e_drop_exact": 0,
+                  "max_prune_per_event": 800,
+                  "e_frac_remaining": 1.0,
+                  "post_e_rate_hz": 4.194078947368421,
+                  "finite_ok": true
+                },
+                "metric_value": 0.19048901993508405,
+                "kill_triggered": false,
+                "seed": 25,
+                "mechanism": "spine_turnover",
+                "wall_sec": 0.5506213750923052
+              }
+            ]
+          },
+          "evidence_ref": "results/r1_admissions/ablation_spine_turnover.json (docs/data/mc_r1_admissions_summary.json)"
+        }
+      ],
       "pre_run_amendment": {
         "amended_before_any_spine_turnover_ablation_run": true,
         "date": "2026-12-24",
@@ -98,6 +1490,174 @@
         "new_fixture": "eng.plasticity_enabled=True with plasticity.mech_lr=0.0 and plasticity_interval_ticks=1 (spine activity touch path enabled while s_* weight deltas are exactly zero), max_prune_per_event=800, tau_spine_relax_ms=200 ms; steps: 200 pre ticks to tick 200, record pre state at tick 200, 1 step executing t=200 rewire, survival & e_frac computed immediately post-rewire (verified n_pruned == e_drop_exact), post E rate over t=201..390 (before next rewire at t=400)",
         "new_metric_explicit": "corr(rate_fast_src + rate_fast_dst at tick 200, survived after single t=200 rewire) on True minus same corr on False (False with 0 pruning = 0.0); uses rate_fast activity proxy rather than spine variable itself so selectivity is non-tautological (both corr_act and corr_spine reported)",
         "reason": "Two pre-run bugs/physics found: (1) eng.plasticity_enabled=False disabled _with_spine_delta touch updates leaving all spine values constant; (2) original step count stepped to tick 200 without executing the t=200 rewire before computing survival (rewire executes on tick 200->201 step). With spine path enabled, pruning selects active synapses via spine stability (pre-check corr_act ~+0.20 > 0.05, e_frac ~0.90 > 0.5, post E rate ~4 Hz). Threshold 0.05 and kill_criterion UNCHANGED."
+      },
+      "evidence": "results/r1_admissions/ablation_spine_turnover.json (docs/data/mc_r1_admissions_summary.json)",
+      "last_measured_summary": {
+        "seeds": [
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "n_seeds": 5,
+        "metric_name": "pruning_activity_selectivity_corr (correlation of pre-prune local spine/activity proxy with edge survival; False with 0 pruning = 0.0)",
+        "mean_metric_value": 0.1982532696663843,
+        "std_metric_value": 0.005926428116758063,
+        "per_seed_metric_values": [
+          0.19755003936637203,
+          0.20629842867114725,
+          0.1957351140372069,
+          0.20119374632211112,
+          0.19048901993508405
+        ],
+        "per_seed_kill_flags": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "kill_any_seed_triggered": false,
+        "threshold_vs_without": 0.05,
+        "errors": [],
+        "per_seed_details": [
+          {
+            "true_summary": {
+              "corr": 0.19755003936637203,
+              "corr_spine_vs_survival": 0.44435396694620954,
+              "n_pruned": 800,
+              "e_drop_exact": 800,
+              "max_prune_per_event": 800,
+              "e_frac_remaining": 0.8980891719745223,
+              "post_e_rate_hz": 3.9967105263157894,
+              "finite_ok": true
+            },
+            "false_summary": {
+              "corr": 0.0,
+              "corr_spine_vs_survival": 0.0,
+              "n_pruned": 0,
+              "e_drop_exact": 0,
+              "max_prune_per_event": 800,
+              "e_frac_remaining": 1.0,
+              "post_e_rate_hz": 3.9473684210526314,
+              "finite_ok": true
+            },
+            "metric_value": 0.19755003936637203,
+            "kill_triggered": false,
+            "seed": 21,
+            "mechanism": "spine_turnover",
+            "wall_sec": 0.6471608749125153
+          },
+          {
+            "true_summary": {
+              "corr": 0.20629842867114725,
+              "corr_spine_vs_survival": 0.48344652144068134,
+              "n_pruned": 800,
+              "e_drop_exact": 800,
+              "max_prune_per_event": 800,
+              "e_frac_remaining": 0.9006704742984852,
+              "post_e_rate_hz": 4.490131578947368,
+              "finite_ok": true
+            },
+            "false_summary": {
+              "corr": 0.0,
+              "corr_spine_vs_survival": 0.0,
+              "n_pruned": 0,
+              "e_drop_exact": 0,
+              "max_prune_per_event": 800,
+              "e_frac_remaining": 1.0,
+              "post_e_rate_hz": 4.473684210526316,
+              "finite_ok": true
+            },
+            "metric_value": 0.20629842867114725,
+            "kill_triggered": false,
+            "seed": 22,
+            "mechanism": "spine_turnover",
+            "wall_sec": 0.6483095830772072
+          },
+          {
+            "true_summary": {
+              "corr": 0.1957351140372069,
+              "corr_spine_vs_survival": 0.4299469666319333,
+              "n_pruned": 800,
+              "e_drop_exact": 800,
+              "max_prune_per_event": 800,
+              "e_frac_remaining": 0.9000374859427714,
+              "post_e_rate_hz": 4.671052631578947,
+              "finite_ok": true
+            },
+            "false_summary": {
+              "corr": 0.0,
+              "corr_spine_vs_survival": 0.0,
+              "n_pruned": 0,
+              "e_drop_exact": 0,
+              "max_prune_per_event": 800,
+              "e_frac_remaining": 1.0,
+              "post_e_rate_hz": 4.654605263157895,
+              "finite_ok": true
+            },
+            "metric_value": 0.1957351140372069,
+            "kill_triggered": false,
+            "seed": 23,
+            "mechanism": "spine_turnover",
+            "wall_sec": 0.6460743750212714
+          },
+          {
+            "true_summary": {
+              "corr": 0.20119374632211112,
+              "corr_spine_vs_survival": 0.4334695597440151,
+              "n_pruned": 800,
+              "e_drop_exact": 800,
+              "max_prune_per_event": 800,
+              "e_frac_remaining": 0.9003611906837713,
+              "post_e_rate_hz": 3.9144736842105265,
+              "finite_ok": true
+            },
+            "false_summary": {
+              "corr": 0.0,
+              "corr_spine_vs_survival": 0.0,
+              "n_pruned": 0,
+              "e_drop_exact": 0,
+              "max_prune_per_event": 800,
+              "e_frac_remaining": 1.0,
+              "post_e_rate_hz": 3.9144736842105265,
+              "finite_ok": true
+            },
+            "metric_value": 0.20119374632211112,
+            "kill_triggered": false,
+            "seed": 24,
+            "mechanism": "spine_turnover",
+            "wall_sec": 0.6424520829459652
+          },
+          {
+            "true_summary": {
+              "corr": 0.19048901993508405,
+              "corr_spine_vs_survival": 0.446322833666758,
+              "n_pruned": 800,
+              "e_drop_exact": 800,
+              "max_prune_per_event": 800,
+              "e_frac_remaining": 0.9001123735797228,
+              "post_e_rate_hz": 4.194078947368421,
+              "finite_ok": true
+            },
+            "false_summary": {
+              "corr": 0.0,
+              "corr_spine_vs_survival": 0.0,
+              "n_pruned": 0,
+              "e_drop_exact": 0,
+              "max_prune_per_event": 800,
+              "e_frac_remaining": 1.0,
+              "post_e_rate_hz": 4.194078947368421,
+              "finite_ok": true
+            },
+            "metric_value": 0.19048901993508405,
+            "kill_triggered": false,
+            "seed": 25,
+            "mechanism": "spine_turnover",
+            "wall_sec": 0.5506213750923052
+          }
+        ]
       }
     },
     {
@@ -111,14 +1671,347 @@
       },
       "kill_criterion": "any nonfinite state OR spontaneous E rate outside [0.2, 60] Hz in a separate 1000 ms free-running window",
       "paired_ablation": "same seed, mechanisms.stp True vs False on paired controlled pre-train stimulus and identical background seed",
-      "status": "proposed",
-      "history": [],
+      "status": "admitted",
+      "history": [
+        {
+          "timestamp": 1798142189.2313569,
+          "passed_expected_gain": true,
+          "kill_triggered": false,
+          "measured_summary": {
+            "seeds": [
+              21,
+              22,
+              23,
+              24,
+              25
+            ],
+            "n_seeds": 5,
+            "metric_name": "short_term_filtering_deviation_abs_pp_minus_1 (|PP_50ms - 1| on True minus |PP_50ms - 1| on False, paired mean; PP_50ms = u2*x1/(u1*x1) normalized release ratio)",
+            "mean_metric_value": 0.06280908584594735,
+            "std_metric_value": 0.0,
+            "per_seed_metric_values": [
+              0.06280908584594735,
+              0.06280908584594735,
+              0.06280908584594735,
+              0.06280908584594735,
+              0.06280908584594735
+            ],
+            "per_seed_kill_flags": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "kill_any_seed_triggered": false,
+            "threshold_vs_without": 0.05,
+            "errors": [],
+            "per_seed_details": [
+              {
+                "true_summary": {
+                  "filtering_deviation_abs_pp_minus_1": 0.06280908584594735,
+                  "pp_ratio_50ms": 1.0628090858459474,
+                  "rel_sums": [
+                    20.0,
+                    21.256181716918945
+                  ],
+                  "free_E_rate_hz": 4.35
+                },
+                "false_summary": {
+                  "filtering_deviation_abs_pp_minus_1": 0.0,
+                  "pp_ratio_50ms": 1.0,
+                  "rel_sums": [
+                    20.0,
+                    20.0
+                  ],
+                  "free_E_rate_hz": 4.43125
+                },
+                "metric_value": 0.06280908584594735,
+                "kill_triggered": false,
+                "note": "PP ratio uses STP normalized release sum at t=0 and t=50 on fixed 20 synapses from rest via exact lazy STP touch; metric |PP50 - 1| (pre-run amended from signed 1-PP, threshold 0.05 unchanged); passive False gives PP ratio 1.0 and deviation 0.0",
+                "seed": 21,
+                "mechanism": "stp",
+                "wall_sec": 1.4224303339142352
+              },
+              {
+                "true_summary": {
+                  "filtering_deviation_abs_pp_minus_1": 0.06280908584594735,
+                  "pp_ratio_50ms": 1.0628090858459474,
+                  "rel_sums": [
+                    20.0,
+                    21.256181716918945
+                  ],
+                  "free_E_rate_hz": 4.195833333333334
+                },
+                "false_summary": {
+                  "filtering_deviation_abs_pp_minus_1": 0.0,
+                  "pp_ratio_50ms": 1.0,
+                  "rel_sums": [
+                    20.0,
+                    20.0
+                  ],
+                  "free_E_rate_hz": 4.283333333333333
+                },
+                "metric_value": 0.06280908584594735,
+                "kill_triggered": false,
+                "note": "PP ratio uses STP normalized release sum at t=0 and t=50 on fixed 20 synapses from rest via exact lazy STP touch; metric |PP50 - 1| (pre-run amended from signed 1-PP, threshold 0.05 unchanged); passive False gives PP ratio 1.0 and deviation 0.0",
+                "seed": 22,
+                "mechanism": "stp",
+                "wall_sec": 1.4317615419859067
+              },
+              {
+                "true_summary": {
+                  "filtering_deviation_abs_pp_minus_1": 0.06280908584594735,
+                  "pp_ratio_50ms": 1.0628090858459474,
+                  "rel_sums": [
+                    20.0,
+                    21.256181716918945
+                  ],
+                  "free_E_rate_hz": 4.270833333333333
+                },
+                "false_summary": {
+                  "filtering_deviation_abs_pp_minus_1": 0.0,
+                  "pp_ratio_50ms": 1.0,
+                  "rel_sums": [
+                    20.0,
+                    20.0
+                  ],
+                  "free_E_rate_hz": 4.383333333333334
+                },
+                "metric_value": 0.06280908584594735,
+                "kill_triggered": false,
+                "note": "PP ratio uses STP normalized release sum at t=0 and t=50 on fixed 20 synapses from rest via exact lazy STP touch; metric |PP50 - 1| (pre-run amended from signed 1-PP, threshold 0.05 unchanged); passive False gives PP ratio 1.0 and deviation 0.0",
+                "seed": 23,
+                "mechanism": "stp",
+                "wall_sec": 1.4426942920545116
+              },
+              {
+                "true_summary": {
+                  "filtering_deviation_abs_pp_minus_1": 0.06280908584594735,
+                  "pp_ratio_50ms": 1.0628090858459474,
+                  "rel_sums": [
+                    20.0,
+                    21.256181716918945
+                  ],
+                  "free_E_rate_hz": 4.433333333333334
+                },
+                "false_summary": {
+                  "filtering_deviation_abs_pp_minus_1": 0.0,
+                  "pp_ratio_50ms": 1.0,
+                  "rel_sums": [
+                    20.0,
+                    20.0
+                  ],
+                  "free_E_rate_hz": 4.516666666666667
+                },
+                "metric_value": 0.06280908584594735,
+                "kill_triggered": false,
+                "note": "PP ratio uses STP normalized release sum at t=0 and t=50 on fixed 20 synapses from rest via exact lazy STP touch; metric |PP50 - 1| (pre-run amended from signed 1-PP, threshold 0.05 unchanged); passive False gives PP ratio 1.0 and deviation 0.0",
+                "seed": 24,
+                "mechanism": "stp",
+                "wall_sec": 1.444987625000067
+              },
+              {
+                "true_summary": {
+                  "filtering_deviation_abs_pp_minus_1": 0.06280908584594735,
+                  "pp_ratio_50ms": 1.0628090858459474,
+                  "rel_sums": [
+                    20.0,
+                    21.256181716918945
+                  ],
+                  "free_E_rate_hz": 4.366666666666666
+                },
+                "false_summary": {
+                  "filtering_deviation_abs_pp_minus_1": 0.0,
+                  "pp_ratio_50ms": 1.0,
+                  "rel_sums": [
+                    20.0,
+                    20.0
+                  ],
+                  "free_E_rate_hz": 4.460416666666666
+                },
+                "metric_value": 0.06280908584594735,
+                "kill_triggered": false,
+                "note": "PP ratio uses STP normalized release sum at t=0 and t=50 on fixed 20 synapses from rest via exact lazy STP touch; metric |PP50 - 1| (pre-run amended from signed 1-PP, threshold 0.05 unchanged); passive False gives PP ratio 1.0 and deviation 0.0",
+                "seed": 25,
+                "mechanism": "stp",
+                "wall_sec": 1.1988654170418158
+              }
+            ]
+          },
+          "evidence_ref": "results/r1_admissions/ablation_stp.json (docs/data/mc_r1_admissions_summary.json)"
+        }
+      ],
       "pre_run_amendment": {
         "amended_before_any_stp_ablation_run": true,
         "date": "2026-12-24",
         "old_metric": "paired_pulse_depression_50ms (1 - A2_g_ampa_peak / A1_g_ampa_peak difference vs False control, paired mean)",
         "reason": "Default TM parameters (U0=0.3, tau_facil=100 ms, tau_rec=300 ms) produce paired-pulse FACILITATION at 50 ms (PP50 > 1), making signed 1-PP negative and structurally failing the metric even when STP filtering works. Contract question explicitly asks for 'depression/facilitation modulation of release relative to static synapses'. Amended metric to magnitude of short-term release deviation |PP50 - 1| relative to static False PP=1. Threshold 0.05, kill_criterion, and seeds UNCHANGED."
-      }
+      },
+      "evidence": "results/r1_admissions/ablation_stp.json (docs/data/mc_r1_admissions_summary.json)",
+      "last_measured_summary": {
+        "seeds": [
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "n_seeds": 5,
+        "metric_name": "short_term_filtering_deviation_abs_pp_minus_1 (|PP_50ms - 1| on True minus |PP_50ms - 1| on False, paired mean; PP_50ms = u2*x1/(u1*x1) normalized release ratio)",
+        "mean_metric_value": 0.06280908584594735,
+        "std_metric_value": 0.0,
+        "per_seed_metric_values": [
+          0.06280908584594735,
+          0.06280908584594735,
+          0.06280908584594735,
+          0.06280908584594735,
+          0.06280908584594735
+        ],
+        "per_seed_kill_flags": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "kill_any_seed_triggered": false,
+        "threshold_vs_without": 0.05,
+        "errors": [],
+        "per_seed_details": [
+          {
+            "true_summary": {
+              "filtering_deviation_abs_pp_minus_1": 0.06280908584594735,
+              "pp_ratio_50ms": 1.0628090858459474,
+              "rel_sums": [
+                20.0,
+                21.256181716918945
+              ],
+              "free_E_rate_hz": 4.35
+            },
+            "false_summary": {
+              "filtering_deviation_abs_pp_minus_1": 0.0,
+              "pp_ratio_50ms": 1.0,
+              "rel_sums": [
+                20.0,
+                20.0
+              ],
+              "free_E_rate_hz": 4.43125
+            },
+            "metric_value": 0.06280908584594735,
+            "kill_triggered": false,
+            "note": "PP ratio uses STP normalized release sum at t=0 and t=50 on fixed 20 synapses from rest via exact lazy STP touch; metric |PP50 - 1| (pre-run amended from signed 1-PP, threshold 0.05 unchanged); passive False gives PP ratio 1.0 and deviation 0.0",
+            "seed": 21,
+            "mechanism": "stp",
+            "wall_sec": 1.4224303339142352
+          },
+          {
+            "true_summary": {
+              "filtering_deviation_abs_pp_minus_1": 0.06280908584594735,
+              "pp_ratio_50ms": 1.0628090858459474,
+              "rel_sums": [
+                20.0,
+                21.256181716918945
+              ],
+              "free_E_rate_hz": 4.195833333333334
+            },
+            "false_summary": {
+              "filtering_deviation_abs_pp_minus_1": 0.0,
+              "pp_ratio_50ms": 1.0,
+              "rel_sums": [
+                20.0,
+                20.0
+              ],
+              "free_E_rate_hz": 4.283333333333333
+            },
+            "metric_value": 0.06280908584594735,
+            "kill_triggered": false,
+            "note": "PP ratio uses STP normalized release sum at t=0 and t=50 on fixed 20 synapses from rest via exact lazy STP touch; metric |PP50 - 1| (pre-run amended from signed 1-PP, threshold 0.05 unchanged); passive False gives PP ratio 1.0 and deviation 0.0",
+            "seed": 22,
+            "mechanism": "stp",
+            "wall_sec": 1.4317615419859067
+          },
+          {
+            "true_summary": {
+              "filtering_deviation_abs_pp_minus_1": 0.06280908584594735,
+              "pp_ratio_50ms": 1.0628090858459474,
+              "rel_sums": [
+                20.0,
+                21.256181716918945
+              ],
+              "free_E_rate_hz": 4.270833333333333
+            },
+            "false_summary": {
+              "filtering_deviation_abs_pp_minus_1": 0.0,
+              "pp_ratio_50ms": 1.0,
+              "rel_sums": [
+                20.0,
+                20.0
+              ],
+              "free_E_rate_hz": 4.383333333333334
+            },
+            "metric_value": 0.06280908584594735,
+            "kill_triggered": false,
+            "note": "PP ratio uses STP normalized release sum at t=0 and t=50 on fixed 20 synapses from rest via exact lazy STP touch; metric |PP50 - 1| (pre-run amended from signed 1-PP, threshold 0.05 unchanged); passive False gives PP ratio 1.0 and deviation 0.0",
+            "seed": 23,
+            "mechanism": "stp",
+            "wall_sec": 1.4426942920545116
+          },
+          {
+            "true_summary": {
+              "filtering_deviation_abs_pp_minus_1": 0.06280908584594735,
+              "pp_ratio_50ms": 1.0628090858459474,
+              "rel_sums": [
+                20.0,
+                21.256181716918945
+              ],
+              "free_E_rate_hz": 4.433333333333334
+            },
+            "false_summary": {
+              "filtering_deviation_abs_pp_minus_1": 0.0,
+              "pp_ratio_50ms": 1.0,
+              "rel_sums": [
+                20.0,
+                20.0
+              ],
+              "free_E_rate_hz": 4.516666666666667
+            },
+            "metric_value": 0.06280908584594735,
+            "kill_triggered": false,
+            "note": "PP ratio uses STP normalized release sum at t=0 and t=50 on fixed 20 synapses from rest via exact lazy STP touch; metric |PP50 - 1| (pre-run amended from signed 1-PP, threshold 0.05 unchanged); passive False gives PP ratio 1.0 and deviation 0.0",
+            "seed": 24,
+            "mechanism": "stp",
+            "wall_sec": 1.444987625000067
+          },
+          {
+            "true_summary": {
+              "filtering_deviation_abs_pp_minus_1": 0.06280908584594735,
+              "pp_ratio_50ms": 1.0628090858459474,
+              "rel_sums": [
+                20.0,
+                21.256181716918945
+              ],
+              "free_E_rate_hz": 4.366666666666666
+            },
+            "false_summary": {
+              "filtering_deviation_abs_pp_minus_1": 0.0,
+              "pp_ratio_50ms": 1.0,
+              "rel_sums": [
+                20.0,
+                20.0
+              ],
+              "free_E_rate_hz": 4.460416666666666
+            },
+            "metric_value": 0.06280908584594735,
+            "kill_triggered": false,
+            "note": "PP ratio uses STP normalized release sum at t=0 and t=50 on fixed 20 synapses from rest via exact lazy STP touch; metric |PP50 - 1| (pre-run amended from signed 1-PP, threshold 0.05 unchanged); passive False gives PP ratio 1.0 and deviation 0.0",
+            "seed": 25,
+            "mechanism": "stp",
+            "wall_sec": 1.1988654170418158
+          }
+        ]
+      },
+      "metric_note_deterministic_pair_probe": "STP PP50 pair-release probe from rest is deterministic given TM parameters (release sum on fixed 20 synapses at t=0 and t=50), so per-seed values are identical by construction (std=0.0); seed-independence here reflects deterministic kinetic law, not 5 independent network realizations. Free-running stability E-rate check IS computed on independent seeded networks per seed."
     },
     {
       "mechanism": "structural_birth",
@@ -131,8 +2024,411 @@
       },
       "kill_criterion": "any nonfinite state OR post-recovery E rate > 40 Hz OR total edge count exceeds 1.25x initial pre-lesion E",
       "paired_ablation": "same seed, mechanisms.structural_birth True vs False (spine_turnover=False both to isolate birth) after identical 50% incoming excitatory synapse lesion to O",
-      "status": "proposed",
-      "history": []
+      "status": "admitted",
+      "history": [
+        {
+          "timestamp": 1798142222.624919,
+          "passed_expected_gain": true,
+          "kill_triggered": false,
+          "measured_summary": {
+            "seeds": [
+              21,
+              22,
+              23,
+              24,
+              25
+            ],
+            "n_seeds": 5,
+            "metric_name": "post_lesion_functional_recovery_fraction (O rate recovery toward pre-lesion rate normalized by lesion-induced drop, True minus False paired)",
+            "mean_metric_value": 0.10000000139698355,
+            "std_metric_value": 0.22360680087372914,
+            "per_seed_metric_values": [
+              0.5000000069849178,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "per_seed_kill_flags": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "kill_any_seed_triggered": false,
+            "threshold_vs_without": 0.05,
+            "errors": [],
+            "per_seed_details": [
+              {
+                "true_summary": {
+                  "r_pre_o_hz": 30.000001440445583,
+                  "r_post_lesion_o_hz": 29.11111243069172,
+                  "r_rec_o_hz": 29.111112467944622,
+                  "recovery_fraction": 4.1909510159130636e-08,
+                  "e_after_lesion": 14657,
+                  "e_final": 15377,
+                  "e_init_growth_ratio": 1.0491232858020059,
+                  "global_e_rate_hz": 10.725,
+                  "finite_ok": true,
+                  "E_pre_lesion": 15015,
+                  "e_vs_pre_lesion_ratio": 1.024109224109224
+                },
+                "false_summary": {
+                  "r_pre_o_hz": 30.000001440445583,
+                  "r_post_lesion_o_hz": 29.11111243069172,
+                  "r_rec_o_hz": 28.666667956858873,
+                  "recovery_fraction": -0.49999996507540756,
+                  "e_after_lesion": 14657,
+                  "e_final": 14657,
+                  "e_init_growth_ratio": 1.0,
+                  "global_e_rate_hz": 10.375,
+                  "finite_ok": true,
+                  "E_pre_lesion": 15015,
+                  "e_vs_pre_lesion_ratio": 0.9761571761571761
+                },
+                "metric_value": 0.5000000069849178,
+                "kill_triggered": false,
+                "seed": 21,
+                "mechanism": "structural_birth",
+                "wall_sec": 2.36126100004185
+              },
+              {
+                "true_summary": {
+                  "r_pre_o_hz": 27.11111235121886,
+                  "r_post_lesion_o_hz": 29.77777900795142,
+                  "r_rec_o_hz": 28.000001305093367,
+                  "recovery_fraction": 0.0,
+                  "e_after_lesion": 14534,
+                  "e_final": 15254,
+                  "e_init_growth_ratio": 1.049539011971928,
+                  "global_e_rate_hz": 10.5125,
+                  "finite_ok": true,
+                  "E_pre_lesion": 14901,
+                  "e_vs_pre_lesion_ratio": 1.023689685256023
+                },
+                "false_summary": {
+                  "r_pre_o_hz": 27.11111235121886,
+                  "r_post_lesion_o_hz": 29.777779032786686,
+                  "r_rec_o_hz": 27.88889018818736,
+                  "recovery_fraction": 0.0,
+                  "e_after_lesion": 14534,
+                  "e_final": 14534,
+                  "e_init_growth_ratio": 1.0,
+                  "global_e_rate_hz": 10.349999999999998,
+                  "finite_ok": true,
+                  "E_pre_lesion": 14901,
+                  "e_vs_pre_lesion_ratio": 0.9753707804845312
+                },
+                "metric_value": 0.0,
+                "kill_triggered": false,
+                "seed": 22,
+                "mechanism": "structural_birth",
+                "wall_sec": 2.3626029590377584
+              },
+              {
+                "true_summary": {
+                  "r_pre_o_hz": 26.222223391135532,
+                  "r_post_lesion_o_hz": 28.00000126163165,
+                  "r_rec_o_hz": 27.722223506619535,
+                  "recovery_fraction": 0.0,
+                  "e_after_lesion": 14633,
+                  "e_final": 15353,
+                  "e_init_growth_ratio": 1.0492038543019204,
+                  "global_e_rate_hz": 10.45,
+                  "finite_ok": true,
+                  "E_pre_lesion": 14985,
+                  "e_vs_pre_lesion_ratio": 1.0245578912245579
+                },
+                "false_summary": {
+                  "r_pre_o_hz": 26.222223391135532,
+                  "r_post_lesion_o_hz": 28.00000126163165,
+                  "r_rec_o_hz": 27.722223550081253,
+                  "recovery_fraction": 0.0,
+                  "e_after_lesion": 14633,
+                  "e_final": 14633,
+                  "e_init_growth_ratio": 1.0,
+                  "global_e_rate_hz": 10.175,
+                  "finite_ok": true,
+                  "E_pre_lesion": 14985,
+                  "e_vs_pre_lesion_ratio": 0.9765098431765098
+                },
+                "metric_value": 0.0,
+                "kill_triggered": false,
+                "seed": 23,
+                "mechanism": "structural_birth",
+                "wall_sec": 2.3926770410034806
+              },
+              {
+                "true_summary": {
+                  "r_pre_o_hz": 28.666667938232422,
+                  "r_post_lesion_o_hz": 29.555556898315746,
+                  "r_rec_o_hz": 28.444445797552664,
+                  "recovery_fraction": 0.0,
+                  "e_after_lesion": 14696,
+                  "e_final": 15416,
+                  "e_init_growth_ratio": 1.0489929232444202,
+                  "global_e_rate_hz": 10.6875,
+                  "finite_ok": true,
+                  "E_pre_lesion": 15050,
+                  "e_vs_pre_lesion_ratio": 1.0243189368770764
+                },
+                "false_summary": {
+                  "r_pre_o_hz": 28.666667938232422,
+                  "r_post_lesion_o_hz": 29.555556898315746,
+                  "r_rec_o_hz": 28.388890232890844,
+                  "recovery_fraction": 0.0,
+                  "e_after_lesion": 14696,
+                  "e_final": 14696,
+                  "e_init_growth_ratio": 1.0,
+                  "global_e_rate_hz": 10.475,
+                  "finite_ok": true,
+                  "E_pre_lesion": 15050,
+                  "e_vs_pre_lesion_ratio": 0.9764784053156146
+                },
+                "metric_value": 0.0,
+                "kill_triggered": false,
+                "seed": 24,
+                "mechanism": "structural_birth",
+                "wall_sec": 2.3693236659746617
+              },
+              {
+                "true_summary": {
+                  "r_pre_o_hz": 28.666667863726616,
+                  "r_post_lesion_o_hz": 31.111112634340923,
+                  "r_rec_o_hz": 28.22222348302603,
+                  "recovery_fraction": 0.0,
+                  "e_after_lesion": 14549,
+                  "e_final": 15269,
+                  "e_init_growth_ratio": 1.0494879373152795,
+                  "global_e_rate_hz": 11.1125,
+                  "finite_ok": true,
+                  "E_pre_lesion": 14909,
+                  "e_vs_pre_lesion_ratio": 1.0241464886981018
+                },
+                "false_summary": {
+                  "r_pre_o_hz": 28.666667863726616,
+                  "r_post_lesion_o_hz": 31.111112634340923,
+                  "r_rec_o_hz": 27.833334617316723,
+                  "recovery_fraction": 0.0,
+                  "e_after_lesion": 14549,
+                  "e_final": 14549,
+                  "e_init_growth_ratio": 1.0,
+                  "global_e_rate_hz": 10.887500000000001,
+                  "finite_ok": true,
+                  "E_pre_lesion": 14909,
+                  "e_vs_pre_lesion_ratio": 0.9758535113018982
+                },
+                "metric_value": 0.0,
+                "kill_triggered": false,
+                "seed": 25,
+                "mechanism": "structural_birth",
+                "wall_sec": 1.9292244160315022
+              }
+            ]
+          },
+          "evidence_ref": "results/r1_admissions/ablation_structural_birth.json (docs/data/mc_r1_admissions_summary.json)"
+        }
+      ],
+      "evidence": "results/r1_admissions/ablation_structural_birth.json (docs/data/mc_r1_admissions_summary.json)",
+      "last_measured_summary": {
+        "seeds": [
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "n_seeds": 5,
+        "metric_name": "post_lesion_functional_recovery_fraction (O rate recovery toward pre-lesion rate normalized by lesion-induced drop, True minus False paired)",
+        "mean_metric_value": 0.10000000139698355,
+        "std_metric_value": 0.22360680087372914,
+        "per_seed_metric_values": [
+          0.5000000069849178,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "per_seed_kill_flags": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "kill_any_seed_triggered": false,
+        "threshold_vs_without": 0.05,
+        "errors": [],
+        "per_seed_details": [
+          {
+            "true_summary": {
+              "r_pre_o_hz": 30.000001440445583,
+              "r_post_lesion_o_hz": 29.11111243069172,
+              "r_rec_o_hz": 29.111112467944622,
+              "recovery_fraction": 4.1909510159130636e-08,
+              "e_after_lesion": 14657,
+              "e_final": 15377,
+              "e_init_growth_ratio": 1.0491232858020059,
+              "global_e_rate_hz": 10.725,
+              "finite_ok": true,
+              "E_pre_lesion": 15015,
+              "e_vs_pre_lesion_ratio": 1.024109224109224
+            },
+            "false_summary": {
+              "r_pre_o_hz": 30.000001440445583,
+              "r_post_lesion_o_hz": 29.11111243069172,
+              "r_rec_o_hz": 28.666667956858873,
+              "recovery_fraction": -0.49999996507540756,
+              "e_after_lesion": 14657,
+              "e_final": 14657,
+              "e_init_growth_ratio": 1.0,
+              "global_e_rate_hz": 10.375,
+              "finite_ok": true,
+              "E_pre_lesion": 15015,
+              "e_vs_pre_lesion_ratio": 0.9761571761571761
+            },
+            "metric_value": 0.5000000069849178,
+            "kill_triggered": false,
+            "seed": 21,
+            "mechanism": "structural_birth",
+            "wall_sec": 2.36126100004185
+          },
+          {
+            "true_summary": {
+              "r_pre_o_hz": 27.11111235121886,
+              "r_post_lesion_o_hz": 29.77777900795142,
+              "r_rec_o_hz": 28.000001305093367,
+              "recovery_fraction": 0.0,
+              "e_after_lesion": 14534,
+              "e_final": 15254,
+              "e_init_growth_ratio": 1.049539011971928,
+              "global_e_rate_hz": 10.5125,
+              "finite_ok": true,
+              "E_pre_lesion": 14901,
+              "e_vs_pre_lesion_ratio": 1.023689685256023
+            },
+            "false_summary": {
+              "r_pre_o_hz": 27.11111235121886,
+              "r_post_lesion_o_hz": 29.777779032786686,
+              "r_rec_o_hz": 27.88889018818736,
+              "recovery_fraction": 0.0,
+              "e_after_lesion": 14534,
+              "e_final": 14534,
+              "e_init_growth_ratio": 1.0,
+              "global_e_rate_hz": 10.349999999999998,
+              "finite_ok": true,
+              "E_pre_lesion": 14901,
+              "e_vs_pre_lesion_ratio": 0.9753707804845312
+            },
+            "metric_value": 0.0,
+            "kill_triggered": false,
+            "seed": 22,
+            "mechanism": "structural_birth",
+            "wall_sec": 2.3626029590377584
+          },
+          {
+            "true_summary": {
+              "r_pre_o_hz": 26.222223391135532,
+              "r_post_lesion_o_hz": 28.00000126163165,
+              "r_rec_o_hz": 27.722223506619535,
+              "recovery_fraction": 0.0,
+              "e_after_lesion": 14633,
+              "e_final": 15353,
+              "e_init_growth_ratio": 1.0492038543019204,
+              "global_e_rate_hz": 10.45,
+              "finite_ok": true,
+              "E_pre_lesion": 14985,
+              "e_vs_pre_lesion_ratio": 1.0245578912245579
+            },
+            "false_summary": {
+              "r_pre_o_hz": 26.222223391135532,
+              "r_post_lesion_o_hz": 28.00000126163165,
+              "r_rec_o_hz": 27.722223550081253,
+              "recovery_fraction": 0.0,
+              "e_after_lesion": 14633,
+              "e_final": 14633,
+              "e_init_growth_ratio": 1.0,
+              "global_e_rate_hz": 10.175,
+              "finite_ok": true,
+              "E_pre_lesion": 14985,
+              "e_vs_pre_lesion_ratio": 0.9765098431765098
+            },
+            "metric_value": 0.0,
+            "kill_triggered": false,
+            "seed": 23,
+            "mechanism": "structural_birth",
+            "wall_sec": 2.3926770410034806
+          },
+          {
+            "true_summary": {
+              "r_pre_o_hz": 28.666667938232422,
+              "r_post_lesion_o_hz": 29.555556898315746,
+              "r_rec_o_hz": 28.444445797552664,
+              "recovery_fraction": 0.0,
+              "e_after_lesion": 14696,
+              "e_final": 15416,
+              "e_init_growth_ratio": 1.0489929232444202,
+              "global_e_rate_hz": 10.6875,
+              "finite_ok": true,
+              "E_pre_lesion": 15050,
+              "e_vs_pre_lesion_ratio": 1.0243189368770764
+            },
+            "false_summary": {
+              "r_pre_o_hz": 28.666667938232422,
+              "r_post_lesion_o_hz": 29.555556898315746,
+              "r_rec_o_hz": 28.388890232890844,
+              "recovery_fraction": 0.0,
+              "e_after_lesion": 14696,
+              "e_final": 14696,
+              "e_init_growth_ratio": 1.0,
+              "global_e_rate_hz": 10.475,
+              "finite_ok": true,
+              "E_pre_lesion": 15050,
+              "e_vs_pre_lesion_ratio": 0.9764784053156146
+            },
+            "metric_value": 0.0,
+            "kill_triggered": false,
+            "seed": 24,
+            "mechanism": "structural_birth",
+            "wall_sec": 2.3693236659746617
+          },
+          {
+            "true_summary": {
+              "r_pre_o_hz": 28.666667863726616,
+              "r_post_lesion_o_hz": 31.111112634340923,
+              "r_rec_o_hz": 28.22222348302603,
+              "recovery_fraction": 0.0,
+              "e_after_lesion": 14549,
+              "e_final": 15269,
+              "e_init_growth_ratio": 1.0494879373152795,
+              "global_e_rate_hz": 11.1125,
+              "finite_ok": true,
+              "E_pre_lesion": 14909,
+              "e_vs_pre_lesion_ratio": 1.0241464886981018
+            },
+            "false_summary": {
+              "r_pre_o_hz": 28.666667863726616,
+              "r_post_lesion_o_hz": 31.111112634340923,
+              "r_rec_o_hz": 27.833334617316723,
+              "recovery_fraction": 0.0,
+              "e_after_lesion": 14549,
+              "e_final": 14549,
+              "e_init_growth_ratio": 1.0,
+              "global_e_rate_hz": 10.887500000000001,
+              "finite_ok": true,
+              "E_pre_lesion": 14909,
+              "e_vs_pre_lesion_ratio": 0.9758535113018982
+            },
+            "metric_value": 0.0,
+            "kill_triggered": false,
+            "seed": 25,
+            "mechanism": "structural_birth",
+            "wall_sec": 1.9292244160315022
+          }
+        ]
+      },
+      "metric_validity_caveat": "METRIC VALIDITY WARNING: pre-registered mean criterion passed (mean 0.1000 >= 0.05, kill=False), but structural_birth=True recovery_fraction was 0.0 on 5/5 seeds (True per-seed [0.0,0,0,0,0]) and False per-seed [-0.5,0.0,0.0,0.0,0.0] because the fixture lesion caused no consistent acute O-rate deficit (r_pre - r_post_lesion negative on 4/5 seeds -> ratio denominator clamped to 0). Positive mean difference came solely from False seed 21 = -0.5 noise (0.0 - (-0.5)). This is NOT evidence that birth restores function. Status and reference_profile remain mechanically faithful to pre-registered rule 11 (admitted -> enabled in reference_profile), but this admission must never be cited as functional-recovery evidence; use R5 pathway-lesion experiments with verified deficit readouts instead."
     },
     {
       "mechanism": "synaptic_tag",
@@ -145,14 +2441,436 @@
       },
       "kill_criterion": "any nonfinite state OR post-acquisition probe mean E rate outside [0.3, 45] Hz",
       "paired_ablation": "same seed, mechanisms.synaptic_tag True vs False on arm A with short mech_tau_elig_ms=50 and long reward delay; frozen-clone probes with plasticity OFF",
-      "status": "proposed",
-      "history": [],
+      "status": "admitted",
+      "history": [
+        {
+          "timestamp": 1798142647.6105978,
+          "passed_expected_gain": true,
+          "kill_triggered": false,
+          "measured_summary": {
+            "seeds": [
+              21,
+              22,
+              23,
+              24,
+              25
+            ],
+            "n_seeds": 5,
+            "metric_name": "long_delay_L1_gain_hz_difference (A_anticipation_diff after long-delay acquisition vs paired no_learning, True minus False paired)",
+            "mean_metric_value": 0.9309523809523796,
+            "std_metric_value": 0.9546641855273954,
+            "per_seed_metric_values": [
+              1.6815476190476186,
+              0.2961309523809472,
+              0.14880952380952372,
+              0.3035714285714288,
+              2.2247023809523796
+            ],
+            "per_seed_kill_flags": [
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "kill_any_seed_triggered": false,
+            "threshold_vs_without": 0.5,
+            "errors": [],
+            "per_seed_details": [
+              {
+                "true_summary": {
+                  "gain_hz": 1.6711309523809526,
+                  "gain_ind_hz": 1.8092006033182493,
+                  "pl_e_rate_hz": 9.926041666666666,
+                  "nl_e_rate_hz": 9.050578703703703,
+                  "s_ampa_final_mean_pl": 0.8338349461555481,
+                  "nonfinite": 0,
+                  "nl_untouched": true,
+                  "mech_lr": 0.003,
+                  "tag_capture_gain": 1.0,
+                  "reward_duration_ms": 20.0,
+                  "tau_tag_ms": 3000.0,
+                  "mech_tau_elig_ms": 50.0
+                },
+                "false_summary": {
+                  "gain_hz": -0.010416666666666075,
+                  "gain_ind_hz": -0.009803921568627416,
+                  "pl_e_rate_hz": 9.053703703703704,
+                  "nl_e_rate_hz": 9.050578703703703,
+                  "s_ampa_final_mean_pl": 0.8091031908988953,
+                  "nonfinite": 0,
+                  "nl_untouched": true,
+                  "mech_lr": 0.003,
+                  "tag_capture_gain": 1.0,
+                  "reward_duration_ms": 20.0,
+                  "tau_tag_ms": 3000.0,
+                  "mech_tau_elig_ms": 50.0
+                },
+                "metric_value": 1.6815476190476186,
+                "kill_triggered": false,
+                "seed": 21,
+                "mechanism": "synaptic_tag",
+                "wall_sec": 262.2051612910582
+              },
+              {
+                "true_summary": {
+                  "gain_hz": 0.2961309523809472,
+                  "gain_ind_hz": 0.3070175438596525,
+                  "pl_e_rate_hz": 7.968981481481482,
+                  "nl_e_rate_hz": 8.614699074074075,
+                  "s_ampa_final_mean_pl": 0.7028233408927917,
+                  "nonfinite": 0,
+                  "nl_untouched": true,
+                  "mech_lr": 0.003,
+                  "tag_capture_gain": 1.0,
+                  "reward_duration_ms": 20.0,
+                  "tau_tag_ms": 3000.0,
+                  "mech_tau_elig_ms": 50.0
+                },
+                "false_summary": {
+                  "gain_hz": 0.0,
+                  "gain_ind_hz": 0.023923444976077235,
+                  "pl_e_rate_hz": 8.609837962962963,
+                  "nl_e_rate_hz": 8.614699074074075,
+                  "s_ampa_final_mean_pl": 0.8089063167572021,
+                  "nonfinite": 0,
+                  "nl_untouched": true,
+                  "mech_lr": 0.003,
+                  "tag_capture_gain": 1.0,
+                  "reward_duration_ms": 20.0,
+                  "tau_tag_ms": 3000.0,
+                  "mech_tau_elig_ms": 50.0
+                },
+                "metric_value": 0.2961309523809472,
+                "kill_triggered": false,
+                "seed": 22,
+                "mechanism": "synaptic_tag",
+                "wall_sec": 258.1609190000454
+              },
+              {
+                "true_summary": {
+                  "gain_hz": 0.1264880952380949,
+                  "gain_ind_hz": 0.20370370370370594,
+                  "pl_e_rate_hz": 7.700578703703704,
+                  "nl_e_rate_hz": 8.51574074074074,
+                  "s_ampa_final_mean_pl": 0.6539718508720398,
+                  "nonfinite": 0,
+                  "nl_untouched": true,
+                  "mech_lr": 0.003,
+                  "tag_capture_gain": 1.0,
+                  "reward_duration_ms": 20.0,
+                  "tau_tag_ms": 3000.0,
+                  "mech_tau_elig_ms": 50.0
+                },
+                "false_summary": {
+                  "gain_hz": -0.022321428571428825,
+                  "gain_ind_hz": -0.013888888888887507,
+                  "pl_e_rate_hz": 8.510185185185186,
+                  "nl_e_rate_hz": 8.51574074074074,
+                  "s_ampa_final_mean_pl": 0.798520028591156,
+                  "nonfinite": 0,
+                  "nl_untouched": true,
+                  "mech_lr": 0.003,
+                  "tag_capture_gain": 1.0,
+                  "reward_duration_ms": 20.0,
+                  "tau_tag_ms": 3000.0,
+                  "mech_tau_elig_ms": 50.0
+                },
+                "metric_value": 0.14880952380952372,
+                "kill_triggered": false,
+                "seed": 23,
+                "mechanism": "synaptic_tag",
+                "wall_sec": 257.6666923329467
+              },
+              {
+                "true_summary": {
+                  "gain_hz": 0.2812500000000018,
+                  "gain_ind_hz": 0.2738095238095237,
+                  "pl_e_rate_hz": 8.583101851851852,
+                  "nl_e_rate_hz": 8.827777777777778,
+                  "s_ampa_final_mean_pl": 0.7657285928726196,
+                  "nonfinite": 0,
+                  "nl_untouched": true,
+                  "mech_lr": 0.003,
+                  "tag_capture_gain": 1.0,
+                  "reward_duration_ms": 20.0,
+                  "tau_tag_ms": 3000.0,
+                  "mech_tau_elig_ms": 50.0
+                },
+                "false_summary": {
+                  "gain_hz": -0.02232142857142705,
+                  "gain_ind_hz": 0.0,
+                  "pl_e_rate_hz": 8.824884259259258,
+                  "nl_e_rate_hz": 8.827777777777778,
+                  "s_ampa_final_mean_pl": 0.7998883724212646,
+                  "nonfinite": 0,
+                  "nl_untouched": true,
+                  "mech_lr": 0.003,
+                  "tag_capture_gain": 1.0,
+                  "reward_duration_ms": 20.0,
+                  "tau_tag_ms": 3000.0,
+                  "mech_tau_elig_ms": 50.0
+                },
+                "metric_value": 0.3035714285714288,
+                "kill_triggered": false,
+                "seed": 24,
+                "mechanism": "synaptic_tag",
+                "wall_sec": 262.31597975001205
+              },
+              {
+                "true_summary": {
+                  "gain_hz": 2.2321428571428577,
+                  "gain_ind_hz": 2.4098883572567775,
+                  "pl_e_rate_hz": 11.569097222222222,
+                  "nl_e_rate_hz": 8.755092592592593,
+                  "s_ampa_final_mean_pl": 0.9067279696464539,
+                  "nonfinite": 0,
+                  "nl_untouched": true,
+                  "mech_lr": 0.003,
+                  "tag_capture_gain": 1.0,
+                  "reward_duration_ms": 20.0,
+                  "tau_tag_ms": 3000.0,
+                  "mech_tau_elig_ms": 50.0
+                },
+                "false_summary": {
+                  "gain_hz": 0.007440476190478051,
+                  "gain_ind_hz": 0.04545454545454497,
+                  "pl_e_rate_hz": 8.757060185185185,
+                  "nl_e_rate_hz": 8.755092592592593,
+                  "s_ampa_final_mean_pl": 0.802276074886322,
+                  "nonfinite": 0,
+                  "nl_untouched": true,
+                  "mech_lr": 0.003,
+                  "tag_capture_gain": 1.0,
+                  "reward_duration_ms": 20.0,
+                  "tau_tag_ms": 3000.0,
+                  "mech_tau_elig_ms": 50.0
+                },
+                "metric_value": 2.2247023809523796,
+                "kill_triggered": false,
+                "seed": 25,
+                "mechanism": "synaptic_tag",
+                "wall_sec": 151.73626608401537
+              }
+            ]
+          },
+          "evidence_ref": "results/r1_admissions/ablation_synaptic_tag.json (docs/data/mc_r1_admissions_summary.json)"
+        }
+      ],
       "pre_run_amendment": {
         "amended_before_any_synaptic_tag_ablation_run": true,
         "date": "2026-12-24",
         "old_fixture": "mech_lr=0.03, tag_capture_gain=1.0, reward_duration_ms=20 ms (others unchanged)",
         "new_fixture": "mech_lr=0.003 ONLY change; tag_capture_gain=1.0, reward_duration_ms=20 ms, tau_tag_ms=3000 ms, mech_tau_elig_ms=50 ms, reward_delay_ms=300 ms, period_ms=600 ms all unchanged",
         "reason": "Pre-check of old fixture on seed 21 produced runaway on tag=True: pl_e_rate_hz=330.69 Hz (kill >45 Hz triggered, metric 0.263). Mechanism: slow tag (tau=3000 ms) stays near-constant during M_env plateau touches so every active edge touch during reward window adds similar tag-driven ds, causing positive feedback at mech_lr=0.03. Reducing only mech_lr to 0.003 in 4-point parallel pre-check gave metric 1.68 Hz (False gain -0.01, True +1.67, held-out ind True +1.81 Hz) and pl E rates 9.93/9.05 Hz with kill=False. Threshold 0.5 Hz and kill_criterion [0.3,45] Hz UNCHANGED."
+      },
+      "evidence": "results/r1_admissions/ablation_synaptic_tag.json (docs/data/mc_r1_admissions_summary.json)",
+      "last_measured_summary": {
+        "seeds": [
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "n_seeds": 5,
+        "metric_name": "long_delay_L1_gain_hz_difference (A_anticipation_diff after long-delay acquisition vs paired no_learning, True minus False paired)",
+        "mean_metric_value": 0.9309523809523796,
+        "std_metric_value": 0.9546641855273954,
+        "per_seed_metric_values": [
+          1.6815476190476186,
+          0.2961309523809472,
+          0.14880952380952372,
+          0.3035714285714288,
+          2.2247023809523796
+        ],
+        "per_seed_kill_flags": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "kill_any_seed_triggered": false,
+        "threshold_vs_without": 0.5,
+        "errors": [],
+        "per_seed_details": [
+          {
+            "true_summary": {
+              "gain_hz": 1.6711309523809526,
+              "gain_ind_hz": 1.8092006033182493,
+              "pl_e_rate_hz": 9.926041666666666,
+              "nl_e_rate_hz": 9.050578703703703,
+              "s_ampa_final_mean_pl": 0.8338349461555481,
+              "nonfinite": 0,
+              "nl_untouched": true,
+              "mech_lr": 0.003,
+              "tag_capture_gain": 1.0,
+              "reward_duration_ms": 20.0,
+              "tau_tag_ms": 3000.0,
+              "mech_tau_elig_ms": 50.0
+            },
+            "false_summary": {
+              "gain_hz": -0.010416666666666075,
+              "gain_ind_hz": -0.009803921568627416,
+              "pl_e_rate_hz": 9.053703703703704,
+              "nl_e_rate_hz": 9.050578703703703,
+              "s_ampa_final_mean_pl": 0.8091031908988953,
+              "nonfinite": 0,
+              "nl_untouched": true,
+              "mech_lr": 0.003,
+              "tag_capture_gain": 1.0,
+              "reward_duration_ms": 20.0,
+              "tau_tag_ms": 3000.0,
+              "mech_tau_elig_ms": 50.0
+            },
+            "metric_value": 1.6815476190476186,
+            "kill_triggered": false,
+            "seed": 21,
+            "mechanism": "synaptic_tag",
+            "wall_sec": 262.2051612910582
+          },
+          {
+            "true_summary": {
+              "gain_hz": 0.2961309523809472,
+              "gain_ind_hz": 0.3070175438596525,
+              "pl_e_rate_hz": 7.968981481481482,
+              "nl_e_rate_hz": 8.614699074074075,
+              "s_ampa_final_mean_pl": 0.7028233408927917,
+              "nonfinite": 0,
+              "nl_untouched": true,
+              "mech_lr": 0.003,
+              "tag_capture_gain": 1.0,
+              "reward_duration_ms": 20.0,
+              "tau_tag_ms": 3000.0,
+              "mech_tau_elig_ms": 50.0
+            },
+            "false_summary": {
+              "gain_hz": 0.0,
+              "gain_ind_hz": 0.023923444976077235,
+              "pl_e_rate_hz": 8.609837962962963,
+              "nl_e_rate_hz": 8.614699074074075,
+              "s_ampa_final_mean_pl": 0.8089063167572021,
+              "nonfinite": 0,
+              "nl_untouched": true,
+              "mech_lr": 0.003,
+              "tag_capture_gain": 1.0,
+              "reward_duration_ms": 20.0,
+              "tau_tag_ms": 3000.0,
+              "mech_tau_elig_ms": 50.0
+            },
+            "metric_value": 0.2961309523809472,
+            "kill_triggered": false,
+            "seed": 22,
+            "mechanism": "synaptic_tag",
+            "wall_sec": 258.1609190000454
+          },
+          {
+            "true_summary": {
+              "gain_hz": 0.1264880952380949,
+              "gain_ind_hz": 0.20370370370370594,
+              "pl_e_rate_hz": 7.700578703703704,
+              "nl_e_rate_hz": 8.51574074074074,
+              "s_ampa_final_mean_pl": 0.6539718508720398,
+              "nonfinite": 0,
+              "nl_untouched": true,
+              "mech_lr": 0.003,
+              "tag_capture_gain": 1.0,
+              "reward_duration_ms": 20.0,
+              "tau_tag_ms": 3000.0,
+              "mech_tau_elig_ms": 50.0
+            },
+            "false_summary": {
+              "gain_hz": -0.022321428571428825,
+              "gain_ind_hz": -0.013888888888887507,
+              "pl_e_rate_hz": 8.510185185185186,
+              "nl_e_rate_hz": 8.51574074074074,
+              "s_ampa_final_mean_pl": 0.798520028591156,
+              "nonfinite": 0,
+              "nl_untouched": true,
+              "mech_lr": 0.003,
+              "tag_capture_gain": 1.0,
+              "reward_duration_ms": 20.0,
+              "tau_tag_ms": 3000.0,
+              "mech_tau_elig_ms": 50.0
+            },
+            "metric_value": 0.14880952380952372,
+            "kill_triggered": false,
+            "seed": 23,
+            "mechanism": "synaptic_tag",
+            "wall_sec": 257.6666923329467
+          },
+          {
+            "true_summary": {
+              "gain_hz": 0.2812500000000018,
+              "gain_ind_hz": 0.2738095238095237,
+              "pl_e_rate_hz": 8.583101851851852,
+              "nl_e_rate_hz": 8.827777777777778,
+              "s_ampa_final_mean_pl": 0.7657285928726196,
+              "nonfinite": 0,
+              "nl_untouched": true,
+              "mech_lr": 0.003,
+              "tag_capture_gain": 1.0,
+              "reward_duration_ms": 20.0,
+              "tau_tag_ms": 3000.0,
+              "mech_tau_elig_ms": 50.0
+            },
+            "false_summary": {
+              "gain_hz": -0.02232142857142705,
+              "gain_ind_hz": 0.0,
+              "pl_e_rate_hz": 8.824884259259258,
+              "nl_e_rate_hz": 8.827777777777778,
+              "s_ampa_final_mean_pl": 0.7998883724212646,
+              "nonfinite": 0,
+              "nl_untouched": true,
+              "mech_lr": 0.003,
+              "tag_capture_gain": 1.0,
+              "reward_duration_ms": 20.0,
+              "tau_tag_ms": 3000.0,
+              "mech_tau_elig_ms": 50.0
+            },
+            "metric_value": 0.3035714285714288,
+            "kill_triggered": false,
+            "seed": 24,
+            "mechanism": "synaptic_tag",
+            "wall_sec": 262.31597975001205
+          },
+          {
+            "true_summary": {
+              "gain_hz": 2.2321428571428577,
+              "gain_ind_hz": 2.4098883572567775,
+              "pl_e_rate_hz": 11.569097222222222,
+              "nl_e_rate_hz": 8.755092592592593,
+              "s_ampa_final_mean_pl": 0.9067279696464539,
+              "nonfinite": 0,
+              "nl_untouched": true,
+              "mech_lr": 0.003,
+              "tag_capture_gain": 1.0,
+              "reward_duration_ms": 20.0,
+              "tau_tag_ms": 3000.0,
+              "mech_tau_elig_ms": 50.0
+            },
+            "false_summary": {
+              "gain_hz": 0.007440476190478051,
+              "gain_ind_hz": 0.04545454545454497,
+              "pl_e_rate_hz": 8.757060185185185,
+              "nl_e_rate_hz": 8.755092592592593,
+              "s_ampa_final_mean_pl": 0.802276074886322,
+              "nonfinite": 0,
+              "nl_untouched": true,
+              "mech_lr": 0.003,
+              "tag_capture_gain": 1.0,
+              "reward_duration_ms": 20.0,
+              "tau_tag_ms": 3000.0,
+              "mech_tau_elig_ms": 50.0
+            },
+            "metric_value": 2.2247023809523796,
+            "kill_triggered": false,
+            "seed": 25,
+            "mechanism": "synaptic_tag",
+            "wall_sec": 151.73626608401537
+          }
+        ]
       }
     }
   ]

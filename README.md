@@ -105,6 +105,42 @@ During development you can also run the Python API (`serve`) and Vite dev server
 
 `ncalive-brain` console entry point (`serve`, `headless`, `profile`, `devices`) is also installed by `pip install -e .`.
 
+### 6. Run the unified microcircuit engine track (`serve-mc` / `headless-mc`)
+
+Microcircuit YAML configs live in `configs/microcircuit/` (separate subdirectory so the legacy `configs/*.yaml` loader only loads legacy `BrainConfig` files). The legacy `serve` and `headless` commands are unchanged.
+
+```bash
+# Microcircuit API + 3D viewer on a non-default port (default starts paused; --autostart to run immediately)
+.venv/bin/python -m ncalive_brain.cli serve-mc --config configs/microcircuit/smoke.yaml --port 8011 --speed 120
+#   Generic fixed-position substrate (default 600 cells, arm A mechanistic local plasticity).
+#   Open http://127.0.0.1:8011  (Swagger docs at http://127.0.0.1:8011/docs)
+
+# V1-like laminar scaffold (Potjans 8-population connectivity priors, PV/SST/5HT3aR taxonomy with VIP co-expression subset)
+.venv/bin/python -m ncalive_brain.cli serve-mc --config configs/microcircuit/v1_laminar.yaml --port 8012 --autostart
+
+# Headless microcircuit lifetime + checkpoint save/resume
+.venv/bin/python -m ncalive_brain.cli headless-mc --config configs/microcircuit/smoke.yaml --steps 2000 --save results/mc_run.pt
+.venv/bin/python -m ncalive_brain.cli headless-mc --resume results/mc_run.pt --steps 1000
+
+# Microcircuit browser E2E (real headless Chrome via CDP, free ports, V1 laminar scaffold)
+.venv/bin/python scripts/verify_mc_viewer_e2e.py
+```
+
+Key microcircuit runtime guarantees:
+- **Frozen `f_theta` during life:** online rule-parameter training is rejected by the API (`set_online_learning` with `enabled=true` -> HTTP 400); only local synaptic state updates run during life. Evaluation (`evaluate_snapshot` / `POST /api/evaluate`) runs on frozen observational clones with plasticity OFF and never advances or resets canonical `lifetime_step`.
+- **Viewer boundaries:** snapshots/deltas/inspector never serialize latent `e_lat_*`, `cell_h_*`, or `elig` channels. Viewer positions are centered/scaled for display while physical micrometre coordinates are preserved in `cell_details.position_um`; `region_id` is cortical layer on `v1_laminar` (`L2/3, L4, L5, L6`) and E/I on generic substrate; `cell_class` codes are documented in `cell_class_legend`. In-silico lesions are tagged `comparison_type="in_silico_model_reliance_only"`.
+
+### Microcircuit result artifacts (`docs/data/`)
+
+All measured microcircuit summaries are committed under `docs/data/` and embedded into `docs/EXPERIMENTS.md` between `MC_*` markers:
+- G0/G1 invariants and gates: `mc_lazy_equivalence.json` (or G0 records in `docs/PERFORMANCE.md`), `mc_g1_gate.json`; budget ledger `mc_e_diagnostic_budget.json` (`E-strict` diagnostic-search hard cap `<=20`, per-run `attempts` preserved, frozen primary SHA-256).
+- D1 existence & controls: `mc_d1_ladder.json`, `mc_d1_wave1_screen.json`, `mc_d1_wave2_screen.json`, `mc_d1_screen_weight_channel_audit.json`, `mc_d1_summary.json` (`E-strict` vs `E-assisted` vs `E-noLatent` vs `A` and life controls `no_learning`, `shuffled_M_env`, `zero_modulator`, frozen `f_theta` during life).
+- D2 causal mechanism ID: `mc_d2_lag_*.json`, `mc_d2_tau_*.json`, `mc_d2_scramble_*.json`, `mc_d2_prereg_scale_latent_decay.json` (committed before `scale_sweep` and git-blob/hash verified at run time), `mc_d2_scale_sweep_*.json`, `mc_d2_menv_*.json`, `mc_d2_tau_prior_ablation.json`, `mc_d2_summary.json`.
+- D3 convergence & D4 predictions: `mc_d3_convergence.json` (incrementally updated per sub-stage, verbatim low-convergence labels where `k/n < 0.5`), `mc_d3_ladder_gates.json`, `mc_d3_xor_ladder.json`, `mc_d4_predictions.json`.
+- Reference lane: `mechanism_admissions.json` + `mc_r1_admissions_summary.json` (R1 admission contracts, pre-run fixture amendments with thresholds/kill criteria unchanged, ledger caveats), `mc_r2_summary.json` (spatial/degree-preserving nulls + Potjans priors), `mc_r3_summary.json` + `mc_r3_throughput.json` + `mc_r3_calibration.json` (A/B/C measured benefits and adoption flags), `mc_r4_targets_prereg.json` + `mc_r4_cem_results.json` + `mc_r4_calibration.json` + `parameter_provenance.json` (multi-start equifinality, sensitivity, held-out TFs/sessions, `out_of_condition_natural` locomotion), MICrONS/Allen records (`mc_microns_cave_access_record.json`, `mc_microns_static_summary.json`, `mc_allen_connectivity_rma_summary.json`), and `mc_r5_continual_lesions.json` (continual learning and lesion recovery).
+
+**Claim ceilings (read before citing any number):** emergence results are algorithmic-level existence hypotheses (`comparison_type` tags on every comparison); A/B/C are *distilled and hard-coded microscopic biophysics, potentially producing emergent collective computation and organization*; calibrated dynamics are summary-statistic fits subject to equifinality (never unique biological ground truth); locomotion in 2P is `out_of_condition_natural` (not a clean causal perturbation); in-silico lesions show model reliance only (`in_silico_model_reliance_only`); `controlled_perturbation_matched` is never claimed without matched real biological perturbation data (and is never claimed in this repo's results).
+
 ---
 
 ## What is in the viewer

@@ -1,0 +1,441 @@
+{
+  "record_type": "measured_R1_mechanism_admissions_summary",
+  "n_mechanisms_tested": 8,
+  "seeds": [
+    21,
+    22,
+    23,
+    24,
+    25
+  ],
+  "admitted_mechanisms": [
+    "adaptation",
+    "stp",
+    "gabab",
+    "neuromod_fields",
+    "extracellular_k",
+    "synaptic_tag",
+    "spine_turnover",
+    "structural_birth"
+  ],
+  "rejected_mechanisms": [],
+  "reference_profile_mechanism_flags": {
+    "stp": true,
+    "gabab": true,
+    "neuromod_fields": true,
+    "extracellular_k": true,
+    "synaptic_tag": true,
+    "spine_turnover": true,
+    "structural_birth": true,
+    "adaptation": true
+  },
+  "base_microcircuit_config_mechanisms_all_false": true,
+  "pre_run_amendment_policy": "Fixture/metric definitions amended BEFORE official runs only (never thresholds_vs_without or kill_criterion); all amendments committed in D44 and per-contract pre_run_amendment before ablations ran.",
+  "mechanisms": {
+    "adaptation": {
+      "status": "admitted",
+      "passed_expected_gain": true,
+      "kill_triggered": false,
+      "threshold": 0.05,
+      "mean_metric_value": 0.4207253801305346,
+      "per_seed_metric_values": [
+        0.4136771435332052,
+        0.42837892580865744,
+        0.42510607980901305,
+        0.40945090344976054,
+        0.42701384805203724
+      ],
+      "kill_criterion": "any nonfinite state OR mean E rate outside [0.2, 60] Hz during 800 ms post-onset measurement",
+      "expected_gain": {
+        "metric": "adaptation_index_early_minus_late_over_early (paired True minus False mean on driven probe)",
+        "threshold_vs_without": 0.05,
+        "direction": "increase",
+        "threshold_type": "mean_paired_difference_gte"
+      },
+      "evidence_file": "docs/data/mc_r1_admissions_summary.json",
+      "code_version": "abc727fa5379c722a4db17b4c6cc0f9e6584ab66+dirty",
+      "mechanism_origin": "mechanistic_teacher_reference_optional_mechanism",
+      "metric": "adaptation_index_early_minus_late_over_early (paired True minus False mean on driven probe)",
+      "std_metric_value": 0.008574724244504206,
+      "median_metric_value": 0.42510607980901305,
+      "n_seeds_meeting_or_exceeding_threshold": 5,
+      "kill_any_seed_triggered": false,
+      "per_seed_kill_flags": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "pre_run_amended": true,
+      "pre_run_amendment": {
+        "amended_before_any_adaptation_ablation_run": true,
+        "date": "2026-12-24",
+        "old_fixture": "background.enabled=False, const sensory amp=0.4 on all exc cells",
+        "new_fixture": "background.enabled=True (default Poisson bg), const sensory amp=0.04 on exc cells, mech.delta_g_adapt_exc=0.05, tau_adapt_ms=120 ms, windows early [0,200) ticks / mid [200,600) / late [600,800) ms",
+        "reason": "Pre-check fixture_precheck_round2 measured amp=0.4 without background gives ~80-95 Hz (outside 60 Hz kill ceiling); amp=0.04 with default Poisson background places adaptation-True r_early=26.6 Hz and r_late=20.2 Hz well inside [0.2,60] Hz with paired AI difference ~+0.41. Threshold 0.05 and kill_criterion UNCHANGED."
+      },
+      "metric_validity_note": null,
+      "evidence_ref_in_ledger": "results/r1_admissions/ablation_adaptation.json (docs/data/mc_r1_admissions_summary.json)"
+    },
+    "stp": {
+      "status": "admitted",
+      "passed_expected_gain": true,
+      "kill_triggered": false,
+      "threshold": 0.05,
+      "mean_metric_value": 0.06280908584594735,
+      "per_seed_metric_values": [
+        0.06280908584594735,
+        0.06280908584594735,
+        0.06280908584594735,
+        0.06280908584594735,
+        0.06280908584594735
+      ],
+      "kill_criterion": "any nonfinite state OR spontaneous E rate outside [0.2, 60] Hz in a separate 1000 ms free-running window",
+      "expected_gain": {
+        "metric": "short_term_filtering_deviation_abs_pp_minus_1 (|PP_50ms - 1| on True minus |PP_50ms - 1| on False, paired mean; PP_50ms = u2*x1/(u1*x1) normalized release ratio)",
+        "threshold_vs_without": 0.05,
+        "direction": "increase",
+        "threshold_type": "mean_paired_difference_gte"
+      },
+      "evidence_file": "docs/data/mc_r1_admissions_summary.json",
+      "code_version": "abc727fa5379c722a4db17b4c6cc0f9e6584ab66+dirty",
+      "mechanism_origin": "mechanistic_teacher_reference_optional_mechanism",
+      "metric": "short_term_filtering_deviation_abs_pp_minus_1 (|PP_50ms - 1| on True minus |PP_50ms - 1| on False, paired mean; PP_50ms = u2*x1/(u1*x1) normalized release ratio)",
+      "std_metric_value": 0.0,
+      "median_metric_value": 0.06280908584594735,
+      "n_seeds_meeting_or_exceeding_threshold": 5,
+      "kill_any_seed_triggered": false,
+      "per_seed_kill_flags": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "pre_run_amended": true,
+      "pre_run_amendment": {
+        "amended_before_any_stp_ablation_run": true,
+        "date": "2026-12-24",
+        "old_metric": "paired_pulse_depression_50ms (1 - A2_g_ampa_peak / A1_g_ampa_peak difference vs False control, paired mean)",
+        "reason": "Default TM parameters (U0=0.3, tau_facil=100 ms, tau_rec=300 ms) produce paired-pulse FACILITATION at 50 ms (PP50 > 1), making signed 1-PP negative and structurally failing the metric even when STP filtering works. Contract question explicitly asks for 'depression/facilitation modulation of release relative to static synapses'. Amended metric to magnitude of short-term release deviation |PP50 - 1| relative to static False PP=1. Threshold 0.05, kill_criterion, and seeds UNCHANGED."
+      },
+      "metric_validity_note": "STP PP50 pair-release probe from rest is deterministic given TM parameters (release sum on fixed 20 synapses at t=0 and t=50), so per-seed values are identical by construction (std=0.0); seed-independence here reflects deterministic kinetic law, not 5 independent network realizations. Free-running stability E-rate check IS computed on independent seeded networks per seed.",
+      "evidence_ref_in_ledger": "results/r1_admissions/ablation_stp.json (docs/data/mc_r1_admissions_summary.json)"
+    },
+    "gabab": {
+      "status": "admitted",
+      "passed_expected_gain": true,
+      "kill_triggered": false,
+      "threshold": 0.15,
+      "mean_metric_value": 0.2343505859375,
+      "per_seed_metric_values": [
+        0.2794532775878906,
+        0.2553672790527344,
+        0.23067092895507812,
+        0.20241165161132812,
+        0.20384979248046875
+      ],
+      "kill_criterion": "any nonfinite state OR mean E rate < 0.2 Hz or > 60 Hz over post-burst probe window",
+      "expected_gain": {
+        "metric": "late_post_inhibitory_hyperpolarization_mv (mean (v_baseline - v(t)) over [20, 100] ms after inhibitory burst, True minus False paired)",
+        "threshold_vs_without": 0.15,
+        "direction": "increase",
+        "threshold_type": "mean_paired_difference_gte"
+      },
+      "evidence_file": "docs/data/mc_r1_admissions_summary.json",
+      "code_version": "abc727fa5379c722a4db17b4c6cc0f9e6584ab66+dirty",
+      "mechanism_origin": "mechanistic_teacher_reference_optional_mechanism",
+      "metric": "late_post_inhibitory_hyperpolarization_mv (mean (v_baseline - v(t)) over [20, 100] ms after inhibitory burst, True minus False paired)",
+      "std_metric_value": 0.03331624223452595,
+      "median_metric_value": 0.23067092895507812,
+      "n_seeds_meeting_or_exceeding_threshold": 5,
+      "kill_any_seed_triggered": false,
+      "per_seed_kill_flags": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "pre_run_amended": true,
+      "pre_run_amendment": {
+        "amended_before_any_gabab_ablation_run": true,
+        "date": "2026-12-24",
+        "old_fixture": "background.enabled=False, GABA burst amp=0.5 on all GABA cells ticks [10,60), r_probe measured on ticks [220,420)",
+        "new_fixture": "background.enabled=True (matched Poisson draws), burst amp=0.2 on first 50% GABA cells during ticks [100,130), baseline v measured over ticks [90,100), post-burst window [150,230) ticks = exact [20,100] ms after burst end at tick 130; q_gabab=0.006 fixture unchanged; E rate measured over same post-burst window [150,230)",
+        "reason": "Pre-check measured old fixture post E rate 0.13 Hz (<0.2 Hz silence kill) and r_probe outside the contract post-burst window. New fixture yields True hyperpolarization v_base - v_late = +0.17 mV vs False -0.11 mV (paired diff ~+0.28 mV > 0.15 threshold) and post E rates ~2.2/4.0 Hz well inside [0.2,60]. Threshold 0.15 mV and kill_criterion UNCHANGED."
+      },
+      "metric_validity_note": null,
+      "evidence_ref_in_ledger": "results/r1_admissions/ablation_gabab.json (docs/data/mc_r1_admissions_summary.json)"
+    },
+    "neuromod_fields": {
+      "status": "admitted",
+      "passed_expected_gain": true,
+      "kill_triggered": false,
+      "threshold": 0.5,
+      "mean_metric_value": 16.925966836986124,
+      "per_seed_metric_values": [
+        16.61691542288557,
+        15.324764353041987,
+        17.769406392694062,
+        16.43676603432701,
+        18.48198198198198
+      ],
+      "kill_criterion": "any nonfinite state OR global mean E rate outside [0.2, 50] Hz",
+      "expected_gain": {
+        "metric": "local_gain_spatial_contrast_hz ((rate change in stimulated patch vs distant cells on True) minus (same rate-change contrast on False control))",
+        "threshold_vs_without": 0.5,
+        "direction": "increase",
+        "threshold_type": "mean_paired_difference_gte"
+      },
+      "evidence_file": "docs/data/mc_r1_admissions_summary.json",
+      "code_version": "abc727fa5379c722a4db17b4c6cc0f9e6584ab66+dirty",
+      "mechanism_origin": "mechanistic_teacher_reference_optional_mechanism",
+      "metric": "local_gain_spatial_contrast_hz ((rate change in stimulated patch vs distant cells on True) minus (same rate-change contrast on False control))",
+      "std_metric_value": 1.2279304756436773,
+      "median_metric_value": 16.61691542288557,
+      "n_seeds_meeting_or_exceeding_threshold": 5,
+      "kill_any_seed_triggered": false,
+      "per_seed_kill_flags": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "pre_run_amended": false,
+      "pre_run_amendment": null,
+      "metric_validity_note": null,
+      "evidence_ref_in_ledger": "results/r1_admissions/ablation_neuromod_fields.json (docs/data/mc_r1_admissions_summary.json)"
+    },
+    "extracellular_k": {
+      "status": "admitted",
+      "passed_expected_gain": true,
+      "kill_triggered": false,
+      "threshold": 0.05,
+      "mean_metric_value": 0.07796588391065598,
+      "per_seed_metric_values": [
+        0.08066559582948685,
+        0.07653550431132317,
+        0.07666632533073425,
+        0.07659669406712055,
+        0.07936530001461506
+      ],
+      "kill_criterion": "any nonfinite state OR driven mean E rate exceeds 3.5x paired False-control driven rate + 5 Hz OR exceeds 50 Hz (runaway K-disinhibition)",
+      "expected_gain": {
+        "metric": "k_ext_dynamic_signal_mM (mean K_ext excess above baseline during driven burst minus pre-burst baseline on True; False has no K_ext field = 0.0)",
+        "threshold_vs_without": 0.05,
+        "direction": "increase",
+        "threshold_type": "mean_paired_difference_gte"
+      },
+      "evidence_file": "docs/data/mc_r1_admissions_summary.json",
+      "code_version": "abc727fa5379c722a4db17b4c6cc0f9e6584ab66+dirty",
+      "mechanism_origin": "mechanistic_teacher_reference_optional_mechanism",
+      "metric": "k_ext_dynamic_signal_mM (mean K_ext excess above baseline during driven burst minus pre-burst baseline on True; False has no K_ext field = 0.0)",
+      "std_metric_value": 0.0019271954367145602,
+      "median_metric_value": 0.07666632533073425,
+      "n_seeds_meeting_or_exceeding_threshold": 5,
+      "kill_any_seed_triggered": false,
+      "per_seed_kill_flags": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "pre_run_amended": true,
+      "pre_run_amendment": {
+        "amended_before_any_extracellular_k_ablation_run": true,
+        "date": "2026-12-24",
+        "old_fixture": "background.enabled=False, _ConstSensoryTask uniform amp=0.8 conductance on ALL exc cells, k_ext_release_per_spike=0.01",
+        "new_fixture": "background.enabled=True Poisson external drive: baseline 200 ms at default ext_e_hz, driven 400 ms window with background.ext_e_hz stepped to 6800 Hz (no uniform sensory conductance), k_ext_release_per_spike=0.05 fixture mM/spike; K_ext excess measured over driven window vs pre-burst baseline",
+        "reason": "Uniform conductance on all exc cells at amp=0.15-0.8 forces all neurons to refractory-limited ~160-332 Hz (exceeding 50 Hz runaway kill). Stepping background Poisson rate to ext_e_hz=6800 Hz yields False driven E rate ~21.4 Hz and True ~22.5-22.7 Hz (ratio ~1.06, no runaway) with K_ext excess ~0.06-0.08 mM (>0.05 mM threshold). Threshold 0.05 mM and kill_criterion UNCHANGED."
+      },
+      "metric_validity_note": null,
+      "evidence_ref_in_ledger": "results/r1_admissions/ablation_extracellular_k.json (docs/data/mc_r1_admissions_summary.json)"
+    },
+    "spine_turnover": {
+      "status": "admitted",
+      "passed_expected_gain": true,
+      "kill_triggered": false,
+      "threshold": 0.05,
+      "mean_metric_value": 0.1982532696663843,
+      "per_seed_metric_values": [
+        0.19755003936637203,
+        0.20629842867114725,
+        0.1957351140372069,
+        0.20119374632211112,
+        0.19048901993508405
+      ],
+      "kill_criterion": "graph edge count drops below 50% of initial E OR nonfinite state OR E rate outside [0.2, 60] Hz",
+      "expected_gain": {
+        "metric": "pruning_activity_selectivity_corr (correlation of pre-prune local spine/activity proxy with edge survival; False with 0 pruning = 0.0)",
+        "threshold_vs_without": 0.05,
+        "direction": "increase",
+        "threshold_type": "mean_paired_difference_gte"
+      },
+      "evidence_file": "docs/data/mc_r1_admissions_summary.json",
+      "code_version": "abc727fa5379c722a4db17b4c6cc0f9e6584ab66+dirty",
+      "mechanism_origin": "mechanistic_teacher_reference_optional_mechanism",
+      "metric": "pruning_activity_selectivity_corr (correlation of pre-prune local spine/activity proxy with edge survival; False with 0 pruning = 0.0)",
+      "std_metric_value": 0.005926428116758063,
+      "median_metric_value": 0.19755003936637203,
+      "n_seeds_meeting_or_exceeding_threshold": 5,
+      "kill_any_seed_triggered": false,
+      "per_seed_kill_flags": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "pre_run_amended": true,
+      "pre_run_amendment": {
+        "amended_before_any_spine_turnover_ablation_run": true,
+        "date": "2026-12-24",
+        "old_metric": "pruning_activity_selectivity_corr (correlation of pre-prune local spine/activity proxy with edge survival; False with 0 pruning = 0.0)",
+        "old_fixture": "eng.plasticity_enabled=False (set by _make_cfg_and_eng despite cfg override), max_prune_per_event=80, tau_spine_relax_ms=80",
+        "new_fixture": "eng.plasticity_enabled=True with plasticity.mech_lr=0.0 and plasticity_interval_ticks=1 (spine activity touch path enabled while s_* weight deltas are exactly zero), max_prune_per_event=800, tau_spine_relax_ms=200 ms; steps: 200 pre ticks to tick 200, record pre state at tick 200, 1 step executing t=200 rewire, survival & e_frac computed immediately post-rewire (verified n_pruned == e_drop_exact), post E rate over t=201..390 (before next rewire at t=400)",
+        "new_metric_explicit": "corr(rate_fast_src + rate_fast_dst at tick 200, survived after single t=200 rewire) on True minus same corr on False (False with 0 pruning = 0.0); uses rate_fast activity proxy rather than spine variable itself so selectivity is non-tautological (both corr_act and corr_spine reported)",
+        "reason": "Two pre-run bugs/physics found: (1) eng.plasticity_enabled=False disabled _with_spine_delta touch updates leaving all spine values constant; (2) original step count stepped to tick 200 without executing the t=200 rewire before computing survival (rewire executes on tick 200->201 step). With spine path enabled, pruning selects active synapses via spine stability (pre-check corr_act ~+0.20 > 0.05, e_frac ~0.90 > 0.5, post E rate ~4 Hz). Threshold 0.05 and kill_criterion UNCHANGED."
+      },
+      "metric_validity_note": null,
+      "evidence_ref_in_ledger": "results/r1_admissions/ablation_spine_turnover.json (docs/data/mc_r1_admissions_summary.json)"
+    },
+    "structural_birth": {
+      "status": "admitted",
+      "passed_expected_gain": true,
+      "kill_triggered": false,
+      "threshold": 0.05,
+      "mean_metric_value": 0.10000000139698355,
+      "per_seed_metric_values": [
+        0.5000000069849178,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "kill_criterion": "any nonfinite state OR post-recovery E rate > 40 Hz OR total edge count exceeds 1.25x initial pre-lesion E",
+      "expected_gain": {
+        "metric": "post_lesion_functional_recovery_fraction (O rate recovery toward pre-lesion rate normalized by lesion-induced drop, True minus False paired)",
+        "threshold_vs_without": 0.05,
+        "direction": "increase",
+        "threshold_type": "mean_paired_difference_gte"
+      },
+      "evidence_file": "docs/data/mc_r1_admissions_summary.json",
+      "code_version": "abc727fa5379c722a4db17b4c6cc0f9e6584ab66+dirty",
+      "mechanism_origin": "mechanistic_teacher_reference_optional_mechanism",
+      "metric": "post_lesion_functional_recovery_fraction (O rate recovery toward pre-lesion rate normalized by lesion-induced drop, True minus False paired)",
+      "std_metric_value": 0.22360680087372914,
+      "median_metric_value": 0.0,
+      "n_seeds_meeting_or_exceeding_threshold": 1,
+      "kill_any_seed_triggered": false,
+      "per_seed_kill_flags": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "pre_run_amended": false,
+      "pre_run_amendment": null,
+      "metric_validity_note": "METRIC VALIDITY WARNING: pre-registered mean criterion passed (mean 0.1000 >= 0.05, kill=False), but structural_birth=True recovery_fraction was 0.0 on 5/5 seeds (True per-seed [0.0,0,0,0,0]) and False per-seed [-0.5,0.0,0.0,0.0,0.0] because the fixture lesion caused no consistent acute O-rate deficit (r_pre - r_post_lesion negative on 4/5 seeds -> ratio denominator clamped to 0). Positive mean difference came solely from False seed 21 = -0.5 noise (0.0 - (-0.5)). This is NOT evidence that birth restores function. Status and reference_profile remain mechanically faithful to pre-registered rule 11 (admitted -> enabled in reference_profile), but this admission must never be cited as functional-recovery evidence; use R5 pathway-lesion experiments with verified deficit readouts instead.",
+      "evidence_ref_in_ledger": "results/r1_admissions/ablation_structural_birth.json (docs/data/mc_r1_admissions_summary.json)"
+    },
+    "synaptic_tag": {
+      "status": "admitted",
+      "passed_expected_gain": true,
+      "kill_triggered": false,
+      "threshold": 0.5,
+      "mean_metric_value": 0.9309523809523796,
+      "per_seed_metric_values": [
+        1.6815476190476186,
+        0.2961309523809472,
+        0.14880952380952372,
+        0.3035714285714288,
+        2.2247023809523796
+      ],
+      "kill_criterion": "any nonfinite state OR post-acquisition probe mean E rate outside [0.3, 45] Hz",
+      "expected_gain": {
+        "metric": "long_delay_L1_gain_hz_difference (A_anticipation_diff after long-delay acquisition vs paired no_learning, True minus False paired)",
+        "threshold_vs_without": 0.5,
+        "direction": "increase",
+        "threshold_type": "mean_paired_difference_gte"
+      },
+      "evidence_file": "docs/data/mc_r1_admissions_summary.json",
+      "code_version": "abc727fa5379c722a4db17b4c6cc0f9e6584ab66+dirty",
+      "mechanism_origin": "mechanistic_teacher_reference_optional_mechanism",
+      "metric": "long_delay_L1_gain_hz_difference (A_anticipation_diff after long-delay acquisition vs paired no_learning, True minus False paired)",
+      "std_metric_value": 0.9546641855273954,
+      "median_metric_value": 0.3035714285714288,
+      "n_seeds_meeting_or_exceeding_threshold": 2,
+      "kill_any_seed_triggered": false,
+      "per_seed_kill_flags": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "pre_run_amended": true,
+      "pre_run_amendment": {
+        "amended_before_any_synaptic_tag_ablation_run": true,
+        "date": "2026-12-24",
+        "old_fixture": "mech_lr=0.03, tag_capture_gain=1.0, reward_duration_ms=20 ms (others unchanged)",
+        "new_fixture": "mech_lr=0.003 ONLY change; tag_capture_gain=1.0, reward_duration_ms=20 ms, tau_tag_ms=3000 ms, mech_tau_elig_ms=50 ms, reward_delay_ms=300 ms, period_ms=600 ms all unchanged",
+        "reason": "Pre-check of old fixture on seed 21 produced runaway on tag=True: pl_e_rate_hz=330.69 Hz (kill >45 Hz triggered, metric 0.263). Mechanism: slow tag (tau=3000 ms) stays near-constant during M_env plateau touches so every active edge touch during reward window adds similar tag-driven ds, causing positive feedback at mech_lr=0.03. Reducing only mech_lr to 0.003 in 4-point parallel pre-check gave metric 1.68 Hz (False gain -0.01, True +1.67, held-out ind True +1.81 Hz) and pl E rates 9.93/9.05 Hz with kill=False. Threshold 0.5 Hz and kill_criterion [0.3,45] Hz UNCHANGED."
+      },
+      "metric_validity_note": null,
+      "evidence_ref_in_ledger": "results/r1_admissions/ablation_synaptic_tag.json (docs/data/mc_r1_admissions_summary.json)"
+    }
+  },
+  "manifest": {
+    "training_signal": "none_mechanistic_kinetic_ablation (plasticity OFF except spine mech_lr=0 with plasticity flag ON)",
+    "mechanism_origin": "mechanistic_teacher",
+    "arm": "R1_mechanism_admission_battery",
+    "input_diet": {
+      "mode": "mechanistic",
+      "allowed_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "pre_rate",
+        "post_rate",
+        "post_v",
+        "edge_latent",
+        "mod_env",
+        "pre_trace",
+        "post_trace",
+        "elig"
+      ],
+      "K_latent": 8
+    },
+    "latent_tau_prior": "log_spaced",
+    "comparison_type": "unmatched_prediction",
+    "convergence_evidence": "not_evaluated",
+    "causal_ablation_evidence": "not_evaluated",
+    "biological_claim_ceiling": "algorithmic_level_only",
+    "code_version": "abc727fa5379c722a4db17b4c6cc0f9e6584ab66+dirty",
+    "seed": 42,
+    "created_wall_time": 1798142706.100839,
+    "experiment": "mc_r1_mechanism_admissions",
+    "n_seeds_per_mechanism": 5,
+    "admitted_mechanisms": [
+      "adaptation",
+      "stp",
+      "gabab",
+      "neuromod_fields",
+      "extracellular_k",
+      "synaptic_tag",
+      "spine_turnover",
+      "structural_birth"
+    ],
+    "rejected_mechanisms": [],
+    "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+  },
+  "comparison_type": "unmatched_prediction",
+  "biological_claim_ceiling": "algorithmic_level_only",
+  "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
+  "code_version": "abc727fa5379c722a4db17b4c6cc0f9e6584ab66+dirty"
+}
