@@ -43,6 +43,7 @@ for _p in (str(ROOT), str(ROOT / "scripts")):
 from ncalive_brain.checkpoint import code_version, cpu_clone_tree, load_checkpoint_file, save_checkpoint_file
 from ncalive_brain.microcircuit.config import MicrocircuitConfig
 from ncalive_brain.microcircuit.engine import MicrocircuitEngine
+from ncalive_brain.microcircuit.pool_context import make_spawn_context
 from ncalive_brain.microcircuit.evaluation import probe_frozen_clone, paired_permutation_p_one_sided, summary_stats
 from ncalive_brain.microcircuit.meta import functional_objective_loss, rollout_window, tbptt_detach
 from ncalive_brain.microcircuit.provenance import build_base_manifest, claim_scope_label, validate_manifest
@@ -1175,7 +1176,7 @@ def main() -> None:
 
     work_dir = ROOT / args.work_dir
     work_dir.mkdir(parents=True, exist_ok=True)
-    ctx = mp.get_context("spawn")
+    ctx = make_spawn_context()
     workers = max(1, int(args.workers))
 
     if args.part in ("collect", "all"):
