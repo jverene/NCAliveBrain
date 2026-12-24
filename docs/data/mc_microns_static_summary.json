@@ -1,0 +1,444 @@
+{
+  "record_type": "measured_MICrONS_public_static_release",
+  "provenance": {
+    "data_origin": "measured (public static MICrONS release tables downloaded via anonymous HTTPS HTTP 200; NO CAVE token queries)",
+    "cave_anonymous_status": "CAVE materialize/info endpoints redirected anonymously to Google OAuth sign-in HTML (documented in D40); CAVE raw queries NOT obtained and no private tokens read.",
+    "static_tutorial_url": "https://tutorial.microns-explorer.org/static-repositories.html",
+    "urls": {
+      "degree_v661": "https://storage.googleapis.com/mat_dbs/public/minnie65_phase3_v1/v661/synapses_pni_2_in_out_degree.csv.gz",
+      "degree_header": "https://storage.googleapis.com/mat_dbs/public/minnie65_phase3_v1/v661/synapses_pni_2_in_out_degree_header.csv",
+      "baylor_coarse_v661": "https://storage.googleapis.com/mat_dbs/public/minnie65_phase3_v1/v661/baylor_log_reg_cell_type_coarse_v1_merged.csv.gz",
+      "baylor_header": "https://storage.googleapis.com/mat_dbs/public/minnie65_phase3_v1/v661/baylor_log_reg_cell_type_coarse_v1_merged_header.csv",
+      "aibs_metamodel_v1181_table": "https://storage.googleapis.com/mat_dbs/public/minnie65_phase3_v1/v1181/aibs_metamodel_celltypes_v661_merged.csv.gz",
+      "aibs_header": "https://storage.googleapis.com/mat_dbs/public/minnie65_phase3_v1/v1181/aibs_metamodel_celltypes_v661_merged_header.csv",
+      "nucleus_detection_v0": "https://bossdb-open-data.s3.amazonaws.com/iarpa_microns/minnie/minnie65/nucleus_detection/nucleus_detection_v0.csv",
+      "synapse_view_range_url": "https://storage.googleapis.com/mat_dbs/public/minnie65_phase3_v1/v661/synapses_pni_2_v1_filtered_view.csv.gz"
+    },
+    "local_file_sha256": {
+      "synapses_pni_2_in_out_degree.csv.gz": "9325f926d3146251576cfb8bcb5ef137b89282359b668fb2b7c0536dd40a2866",
+      "baylor_log_reg_cell_type_coarse_v1_merged.csv.gz": "008c0b6b03ceff6c500bbdb91b27ea2afb98673d12967a563f9156e404e03d0f",
+      "aibs_metamodel_celltypes_v661_merged.csv.gz": "99fbf8a0fa951b360575b07f26e5e4972f1657a4c9724bfaaeed0fe0f3953f3a",
+      "nucleus_detection_v0.csv": "6d542109c91415778f24eaf5cb3746ff530c64e671da7b169d0d03b291b6db98"
+    },
+    "range_request_manifest": {
+      "url": "https://storage.googleapis.com/mat_dbs/public/minnie65_phase3_v1/v661/synapses_pni_2_v1_filtered_view.csv.gz",
+      "content_length_total": 20045116454,
+      "accept_ranges": "bytes",
+      "n_ranges": 16,
+      "chunk_mib": 8,
+      "fraction_of_file_bytes_requested": 0.006695781903188538,
+      "ranges": [
+        {
+          "k": 0,
+          "start": 0,
+          "end": 8388607,
+          "file": "range_00_0_8388607.bin",
+          "http_status": 206,
+          "content_range": "bytes 0-8388607/20045116454",
+          "n_bytes": 8388608,
+          "wall_sec": 0.6104325840715319
+        }
+      ],
+      "n_ranges_usable_byte0_prefix": 1,
+      "dropped_nonzero_offset_ranges_info": {
+        "count": 15,
+        "reason": "Single-member gzip stream cannot be decompressed starting mid-file at arbitrary byte offsets; dropped explicitly and NOT treated as zero-synapse samples.",
+        "dropped_byte_ranges": [
+          [
+            1335781856,
+            1344170463
+          ],
+          [
+            2671563713,
+            2679952320
+          ],
+          [
+            4007345569,
+            4015734176
+          ],
+          [
+            5343127426,
+            5351516033
+          ],
+          [
+            6678909282,
+            6687297889
+          ],
+          [
+            8014691138,
+            8023079745
+          ],
+          [
+            9350472995,
+            9358861602
+          ],
+          [
+            10686254851,
+            10694643458
+          ],
+          [
+            12022036708,
+            12030425315
+          ],
+          [
+            13357818564,
+            13366207171
+          ],
+          [
+            14693600420,
+            14701989027
+          ],
+          [
+            16029382277,
+            16037770884
+          ],
+          [
+            17365164133,
+            17373552740
+          ],
+          [
+            18700945990,
+            18709334597
+          ],
+          [
+            20036727846,
+            20045116453
+          ]
+        ]
+      }
+    },
+    "voxel_size_nm_assumed_from_tutorial": [
+      4.0,
+      4.0,
+      40.0
+    ]
+  },
+  "degree_table_full_v661": {
+    "columns": [
+      "root_id",
+      "n_input",
+      "avg_input_size",
+      "n_output",
+      "avg_output_size"
+    ],
+    "n_rows_total": 4112409,
+    "n_root_ids_with_input_ge_1": 4112409,
+    "n_root_ids_with_output_ge_1": 4112409,
+    "n_input_all_rows": {
+      "n": 4112409,
+      "mean": 60.62417672950332,
+      "std": 468.0220551699395,
+      "cv": 7.72005626168235,
+      "quantiles": {
+        "0.05": 1.0,
+        "0.25": 1.0,
+        "0.5": 1.0,
+        "0.75": 2.0,
+        "0.95": 71.0,
+        "0.99": 2169.0
+      }
+    },
+    "n_output_all_rows": {
+      "n": 4112409,
+      "mean": 32.569772364567825,
+      "std": 146.47102365803866,
+      "cv": 4.497146065944947,
+      "quantiles": {
+        "0.05": 1.0,
+        "0.25": 1.0,
+        "0.5": 3.0,
+        "0.75": 15.0,
+        "0.95": 160.0,
+        "0.99": 419.0
+      }
+    },
+    "n_input_given_input_gt_0": {
+      "n": 4112409,
+      "mean": 60.62417672950332,
+      "std": 468.0220551699395,
+      "cv": 7.72005626168235,
+      "quantiles": {
+        "0.05": 1.0,
+        "0.25": 1.0,
+        "0.5": 1.0,
+        "0.75": 2.0,
+        "0.95": 71.0,
+        "0.99": 2169.0
+      }
+    },
+    "n_output_given_output_gt_0": {
+      "n": 4112409,
+      "mean": 32.569772364567825,
+      "std": 146.47102365803866,
+      "cv": 4.497146065944947,
+      "quantiles": {
+        "0.05": 1.0,
+        "0.25": 1.0,
+        "0.5": 3.0,
+        "0.75": 15.0,
+        "0.95": 160.0,
+        "0.99": 419.0
+      }
+    },
+    "in_degree_overall_mean_over_nonzero_mean_ratio": 1.0,
+    "corr_n_input_n_output_pearson": 0.34938260610360033
+  },
+  "baylor_coarse_v661_ei_join": {
+    "baylor_columns": [
+      "id",
+      "target_id",
+      "classification_system",
+      "cell_type",
+      "volume",
+      "pt_supervoxel_id",
+      "pt_root_id",
+      "pt_position_x",
+      "pt_position_y",
+      "pt_position_z"
+    ],
+    "cell_type_counts": {
+      "excitatory": 49208,
+      "inhibitory": 5855
+    },
+    "classification_system_counts": {
+      "baylor_log_reg_cell_type_coarse": 55063
+    },
+    "join_key": "pt_root_id == degree root_id (both v661 segmentation version)",
+    "n_baylor_ei_roots": 54885,
+    "n_degree_rows_matching_baylor": 54664,
+    "n_excitatory_joined": 48899,
+    "n_inhibitory_joined": 5765,
+    "excitatory_n_input": {
+      "n": 48899,
+      "mean": 2509.776784801325,
+      "std": 1774.066954976505,
+      "cv": 0.706862445186312,
+      "quantiles": {
+        "0.05": 594.9000000000001,
+        "0.25": 1522.0,
+        "0.5": 2183.0,
+        "0.75": 3196.0,
+        "0.95": 5359.0,
+        "0.99": 7298.039999999994
+      }
+    },
+    "inhibitory_n_input": {
+      "n": 5765,
+      "mean": 4056.581439722463,
+      "std": 2646.3512402096676,
+      "cv": 0.6523599438424492,
+      "quantiles": {
+        "0.05": 708.8,
+        "0.25": 2101.0,
+        "0.5": 3470.0,
+        "0.75": 5536.0,
+        "0.95": 9204.6,
+        "0.99": 11955.559999999994
+      }
+    },
+    "excitatory_n_output": {
+      "n": 48899,
+      "mean": 107.82418863371439,
+      "std": 227.46193049773595,
+      "cv": 2.109563108055824,
+      "quantiles": {
+        "0.05": 6.0,
+        "0.25": 19.0,
+        "0.5": 50.0,
+        "0.75": 135.0,
+        "0.95": 387.0,
+        "0.99": 692.0
+      }
+    },
+    "inhibitory_n_output": {
+      "n": 5765,
+      "mean": 641.5982653946227,
+      "std": 1137.1429611375347,
+      "cv": 1.7723597809886866,
+      "quantiles": {
+        "0.05": 5.0,
+        "0.25": 23.0,
+        "0.5": 130.0,
+        "0.75": 765.0,
+        "0.95": 2976.2000000000007,
+        "0.99": 5186.159999999998
+      }
+    },
+    "inhibitory_to_excitatory_mean_n_input_ratio": 1.61631164344505,
+    "inhibitory_to_excitatory_mean_n_output_ratio": 5.950411253027581,
+    "inhibitory_fraction_of_typed_roots_in_degree_table": 0.10546246158349187
+  },
+  "aibs_metamodel_v1181_cross_version_check": {
+    "n_aibs_rows_unique_roots": 91425,
+    "n_overlap_with_v661_degree_roots": 82380,
+    "overlap_fraction_of_aibs_roots": 0.9010664479081214,
+    "note": "aibs_metamodel table taken from v1181 static folder (its root_ids pinned to v1181 segmentation) so root overlap with v661 degree table is partial; primary E/I join uses version-matched v661 Baylor table above."
+  },
+  "nucleus_positions": {
+    "n_nucleus_rows_with_nonzero_root": 129816,
+    "n_unique_nucleus_root_ids": 110505,
+    "voxel_um": [
+      0.004,
+      0.004,
+      0.04
+    ]
+  },
+  "synapse_stratified_range_sample": {
+    "n_valid_synapses_parsed": 141193,
+    "n_skipped_partial_or_malformed_rows": 1,
+    "dropped_nonzero_byte_offset_ranges_count": 0,
+    "nonzero_offset_drop_reason": "synapses_pni_2_v1_filtered_view.csv.gz is a single gzip stream; HTTP byte ranges starting at start>0 begin mid-deflate-block and are not standalone-decompressible. They are explicitly dropped (never treated as empty/zero-synapse regions); full-table degree stats above cover all 4.11M rows without sampling.",
+    "byte_fraction_of_full_syn_file": 0.006695781903188538,
+    "psd_size_raw_column": {
+      "n": 141193,
+      "mean": 6833.994518141834,
+      "std": 7151.409073572658,
+      "cv": 1.0464464164535399,
+      "quantiles": {
+        "0.05": 484.0,
+        "0.25": 2236.0,
+        "0.5": 4384.0,
+        "0.75": 8828.0,
+        "0.95": 21713.599999999977,
+        "0.99": 33444.0
+      }
+    },
+    "psd_size_cleft_volume_um3_from_640nm3_voxels": {
+      "quantiles": {
+        "0.05": 0.00030976,
+        "0.25": 0.00143104,
+        "0.5": 0.00280576,
+        "0.75": 0.00564992,
+        "0.95": 0.013896703999999985,
+        "0.99": 0.021404160000000002
+      },
+      "mean": 0.004373756491610774,
+      "conversion": "um3 = raw_voxels * (4*4*40 nm^3) / 1e9 nm^3_per_um^3 = raw_voxels * 6.4e-7 um^3; voxel size confirmed Ding et al. 2025 Fig 1a and cleft voxel count Fig 2g/h"
+    },
+    "synaptic_apposition_distance_um_quantiles": {
+      "n": 141193,
+      "mean": 0.43471815849173223,
+      "std": 0.15290444570244943,
+      "cv": 0.35173236432762783,
+      "quantiles": {
+        "0.05": 0.1898209682832564,
+        "0.25": 0.3319759027399253,
+        "0.5": 0.4352470562794142,
+        "0.75": 0.5393329213018576,
+        "0.95": 0.6834266602934982,
+        "0.99": 0.7813424345316368
+      }
+    },
+    "within_chunk_1nn_synapse_distance_um": {
+      "pooled_within_chunk": {
+        "n": 141193,
+        "mean": 7.974024838467053,
+        "std": 3.382516587833742,
+        "cv": 0.4241918800548915,
+        "quantiles": {
+          "0.05": 3.0974260281723027,
+          "0.25": 5.656113153040769,
+          "0.5": 7.730456131432431,
+          "0.75": 9.944051488201373,
+          "0.95": 13.424205004394196,
+          "0.99": 16.921187672874183
+        }
+      },
+      "per_chunk_medians_um": [
+        7.730456131432431
+      ],
+      "median_of_chunk_medians_um": 7.730456131432431,
+      "caveat": "Computed within each 8 MiB compressed chunk against itself (not thinned across chunks); boundary truncation at chunk edges slightly inflates NN spacing."
+    },
+    "soma_to_soma_distance_on_mapped_pairs_um": {
+      "n": 705,
+      "mean": 104.20923230340766,
+      "std": 102.03425739305824,
+      "cv": 0.9791287694739279,
+      "quantiles": {
+        "0.05": 0.0,
+        "0.25": 9.582290331648288,
+        "0.5": 86.97618984526746,
+        "0.75": 153.15443896929662,
+        "0.95": 301.73669054296107,
+        "0.99": 430.4143700814016
+      },
+      "n_rows_with_both_roots_mapped_to_nuclei": 705,
+      "fraction_of_sampled_synapses_both_roots_mapped": 0.004993165383553009,
+      "hist_0_to_1000um_step_25um": [
+        190,
+        44,
+        77,
+        79,
+        69,
+        63,
+        53,
+        38,
+        18,
+        13,
+        12,
+        13,
+        8,
+        12,
+        4,
+        2,
+        2,
+        1,
+        2,
+        0,
+        2,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "n_ge_1000um": 0,
+      "caveats": [
+        "Stratified byte-offset sample across synapse table id-sorted order: exact byte ranges & Content-Range recorded; not uniform random without order assumptions.",
+        "Root IDs mapped to v117-proofread flat-segmentation nucleus table (`nucleus_detection_v0.pt_root_id`); many EM synapse root_ids are non-nucleated fragments or edited IDs so mapping fraction is partial and reported above.",
+        "Pre-synaptic axon completeness is limited by proofreading status for out-connections; in-degree (n_input) onto proofread dendrites is more completely sampled than out-degree."
+      ]
+    },
+    "per_range_parse": [
+      {
+        "k": 0,
+        "start": 0,
+        "end": 8388607,
+        "n_valid_rows": 141193,
+        "n_skipped_rows": 1,
+        "ctr_bbox_um": {
+          "min_um": [
+            211.18,
+            278.52,
+            593.6800000000001
+          ],
+          "max_um": [
+            1692.0,
+            1226.84,
+            1114.64
+          ]
+        },
+        "parse_wall_sec": 0.809739957912825
+      }
+    ]
+  },
+  "biological_claim_ceiling": "algorithmic_level_only",
+  "comparison_type": "unmatched_prediction",
+  "wall_time_sec": 14.49136699992232
+}

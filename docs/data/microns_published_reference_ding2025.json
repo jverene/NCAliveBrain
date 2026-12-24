@@ -1,0 +1,58 @@
+{
+  "record_type": "published_peer_reviewed_MICrONS_reference_values",
+  "origin": "measured (published peer-reviewed empirical MICrONS measurements in open-access paper; exact text/captions fetched from PMC URL; NOT raw CAVE queries)",
+  "paper_title": "Functional connectomics reveals general wiring rule in mouse visual cortex",
+  "authors_first": "Ding Z, Fahey PG, Papadopoulos S, et al.",
+  "journal": "Nature 640 (8058): 459-469 (2025)",
+  "doi": "10.1038/s41586-025-08840-3",
+  "pmcid": "PMC11981947",
+  "pmid": "40205211",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11981947/",
+  "license": "CC BY 4.0 (Open Access, verified on PMC page)",
+  "dataset_context": {
+    "dataset": "MICrONS Minnie65 (EM 4 x 4 x 40 nm^3 voxels, calcium functional co-registration in a mouse expressing GCaMP6s in excitatory neurons)",
+    "functional_units": 115372,
+    "estimated_unique_excitatory_neurons": 75909,
+    "manually_matched_excitatory_neurons_2p_em": 13952,
+    "connectivity_graph_presynaptic_functional_neurons": 148,
+    "connectivity_graph_postsynaptic_partners": 4811,
+    "adp_proximity_threshold_um": 5.0,
+    "source_section": "Main / MICrONS functional connectomic dataset / Multi-scale anatomical controls"
+  },
+  "fig2e_mean_axon_dendrite_cotravel_Ld_um": {
+    "V1_to_V1": 9.03,
+    "HVA_to_HVA": 9.83,
+    "V1_to_HVA": 4.17,
+    "HVA_to_V1": 1.53,
+    "units": "um",
+    "definition": "Mean L_d (total postsynaptic dendritic skeleton length within 5 um of presynaptic axon) reported in Fig. 2e caption"
+  },
+  "fig2f_mean_synapse_density_per_mm_Ld": {
+    "V1_to_V1": 1.12,
+    "HVA_to_HVA": 0.83,
+    "V1_to_HVA": 1.55,
+    "HVA_to_V1": 1.26,
+    "units": "mm^-1 (synapses per mm of L_d co-travel distance)",
+    "definition": "Mean N_syn / L_d reported in Fig. 2f caption"
+  },
+  "fig2h_synapse_cleft_size_vs_signal_correlation": {
+    "r": 0.032,
+    "p_value": 3.997e-21,
+    "n_pairs": 6608,
+    "statistic": "linear regression on unbinned log10 cleft volume (voxels) vs residual signal correlation adjusted for L_d (caption P = 3.997 x 10^-21, text r = 0.032, P < 0.001)",
+    "fig2g_example_cleft_volumes_voxels": [896, 41716]
+  },
+  "fig2j_synapse_multiplicity_vs_signal_correlation": {
+    "p_value": 0.009,
+    "n_pairs": 6608,
+    "definition": "Signal correlation increases with synapse count per connected pair (linear regression on unbinned data adjusted for L_d; caption P = 0.009)"
+  },
+  "cleft_voxel_volume_conversion": {
+    "voxel_nm": [4.0, 4.0, 40.0],
+    "nm3_per_voxel": 640.0,
+    "um3_per_voxel": 6.4e-07,
+    "note": "Cleft volume voxel size confirmed in Fig. 1a (4 x 4 x 40 nm^3) and Fig. 2g/h ('cleft volume in voxels'). Pure arithmetic conversion 1 um^3 = 1e9 nm^3."
+  },
+  "claim_ceiling": "Published empirical MICrONS measurements (specific to the reported cohort/projection definitions and functional-similarity regression context); used as structural priors with exact figure citations, not universal ground truth.",
+  "biological_claim_ceiling": "algorithmic_level_only"
+}

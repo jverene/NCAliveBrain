@@ -1,0 +1,49 @@
+{
+  "record_type": "MICrONS_CAVE_access_verification_and_public_alternative_record",
+  "official_caveclient_probe": {
+    "package": "caveclient",
+    "version": "8.3.1",
+    "class_used": "CAVEclient",
+    "invocation_env": "env -i PATH=/usr/bin:/bin HOME=/tmp/ncalive_anon_home_empty TMPDIR=/tmp (all environment variables stripped; no token passed auth_token=None; isolated empty HOME so no ~/.cave token file exists)",
+    "private_token_files_read": false,
+    "outcome": "AuthException on CAVEclient('minnie65_public', auth_token=None) initialization (datastack info fetch redirected to OAuth)",
+    "exception_type": "AuthException",
+    "exception_class_module": "caveclient.base.AuthException",
+    "exception_message": "You have not setup a token to access\nhttps://global.daf-apis.com/info/api/v2/datastack/full/minnie65_public\nwith the current auth configuration.\n\nRead the documentation at \nhttps://caveconnectome.github.io/CAVEclient/tutorials/authentication/\nor follow instructions under \nclient.auth.get_new_token() for how to set a valid API token.\nafter initializing a global client with\nclient=CAVEclient(server_address=\"https://global.daf-apis.com\")",
+    "traceback_tail": "^^^^^^^^^\n  File \"/Users/hjiang/Developer/NCAlive/Brain/.venv/lib/python3.12/site-packages/caveclient/servermeta.py\", line 326, in get_or_fetch\n    return fetch()\n           ^^^^^^^\n  File \"/Users/hjiang/Developer/NCAlive/Brain/.venv/lib/python3.12/site-packages/caveclient/infoservice.py\", line 159, in _fetch\n    return handle_response(response)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/hjiang/Developer/NCAlive/Brain/.venv/lib/python3.12/site-packages/caveclient/base.py\", line 108, in handle_response\n    _check_authorization_redirect(response)\n  File \"/Users/hjiang/Developer/NCAlive/Brain/.venv/lib/python3.12/site-packages/caveclient/base.py\", line 122, in _check_authorization_redirect\n    raise AuthException(\ncaveclient.base.AuthException: You have not setup a token to access\nhttps://global.daf-apis.com/info/api/v2/datastack/full/minnie65_public\nwith the current auth configuration.\n\nRead the documentation at \nhttps://caveconnectome.github.io/CAVEclient/tutorials/authentication/\nor follow instructions under \nclient.auth.get_new_token() for how to set a valid API token.\nafter initializing a global client with\nclient=CAVEclient(server_address=\"https://global.daf-apis.com\")\n"
+  },
+  "anonymous_http_curl_probes": [
+    {
+      "url": "https://global.daf-apis.com/info/api/v2/datastack/full/minnie65_public",
+      "without_L_status": 302,
+      "redirect_location_prefix": "https://global.daf-apis.com/sticky_auth/api/v1/authorize?redirect=...",
+      "follow_redirect_result": "HTTP 200 text/html Google sign-in page (<base href=\"https://accounts.google.com/v3/signin/\">, ~898 KB)"
+    },
+    {
+      "url": "https://minnie.microns-daf.com/materialize/api/v2/datastack/minnie65_public/versions",
+      "follow_redirect_result": "HTTP 200 text/html Google sign-in page (~897.9 KB, <base href=\"https://accounts.google.com/v3/signin/\">) \u2014 NOT JSON versions"
+    },
+    {
+      "url": "https://minnie.microns-daf.com/materialize/api/v2/datastack/minnie65_public/version/1181/tables",
+      "follow_redirect_result": "HTTP 200 text/html Google sign-in page (~897.5 KB)"
+    },
+    {
+      "url": "https://minnie.microns-daf.com/info/api/v2/datastack/full/minnie65_public",
+      "status": 404,
+      "note": "nginx 404 (info service hosted on global.daf-apis.com)"
+    }
+  ],
+  "alternative_public_data_actually_used": {
+    "public_static_csv_tables_http_200": {
+      "degree_v661": "https://storage.googleapis.com/mat_dbs/public/minnie65_phase3_v1/v661/synapses_pni_2_in_out_degree.csv.gz (53,509,144 bytes, HTTP 200, 4,112,409 data rows parsed)",
+      "baylor_coarse_v661": "https://storage.googleapis.com/mat_dbs/public/minnie65_phase3_v1/v661/baylor_log_reg_cell_type_coarse_v1_merged.csv.gz (2,139,783 bytes, HTTP 200, version-matched v661 E/I labels joined on pt_root_id==root_id)",
+      "aibs_metamodel_v1181": "https://storage.googleapis.com/mat_dbs/public/minnie65_phase3_v1/v1181/aibs_metamodel_celltypes_v661_merged.csv.gz (3,483,958 bytes, HTTP 200, cross-version overlap reported separately)",
+      "nucleus_detection_v0": "https://bossdb-open-data.s3.amazonaws.com/iarpa_microns/minnie/minnie65/nucleus_detection/nucleus_detection_v0.csv (10,988,660 bytes, HTTP 200)"
+    },
+    "byte0_synapses_prefix_chunk": "First 8,388,608 bytes of synapses_pni_2_v1_filtered_view.csv.gz via HTTP Range 0-8388607 (HTTP 206, Content-Range verified) yielded 141,193 valid real synapse rows; mid-file byte-offset ranges (15 ranges) cannot be decompressed from single-member gzip and were explicitly dropped and recorded.",
+    "measured_summaries_json": "docs/data/mc_microns_static_summary.json",
+    "published_peer_reviewed_MICrONS_numbers": "docs/data/microns_published_reference_ding2025.json (Ding et al. 2025 Nature 640:459-469, PMC11981947, CC BY 4.0, exact figure-caption numbers and URLs)"
+  },
+  "dependency_note": "caveclient==8.3.1 installed locally into .venv via uv ONLY to run the official anonymous-access verification above; NOT added to pyproject.toml default dependencies because R4 reads public static CSVs with stdlib csv/gzip and Allen NWB with h5py. Never attempted token bypass, never read private token files.",
+  "biological_claim_ceiling": "algorithmic_level_only"
+}

@@ -1,0 +1,1837 @@
+{
+  "record_type": "pre_registration_mc_r4_calibration",
+  "created_wall_time": 1798138316.443743,
+  "code_version": "e427e5ef7254617f3b9a956d2fbccc3fa8476583+dirty",
+  "pre_registration_rule": "This file must be committed & pushed before running model calibration CEM; --part calibrate verifies byte-identical git HEAD blob.",
+  "mechanism_origin_model": "mechanistic_teacher",
+  "rule_origin": "A",
+  "plasticity_enabled_during_calibration_sim": false,
+  "summary_stat_names": [
+    "dff_std_spont",
+    "mean_evoked_dff",
+    "pairwise_corr_spont",
+    "pairwise_corr_evoked",
+    "dff_std_evoked",
+    "gosi_mean"
+  ],
+  "scales_floors": [
+    0.02,
+    0.02,
+    0.03,
+    0.03,
+    0.02,
+    0.1
+  ],
+  "parameter_names": [
+    "background.ext_e_hz",
+    "background.q_bg_e",
+    "background.q_bg_i",
+    "graph.init_s_ampa_mean",
+    "sens_drive_gain"
+  ],
+  "parameter_bounds": {
+    "background.ext_e_hz": [
+      2500.0,
+      10000.0
+    ],
+    "background.q_bg_e": [
+      0.012,
+      0.05
+    ],
+    "background.q_bg_i": [
+      0.008,
+      0.035
+    ],
+    "graph.init_s_ampa_mean": [
+      0.4,
+      2.0
+    ],
+    "sens_drive_gain": [
+      0.2,
+      4.0
+    ]
+  },
+  "baseline_uncalibrated_theta": {
+    "background.ext_e_hz": 6200.0,
+    "background.q_bg_e": 0.028,
+    "background.q_bg_i": 0.018,
+    "graph.init_s_ampa_mean": 1.0,
+    "sens_drive_gain": 1.0
+  },
+  "protocol": {
+    "t_spont_ms": 4000.0,
+    "trial_period_ms": 1200.0,
+    "grating_on_ms": 1100.0,
+    "response_offset_ms": 150.0,
+    "resp_duration_target_ms": 900.0,
+    "resp_frames_primary": 27,
+    "cal_tf_hz": 2.0,
+    "heldout_tfs_hz": [
+      1.0,
+      4.0,
+      8.0,
+      15.0
+    ],
+    "n_sub": 100,
+    "n_boot_draws": 16,
+    "cal_trial_ori_order": [
+      0.0,
+      90.0,
+      45.0,
+      135.0,
+      180.0,
+      270.0,
+      225.0,
+      315.0
+    ],
+    "n_cells_model": 600,
+    "mean_in_degree_model": 32.0,
+    "model_seed_cem": 42,
+    "model_seeds_eval": [
+      42,
+      43
+    ],
+    "roi_sub_seed": 2024,
+    "lgn_pref_seed": 1234,
+    "lgn_sigma_ori_deg": 25.0,
+    "loco_speed_thresh_primary_cm_s": 2.0,
+    "loco_speed_thresh_sensitivity_cm_s": 5.0,
+    "model_loco_gain_mult": 1.25,
+    "model_loco_gain_mult_rule": "Fixed a priori +25% sensory L4 gain multiplier for locomotion model state \u2014 NEVER fitted to Allen locomotion outcomes. Condition list chosen only to ensure real sweeps contain both stationary and locomoting trials per condition.",
+    "locomotion_analysis_tfs": [
+      1.0,
+      4.0,
+      8.0,
+      15.0
+    ]
+  },
+  "obs_cfg": {
+    "peak_dff_per_spike": 0.2,
+    "f0_photons": 1500.0,
+    "read_noise_dff": 0.01,
+    "obs_seed": 777
+  },
+  "observation_model_spec": {
+    "description": "External 2-state cascade GCaMP model (observation.py) on model spikes of 100 L23E cells -> dF/F at measured session camera frame rate; never used as direct spike training target.",
+    "tau_derivation": {
+      "tau_rise_ms": 20.94435998663856,
+      "tau_decay_ms": 169.8148199502582,
+      "kernel_time_to_peak_ms": 49.999999948858026,
+      "target_time_to_peak_ms": 50.0,
+      "half_decay_definition": "time from kernel peak to half-peak (t_1/2 after peak)",
+      "target_half_decay_ms": 140.0,
+      "origin": "inferred_from_literature_landmarks"
+    },
+    "landmarks": {
+      "time_to_peak_1ap_ms": 50.0,
+      "half_decay_1ap_ms": 140.0,
+      "time_to_peak_origin": "literature (Kim et al. 2014 Neuron review of GCaMP6: ~50 ms time-to-peak after 1 AP)",
+      "half_decay_origin": "literature (Kim et al. 2014 review: GCaMP6f half decay t_1/2 after 1 AP ~140 ms; Li et al. 2019 cites ~200 ms decay time constant = 140/ln(2) ~ 202 ms)",
+      "time_to_peak_source_url": "https://neuronline.sfn.org/-/media/Project/Neuronline/PDFs/2015/Engineering-Fluorescent-Calcium-Sensor-Proteins-for-Imaging-Neural-Activity_with_logo.pdf",
+      "half_decay_source_url": "https://neuronline.sfn.org/-/media/Project/Neuronline/PDFs/2015/Engineering-Fluorescent-Calcium-Sensor-Proteins-for-Imaging-Neural-Activity_with_logo.pdf",
+      "decay_crosscheck_source_url": "https://www.frontiersin.org/journals/cellular-neuroscience/articles/10.3389/fncel.2019.00274/full",
+      "chen2013_pubmed_url": "https://pubmed.ncbi.nlm.nih.gov/23868258/"
+    },
+    "baseline_normalization_both_real_and_model": "per-cell mean subtracted over baseline spontaneous window(s) before summary stats"
+  },
+  "loco_speed_units_note": "cm/s verified via AllenSDK BrainObservatoryNwbDataSet.get_running_speed docstring for this exact NWB path; source URL recorded.",
+  "loco_speed_source_url": "https://github.com/allenInstitute/AllenSDK/blob/master/allensdk/core/brain_observatory_nwb_data_set.py",
+  "nwb_files": [
+    {
+      "role": "primary_fit_heldout_and_locomotion",
+      "wkf_id": 516878322,
+      "exp_id": 504637623,
+      "specimen_id": 497589976,
+      "cre_driver": "Cux2-CreERT2",
+      "depth_um": 175.0,
+      "filename": "Exc6f_NWB_516878322_exp504637623_spec497589976_d175.nwb",
+      "transgenic_lines": [
+        "Camk2a-tTA",
+        "Cux2-CreERT2",
+        "Ai93(TITL-GCaMP6f)"
+      ],
+      "download_url": "https://api.brain-map.org/api/v2/well_known_file_download/516878322",
+      "rma_discovery_query_url": "https://api.brain-map.org/api/v2/data/query.json?q=model::OphysExperiment,rma::include,specimen(donor(transgenic_lines)),targeted_structure&num_rows=all",
+      "sha256": "3d7fdce3427be766b71fbbe7032307b9273d9e49564b812d7f83aaf5c871772d",
+      "file_size_bytes": 541931907,
+      "n_rois": 197,
+      "n_frames": 115735,
+      "indicator": "GCaMP6f",
+      "location": "VISp",
+      "imaging_depth_um": "175 microns",
+      "measured_frame_period_ms": 33.17000000015469,
+      "measured_frame_hz": 30.14772384670897,
+      "neuropil_r_mean": 0.32003553303402993,
+      "hdf5_paths_used": {
+        "dff_data": "processing/brain_observatory_pipeline/DfOverF/imaging_plane_1/data",
+        "dff_timestamps": "processing/brain_observatory_pipeline/DfOverF/imaging_plane_1/timestamps",
+        "running_speed_data": "processing/brain_observatory_pipeline/BehavioralTimeSeries/running_speed/data",
+        "running_speed_timestamps": "processing/brain_observatory_pipeline/BehavioralTimeSeries/running_speed/timestamps",
+        "drifting_data": "stimulus/presentation/drifting_gratings_stimulus/data",
+        "drifting_features": "stimulus/presentation/drifting_gratings_stimulus/features",
+        "drifting_timestamps": "stimulus/presentation/drifting_gratings_stimulus/timestamps",
+        "drifting_frame_duration": "stimulus/presentation/drifting_gratings_stimulus/frame_duration",
+        "spontaneous_timestamps": "stimulus/presentation/spontaneous_stimulus/timestamps",
+        "spontaneous_data": "stimulus/presentation/spontaneous_stimulus/data",
+        "indicator": "general/optophysiology/imaging_plane_1/indicator",
+        "location": "general/optophysiology/imaging_plane_1/location"
+      }
+    },
+    {
+      "role": "heldout_session_2",
+      "wkf_id": 652268512,
+      "exp_id": 652094901,
+      "specimen_id": 643479450,
+      "cre_driver": "Slc17a7-IRES2-Cre",
+      "depth_um": 175.0,
+      "filename": "Exc6f_NWB_652268512_exp652094901_spec643479450_d175.nwb",
+      "transgenic_lines": [
+        "Ai93(TITL-GCaMP6f)",
+        "Camk2a-tTA",
+        "Slc17a7-IRES2-Cre"
+      ],
+      "download_url": "https://api.brain-map.org/api/v2/well_known_file_download/652268512",
+      "rma_discovery_query_url": "https://api.brain-map.org/api/v2/data/query.json?q=model::OphysExperiment,rma::include,specimen(donor(transgenic_lines)),targeted_structure&num_rows=all",
+      "sha256": "b70c353264f038d0191b8682d55b467db9c26969ac21cf9e7b59dd1df5411913",
+      "file_size_bytes": 591379411,
+      "n_rois": 207,
+      "n_frames": 119012,
+      "indicator": "GCaMP6f",
+      "location": "VISp",
+      "imaging_depth_um": "175 microns",
+      "measured_frame_period_ms": 32.30000000007749,
+      "measured_frame_hz": 30.95975232190715,
+      "neuropil_r_mean": 0.2543043475508114,
+      "hdf5_paths_used": {
+        "dff_data": "processing/brain_observatory_pipeline/DfOverF/imaging_plane_1/data",
+        "dff_timestamps": "processing/brain_observatory_pipeline/DfOverF/imaging_plane_1/timestamps",
+        "running_speed_data": "processing/brain_observatory_pipeline/BehavioralTimeSeries/running_speed/data",
+        "running_speed_timestamps": "processing/brain_observatory_pipeline/BehavioralTimeSeries/running_speed/timestamps",
+        "drifting_data": "stimulus/presentation/drifting_gratings_stimulus/data",
+        "drifting_features": "stimulus/presentation/drifting_gratings_stimulus/features",
+        "drifting_timestamps": "stimulus/presentation/drifting_gratings_stimulus/timestamps",
+        "drifting_frame_duration": "stimulus/presentation/drifting_gratings_stimulus/frame_duration",
+        "spontaneous_timestamps": "stimulus/presentation/spontaneous_stimulus/timestamps",
+        "spontaneous_data": "stimulus/presentation/spontaneous_stimulus/data",
+        "indicator": "general/optophysiology/imaging_plane_1/indicator",
+        "location": "general/optophysiology/imaging_plane_1/location"
+      }
+    },
+    {
+      "role": "heldout_session_3",
+      "wkf_id": 545670200,
+      "exp_id": 545446482,
+      "specimen_id": 529503639,
+      "cre_driver": "Emx1-IRES-Cre",
+      "depth_um": 175.0,
+      "filename": "Exc6f_NWB_545670200_exp545446482_spec529503639_d175.nwb",
+      "transgenic_lines": [
+        "Emx1-IRES-Cre",
+        "Camk2a-tTA",
+        "Ai93(TITL-GCaMP6f)"
+      ],
+      "download_url": "https://api.brain-map.org/api/v2/well_known_file_download/545670200",
+      "rma_discovery_query_url": "https://api.brain-map.org/api/v2/data/query.json?q=model::OphysExperiment,rma::include,specimen(donor(transgenic_lines)),targeted_structure&num_rows=all",
+      "sha256": "d0519c102f1415fe12f652b1ee1cee135e993f500519347731e6d2c7d8566671",
+      "file_size_bytes": 506552652,
+      "n_rois": 171,
+      "n_frames": 115741,
+      "indicator": "GCaMP6f",
+      "location": "VISp",
+      "imaging_depth_um": "175 microns",
+      "measured_frame_period_ms": 33.170000000041,
+      "measured_frame_hz": 30.147723846812298,
+      "neuropil_r_mean": 0.17591228070314865,
+      "hdf5_paths_used": {
+        "dff_data": "processing/brain_observatory_pipeline/DfOverF/imaging_plane_1/data",
+        "dff_timestamps": "processing/brain_observatory_pipeline/DfOverF/imaging_plane_1/timestamps",
+        "running_speed_data": "processing/brain_observatory_pipeline/BehavioralTimeSeries/running_speed/data",
+        "running_speed_timestamps": "processing/brain_observatory_pipeline/BehavioralTimeSeries/running_speed/timestamps",
+        "drifting_data": "stimulus/presentation/drifting_gratings_stimulus/data",
+        "drifting_features": "stimulus/presentation/drifting_gratings_stimulus/features",
+        "drifting_timestamps": "stimulus/presentation/drifting_gratings_stimulus/timestamps",
+        "drifting_frame_duration": "stimulus/presentation/drifting_gratings_stimulus/frame_duration",
+        "spontaneous_timestamps": "stimulus/presentation/spontaneous_stimulus/timestamps",
+        "spontaneous_data": "stimulus/presentation/spontaneous_stimulus/data",
+        "indicator": "general/optophysiology/imaging_plane_1/indicator",
+        "location": "general/optophysiology/imaging_plane_1/location"
+      }
+    }
+  ],
+  "real_reference_primary": {
+    "summary_names": [
+      "dff_std_spont",
+      "mean_evoked_dff",
+      "pairwise_corr_spont",
+      "pairwise_corr_evoked",
+      "dff_std_evoked",
+      "gosi_mean"
+    ],
+    "target_mean_vec": [
+      0.0580801239511041,
+      0.019791426101745255,
+      0.019852991362211247,
+      0.036161491497755785,
+      0.09335401684037921,
+      0.4492332310091052
+    ],
+    "target_bootstrap_sd_vec": [
+      0.0122860448188675,
+      0.0094071315635981,
+      0.009228469773169268,
+      0.010693249935929388,
+      0.014372488141661869,
+      0.036279196602312394
+    ],
+    "fit_scales_vec": [
+      0.02,
+      0.02,
+      0.03,
+      0.03,
+      0.02,
+      0.1
+    ],
+    "scales_rule": "scale_j = max(bootstrap_sd_across_matched_draws_j, pre_specified_floor_j)",
+    "scales_floors": [
+      0.02,
+      0.02,
+      0.03,
+      0.03,
+      0.02,
+      0.1
+    ],
+    "target_mean_dict": {
+      "dff_std_spont": 0.0580801239511041,
+      "mean_evoked_dff": 0.019791426101745255,
+      "pairwise_corr_spont": 0.019852991362211247,
+      "pairwise_corr_evoked": 0.036161491497755785,
+      "dff_std_evoked": 0.09335401684037921,
+      "gosi_mean": 0.4492332310091052
+    },
+    "cal_R_ori_mean": [
+      0.01804136346580285,
+      0.04422753499854642,
+      0.01114961436588415,
+      0.014158362321406602,
+      0.019020652856207354,
+      0.021026803496436968,
+      0.004991595576401116,
+      0.025715481733276563
+    ],
+    "cal_R_ori_sd": [
+      0.020749957968879556,
+      0.04719129849863219,
+      0.01171365957485883,
+      0.028502443116985902,
+      0.03103347569835948,
+      0.019392871562650026,
+      0.012747884022994777,
+      0.03098355324657348
+    ],
+    "heldout_by_tf": {
+      "1.0": {
+        "summary_mean_dict": {
+          "dff_std_spont": 0.058080123951104096,
+          "mean_evoked_dff": 0.029992782497501976,
+          "pairwise_corr_spont": 0.019852991362211247,
+          "pairwise_corr_evoked": 0.0409045295988818,
+          "dff_std_evoked": 0.113615570078751,
+          "gosi_mean": 0.4498779975934989
+        },
+        "vector_mean": [
+          0.0580801239511041,
+          0.02999278249750198,
+          0.019852991362211247,
+          0.04090452959888179,
+          0.11361557007875099,
+          0.4498779975934989
+        ],
+        "vector_sd": [
+          0.0122860448188675,
+          0.017150501839997355,
+          0.009228469773169268,
+          0.010662027677029144,
+          0.02538119544500189,
+          0.024459237253959758
+        ],
+        "R_ori_mean": [
+          0.015659289964594092,
+          0.04709436105387521,
+          0.02070848991840674,
+          0.04318265175196498,
+          0.04447625897737856,
+          0.029090121256454785,
+          0.02664706145279025,
+          0.01308402560455116
+        ],
+        "R_ori_sd": [
+          0.022031529737414266,
+          0.04077992106338431,
+          0.03879346674092286,
+          0.06841661925071055,
+          0.05724134243374439,
+          0.03210189962992156,
+          0.03485318899618801,
+          0.01850917115634198
+        ]
+      },
+      "4.0": {
+        "summary_mean_dict": {
+          "dff_std_spont": 0.058080123951104096,
+          "mean_evoked_dff": 0.014998048001638205,
+          "pairwise_corr_spont": 0.019852991362211247,
+          "pairwise_corr_evoked": 0.03142427745382173,
+          "dff_std_evoked": 0.08873874192176959,
+          "gosi_mean": 0.46442337212955004
+        },
+        "vector_mean": [
+          0.0580801239511041,
+          0.014998048001638205,
+          0.019852991362211247,
+          0.03142427745382173,
+          0.08873874192176959,
+          0.4644233721295499
+        ],
+        "vector_sd": [
+          0.0122860448188675,
+          0.014779974721664601,
+          0.009228469773169268,
+          0.010371743586480553,
+          0.021116972397960652,
+          0.02638613076460395
+        ],
+        "R_ori_mean": [
+          0.030040662799342092,
+          0.017147207326434256,
+          0.018064051050043318,
+          0.01663619693388463,
+          0.008777190816140371,
+          0.009015518425545852,
+          0.024423266672154557,
+          -0.004119710010439454
+        ],
+        "R_ori_sd": [
+          0.04616764048127854,
+          0.026272005704830396,
+          0.027190815101591898,
+          0.03898345708208574,
+          0.033745539825848596,
+          0.025052158222774443,
+          0.025694516892529332,
+          0.011076406898959017
+        ]
+      },
+      "8.0": {
+        "summary_mean_dict": {
+          "dff_std_spont": 0.058080123951104096,
+          "mean_evoked_dff": 0.006984228768857057,
+          "pairwise_corr_spont": 0.019852991362211247,
+          "pairwise_corr_evoked": 0.03552122790028337,
+          "dff_std_evoked": 0.08040324183317425,
+          "gosi_mean": 0.451450569644819
+        },
+        "vector_mean": [
+          0.0580801239511041,
+          0.006984228768857057,
+          0.019852991362211247,
+          0.03552122790028337,
+          0.08040324183317427,
+          0.451450569644819
+        ],
+        "vector_sd": [
+          0.0122860448188675,
+          0.009205708515183441,
+          0.009228469773169268,
+          0.013646034739324646,
+          0.01321158793752796,
+          0.033966109118536585
+        ],
+        "R_ori_mean": [
+          0.004735760446833854,
+          0.022716322691992495,
+          0.013078374730416242,
+          -0.009592607602182716,
+          0.002421124625829538,
+          0.01653462502651334,
+          0.008050193360719165,
+          -0.002069963129265456
+        ],
+        "R_ori_sd": [
+          0.03614142684560131,
+          0.029087816603135717,
+          0.026597400309135582,
+          0.005181561339823191,
+          0.018472981364693726,
+          0.018591866925504113,
+          0.02313599595419657,
+          0.012587995488348413
+        ]
+      },
+      "15.0": {
+        "summary_mean_dict": {
+          "dff_std_spont": 0.058080123951104096,
+          "mean_evoked_dff": 0.0014953673609061388,
+          "pairwise_corr_spont": 0.019852991362211247,
+          "pairwise_corr_evoked": 0.03894708990398415,
+          "dff_std_evoked": 0.07413623395588168,
+          "gosi_mean": 0.4318412657609597
+        },
+        "vector_mean": [
+          0.0580801239511041,
+          0.001495367360906139,
+          0.019852991362211247,
+          0.03894708990398414,
+          0.07413623395588168,
+          0.43184126576095966
+        ],
+        "vector_sd": [
+          0.0122860448188675,
+          0.009337694856558146,
+          0.009228469773169268,
+          0.014491674727761205,
+          0.017347344425901197,
+          0.026999718479525665
+        ],
+        "R_ori_mean": [
+          -0.0022527806719958026,
+          -0.007908086294315787,
+          0.013063310661349204,
+          -0.0014450024746399158,
+          -0.003966119417239453,
+          -0.0013558617288174173,
+          0.003408552242661051,
+          0.012418926570247235
+        ],
+        "R_ori_sd": [
+          0.007484009764041543,
+          0.01937263758134605,
+          0.037756696340275835,
+          0.026177617056931595,
+          0.013101751885578163,
+          0.019270009400308583,
+          0.02809357223369548,
+          0.044554733753075136
+        ]
+      }
+    },
+    "n_draws": 16,
+    "cal_tf_hz": 2.0,
+    "heldout_tfs_hz": [
+      1.0,
+      4.0,
+      8.0,
+      15.0
+    ],
+    "t_spont_ms": 4000.0,
+    "resp_frames_per_trial": 27,
+    "spont_frames_per_draw": 121,
+    "n_cells_used": 100,
+    "roi_indices": [
+      0,
+      4,
+      8,
+      9,
+      11,
+      12,
+      13,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      23,
+      24,
+      25,
+      28,
+      30,
+      31,
+      32,
+      33,
+      34,
+      37,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      46,
+      47,
+      54,
+      56,
+      60,
+      61,
+      62,
+      66,
+      67,
+      69,
+      70,
+      74,
+      80,
+      82,
+      83,
+      84,
+      86,
+      88,
+      94,
+      95,
+      96,
+      97,
+      101,
+      102,
+      103,
+      104,
+      106,
+      107,
+      110,
+      115,
+      117,
+      119,
+      120,
+      121,
+      123,
+      124,
+      126,
+      127,
+      128,
+      129,
+      131,
+      132,
+      144,
+      146,
+      147,
+      149,
+      150,
+      152,
+      153,
+      154,
+      155,
+      157,
+      158,
+      159,
+      161,
+      165,
+      166,
+      167,
+      169,
+      170,
+      171,
+      172,
+      173,
+      185,
+      186,
+      187,
+      188,
+      190,
+      194,
+      195
+    ],
+    "calibration_trials_per_draw": 8,
+    "missing_cal_conditions": [],
+    "missing_heldout_conditions": {},
+    "pool_info": {
+      "n_conditions_with_eligible_sweeps": 40,
+      "pool_sizes_by_ori_tf": {
+        "135.0_2.0": 15,
+        "135.0_1.0": 15,
+        "90.0_15.0": 15,
+        "135.0_4.0": 15,
+        "225.0_2.0": 15,
+        "0.0_1.0": 15,
+        "45.0_4.0": 15,
+        "0.0_15.0": 15,
+        "90.0_8.0": 15,
+        "315.0_8.0": 15,
+        "90.0_1.0": 15,
+        "315.0_4.0": 15,
+        "0.0_2.0": 15,
+        "90.0_4.0": 15,
+        "270.0_2.0": 15,
+        "45.0_2.0": 14,
+        "225.0_4.0": 15,
+        "225.0_1.0": 15,
+        "315.0_2.0": 15,
+        "270.0_1.0": 15,
+        "270.0_15.0": 15,
+        "45.0_8.0": 15,
+        "90.0_2.0": 15,
+        "315.0_1.0": 14,
+        "45.0_15.0": 15,
+        "135.0_8.0": 15,
+        "180.0_1.0": 15,
+        "135.0_15.0": 15,
+        "225.0_8.0": 15,
+        "180.0_4.0": 15,
+        "315.0_15.0": 15,
+        "270.0_4.0": 15,
+        "180.0_15.0": 15,
+        "180.0_8.0": 15,
+        "0.0_8.0": 15,
+        "45.0_1.0": 15,
+        "180.0_2.0": 15,
+        "225.0_15.0": 15,
+        "270.0_8.0": 15,
+        "0.0_4.0": 15
+      }
+    }
+  },
+  "real_heldout_sessions": [
+    {
+      "summary_names": [
+        "dff_std_spont",
+        "mean_evoked_dff",
+        "pairwise_corr_spont",
+        "pairwise_corr_evoked",
+        "dff_std_evoked",
+        "gosi_mean"
+      ],
+      "target_mean_vec": [
+        0.06824399265531456,
+        0.004209647431340535,
+        0.06615633779645672,
+        0.09257299623902433,
+        0.07410072412594897,
+        0.43722425152516675
+      ],
+      "target_bootstrap_sd_vec": [
+        0.00362559373791573,
+        0.00447867778304633,
+        0.03695637505230586,
+        0.021627209433077398,
+        0.004225633612288338,
+        0.06891656173589288
+      ],
+      "fit_scales_vec": [
+        0.02,
+        0.02,
+        0.03695637505230586,
+        0.03,
+        0.02,
+        0.1
+      ],
+      "scales_rule": "scale_j = max(bootstrap_sd_across_matched_draws_j, pre_specified_floor_j)",
+      "scales_floors": [
+        0.02,
+        0.02,
+        0.03,
+        0.03,
+        0.02,
+        0.1
+      ],
+      "target_mean_dict": {
+        "dff_std_spont": 0.06824399265531456,
+        "mean_evoked_dff": 0.004209647431340535,
+        "pairwise_corr_spont": 0.06615633779645672,
+        "pairwise_corr_evoked": 0.09257299623902433,
+        "dff_std_evoked": 0.07410072412594897,
+        "gosi_mean": 0.43722425152516675
+      },
+      "cal_R_ori_mean": [
+        0.012954173955610774,
+        0.009991928036150826,
+        -0.0007089102810967725,
+        -0.002240320314847553,
+        0.0005027564828904106,
+        0.00393600737064758,
+        0.001587916584314894,
+        0.007653627617054117
+      ],
+      "cal_R_ori_sd": [
+        0.009405763772533743,
+        0.019871641737461948,
+        0.01166476535439761,
+        0.00781919106281829,
+        0.010382737288065918,
+        0.005216623504567589,
+        0.01041836917475756,
+        0.01437744793367877
+      ],
+      "heldout_by_tf": {
+        "1.0": {
+          "summary_mean_dict": {
+            "dff_std_spont": 0.06824399265531456,
+            "mean_evoked_dff": 0.010076137862851336,
+            "pairwise_corr_spont": 0.06615633779645672,
+            "pairwise_corr_evoked": 0.11426925462540985,
+            "dff_std_evoked": 0.0788216739753799,
+            "gosi_mean": 0.396316951900034
+          },
+          "vector_mean": [
+            0.06824399265531456,
+            0.010076137862851334,
+            0.06615633779645672,
+            0.11426925462540986,
+            0.0788216739753799,
+            0.3963169519000341
+          ],
+          "vector_sd": [
+            0.00362559373791573,
+            0.003933790651730967,
+            0.03695637505230586,
+            0.02570011487781576,
+            0.005320046437013265,
+            0.036737139116038174
+          ],
+          "R_ori_mean": [
+            0.014973932050312801,
+            0.009344374326090154,
+            0.016247450344556737,
+            -0.0017698812484562227,
+            0.008074973856780757,
+            0.00778162246747618,
+            0.006977032209212016,
+            0.01897959889683827
+          ],
+          "R_ori_sd": [
+            0.01766041790198961,
+            0.015170987555132487,
+            0.009826032372189729,
+            0.008264444760283516,
+            0.010164875252199362,
+            0.011097519346958986,
+            0.010868761595681847,
+            0.0123518116159032
+          ]
+        },
+        "4.0": {
+          "summary_mean_dict": {
+            "dff_std_spont": 0.06824399265531456,
+            "mean_evoked_dff": -0.0006449725510739015,
+            "pairwise_corr_spont": 0.06615633779645672,
+            "pairwise_corr_evoked": 0.12954071740082435,
+            "dff_std_evoked": 0.07298985841928243,
+            "gosi_mean": 0.38166448912578804
+          },
+          "vector_mean": [
+            0.06824399265531456,
+            -0.0006449725510739015,
+            0.06615633779645672,
+            0.12954071740082435,
+            0.07298985841928243,
+            0.38166448912578804
+          ],
+          "vector_sd": [
+            0.00362559373791573,
+            0.005239661364478765,
+            0.03695637505230586,
+            0.041599686792603445,
+            0.0038966939779359684,
+            0.0692723682156665
+          ],
+          "R_ori_mean": [
+            0.003440185262490581,
+            -0.0009474119554348674,
+            -0.0075394905613302265,
+            0.00017482738710458017,
+            -0.006761514295957579,
+            0.006410130535267873,
+            -0.0018726538403305536,
+            0.0019361470595989807
+          ],
+          "R_ori_sd": [
+            0.01101340698820665,
+            0.01220973261516441,
+            0.013463788553663363,
+            0.011925536276712202,
+            0.007121022005610407,
+            0.015954192893264923,
+            0.016830263486726248,
+            0.014623865171465246
+          ]
+        },
+        "8.0": {
+          "summary_mean_dict": {
+            "dff_std_spont": 0.06824399265531456,
+            "mean_evoked_dff": 0.0011173842139225042,
+            "pairwise_corr_spont": 0.06615633779645672,
+            "pairwise_corr_evoked": 0.10744464567661435,
+            "dff_std_evoked": 0.0734675181865116,
+            "gosi_mean": 0.3917403047126037
+          },
+          "vector_mean": [
+            0.06824399265531456,
+            0.001117384213922504,
+            0.06615633779645672,
+            0.10744464567661435,
+            0.0734675181865116,
+            0.3917403047126036
+          ],
+          "vector_sd": [
+            0.00362559373791573,
+            0.005770791420277899,
+            0.03695637505230586,
+            0.020576668855379853,
+            0.003038064216565565,
+            0.049053400669134065
+          ],
+          "R_ori_mean": [
+            0.0047500281395934695,
+            0.008475924094195742,
+            -0.006663965794118123,
+            -0.003710447363508058,
+            0.0017005450364061029,
+            0.0016810124666877656,
+            0.0020718052463744242,
+            0.0006341718857487148
+          ],
+          "R_ori_sd": [
+            0.011328432421292653,
+            0.01913174256892484,
+            0.007026590147358859,
+            0.008069759538110507,
+            0.016460726154806468,
+            0.011654887169913973,
+            0.009417753210091546,
+            0.00993097513716875
+          ]
+        },
+        "15.0": {
+          "summary_mean_dict": {
+            "dff_std_spont": 0.06824399265531456,
+            "mean_evoked_dff": 0.005851516120191444,
+            "pairwise_corr_spont": 0.06615633779645672,
+            "pairwise_corr_evoked": 0.16043987375982338,
+            "dff_std_evoked": 0.07915551640784355,
+            "gosi_mean": 0.4170702064904743
+          },
+          "vector_mean": [
+            0.06824399265531456,
+            0.0058515161201914455,
+            0.06615633779645672,
+            0.16043987375982338,
+            0.07915551640784356,
+            0.4170702064904743
+          ],
+          "vector_sd": [
+            0.00362559373791573,
+            0.004814298669360364,
+            0.03695637505230586,
+            0.08832238217085439,
+            0.006516918675640988,
+            0.05262480208543938
+          ],
+          "R_ori_mean": [
+            0.008887133854922312,
+            0.013781425308033203,
+            -0.00010420164101594285,
+            -0.00582472774710071,
+            0.00243166751510472,
+            0.013634803325120322,
+            0.0005813883654341109,
+            0.013424639981033546
+          ],
+          "R_ori_sd": [
+            0.01168425601598126,
+            0.007715666484283964,
+            0.009727875636411068,
+            0.006086109396284687,
+            0.007658059744146758,
+            0.01284286491588155,
+            0.014403854972662939,
+            0.023379789536431075
+          ]
+        }
+      },
+      "n_draws": 16,
+      "cal_tf_hz": 2.0,
+      "heldout_tfs_hz": [
+        1.0,
+        4.0,
+        8.0,
+        15.0
+      ],
+      "t_spont_ms": 4000.0,
+      "resp_frames_per_trial": 28,
+      "spont_frames_per_draw": 124,
+      "n_cells_used": 100,
+      "roi_indices": [
+        0,
+        4,
+        9,
+        10,
+        11,
+        14,
+        16,
+        17,
+        19,
+        20,
+        21,
+        22,
+        23,
+        25,
+        26,
+        27,
+        30,
+        33,
+        34,
+        35,
+        36,
+        39,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        50,
+        58,
+        59,
+        64,
+        65,
+        66,
+        70,
+        71,
+        73,
+        74,
+        75,
+        76,
+        78,
+        80,
+        84,
+        86,
+        87,
+        88,
+        91,
+        92,
+        93,
+        103,
+        104,
+        106,
+        107,
+        111,
+        113,
+        114,
+        115,
+        116,
+        120,
+        121,
+        125,
+        127,
+        129,
+        130,
+        131,
+        135,
+        136,
+        137,
+        138,
+        139,
+        141,
+        153,
+        155,
+        156,
+        157,
+        160,
+        162,
+        163,
+        164,
+        165,
+        166,
+        169,
+        171,
+        174,
+        175,
+        176,
+        177,
+        179,
+        181,
+        183,
+        186,
+        190,
+        192,
+        193,
+        194,
+        196,
+        197,
+        203,
+        204,
+        205
+      ],
+      "calibration_trials_per_draw": 8,
+      "missing_cal_conditions": [],
+      "missing_heldout_conditions": {},
+      "pool_info": {
+        "n_conditions_with_eligible_sweeps": 40,
+        "pool_sizes_by_ori_tf": {
+          "225.0_8.0": 15,
+          "135.0_8.0": 15,
+          "270.0_4.0": 15,
+          "180.0_2.0": 15,
+          "270.0_1.0": 15,
+          "135.0_4.0": 15,
+          "0.0_2.0": 15,
+          "135.0_2.0": 15,
+          "180.0_4.0": 15,
+          "225.0_1.0": 15,
+          "90.0_15.0": 15,
+          "180.0_15.0": 15,
+          "45.0_2.0": 15,
+          "45.0_1.0": 15,
+          "135.0_1.0": 15,
+          "135.0_15.0": 15,
+          "315.0_4.0": 15,
+          "270.0_15.0": 15,
+          "90.0_2.0": 15,
+          "45.0_15.0": 15,
+          "270.0_2.0": 14,
+          "225.0_2.0": 15,
+          "0.0_15.0": 15,
+          "90.0_4.0": 15,
+          "315.0_1.0": 15,
+          "180.0_8.0": 15,
+          "225.0_15.0": 15,
+          "90.0_8.0": 15,
+          "45.0_4.0": 15,
+          "225.0_4.0": 15,
+          "180.0_1.0": 15,
+          "315.0_15.0": 14,
+          "270.0_8.0": 15,
+          "0.0_8.0": 15,
+          "0.0_1.0": 15,
+          "45.0_8.0": 15,
+          "315.0_8.0": 15,
+          "90.0_1.0": 15,
+          "0.0_4.0": 15,
+          "315.0_2.0": 15
+        }
+      }
+    },
+    {
+      "summary_names": [
+        "dff_std_spont",
+        "mean_evoked_dff",
+        "pairwise_corr_spont",
+        "pairwise_corr_evoked",
+        "dff_std_evoked",
+        "gosi_mean"
+      ],
+      "target_mean_vec": [
+        0.07134069853202801,
+        -0.0005353451361397778,
+        0.020258387173170887,
+        0.04968312553445786,
+        0.07227823618380586,
+        0.3941369740999959
+      ],
+      "target_bootstrap_sd_vec": [
+        0.003037184540751324,
+        0.0018982767735152214,
+        0.008114468499815905,
+        0.013711906188184995,
+        0.002021002671706524,
+        0.03305289447783928
+      ],
+      "fit_scales_vec": [
+        0.02,
+        0.02,
+        0.03,
+        0.03,
+        0.02,
+        0.1
+      ],
+      "scales_rule": "scale_j = max(bootstrap_sd_across_matched_draws_j, pre_specified_floor_j)",
+      "scales_floors": [
+        0.02,
+        0.02,
+        0.03,
+        0.03,
+        0.02,
+        0.1
+      ],
+      "target_mean_dict": {
+        "dff_std_spont": 0.07134069853202801,
+        "mean_evoked_dff": -0.0005353451361397778,
+        "pairwise_corr_spont": 0.020258387173170887,
+        "pairwise_corr_evoked": 0.04968312553445786,
+        "dff_std_evoked": 0.07227823618380586,
+        "gosi_mean": 0.3941369740999959
+      },
+      "cal_R_ori_mean": [
+        -0.002896259147645617,
+        -0.00023549226786750304,
+        -0.004637764411429801,
+        -0.001196542322375925,
+        0.00010480128821439047,
+        -0.0025579730039505394,
+        0.00822247089019804,
+        -0.0010860021142612658
+      ],
+      "cal_R_ori_sd": [
+        0.008217848250236262,
+        0.008702410511769613,
+        0.008542403631242815,
+        0.004511209854874023,
+        0.004659161007239031,
+        0.005352579353222995,
+        0.01003751732067869,
+        0.0035728765744841105
+      ],
+      "heldout_by_tf": {
+        "1.0": {
+          "summary_mean_dict": {
+            "dff_std_spont": 0.07134069853202801,
+            "mean_evoked_dff": 0.007942433376281609,
+            "pairwise_corr_spont": 0.020258387173170883,
+            "pairwise_corr_evoked": 0.05168737538178876,
+            "dff_std_evoked": 0.08018163541241553,
+            "gosi_mean": 0.3935418552401952
+          },
+          "vector_mean": [
+            0.07134069853202801,
+            0.007942433376281607,
+            0.020258387173170887,
+            0.051687375381788754,
+            0.08018163541241552,
+            0.3935418552401952
+          ],
+          "vector_sd": [
+            0.003037184540751324,
+            0.004289644779302057,
+            0.008114468499815905,
+            0.009494795795853998,
+            0.00842451643509139,
+            0.024824273836713432
+          ],
+          "R_ori_mean": [
+            0.011816911106301235,
+            0.014480136417458335,
+            0.0016363139512813902,
+            0.010595951157143627,
+            0.0031249271446362986,
+            0.0036657232390978657,
+            0.0026291484035788916,
+            0.015590355590755223
+          ],
+          "R_ori_sd": [
+            0.008149274163056936,
+            0.007203268518546777,
+            0.005909653986402418,
+            0.02276863840552454,
+            0.007173663063313589,
+            0.008294972507102035,
+            0.008513657277043759,
+            0.02223834214852988
+          ]
+        },
+        "4.0": {
+          "summary_mean_dict": {
+            "dff_std_spont": 0.07134069853202801,
+            "mean_evoked_dff": -0.0051556603754929,
+            "pairwise_corr_spont": 0.020258387173170883,
+            "pairwise_corr_evoked": 0.05060037457742662,
+            "dff_std_evoked": 0.07030950031794178,
+            "gosi_mean": 0.3736735176713873
+          },
+          "vector_mean": [
+            0.07134069853202801,
+            -0.005155660375492899,
+            0.020258387173170887,
+            0.05060037457742663,
+            0.07030950031794178,
+            0.37367351767138723
+          ],
+          "vector_sd": [
+            0.003037184540751324,
+            0.0022931297032624076,
+            0.008114468499815905,
+            0.011675081703809516,
+            0.002161623601375649,
+            0.034319074775719195
+          ],
+          "R_ori_mean": [
+            -0.005831614660307647,
+            -0.003937915886445197,
+            -0.0006759354466659823,
+            -0.0037134489969735595,
+            -0.0060772251518707125,
+            -0.005388050887192189,
+            -0.006358511019374774,
+            -0.009262580955113134
+          ],
+          "R_ori_sd": [
+            0.0041142103735277566,
+            0.00877495794847562,
+            0.006946915841857212,
+            0.005882640022744025,
+            0.007677311165978217,
+            0.008047786620068335,
+            0.007200325497359803,
+            0.004404295203022919
+          ]
+        },
+        "8.0": {
+          "summary_mean_dict": {
+            "dff_std_spont": 0.07134069853202801,
+            "mean_evoked_dff": -0.006207571915043743,
+            "pairwise_corr_spont": 0.020258387173170883,
+            "pairwise_corr_evoked": 0.049183046854050866,
+            "dff_std_evoked": 0.06966897058641917,
+            "gosi_mean": 0.36592146771543466
+          },
+          "vector_mean": [
+            0.07134069853202801,
+            -0.006207571915043744,
+            0.020258387173170887,
+            0.049183046854050866,
+            0.06966897058641919,
+            0.3659214677154346
+          ],
+          "vector_sd": [
+            0.003037184540751324,
+            0.0031954692893362896,
+            0.008114468499815905,
+            0.009913236823775498,
+            0.0030199127152294274,
+            0.03204172144490656
+          ],
+          "R_ori_mean": [
+            -0.006079755169777787,
+            -0.009719045849553389,
+            -0.0016099605611833183,
+            -0.007073896086739553,
+            -0.008552375915071873,
+            -0.004407715628687643,
+            -0.0055266824973568595,
+            -0.006691143611979516
+          ],
+          "R_ori_sd": [
+            0.00972398843879904,
+            0.0077527502631221665,
+            0.010006211772311173,
+            0.003758417010009527,
+            0.0036154259174574492,
+            0.008240105769391224,
+            0.0085882507217808,
+            0.010750579553570052
+          ]
+        },
+        "15.0": {
+          "summary_mean_dict": {
+            "dff_std_spont": 0.07134069853202801,
+            "mean_evoked_dff": -0.0029799120155022066,
+            "pairwise_corr_spont": 0.020258387173170883,
+            "pairwise_corr_evoked": 0.055574021035955976,
+            "dff_std_evoked": 0.07278934919006866,
+            "gosi_mean": 0.38755293938133967
+          },
+          "vector_mean": [
+            0.07134069853202801,
+            -0.0029799120155022075,
+            0.020258387173170887,
+            0.05557402103595598,
+            0.07278934919006866,
+            0.3875529393813396
+          ],
+          "vector_sd": [
+            0.003037184540751324,
+            0.0023322287684097074,
+            0.008114468499815905,
+            0.010803722978613017,
+            0.0028568088896050903,
+            0.03693426907820564
+          ],
+          "R_ori_mean": [
+            -0.002050692033637383,
+            -0.003798265157097862,
+            -0.00625689003252136,
+            -0.008200034230028947,
+            -0.002531109064771886,
+            0.0011163611967130143,
+            -0.0014450137841492158,
+            -0.0006736530185240152
+          ],
+          "R_ori_sd": [
+            0.01272847314793667,
+            0.0071705980223378965,
+            0.009706979753753,
+            0.008092637422751492,
+            0.0062812970861861415,
+            0.008369176566437273,
+            0.005803007414167404,
+            0.01085902395557451
+          ]
+        }
+      },
+      "n_draws": 16,
+      "cal_tf_hz": 2.0,
+      "heldout_tfs_hz": [
+        1.0,
+        4.0,
+        8.0,
+        15.0
+      ],
+      "t_spont_ms": 4000.0,
+      "resp_frames_per_trial": 27,
+      "spont_frames_per_draw": 121,
+      "n_cells_used": 100,
+      "roi_indices": [
+        0,
+        4,
+        6,
+        8,
+        9,
+        10,
+        11,
+        14,
+        15,
+        16,
+        17,
+        19,
+        20,
+        23,
+        24,
+        25,
+        28,
+        29,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        42,
+        44,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        62,
+        63,
+        65,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        75,
+        76,
+        80,
+        81,
+        84,
+        85,
+        87,
+        88,
+        89,
+        90,
+        94,
+        95,
+        98,
+        99,
+        100,
+        102,
+        103,
+        104,
+        105,
+        109,
+        111,
+        112,
+        113,
+        116,
+        117,
+        118,
+        121,
+        123,
+        125,
+        128,
+        129,
+        131,
+        133,
+        135,
+        137,
+        139,
+        141,
+        142,
+        143,
+        146,
+        147,
+        150,
+        152,
+        157,
+        161,
+        163,
+        166,
+        167,
+        169
+      ],
+      "calibration_trials_per_draw": 8,
+      "missing_cal_conditions": [],
+      "missing_heldout_conditions": {},
+      "pool_info": {
+        "n_conditions_with_eligible_sweeps": 40,
+        "pool_sizes_by_ori_tf": {
+          "0.0_15.0": 15,
+          "135.0_1.0": 15,
+          "180.0_4.0": 15,
+          "225.0_15.0": 15,
+          "180.0_8.0": 15,
+          "0.0_2.0": 15,
+          "315.0_4.0": 15,
+          "270.0_8.0": 15,
+          "180.0_2.0": 15,
+          "0.0_1.0": 15,
+          "270.0_4.0": 15,
+          "180.0_15.0": 13,
+          "135.0_4.0": 15,
+          "0.0_8.0": 15,
+          "135.0_15.0": 15,
+          "90.0_8.0": 15,
+          "90.0_2.0": 15,
+          "225.0_8.0": 15,
+          "90.0_1.0": 15,
+          "225.0_1.0": 15,
+          "0.0_4.0": 15,
+          "45.0_2.0": 15,
+          "45.0_8.0": 15,
+          "135.0_8.0": 15,
+          "135.0_2.0": 15,
+          "270.0_1.0": 15,
+          "45.0_15.0": 15,
+          "45.0_1.0": 15,
+          "315.0_8.0": 15,
+          "225.0_4.0": 15,
+          "315.0_2.0": 15,
+          "270.0_2.0": 15,
+          "90.0_15.0": 15,
+          "45.0_4.0": 15,
+          "270.0_15.0": 15,
+          "225.0_2.0": 15,
+          "315.0_1.0": 15,
+          "90.0_4.0": 15,
+          "180.0_1.0": 15,
+          "315.0_15.0": 15
+        }
+      }
+    }
+  ],
+  "real_locomotion": {
+    "by_threshold_cm_s": {
+      "2.0": {
+        "valid": true,
+        "loco_speed_thresh_cm_s": 2.0,
+        "heldout_tfs_hz_used": [
+          1.0,
+          4.0,
+          8.0,
+          15.0
+        ],
+        "conditions_considered": 29,
+        "conditions_used_count": 8,
+        "conditions_used": [
+          {
+            "ori": 0.0,
+            "tf": 1.0
+          },
+          {
+            "ori": 45.0,
+            "tf": 1.0
+          },
+          {
+            "ori": 90.0,
+            "tf": 1.0
+          },
+          {
+            "ori": 135.0,
+            "tf": 1.0
+          },
+          {
+            "ori": 180.0,
+            "tf": 1.0
+          },
+          {
+            "ori": 225.0,
+            "tf": 1.0
+          },
+          {
+            "ori": 270.0,
+            "tf": 1.0
+          },
+          {
+            "ori": 315.0,
+            "tf": 1.0
+          }
+        ],
+        "n_stat_per_cond_drawn": 2,
+        "n_loc_per_cond_drawn": 2,
+        "n_draws": 16,
+        "n_stat_trials_per_draw": 16,
+        "n_loc_trials_per_draw": 16,
+        "pool_counts_among_eligible_sweeps": {
+          "n_conditions_with_both_groups": 29,
+          "total_stat_sweeps_in_all_eligible_conditions": 380,
+          "total_loc_sweeps_in_all_eligible_conditions": 54,
+          "unique_loc_sweeps_in_chosen_conditions": 20
+        },
+        "metrics_mean_over_draws": {
+          "mean_dff_stat": {
+            "mean": 0.021699468712334864,
+            "sd_across_draws": 0.011436904926887743
+          },
+          "mean_dff_loc": {
+            "mean": 0.06441416178321219,
+            "sd_across_draws": 0.006250370343448516
+          },
+          "diff_dff_loc_minus_stat": {
+            "mean": 0.042714693070877316,
+            "sd_across_draws": 0.012495377080322076
+          },
+          "mi_dff": {
+            "mean": 0.5189729712164799,
+            "sd_across_draws": 0.1881742222873727
+          },
+          "dff_std_stat": {
+            "mean": 0.10568883167950752,
+            "sd_across_draws": 0.02046718869790625
+          },
+          "dff_std_loc": {
+            "mean": 0.15651796138640356,
+            "sd_across_draws": 0.00671715438519753
+          },
+          "pairwise_corr_stat": {
+            "mean": 0.041825764702923325,
+            "sd_across_draws": 0.011951607550201615
+          },
+          "pairwise_corr_loc": {
+            "mean": 0.030675964854530113,
+            "sd_across_draws": 0.003927837701008396
+          },
+          "corr_diff_loc_minus_stat": {
+            "mean": -0.011149799848393217,
+            "sd_across_draws": 0.012602970695005211
+          }
+        },
+        "first_draw_metrics": {
+          "valid": true,
+          "n_stat_windows": 16,
+          "n_loc_windows": 16,
+          "mean_dff_stat": 0.01940733302750874,
+          "mean_dff_loc": 0.056622732492252775,
+          "diff_dff_loc_minus_stat": 0.03721539946474403,
+          "mi_dff": 0.4894762319892944,
+          "dff_std_stat": 0.10122655567840498,
+          "dff_std_loc": 0.1486371620464888,
+          "pairwise_corr_stat": 0.039489065015490425,
+          "pairwise_corr_loc": 0.03463997466346954,
+          "corr_diff_loc_minus_stat": -0.004849090352020885
+        },
+        "claim_note": "Held-out natural condition (locomotion in 2P) \u2014 correlational/state-dependent, NOT a clean causal perturbation."
+      },
+      "5.0": {
+        "valid": true,
+        "loco_speed_thresh_cm_s": 5.0,
+        "heldout_tfs_hz_used": [
+          1.0,
+          4.0,
+          8.0,
+          15.0
+        ],
+        "conditions_considered": 28,
+        "conditions_used_count": 8,
+        "conditions_used": [
+          {
+            "ori": 0.0,
+            "tf": 1.0
+          },
+          {
+            "ori": 45.0,
+            "tf": 1.0
+          },
+          {
+            "ori": 90.0,
+            "tf": 1.0
+          },
+          {
+            "ori": 135.0,
+            "tf": 1.0
+          },
+          {
+            "ori": 180.0,
+            "tf": 1.0
+          },
+          {
+            "ori": 225.0,
+            "tf": 1.0
+          },
+          {
+            "ori": 270.0,
+            "tf": 1.0
+          },
+          {
+            "ori": 315.0,
+            "tf": 1.0
+          }
+        ],
+        "n_stat_per_cond_drawn": 2,
+        "n_loc_per_cond_drawn": 2,
+        "n_draws": 16,
+        "n_stat_trials_per_draw": 16,
+        "n_loc_trials_per_draw": 16,
+        "pool_counts_among_eligible_sweeps": {
+          "n_conditions_with_both_groups": 28,
+          "total_stat_sweeps_in_all_eligible_conditions": 372,
+          "total_loc_sweeps_in_all_eligible_conditions": 47,
+          "unique_loc_sweeps_in_chosen_conditions": 17
+        },
+        "metrics_mean_over_draws": {
+          "mean_dff_stat": {
+            "mean": 0.02077029125556934,
+            "sd_across_draws": 0.010949174729914449
+          },
+          "mean_dff_loc": {
+            "mean": 0.06566082889058233,
+            "sd_across_draws": 0.005954489225839106
+          },
+          "diff_dff_loc_minus_stat": {
+            "mean": 0.044890537635012995,
+            "sd_across_draws": 0.012233606516641278
+          },
+          "mi_dff": {
+            "mean": 0.5403920919645089,
+            "sd_across_draws": 0.1854813989285602
+          },
+          "dff_std_stat": {
+            "mean": 0.10632628150561599,
+            "sd_across_draws": 0.020321121131097842
+          },
+          "dff_std_loc": {
+            "mean": 0.15521696992765993,
+            "sd_across_draws": 0.006699279676020503
+          },
+          "pairwise_corr_stat": {
+            "mean": 0.042764951031882756,
+            "sd_across_draws": 0.012663612912382351
+          },
+          "pairwise_corr_loc": {
+            "mean": 0.02648813720313201,
+            "sd_across_draws": 0.0028909821812208
+          },
+          "corr_diff_loc_minus_stat": {
+            "mean": -0.01627681382875075,
+            "sd_across_draws": 0.013251737233357886
+          }
+        },
+        "first_draw_metrics": {
+          "valid": true,
+          "n_stat_windows": 16,
+          "n_loc_windows": 16,
+          "mean_dff_stat": 0.01940733302750874,
+          "mean_dff_loc": 0.05794091064560487,
+          "diff_dff_loc_minus_stat": 0.03853357761809613,
+          "mi_dff": 0.49817652750353,
+          "dff_std_stat": 0.10122655567840498,
+          "dff_std_loc": 0.14670303395839496,
+          "pairwise_corr_stat": 0.039489065015490425,
+          "pairwise_corr_loc": 0.027289774369572327,
+          "corr_diff_loc_minus_stat": -0.012199290645918098
+        },
+        "claim_note": "Held-out natural condition (locomotion in 2P) \u2014 correlational/state-dependent, NOT a clean causal perturbation."
+      }
+    },
+    "thresholds_primary_and_sensitivity_cm_s": [
+      2.0,
+      5.0
+    ],
+    "baseline_rule": "dF/F baseline-normalized per ROI over spontaneous window(s) mean"
+  },
+  "cem": {
+    "n_starts": 5,
+    "start_init_seeds": [
+      7001,
+      7002,
+      7003,
+      7004,
+      7005
+    ],
+    "start_rng_seeds": [
+      57001,
+      57002,
+      57003,
+      57004,
+      57005
+    ],
+    "initial_theta": [
+      {
+        "background.ext_e_hz": 7284.2613118756,
+        "background.q_bg_e": 0.03444339724613979,
+        "background.q_bg_i": 0.019988999990269388,
+        "graph.init_s_ampa_mean": 1.0114253319136868,
+        "sens_drive_gain": 0.34966581008421693
+      },
+      {
+        "background.ext_e_hz": 5127.750128990048,
+        "background.q_bg_e": 0.033555907448520494,
+        "background.q_bg_i": 0.009854665795160103,
+        "graph.init_s_ampa_mean": 1.2679809566949765,
+        "sens_drive_gain": 0.24977207924962055
+      },
+      {
+        "background.ext_e_hz": 5093.042274077767,
+        "background.q_bg_e": 0.014999811057022184,
+        "background.q_bg_i": 0.020388963069615088,
+        "graph.init_s_ampa_mean": 0.4066428640201174,
+        "sens_drive_gain": 3.639872157422044
+      },
+      {
+        "background.ext_e_hz": 6637.290489269155,
+        "background.q_bg_e": 0.01944503232287416,
+        "background.q_bg_i": 0.0315798951892423,
+        "graph.init_s_ampa_mean": 0.5566295509488302,
+        "sens_drive_gain": 0.6860887718563774
+      },
+      {
+        "background.ext_e_hz": 3225.262771764786,
+        "background.q_bg_e": 0.04268918501105088,
+        "background.q_bg_i": 0.016269988662578606,
+        "graph.init_s_ampa_mean": 1.1210144467987835,
+        "sens_drive_gain": 0.5171897599638791
+      }
+    ],
+    "pop_size": 10,
+    "n_iters": 6,
+    "elite_k": 3,
+    "sigma_init_log": [
+      0.25,
+      0.22,
+      0.22,
+      0.2,
+      0.35
+    ],
+    "sigma_floor_log": 0.05,
+    "search_space": "natural_log_of_parameters_with_box_bounds",
+    "common_random_numbers": true,
+    "model_seed_for_all_cem_candidates": 42,
+    "obs_seed_for_all_cem_candidates": 777,
+    "loss_formula": "mean_j(((S_model_cal_j - S_target_mean_j) / fit_scales_j)^2) over the 6 SUMMARY_NAMES"
+  },
+  "equifinality_criteria": {
+    "comparable_fit_rule": "start best loss <= comparable_fit_rel_factor * min(best_loss_across_starts)",
+    "comparable_fit_rel_factor": 1.5,
+    "param_cv_threshold": 0.2,
+    "heldout_pred_spread_over_scale_threshold": 0.5,
+    "equifinality_supported_rule": "n_comparable_fit_starts >= 2 AND mean parameter CV across comparable-fit starts > 0.20 AND mean scale-normalized held-out prediction SD across comparable-fit starts < 0.5 (also report actual measured spreads regardless of boolean)"
+  },
+  "sensitivity": {
+    "anchor_selection_rule": "anchors = (start with minimum best CEM loss, start with median best CEM loss)",
+    "multiplicative_log_step_factor": 1.1,
+    "log_step_h": 0.09531017980432493,
+    "jacobian_definition": "J[i,j] = (S_i(p_j*1.1) - S_i(p_j/1.1)) / (2*ln(1.1)) (central difference in log parameter), scaled per row by fit_scales_j for normalized sensitivity",
+    "weak_constraint_relative_norm_threshold": 0.25,
+    "model_seed_for_sensitivity": 42,
+    "obs_seed_for_sensitivity": 777
+  },
+  "comparison_type_policy": "All biological/state comparisons use comparison_type in {'unmatched_prediction', 'out_of_condition_natural'} (locomotion = out_of_condition_natural). controlled_perturbation_matched is NEVER used because no matched biological pathway perturbation data are acquired. biological_claim_ceiling='algorithmic_level_only'.",
+  "wall_time_sec": 4.604152500047348
+}

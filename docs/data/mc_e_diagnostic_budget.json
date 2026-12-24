@@ -420,6 +420,553 @@
       "entry_id": 6,
       "purpose": "diagnostic_search",
       "origin": "historical_or_conservative_reserve"
+    },
+    {
+      "entry_id": 7,
+      "label": "S1_seg_base_wE2",
+      "purpose": "diagnostic_search",
+      "pre_registration_ref": null,
+      "allowed_axis_overrides": [],
+      "origin": "logged_run",
+      "status": "completed",
+      "created_wall_time": 1798133976.785974,
+      "purpose_note": "D37 pre-registered non-task-knob segment-rate screen on exact laddered D1 plant/task",
+      "knobs_changed": {
+        "meta.K_trials_in_win": {
+          "baseline": 2,
+          "value": 3
+        },
+        "meta.lr": {
+          "baseline": 0.003,
+          "value": 0.005
+        },
+        "meta.max_hz": {
+          "baseline": 30.0,
+          "value": 20.0
+        },
+        "meta.tgt_high_hz": {
+          "baseline": 13.0,
+          "value": 14.0
+        },
+        "meta.tgt_low_hz": {
+          "baseline": 4.0,
+          "value": 3.0
+        },
+        "meta.w_energy": {
+          "baseline": 0.01,
+          "value": 2.0
+        },
+        "meta.w_rate": {
+          "baseline": 0.05,
+          "value": 0.5
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "235c0104e20e9c4b8606fca29cb498af8bd57e65cdc3106ebc85a66583b65c31",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 101,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "started",
+          "started_wall_time": 1798133976.785974,
+          "completed_wall_time": null,
+          "outcome": null,
+          "note": "original attempt recorded before attempts-list introduction"
+        },
+        {
+          "attempt_index": 2,
+          "status": "completed",
+          "started_wall_time": 1798135001.416366,
+          "reason": "attempt 1 starved at Mach pri 31 (~0.2 CPU-s/s each); identical snapshot_sha256/seed/label relaunch via taskpolicy -a spawn wrapper",
+          "previous_entry_status": "started",
+          "completed_wall_time": 1798137820.14797,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d1_wave1/S1_seg_base_wE2/rules/E-strict_seed101.pt",
+            "wall_sec": 1973.9574920410523,
+            "final_loss_task_hz2": 51.84397888183594,
+            "life_screen": {
+              "screen_positive": false,
+              "screen_score_hz": 0.18993041710969294,
+              "gain_vs_no_learning_777_hz": -0.9953268588136979,
+              "gain_vs_no_learning_ind_hz": -0.046033249158249134,
+              "contingent_minus_shuffled_777_hz": 0.06200396825396837,
+              "contingent_minus_zero_modulator_777_hz": 0.34918024227234845,
+              "contingent_o_anticip_diff_777_hz": -3.233996449456974,
+              "contingent_probe_mean_e_rate_hz": 12.265853658536585,
+              "contingent_s_ampa_end_mean": 0.00016269562183879316,
+              "f_theta_unchanged_all_life_arms": true,
+              "life_init_bitwise_equal_all_arms": true
+            },
+            "screen_summary_json": "docs/data/mc_d1_wave1_screen.json"
+          }
+        }
+      ],
+      "previous_outcome_before_retry": null,
+      "completed_wall_time": 1798137820.14797,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d1_wave1/S1_seg_base_wE2/rules/E-strict_seed101.pt",
+        "wall_sec": 1973.9574920410523,
+        "final_loss_task_hz2": 51.84397888183594,
+        "life_screen": {
+          "screen_positive": false,
+          "screen_score_hz": 0.18993041710969294,
+          "gain_vs_no_learning_777_hz": -0.9953268588136979,
+          "gain_vs_no_learning_ind_hz": -0.046033249158249134,
+          "contingent_minus_shuffled_777_hz": 0.06200396825396837,
+          "contingent_minus_zero_modulator_777_hz": 0.34918024227234845,
+          "contingent_o_anticip_diff_777_hz": -3.233996449456974,
+          "contingent_probe_mean_e_rate_hz": 12.265853658536585,
+          "contingent_s_ampa_end_mean": 0.00016269562183879316,
+          "f_theta_unchanged_all_life_arms": true,
+          "life_init_bitwise_equal_all_arms": true
+        },
+        "screen_summary_json": "docs/data/mc_d1_wave1_screen.json"
+      }
+    },
+    {
+      "entry_id": 8,
+      "label": "S2_seg_modscale3",
+      "purpose": "diagnostic_search",
+      "pre_registration_ref": null,
+      "allowed_axis_overrides": [],
+      "origin": "logged_run",
+      "status": "completed",
+      "created_wall_time": 1798133976.786316,
+      "purpose_note": "D37 pre-registered non-task-knob segment-rate screen on exact laddered D1 plant/task",
+      "knobs_changed": {
+        "cfg.input_diet.mod_env_scale": {
+          "baseline": 1.0,
+          "value": 3.0
+        },
+        "meta.K_trials_in_win": {
+          "baseline": 2,
+          "value": 3
+        },
+        "meta.lr": {
+          "baseline": 0.003,
+          "value": 0.005
+        },
+        "meta.max_hz": {
+          "baseline": 30.0,
+          "value": 20.0
+        },
+        "meta.tgt_high_hz": {
+          "baseline": 13.0,
+          "value": 14.0
+        },
+        "meta.tgt_low_hz": {
+          "baseline": 4.0,
+          "value": 3.0
+        },
+        "meta.w_energy": {
+          "baseline": 0.01,
+          "value": 2.0
+        },
+        "meta.w_rate": {
+          "baseline": 0.05,
+          "value": 0.5
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "6a47cab1f847ebbd6ca3200cd9f5a91546172547678e799fa8a025788661e770",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 102,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "started",
+          "started_wall_time": 1798133976.786316,
+          "completed_wall_time": null,
+          "outcome": null,
+          "note": "original attempt recorded before attempts-list introduction"
+        },
+        {
+          "attempt_index": 2,
+          "status": "completed",
+          "started_wall_time": 1798135001.416366,
+          "reason": "attempt 1 starved at Mach pri 31 (~0.2 CPU-s/s each); identical snapshot_sha256/seed/label relaunch via taskpolicy -a spawn wrapper",
+          "previous_entry_status": "started",
+          "completed_wall_time": 1798137820.156619,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d1_wave1/S2_seg_modscale3/rules/E-strict_seed102.pt",
+            "wall_sec": 1953.5973097910173,
+            "final_loss_task_hz2": 42.81112289428711,
+            "life_screen": {
+              "screen_positive": false,
+              "screen_score_hz": 0.06353367141812916,
+              "gain_vs_no_learning_777_hz": -1.644736842105262,
+              "gain_vs_no_learning_ind_hz": -0.10850694444444375,
+              "contingent_minus_shuffled_777_hz": -0.34591687552213735,
+              "contingent_minus_zero_modulator_777_hz": 0.0032633667502111052,
+              "contingent_o_anticip_diff_777_hz": -0.636356516290725,
+              "contingent_probe_mean_e_rate_hz": 13.021951219512195,
+              "contingent_s_ampa_end_mean": 0.0,
+              "f_theta_unchanged_all_life_arms": true,
+              "life_init_bitwise_equal_all_arms": true
+            },
+            "screen_summary_json": "docs/data/mc_d1_wave1_screen.json"
+          }
+        }
+      ],
+      "previous_outcome_before_retry": null,
+      "completed_wall_time": 1798137820.156619,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d1_wave1/S2_seg_modscale3/rules/E-strict_seed102.pt",
+        "wall_sec": 1953.5973097910173,
+        "final_loss_task_hz2": 42.81112289428711,
+        "life_screen": {
+          "screen_positive": false,
+          "screen_score_hz": 0.06353367141812916,
+          "gain_vs_no_learning_777_hz": -1.644736842105262,
+          "gain_vs_no_learning_ind_hz": -0.10850694444444375,
+          "contingent_minus_shuffled_777_hz": -0.34591687552213735,
+          "contingent_minus_zero_modulator_777_hz": 0.0032633667502111052,
+          "contingent_o_anticip_diff_777_hz": -0.636356516290725,
+          "contingent_probe_mean_e_rate_hz": 13.021951219512195,
+          "contingent_s_ampa_end_mean": 0.0,
+          "f_theta_unchanged_all_life_arms": true,
+          "life_init_bitwise_equal_all_arms": true
+        },
+        "screen_summary_json": "docs/data/mc_d1_wave1_screen.json"
+      }
+    },
+    {
+      "entry_id": 9,
+      "label": "S3_seg_K12_bptt4_wE5",
+      "purpose": "diagnostic_search",
+      "pre_registration_ref": null,
+      "allowed_axis_overrides": [],
+      "origin": "logged_run",
+      "status": "completed",
+      "created_wall_time": 1798133976.786588,
+      "purpose_note": "D37 pre-registered non-task-knob segment-rate screen on exact laddered D1 plant/task",
+      "knobs_changed": {
+        "cfg.input_diet.K_latent": {
+          "baseline": 8,
+          "value": 12
+        },
+        "cfg.input_diet.mod_env_scale": {
+          "baseline": 1.0,
+          "value": 2.0
+        },
+        "meta.K_latent": {
+          "baseline": 8,
+          "value": 12
+        },
+        "meta.K_trials_in_win": {
+          "baseline": 2,
+          "value": 4
+        },
+        "meta.lr": {
+          "baseline": 0.003,
+          "value": 0.005
+        },
+        "meta.max_hz": {
+          "baseline": 30.0,
+          "value": 20.0
+        },
+        "meta.tgt_high_hz": {
+          "baseline": 13.0,
+          "value": 15.0
+        },
+        "meta.tgt_low_hz": {
+          "baseline": 4.0,
+          "value": 3.0
+        },
+        "meta.w_energy": {
+          "baseline": 0.01,
+          "value": 5.0
+        },
+        "meta.w_rate": {
+          "baseline": 0.05,
+          "value": 1.0
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "cecf96338d7f1451c79602b93158d71fc711106322fb09aa67564cd9a5ac04d7",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 103,
+      "bptt_horizon_ms": 800.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "started",
+          "started_wall_time": 1798133976.786588,
+          "completed_wall_time": null,
+          "outcome": null,
+          "note": "original attempt recorded before attempts-list introduction"
+        },
+        {
+          "attempt_index": 2,
+          "status": "completed",
+          "started_wall_time": 1798135001.416366,
+          "reason": "attempt 1 starved at Mach pri 31 (~0.2 CPU-s/s each); identical snapshot_sha256/seed/label relaunch via taskpolicy -a spawn wrapper",
+          "previous_entry_status": "started",
+          "completed_wall_time": 1798137820.165846,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d1_wave1/S3_seg_K12_bptt4_wE5/rules/E-strict_seed103.pt",
+            "wall_sec": 2517.0855842919555,
+            "final_loss_task_hz2": 52.63235092163086,
+            "life_screen": {
+              "screen_positive": false,
+              "screen_score_hz": 0.17509693188147257,
+              "gain_vs_no_learning_777_hz": 1.174812030075187,
+              "gain_vs_no_learning_ind_hz": 0.4997895622895614,
+              "contingent_minus_shuffled_777_hz": 0.06853070175438614,
+              "contingent_minus_zero_modulator_777_hz": 0.362233709273184,
+              "contingent_o_anticip_diff_777_hz": 0.6037228487886388,
+              "contingent_probe_mean_e_rate_hz": 9.223170731707317,
+              "contingent_s_ampa_end_mean": 0.036078061908483505,
+              "f_theta_unchanged_all_life_arms": true,
+              "life_init_bitwise_equal_all_arms": true
+            },
+            "screen_summary_json": "docs/data/mc_d1_wave1_screen.json"
+          }
+        }
+      ],
+      "previous_outcome_before_retry": null,
+      "completed_wall_time": 1798137820.165846,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d1_wave1/S3_seg_K12_bptt4_wE5/rules/E-strict_seed103.pt",
+        "wall_sec": 2517.0855842919555,
+        "final_loss_task_hz2": 52.63235092163086,
+        "life_screen": {
+          "screen_positive": false,
+          "screen_score_hz": 0.17509693188147257,
+          "gain_vs_no_learning_777_hz": 1.174812030075187,
+          "gain_vs_no_learning_ind_hz": 0.4997895622895614,
+          "contingent_minus_shuffled_777_hz": 0.06853070175438614,
+          "contingent_minus_zero_modulator_777_hz": 0.362233709273184,
+          "contingent_o_anticip_diff_777_hz": 0.6037228487886388,
+          "contingent_probe_mean_e_rate_hz": 9.223170731707317,
+          "contingent_s_ampa_end_mean": 0.036078061908483505,
+          "f_theta_unchanged_all_life_arms": true,
+          "life_init_bitwise_equal_all_arms": true
+        },
+        "screen_summary_json": "docs/data/mc_d1_wave1_screen.json"
+      }
+    },
+    {
+      "entry_id": 10,
+      "label": "S4_seg_lr1e2_mod3_wE10",
+      "purpose": "diagnostic_search",
+      "pre_registration_ref": null,
+      "allowed_axis_overrides": [],
+      "origin": "logged_run",
+      "status": "completed",
+      "created_wall_time": 1798133976.786826,
+      "purpose_note": "D37 pre-registered non-task-knob segment-rate screen on exact laddered D1 plant/task",
+      "knobs_changed": {
+        "cfg.input_diet.mod_env_scale": {
+          "baseline": 1.0,
+          "value": 3.0
+        },
+        "meta.K_trials_in_win": {
+          "baseline": 2,
+          "value": 3
+        },
+        "meta.lr": {
+          "baseline": 0.003,
+          "value": 0.01
+        },
+        "meta.max_hz": {
+          "baseline": 30.0,
+          "value": 20.0
+        },
+        "meta.tgt_high_hz": {
+          "baseline": 13.0,
+          "value": 14.0
+        },
+        "meta.tgt_low_hz": {
+          "baseline": 4.0,
+          "value": 3.0
+        },
+        "meta.w_energy": {
+          "baseline": 0.01,
+          "value": 10.0
+        },
+        "meta.w_rate": {
+          "baseline": 0.05,
+          "value": 1.0
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "6182c25757689a1e686d8c239b83b74b6acb0676e40ad1e613a4952f7499f088",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 104,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "started",
+          "started_wall_time": 1798133976.786826,
+          "completed_wall_time": null,
+          "outcome": null,
+          "note": "original attempt recorded before attempts-list introduction"
+        },
+        {
+          "attempt_index": 2,
+          "status": "completed",
+          "started_wall_time": 1798135001.416366,
+          "reason": "attempt 1 starved at Mach pri 31 (~0.2 CPU-s/s each); identical snapshot_sha256/seed/label relaunch via taskpolicy -a spawn wrapper",
+          "previous_entry_status": "started",
+          "completed_wall_time": 1798137820.174054,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d1_wave1/S4_seg_lr1e2_mod3_wE10/rules/E-strict_seed104.pt",
+            "wall_sec": 1955.880464459071,
+            "final_loss_task_hz2": 50.63536834716797,
+            "life_screen": {
+              "screen_positive": false,
+              "screen_score_hz": -0.09948052209059455,
+              "gain_vs_no_learning_777_hz": 1.4228279030909858,
+              "gain_vs_no_learning_ind_hz": 1.9681106138107838,
+              "contingent_minus_shuffled_777_hz": -0.3426535087720026,
+              "contingent_minus_zero_modulator_777_hz": -0.22843567251462105,
+              "contingent_o_anticip_diff_777_hz": 2.829338972431003,
+              "contingent_probe_mean_e_rate_hz": 226.96341463414635,
+              "contingent_s_ampa_end_mean": 0.0,
+              "f_theta_unchanged_all_life_arms": true,
+              "life_init_bitwise_equal_all_arms": true
+            },
+            "screen_summary_json": "docs/data/mc_d1_wave1_screen.json"
+          }
+        }
+      ],
+      "previous_outcome_before_retry": null,
+      "completed_wall_time": 1798137820.174054,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d1_wave1/S4_seg_lr1e2_mod3_wE10/rules/E-strict_seed104.pt",
+        "wall_sec": 1955.880464459071,
+        "final_loss_task_hz2": 50.63536834716797,
+        "life_screen": {
+          "screen_positive": false,
+          "screen_score_hz": -0.09948052209059455,
+          "gain_vs_no_learning_777_hz": 1.4228279030909858,
+          "gain_vs_no_learning_ind_hz": 1.9681106138107838,
+          "contingent_minus_shuffled_777_hz": -0.3426535087720026,
+          "contingent_minus_zero_modulator_777_hz": -0.22843567251462105,
+          "contingent_o_anticip_diff_777_hz": 2.829338972431003,
+          "contingent_probe_mean_e_rate_hz": 226.96341463414635,
+          "contingent_s_ampa_end_mean": 0.0,
+          "f_theta_unchanged_all_life_arms": true,
+          "life_init_bitwise_equal_all_arms": true
+        },
+        "screen_summary_json": "docs/data/mc_d1_wave1_screen.json"
+      }
+    }
+  ],
+  "wave2_amended_effective": [
+    {
+      "label": "W2a_lr1e3_mod4_wE0p01",
+      "seed": 105,
+      "meta_over": {
+        "lr": 0.001,
+        "K_latent": 8,
+        "K_trials_in_win": 3,
+        "w_task": 1.0,
+        "w_rate": 0.2,
+        "w_energy": 0.01,
+        "min_hz": 1.0,
+        "max_hz": 20.0,
+        "tgt_high_hz": 14.0,
+        "tgt_low_hz": 3.0,
+        "n_meta_updates": 120,
+        "B": 8,
+        "num_threads_per_worker": 1
+      },
+      "diet_mod_env_scale": 4.0
+    },
+    {
+      "label": "W2b_lr2e3_K12_mod6_wE0",
+      "seed": 106,
+      "meta_over": {
+        "lr": 0.002,
+        "K_latent": 12,
+        "K_trials_in_win": 3,
+        "w_task": 1.0,
+        "w_rate": 0.3,
+        "w_energy": 0.0,
+        "min_hz": 1.0,
+        "max_hz": 18.0,
+        "tgt_high_hz": 15.0,
+        "tgt_low_hz": 2.0,
+        "n_meta_updates": 120,
+        "B": 8,
+        "num_threads_per_worker": 1
+      },
+      "diet_mod_env_scale": 6.0
+    }
+  ],
+  "allocation_plan_amendments": [
+    {
+      "id": "wave1_n_meta_updates_actual_120",
+      "recorded_before_wave2": true,
+      "summary": "D37 text said n_meta_updates=80 but allocation_plan omitted n_meta_updates so default 120 ran uniformly on all 4 wave-1 configs; wave-2 and primary also set explicitly to 120 so all 6 screen runs and primary share n_meta_updates=120 (documented in D39 before wave-1 relaunch)."
+    },
+    {
+      "id": "wave2_amendment_after_wave1_measured_s_star_penalty_collapse",
+      "recorded_before_wave2": true,
+      "original_wave2_kept_in_allocation_plan_unchanged": true,
+      "trigger": "Wave-1 produced 0/4 screen-positive configs (D37 optional wave-2 trigger condition met).",
+      "measured_wave1_evidence": {
+        "S1_s_ampa_end": 0.00016269562183879316,
+        "S2_s_ampa_end": 0.0,
+        "S3_s_ampa_end": 0.03608,
+        "S4_s_ampa_end": 0.0,
+        "S3_end_s_means_contingent": {
+          "s_ampa": 0.03608,
+          "s_nmda": 0.31181,
+          "s_gaba": 0.0
+        },
+        "S4_end_s_means_contingent": {
+          "s_ampa": 0.0,
+          "s_nmda": 3.17009,
+          "s_gaba": 0.0
+        },
+        "S4_probe_E_rate_contingent_hz": 226.96,
+        "S4_probe_E_rate_zero_modulator_hz": 227.0,
+        "initial_s_ampa_mean_approx": 0.8,
+        "initial_s_nmda_mean_no_learning": 0.26,
+        "initial_s_gaba_mean_no_learning": 0.21,
+        "grad_norm_range_observed_in_logs": [
+          12.0,
+          390.0
+        ],
+        "gradient_clip_max_grad_norm": 5.0
+      },
+      "diagnosis": "Strong w_energy (2-10) on unweighted mean(s_*^2) over all s_* channels depressed s_ampa and s_gaba toward 0, while at high lr=1e-2 with heavy gradient clipping s_nmda ran away to ~3.17 and drove ~227 Hz seizures independent of M_env (present in zero_modulator and shuffled_M_env alike). Permitted knobs only: reduce w_energy to 0.01/0.0 so s_*^2 penalty does not distort transmitter channels; lower lr to 1e-3/2e-3 to reduce heavy grad clipping overshoot; raise mod_env_scale to 4.0/6.0 to encourage M_env-contingent impulses; moderate w_rate with max_hz 20/18. bptt_trials=3 (600 ms horizon) on all wave-2 runs for matched budget with most of wave 1; n_meta_updates=120 uniform.",
+      "amended_primary_selection_rule": "Select primary config from all completed screen runs (wave-1 4 + wave-2 2) by: (1) exclude configs with contingent_probe_mean_e_rate_hz >= 45.0 Hz (stability gate added pre-primary); (2) prefer screen_positive=True if any remain; (3) highest screen_score_hz, tie-break higher gain_vs_no_learning_777_hz then lower K_latent. Primary trains 8 fresh meta seeds 21..28 with the EXACT winning screened meta_params/cfg_dict (n_meta_updates=120, B=8 unchanged) as preregistered_convergence with allowed_axis_overrides=[]."
     }
   ]
 }

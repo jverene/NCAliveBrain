@@ -137,7 +137,10 @@ def main() -> None:
     budget_path = ROOT / args.budget_file
     bdoc = load_budget(budget_path)
     plan = bdoc["allocation_plan"]
-    items = plan["wave1_screen"] if args.wave == "wave1" else plan["wave2_optional_if_zero_wave1_screen_positive"]
+    if args.wave == "wave1":
+        items = plan["wave1_screen"]
+    else:
+        items = bdoc.get("wave2_amended_effective") or plan["wave2_optional_if_zero_wave1_screen_positive"]
     work_root = ROOT / (args.work_root or f"results/mc_experiments/d1_{args.wave}")
     ladder = json.loads((ROOT / "docs" / "data" / "mc_d1_ladder.json").read_text())
     if not ladder.get("ladder_pass"):

@@ -1,0 +1,57 @@
+{
+  "record_type": "measured_allen_mesoscopic_projection_structure_unionize_VISp",
+  "origin": "measured (Allen Brain Map public RMA query.json, HTTP 200, complete result set for structure_id=385 VISp)",
+  "query_url": "https://api.brain-map.org/api/v2/data/query.json?q=model::ProjectionStructureUnionize,rma::criteria,%5Bstructure_id%24eq385%5D&num_rows=all",
+  "structure_id": 385,
+  "structure_acronym_verified": "VISp",
+  "structure_name_verified": "Primary visual area (RMA targeted_structure id=385 earlier in OphysExperiment query)",
+  "n_rows_returned_total": 21133,
+  "n_non_injection_rows": 19148,
+  "n_injection_rows": 1985,
+  "n_distinct_section_data_sets_non_injection": 6383,
+  "projection_density_non_injection_rows": {
+    "n": 19148,
+    "mean": 0.010379035787320658,
+    "std": 0.05299401826841699,
+    "quantiles": {
+      "0.05": 0.0,
+      "0.25": 7.10463750045349e-06,
+      "0.5": 5.557021625415365e-05,
+      "0.75": 0.00122279717504682,
+      "0.95": 0.048585069390657924,
+      "0.99": 0.1741715311866587
+    }
+  },
+  "normalized_projection_volume_non_injection_rows": {
+    "n": 19148,
+    "mean": 2.824645560478185,
+    "std": 33.80540058171154,
+    "quantiles": {
+      "0.05": 0.0,
+      "0.25": 5.721852203500835e-05,
+      "0.5": 0.00333881336133631,
+      "0.75": 0.12028508099012625,
+      "0.95": 5.813205600404446,
+      "0.99": 55.94912545272148
+    }
+  },
+  "projection_energy_non_injection_rows": {
+    "n": 19148,
+    "mean": 45.963929466831004,
+    "std": 541.8064639758475,
+    "quantiles": {
+      "0.05": 0.0,
+      "0.25": 0.002239773866768865,
+      "0.5": 0.02855387141791595,
+      "0.75": 1.269168094814765,
+      "0.95": 104.17656880690834,
+      "0.99": 570.1935885183774
+    }
+  },
+  "caveats": [
+    "ProjectionStructureUnionize rows aggregate projection signal per section_data_set into target structure VISp (structure_id=385), including retrograde/other projection sources from mouse connectivity atlas experiments; this is mesoscopic region-level projection density/energy, not single-synapse microcircuit connectivity.",
+    "Non-injection rows filter out injection-site rows (is_injection == False) using explicit boolean field."
+  ],
+  "comparison_type": "unmatched_prediction",
+  "biological_claim_ceiling": "algorithmic_level_only"
+}

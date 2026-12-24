@@ -247,7 +247,9 @@ def test_retry_entries_requires_identical_snapshot_seed_label_and_keeps_budget_c
         bad2[1]["label"] = "different_label"
         retry_e_strict_entries(tmp_b, entry_ids, bad2, reason="test")
 
-    before_search = diagnostic_search_count(load_budget(tmp_b))
+    before_doc = load_budget(tmp_b)
+    before_search = diagnostic_search_count(before_doc)
+    before_attempts = {eid: list(next(x for x in before_doc["runs"] if x["entry_id"] == eid).get("attempts", [])) for eid in entry_ids}
     got = retry_e_strict_entries(tmp_b, entry_ids, w1_specs, reason="unit_test_infra_restart")
     assert got == entry_ids
     after = load_budget(tmp_b)
@@ -255,5 +257,8 @@ def test_retry_entries_requires_identical_snapshot_seed_label_and_keeps_budget_c
     for eid in entry_ids:
         r = [x for x in after["runs"] if x["entry_id"] == eid][0]
         assert r["status"] == "started"
-        assert len(r["attempts"]) == 2
+        prev = before_attempts[eid]
+        if prev:
+            assert len(r["attempts"]) == len(prev) + 1
+            assert r["attempts"][: len(prev)] == prev
         assert r["attempts"][-1]["reason"] == "unit_test_infra_restart"
