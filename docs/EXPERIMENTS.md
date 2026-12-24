@@ -127,3 +127,46 @@ Reported honestly for breadth (`configs/delayed_xor.yaml` base overridden to tas
 | `sequence_recall` | `no_learning` | 2 | 0.250 | 0.2696 | 0.2756 ± 0.0453 |
 | `source_localization` | `learning` | 2 | 0.100 | 0.6723 | 0.6006 ± 0.0415 |
 | `source_localization` | `no_learning` | 2 | 0.100 | 0.0609 | 0.0756 ± 0.0486 |
+
+<!-- MC_G1_BEGIN -->
+## Microcircuit G1 — vertical slice, plant sweep, and Level 0/1 learnability gate
+
+- Overall G1 gate passed: **True** (`code_version=dd147305deeb0595cb97e1cf83ea2de041f6d0b9+dirty`).
+- Plant: `N=1000`, `mean_in_degree=40.0`, fixed positions, Gaussian `P(d)`, AMPA/NMDA(Mg²⁺)/GABA_A, axonal delays, arm A local 3-factor eligibility (`pre/post` traces + `M_env`).
+- Task: `delayed_reward_cue` (`reversible=False` acquisition, period `400.0` ms, cue `30.0` ms after `10.0` ms sensory delay, cue-offset-to-outcome delay `150.0` ms, `M_env` amplitude `1.0` purely modulatory — never injected as membrane current).
+- Locked calibration settings (chosen on calibration seeds `[101, 102, 103]` only; gate seeds `[11, 22, 33, 44, 55, 66, 77, 88]` never used in calibration): `mech_lr=0.03`, `mech_tau_elig_ms=250.0`, acquisition `60` trials.
+
+### Level 0 — information presence on frozen initial clone (plasticity never enabled)
+
+- Ridge synthetic sanity (`noiseless_r2 > 0.99`, `binary_sanity_acc >= 0.95`): **True**.
+- Held-out `stream_seed=777` target (`cue == c_plus`) decoding from pre-outcome binned `O` spike counts (`o_preout_bins`): mean acc **0.975** (chance/majority baseline reported per seed in `mc_g1_gate.json`), mean per-seed CI95 low 0.953; individually passing seeds `8/8`.
+- Secondary L0 views: `o_anticip_bins` (strict pre-outcome anticipation window only) mean acc 0.502; `pop_preout_bins` (100 non-O exc cells) mean acc 1.000; `cue` identity from `o_preout_bins` mean acc 0.975.
+- Level 0 gate pass: **True**.
+
+### Level 1 — arm A local plasticity, frozen-clone held-out probes (`f_theta` frozen, plasticity OFF during probe)
+
+- Primary internal behavioural metric: `O` differential firing rate (Hz, `c_plus` trials minus other-cue trials) in anticipation window `[115, 190)` ticks, strictly before `M_env` onset.
+- Common probe `777` paired gain (`plastic` minus `no_learning` from identical initial state): mean **5.0272 Hz** ± std 3.2516 (`n=8`); exact paired sign-flip permutation one-sided `p = 0.00391` (primary test); exact one-sided sign test `8/8` wins, `p = 0.00391`.
+- Per-seed independent held-out streams paired gain: mean **5.0316 Hz** ± std 3.1500.
+- Raw probe `O` anticipation diff: `plastic` 5.0007 Hz vs `no_learning` -0.0265 Hz.
+- Paired external ridge observer (fit on separate stream `778` of each frozen clone, tested on `777`, pre-outcome `O` bins) target acc: `plastic` **0.944** vs `no_learning` **0.803**.
+- No-learning control synaptic `s_ampa` bitwise unchanged from init on all seeds: **True**. Mean `s_ampa` (plastic arm) init → post-acq: 0.800 → 0.521 (fraction clamped at `s_max`: 0.013).
+- Bitwise CPU checkpoint resume mid-acquisition (memory + file checkpoint) all checked: **True**.
+- Level 1 gate pass: **True**.
+
+### Closed-loop stability and canonical isolation
+
+- Closed-loop task-driven run `20000` ms with plasticity ON: mean E rate 11.69 Hz (1 s windows min 7.79, max 23.57, final 5 s mean 16.74 Hz); finite tensors ok `True`, `s_*` bounds ok `True`.
+- Canonical organism tensors, `tick`, RNG sub-streams, `EventBus` counter, and task state all unchanged by branch-clone probes and `elig` scramble intervention: **True**. Pass: **True**.
+
+| Seed | L0 target acc (`o_preout_bins`) | L1 gain 777 (Hz) | L1 gain held-out (Hz) | Ridge target acc `plastic` / `no_learning` | `s_max` frac (`plastic`) |
+|---:|---:|---:|---:|---:|---:|
+| 11 | 1.000 | +2.0839 | +1.9737 | 0.975 / 0.800 | 0.000 |
+| 22 | 0.963 | +9.8847 | +9.4684 | 1.000 / 0.700 | 0.062 |
+| 33 | 1.000 | +3.1980 | +3.5502 | 1.000 / 0.900 | 0.002 |
+| 44 | 0.988 | +6.3145 | +6.6399 | 0.975 / 0.700 | 0.010 |
+| 55 | 0.950 | +8.0775 | +8.0631 | 1.000 / 0.750 | 0.023 |
+| 66 | 0.900 | +2.5056 | +2.4053 | 1.000 / 0.650 | 0.000 |
+| 77 | 1.000 | +0.9718 | +1.0987 | 0.600 / 0.975 | 0.000 |
+| 88 | 1.000 | +7.1813 | +7.0530 | 1.000 / 0.950 | 0.008 |
+<!-- MC_G1_END -->

@@ -134,3 +134,29 @@ def test_bitwise_state_equal_and_sign_test_math():
     assert abs(paired_permutation_p_one_sided([1.0] * 8) - (1.0 / 256.0)) < 1e-15
     assert paired_permutation_p_one_sided([0.0] * 8) == 1.0
     assert paired_permutation_p_one_sided([-1.0] * 8) == 1.0
+
+
+def test_committed_g1_gate_artifacts_pass_all_requirements():
+    from ncalive_brain.microcircuit.provenance import validate_manifest
+
+    gate_path = ROOT / "docs" / "data" / "mc_g1_gate.json"
+    plant_path = ROOT / "docs" / "data" / "mc_g1_plant_sweep.json"
+    assert gate_path.exists() and plant_path.exists()
+    s = json.loads(gate_path.read_text())
+    assert s["gate_passed"] is True
+    assert len(s["seeds"]) >= 5 and len(set(s["seeds"])) == len(s["seeds"])
+    assert s["l0"]["l0_gate_pass"] is True and s["l0"]["n_seeds_individually_passing_l0"] == len(s["seeds"])
+    assert s["l1"]["l1_gate_pass"] is True
+    assert s["l1"]["paired_permutation_p_one_sided"] < 0.05
+    assert s["l1"]["nl_weights_untouched_all_seeds"] is True
+    assert s["l1"]["ckpt_bitwise_all_checked"] is True
+    assert s["closed_loop_and_invariants"]["stability_pass"] is True
+    assert all(s["closed_loop_and_invariants"]["canonical_unchanged_checks"].values())
+    for m in s["manifests"]:
+        validate_manifest(m)
+
+    p = json.loads(plant_path.read_text())
+    assert p["chosen_passes_multiseed_open_loop"] is True
+    assert p["n_candidates_passing_slice_gate"] >= 1
+    for r in p["chosen_multiseed_verification"]:
+        assert r["slice_gate_pass"] is True
