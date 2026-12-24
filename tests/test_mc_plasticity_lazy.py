@@ -166,7 +166,7 @@ def test_mechanistic_additive_mode_preserves_nmda_ratio_and_zero_mean_M_cancels(
         "params": {},
     }
     cfg = MicrocircuitConfig.for_arm("A", seed=7, overrides=ov)
-    eng = MicrocircuitEngine(cfg, B=1, device="cpu")
+    eng = MicrocircuitEngine(cfg, B=1, device="cpu", dtype=torch.float64)
     st = eng.state
     eids = torch.arange(st.E)
     # Set all elig channel values equal via direct state write on materialized trace channels
