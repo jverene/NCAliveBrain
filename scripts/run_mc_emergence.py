@@ -95,16 +95,16 @@ D1_TASK = {
 D1_META_DEFAULTS = {
     "B": 12,
     "K_trials_in_win": 2,
-    "n_meta_updates": 80,
+    "n_meta_updates": 64,
     "lr": 3e-3,
     "surrogate_temp": 2.0,
     "w_task": 1.0,
-    "w_rate": 0.02,
-    "w_energy": 0.001,
+    "w_rate": 0.05,
+    "w_energy": 0.01,
     "min_hz": 1.0,
     "max_hz": 30.0,
-    "tgt_high_hz": 12.0,
-    "tgt_low_hz": 2.0,
+    "tgt_high_hz": 13.0,
+    "tgt_low_hz": 4.0,
     "max_grad_norm": 5.0,
     "edge_hidden": 32,
     "edge_layers": 2,
@@ -886,11 +886,64 @@ def run_ladder(work_dir: Path, out_data: Path | None, workers: int, quick: bool)
                 "sat_max": float(np.mean([r["s_ampa_frac_at_max_pl"] for r in rows])),
             }
         )
-    # Select A mech_lr for D1 positive reference: positive both streams and low rate preference, else max mean gain
     best_l1 = max(l1_sum, key=lambda x: (x["mean_gain_777"] + x["mean_gain_ind"], -x["mech_lr"]))
-    l0_gate_ok = best_l0["mean_acc_target_o_preout"] >= 0.55 and best_l0["n_pass"] >= max(1, len(calib_seeds) - 1)
-    # Level 1 ladder criterion on calibration seeds: positive mean gain on both probe streams and sign/perm consistent
-    l1_gate_ok = best_l1["mean_gain_777"] > 0 and best_l1["mean_gain_ind"] > 0
+
+    # Fresh-seed confirmation on D1 exact locked plant/task (AGENTS.md rule 8: >=5 fresh seeds, perm p < 0.05)
+    fresh_seeds = [] if quick else [301, 302, 303, 304, 305, 306, 307, 308]
+    if quick:
+        fresh_seeds = [301, 302]
+    fresh_l0_jobs = []
+    fresh_l1_jobs = []
+    for s in fresh_seeds:
+        ov_a, _ = d1_overrides(
+            "A", seed=s, task_extra=task_extra,
+            plast_extra={"mech_lr": best_l1["mech_lr"], "mech_mult_soft": False, "mech_tau_elig_ms": 200.0},
+        )
+        fresh_l0_jobs.append({"seed": s, "overrides": ov_a, "n_train_trials": 24 if quick else 40, "n_test_trials": 20 if quick else 60})
+        fresh_l1_jobs.append(
+            {
+                "seed": s,
+                "overrides": ov_a,
+                "mech_lr": best_l1["mech_lr"],
+                "mech_tau_elig_ms": 200.0,
+                "n_acq_trials": 20 if quick else 50,
+                "n_probe_fit_trials": 16 if quick else 24,
+                "n_probe_test_trials": 16 if quick else 40,
+                "check_ckpt": True and s == fresh_seeds[0],
+            }
+        )
+    fl0 = run_pool(g1.level0_worker, fresh_l0_jobs, workers, "d1_l0_fresh")
+    fl1 = run_pool(g1.level1_worker, fresh_l1_jobs, workers, "d1_l1_fresh")
+    f_g777 = [r["probe_777"]["gain_anticip_diff_hz"] for r in fl1]
+    f_gind = [r["probe_individual_heldout"]["gain_anticip_diff_hz"] for r in fl1]
+    f_p777 = paired_permutation_p_one_sided(f_g777)
+    f_pind = paired_permutation_p_one_sided(f_gind)
+    f_l0_accs = [r["views"]["o_preout_bins"]["target"]["accuracy"] for r in fl0]
+    fresh_gate = {
+        "seeds": fresh_seeds,
+        "l0_mean_acc_target_o_preout": float(np.mean(f_l0_accs)),
+        "l0_n_seeds_pass": int(sum(1 for r in fl0 if r["l0_pass"])),
+        "l1_gain_777_summary": summary_stats(f_g777),
+        "l1_gain_ind_summary": summary_stats(f_gind),
+        "l1_perm_p_777": f_p777,
+        "l1_perm_p_ind": f_pind,
+        "l1_nl_weights_untouched_all": all(r["nl_weights_untouched_bitwise"] for r in fl1),
+        "l1_ckpt_bitwise": [r["ckpt_bitwise"] for r in fl1 if r["ckpt_bitwise"].get("checked")],
+        "l0_per_seed": fl0,
+        "l1_per_seed": fl1,
+    }
+    l0_gate_ok = bool(
+        fresh_gate["l0_mean_acc_target_o_preout"] >= 0.55
+        and fresh_gate["l0_n_seeds_pass"] >= max(1, int(np.ceil(0.6 * len(fresh_seeds))))
+        and all(r["weights_frozen_bitwise"] for r in fl0)
+    )
+    l1_gate_ok = bool(
+        len(fresh_seeds) >= 5
+        and f_p777 < 0.05
+        and float(np.mean(f_g777)) > 0
+        and float(np.mean(f_gind)) > 0
+        and fresh_gate["l1_nl_weights_untouched_all"]
+    )
     ridge_s = ridge_sanity_check()
     out = {
         "plant": {**D1_GRAPH},
@@ -903,8 +956,9 @@ def run_ladder(work_dir: Path, out_data: Path | None, workers: int, quick: bool)
         "l1_pass": bool(l1_gate_ok),
         "ladder_pass": bool(l0_gate_ok and l1_gate_ok and ridge_s["noiseless_r2"] > 0.99),
         "calib_seeds": calib_seeds,
+        "fresh_gate": fresh_gate,
         "ridge_sanity": ridge_s,
-        "note": "D1 exact plant/task ladder (calibration seeds only); L1 run here verifies arm A local learning on D1 plant/task. Fresh gate confirmation reported in gate JSON if run.",
+        "note": "D1 exact plant/task ladder: grids tuned on calib seeds only, then L0 and L1 verified on disjoint fresh seeds (rule 8 >=5 fresh seeds and L1 perm p < 0.05 on 777 + positive mean on both probe streams). Meta-training seeds 1..8 are disjoint from fresh ladder seeds 301..308.",
         "code_version": code_version(),
     }
     write_json(work_dir / "d1_ladder.json", out)
