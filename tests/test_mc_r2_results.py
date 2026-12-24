@@ -46,4 +46,7 @@ def test_r2_summary_nulls_preservation_and_potjans():
     assert _contains_forbidden(s["manifest"]) is None
     assert _contains_forbidden(s) is None
     exp = (ROOT / "docs/EXPERIMENTS.md").read_text(encoding="utf-8")
-    assert "<!-- MC_R2_BEGIN -->" in exp and "<!-- MC_R2_END -->" in exp and "Claim scope" in exp
+    b0 = exp.split("<!-- MC_R2_BEGIN -->")[1].split("<!-- MC_R2_END -->")[0]
+    bl = b0.splitlines()
+    header_lines = [bl[i] for i in range(len(bl) - 1) if bl[i].startswith("|") and bl[i + 1].startswith("|") and set(bl[i + 1].replace("|", "").strip()) <= set("-: ")]
+    assert header_lines and all("Claim scope" in h for h in header_lines), "every R2 table header must contain Claim scope"

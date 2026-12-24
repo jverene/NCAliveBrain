@@ -1002,7 +1002,7 @@ def part_size_transfer(args: argparse.Namespace, budget_path: Path, out_dir: Pat
 
 
 def render_d3_markdown(doc: dict[str, Any]) -> str:
-    cs = claim_scope_label("unmatched_prediction", "algorithmic_level_only")
+    cs = claim_scope_label("unmatched_prediction", "algorithmic_level_only").replace("|", "/")
     lines = [
         "## Microcircuit D3 — Staged convergence (reported incrementally per completed sub-stage)",
         "",

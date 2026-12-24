@@ -909,8 +909,8 @@ def update_parameter_ledger(
 
 
 def render_r4_markdown(s: dict[str, Any]) -> str:
-    cs_un = claim_scope_label("unmatched_prediction", "algorithmic_level_only")
-    cs_loc = claim_scope_label("out_of_condition_natural", "algorithmic_level_only")
+    cs_un = claim_scope_label("unmatched_prediction", "algorithmic_level_only").replace("|", "/")
+    cs_loc = claim_scope_label("out_of_condition_natural", "algorithmic_level_only").replace("|", "/")
     lines = [
         "## Microcircuit R4 — External GCaMP model + Allen Visual Coding 2P summary-statistic calibration (provenance, equifinality, sensitivity, held-out, locomotion)",
         "",

@@ -138,6 +138,7 @@ def main() -> None:
     summary_path.write_text(json.dumps(out_doc, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
     cs = out_doc["claim_scope"]
+    cs_cell = cs.replace("|", "/")
     lines = [
         "## Microcircuit R1 — Stepwise mechanism expansion under pre-registered admission contracts",
         "",
@@ -160,7 +161,7 @@ def main() -> None:
             n_ge = c["n_seeds_meeting_or_exceeding_threshold"]
             note_short = f"only {n_ge}/5 seeds individually exceed {c['threshold']} Hz threshold; median ({c['median_metric_value']:.3f}) below mean ({c['mean_metric_value']:.3f}) -> wide seed variance (original lr=0.03 fixture ran away at 330 Hz, pre-run lowered to lr=0.003 in D44)"
         lines.append(
-            f"| {name} | **{c['status']}** | {c['mean_metric_value']:.4f} ± {c['std_metric_value']:.4f} | {med_s} | {c['threshold']:.3f} | [{vals_s}] | {c['n_seeds_meeting_or_exceeding_threshold']}/5 | {c['kill_any_seed_triggered']} | {c['pre_run_amended']} | {note_short or '—'} | {cs} |"
+            f"| {name} | **{c['status']}** | {c['mean_metric_value']:.4f} ± {c['std_metric_value']:.4f} | {med_s} | {c['threshold']:.3f} | [{vals_s}] | {c['n_seeds_meeting_or_exceeding_threshold']}/5 | {c['kill_any_seed_triggered']} | {c['pre_run_amended']} | {note_short or '—'} | {cs_cell} |"
         )
 
     lines += ["", "### Per-mechanism detail and pre-run amendment summaries", ""]

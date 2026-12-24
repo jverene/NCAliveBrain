@@ -423,7 +423,7 @@ def part_eval(args: argparse.Namespace, budget_path: Path) -> None:
 
 
 def render_tau_prior_markdown(o: dict[str, Any]) -> str:
-    cs = o["claim_scope"]
+    cs = o["claim_scope"].replace("|", "/")
     lines = [
         "### D2 item 6 — Initial `tau` prior ablation (pre-registered in `docs/D2_TAU_PRIOR_PREREGISTRATION.md`)",
         "",

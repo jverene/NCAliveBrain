@@ -643,6 +643,7 @@ def eval_B_closed_loop_worker(job: dict[str, Any]) -> dict[str, Any]:
     eng_b.set_task(tb2)
 
     s_idx = eng_a.reg.e_idx("s_ampa")
+    b_rule_sd0 = eng_b.rule.state_dict()
     exc_mask = torch.tensor(eng_a.topo.phenotype_cell["is_exc"] > 0.5)
     inh_mask = ~exc_mask
     horizon_ms = int(job.get("T_max_ms", 10000))
@@ -693,7 +694,22 @@ def eval_B_closed_loop_worker(job: dict[str, Any]) -> dict[str, Any]:
         "final_rates_I_A_B": [records[-1]["rate_I_A"], records[-1]["rate_I_B"]] if records else [0.0, 0.0],
         "manifest": validate_manifest(manifest),
         "wall_sec": time.perf_counter() - t0,
+        "f_theta_unchanged_during_closed_loop": _rule_sd_equal(b_rule_sd0, eng_b.rule.state_dict()),
     }
+
+
+def _rule_sd_equal(sd1: dict[str, Any], sd2: dict[str, Any]) -> bool:
+    m1 = sd1.get("model", sd1)
+    m2 = sd2.get("model", sd2)
+    if not isinstance(m1, dict) or not isinstance(m2, dict) or set(m1.keys()) != set(m2.keys()):
+        return False
+    for k, v in m1.items():
+        if isinstance(v, torch.Tensor):
+            if not torch.equal(v, m2[k]):
+                return False
+        elif v != m2[k]:
+            return False
+    return True
 
 
 def measure_runtime_throughput(
@@ -759,14 +775,17 @@ def eval_C_functional_worker(job: dict[str, Any]) -> dict[str, Any]:
         ("no_learning", r3_cfg("A", seed=seed), "life_init_sd_a", False),
     ]
     out = {}
+    f_theta_ok_flags = []
     for arm_key, c_use, sd_key, pl_on in specs:
         eng = MicrocircuitEngine(c_use, B=1, device="cpu")
         eng.set_task(create_task_for_engine(c_use, eng.topo))
         eng.load_state_dict(ckpt[sd_key])
         eng.plasticity_enabled = bool(pl_on)
         eng.rule.set_frozen(True)
+        rsd0 = eng.rule.state_dict()
         with torch.no_grad():
             eng.step(life_trials * int(eng.task.period_ticks))
+        f_theta_ok_flags.append(_rule_sd_equal(rsd0, eng.rule.state_dict()))
         pr = probe_frozen_clone(eng, probe_trials, stream_seed=777, phase_origin_tick=eng.tick)
         pr_ind = probe_frozen_clone(eng, probe_trials, stream_seed=int(ckpt["seed"]) * 7001 + 333, phase_origin_tick=eng.tick)
         out[arm_key] = {
@@ -785,6 +804,8 @@ def eval_C_functional_worker(job: dict[str, Any]) -> dict[str, Any]:
         "A_gain_vs_nl_777_hz": gain_a_vs_nl,
         "C_minus_A_anticip_hz": out["C"]["o_anticip_diff_hz"] - out["A"]["o_anticip_diff_hz"],
         "C_minus_A_ind_hz": out["C"]["o_anticip_diff_ind_hz"] - out["A"]["o_anticip_diff_ind_hz"],
+        "C_f_theta_unchanged": bool(f_theta_ok_flags[0]),
+        "A_f_theta_unchanged": bool(f_theta_ok_flags[1]),
     }
 
 
@@ -1072,12 +1093,22 @@ def run_calibration_comparison(
 
 
 def render_r3_markdown(s: dict[str, Any]) -> str:
+    cs_un = claim_scope_label("unmatched_prediction", "algorithmic_level_only").replace("|", "/")
     lines = [
         "## Microcircuit R3 — A/B/C measured-benefit comparison (mechanistic vs distilled vs hybrid residual)",
         "",
-        f"- Canonical arm label (A/B/C): *{s.get('canonical_label', ABC_CANONICAL_LABEL)}*. B plasticity is `distilled_from_teacher`; C is `hybrid_residual` (mechanistic A base + learned residual); neither is emergent credit assignment.",
-        f"- D36 pre-registered decision outcomes: `B_adopted_over_A_default = {s.get('B_adopted_over_A_default')}`, `C_adopted_over_A = {s.get('C_vs_A_functional_life', {}).get('C_adopted_over_A')}` (see measured reasons below).",
-        f"- All R3 entries are methodological comparisons (`comparison_type='unmatched_prediction'`, `biological_claim_ceiling='algorithmic_level_only'`, claim scope: {claim_scope_label('unmatched_prediction', 'algorithmic_level_only')}).",
+        f"- Canonical arm label (A/B/C): *{s.get('canonical_label', ABC_CANONICAL_LABEL)}*. B plasticity is `distilled_from_teacher`; C is `hybrid_residual` (mechanistic A base + learned residual); neither is emergent credit assignment. A is mechanistic local equations (`mechanistic_teacher`).",
+        f"- D36 pre-registered decision outcomes: `B_adopted_over_A_default = {s.get('B_adopted_over_A_default')}`, `C_adopted_over_A = {s.get('C_vs_A_functional_life', {}).get('C_adopted_over_A')}` (`B_faster_than_A_runtime={s.get('B_faster_than_A_runtime')}`, `B_drift_bounded_lt_2hz_final_matched={s.get('B_drift_bounded_lt_2hz_final_matched')}`, `B_calibration_efficiency_benefit={s.get('B_calibration_efficiency_benefit')}`). Default stays A unless pre-registered benefit rule met. All entries `comparison_type='unmatched_prediction'`, `biological_claim_ceiling='algorithmic_level_only'`.",
+        "",
+        "### Summary of D36 adoption decisions",
+        "",
+        "| Decision metric / flag | Measured value | Pre-registered rule | Claim scope |",
+        "|---|---|---|---|",
+        f"| B runtime faster than A (>1.2× at N=1000 threads=4) | {s.get('B_faster_than_A_runtime')} | `B ticks/s > 1.2 * A ticks/s` | {cs_un} |",
+        f"| B matched final E-rate drift < 2 Hz | {s.get('B_drift_bounded_lt_2hz_final_matched')} | matched `final_abs_rate_E_diff_hz` mean < 2.0 | {cs_un} |",
+        f"| B calibration efficiency benefit | {s.get('B_calibration_efficiency_benefit')} | GD-B time-to-0.1 < 0.5× CEM AND GD-B holdout loss < CEM holdout | {cs_un} |",
+        f"| B adopted over A default | **{s.get('B_adopted_over_A_default')}** | (runtime AND drift) OR (calibration benefit AND drift) | {cs_un} |",
+        f"| C adopted over A | **{s.get('C_vs_A_functional_life', {}).get('C_adopted_over_A')}** | ≥5 seeds, paired perm p<0.05, positive C−A on 777 & ind, C E rate <45 Hz all | {cs_un} |",
     ]
     tb = s.get("train_b_distillation")
     if tb:
@@ -1090,47 +1121,61 @@ def render_r3_markdown(s: dict[str, Any]) -> str:
             "",
             "### B supervised local-transition distillation (held-out stream regression)",
             "",
-            f"- Training samples `{tb['n_train_samples']}`, validation samples (disjoint first collection stream) `{tb['n_val_samples']}`; wall `{tb['wall_sec']:.1f} s`.",
-            f"- Held-out normalized MSE (by channel std) `{tb['val_eval']['normalized_mse_by_channel_std']:.4f}`; strength-group R² `{st_s}`; mech-trace group R² `{tr_s}`. A leaves `e_lat_*` unupdated (constant-zero target) so B's `e_lat` output is trivially ~0.",
+            "| Metric | Measured value | Note | Claim scope |",
+            "|---|---:|---|---|",
+            f"| Training / validation samples | {tb['n_train_samples']} / {tb['n_val_samples']} | first collection stream held out entirely as validation | {cs_un} |",
+            f"| Held-out normalized MSE (by channel std) | {tb['val_eval']['normalized_mse_by_channel_std']:.4f} | teacher inverse-std weighted local transition regression | {cs_un} |",
+            f"| Strength-group R² | {st_s} | s_ampa, s_nmda, s_gaba delta prediction | {cs_un} |",
+            f"| Mech-trace group R² | {tr_s} | pre_trace, post_trace, elig delta prediction | {cs_un} |",
+            f"| Training wall (s) | {tb['wall_sec']:.1f} | supervised offline distillation (`distilled_from_teacher`) | {cs_un} |",
+            "",
+            f"- A leaves `e_lat_*` unupdated (constant-zero target) so B's `e_lat` output is trivially ~0 (group R² null when target variance ~0, see `r2_note` in JSON). Wall `{tb['wall_sec']:.1f} s`.",
         ]
     h = s.get("B_horizon_drift_matched")
     if h:
         lines += [
             "",
-            "### Closed-loop summary drift B vs A (matched regime, N=512, identical initial weights/RNGs)",
+            "### Closed-loop summary drift B vs A (N=512, identical initial weights/RNGs, f_theta frozen and verified)",
             "",
-            "| Horizon (ms) | mean abs Δ mean s_ampa | mean abs Δ E rate (Hz) |",
-            "|---:|---:|---:|",
+            "| Horizon (ms) | mean abs Δ mean s_ampa | mean abs Δ E rate (Hz) | Claim scope |",
+            "|---:|---:|---:|---|",
         ]
         for r in h:
-            lines.append(f"| {r['horizon_ms']} | {r['mean_abs_s_diff']:.4f} | {r['mean_abs_rate_E_diff_hz']:.3f} |")
+            lines.append(f"| {r['horizon_ms']} | {r['mean_abs_s_diff']:.4f} | {r['mean_abs_rate_E_diff_hz']:.3f} | {cs_un} |")
         lines.append("")
-        lines.append("| Held-out / test regime | mean abs Δ mean s_ampa | final abs Δ mean s_ampa | mean abs Δ E rate (Hz) | final E rate A / B (Hz) |")
-        lines.append("|---|---:|---:|---:|---:|")
+        lines.append("| Held-out / test regime | mean abs Δ mean s_ampa | final abs Δ mean s_ampa | mean abs Δ E rate (Hz) | final E rate A / B (Hz) | f_theta unchanged all | Claim scope |")
+        lines.append("|---|---:|---:|---:|---:|---|---|")
         for reg, blk in s.get("B_closed_loop_by_regime", {}).items():
             lines.append(
                 f"| {reg} | {blk['mean_abs_s_diff_summary']['mean']:.4f} | {blk['final_abs_s_diff_summary']['mean']:.4f} | "
-                f"{blk['mean_abs_rate_E_diff_hz_summary']['mean']:.3f} | {blk['mean_final_rate_A_hz']:.2f} / {blk['mean_final_rate_B_hz']:.2f} |"
+                f"{blk['mean_abs_rate_E_diff_hz_summary']['mean']:.3f} | {blk['mean_final_rate_A_hz']:.2f} / {blk['mean_final_rate_B_hz']:.2f} | {blk.get('f_theta_unchanged_all', 'n/a')} | {cs_un} |"
             )
     cf = s.get("C_vs_A_functional_life")
     if cf:
         lines += [
             "",
-            "### C hybrid residual vs paired mechanistic A on held-out functional task metric (frozen-clone probes after life)",
+            "### C hybrid residual vs paired mechanistic A on held-out functional task metric (frozen-clone probes after life, plasticity OFF on probes)",
             "",
-            f"- Seeds `{cf['n_seeds']}`; C O anticipation diff `{cf['C_anticip_diff_summary_hz']['mean']:.3f} Hz`, paired A `{cf['A_anticip_diff_summary_hz']['mean']:.3f} Hz`; C−A mean `{cf['C_minus_A_gain_summary_hz']['mean']:+.3f} Hz` (perm p={cf['C_minus_A_perm_p_one_sided']:.4f}); C adopted over A: `{cf['C_adopted_over_A']}`.",
+            "| Metric | C arm (hybrid, f_theta frozen) | A arm (mechanistic paired) | no_learning | Paired / group stat | Claim scope |",
+            "|---|---:|---:|---:|---|---|",
+            f"| O anticipation diff Hz (probe 777) | {cf['C_anticip_diff_summary_hz']['mean']:.3f} | {cf['A_anticip_diff_summary_hz']['mean']:.3f} | {cf['no_learning_anticip_diff_summary_hz']['mean']:.3f} | C−A perm p = {cf['C_minus_A_perm_p_one_sided']:.4f} | {cs_un} |",
+            f"| Gain vs no_learning on 777 (Hz) | {cf['C_gain_vs_nl_summary_hz']['mean']:+.3f} | {cf['A_gain_vs_nl_summary_hz']['mean']:+.3f} | 0.0 (by definition) | C−A mean `{cf['C_minus_A_gain_summary_hz']['mean']:+.3f}` Hz | {cs_un} |",
+            f"| C−A ind held-out stream diff (Hz) | — | — | — | mean `{cf['C_minus_A_ind_summary_hz']['mean']:+.3f}` Hz | {cs_un} |",
+            f"| C f_theta bitwise unchanged all seeds | {cf.get('C_f_theta_unchanged_all', 'n/a')} | True (A parameterless) | True | C adopted over A: `{cf['C_adopted_over_A']}` | {cs_un} |",
+            "",
+            f"- Seeds `{cf['n_seeds']}`; per-seed values in JSON `C_vs_A_functional_life.per_seed`.",
         ]
     tp = s.get("runtime_throughput_cpu_threads4_N1000")
     if tp:
         lines += [
             "",
-            "### Frozen-rule runtime throughput (CPU, N=1000, E≈40k, plasticity ON, uncontended)",
+            "### Frozen-rule runtime throughput (CPU, N=1000, plasticity ON, measured)",
             "",
-            "| Rule | threads | ticks/s | edge rows materialized / (E·tick) |",
-            "|---|---:|---:|---:|",
+            "| Rule | threads | ticks/s | edge rows materialized / (E·tick) | Claim scope |",
+            "|---|---:|---:|---:|---|",
         ]
         for r in tp:
-            lines.append(f"| {r['label']} | {r['num_threads']} | {r['ticks_per_sec']:.1f} | {r['edge_rows_materialized_per_tick_over_E']:.5f} |")
+            lines.append(f"| {r['label']} | {r['num_threads']} | {r['ticks_per_sec']:.1f} | {r['edge_rows_materialized_per_tick_over_E']:.5f} | {cs_un} |")
     cal = s.get("differentiability_calibration")
     if cal:
         cem = cal["CEM_on_A_scalars"]
@@ -1141,11 +1186,16 @@ def render_r3_markdown(s: dict[str, Any]) -> str:
             "",
             f"- Target summary `S*` (names `{cal['summary_names']}`): `{[round(x, 4) for x in cal['target_summary']]}`; fixed scales `{cal['summary_scales']}`; `T_cal={cal['t_cal_ms']:.0f} ms`, gradient-arm `bptt_horizon_ms={cal['bptt_horizon_ms_for_grad_arm']:.1f} ms`. Both methods select best-on-target iterate and are scored on identical held-out streams `{cal['holdout_stream_seeds']}`.",
             "",
-            "| Method | params optimized | start target loss | best target loss | mean held-out stream loss | wall (s) | stop reason |",
-            "|---|---:|---:|---:|---:|---:|---|",
-            f"| CEM on A scalars (`mech_lr, mech_tau_elig_ms, mech_a_plus`) | {cem['n_params_optimized']} | {cal['A_at_theta_start_target_loss']:.4f} | {cem['best_target_loss']:.4f} | {cem['mean_holdout_loss']:.4f} | {cem['wall_sec']:.1f} | {cem['stop_reason']} |",
-            f"| Gradient (Adam) on distilled-B network | {gd['n_params_optimized']} | {gd['start_target_loss_before_finetune']:.4f} | {gd['best_target_loss']:.4f} | {gd['mean_holdout_loss']:.4f} | {gd['wall_sec']:.1f} | {gd['stop_reason']} |",
+            "| Method | params optimized | start target loss | best target loss | mean held-out stream loss | wall (s) | stop reason | Claim scope |",
+            "|---|---:|---:|---:|---:|---:|---|---|",
+            f"| CEM on A scalars (`mech_lr, mech_tau_elig_ms, mech_a_plus`) | {cem['n_params_optimized']} | {cal['A_at_theta_start_target_loss']:.4f} | {cem['best_target_loss']:.4f} | {cem['mean_holdout_loss']:.4f} | {cem['wall_sec']:.1f} | {cem['stop_reason']} | {cs_un} |",
+            f"| Gradient (Adam) on distilled-B network | {gd['n_params_optimized']} | {gd['start_target_loss_before_finetune']:.4f} | {gd['best_target_loss']:.4f} | {gd['mean_holdout_loss']:.4f} | {gd['wall_sec']:.1f} | {gd['stop_reason']} | {cs_un} |",
         ]
+    lines += [
+        "",
+        f"- Adoption rationale (verbatim from summary): {s.get('adoption_rationale', 'n/a')}",
+        f"- Canonical label on all A/B/C rows: *{s.get('canonical_label', ABC_CANONICAL_LABEL)}*. B distilled (`distilled_from_teacher`), C hybrid (`hybrid_residual`); neither is emergent learning machinery.",
+    ]
     return "\n".join(lines)
 
 
@@ -1160,7 +1210,7 @@ def write_markdown_block(exp_path: Path, block: str, begin: str, end: str) -> No
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--part", choices=("collect", "train_b", "train_c", "eval", "throughput", "calibration", "all"), default="all")
+    ap.add_argument("--part", choices=("collect", "train_b", "train_c", "eval", "throughput", "calibration", "render", "all"), default="all")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--n-collect-seeds", type=int, default=6)
     ap.add_argument("--collect-ms", type=int, default=3000)
@@ -1178,6 +1228,16 @@ def main() -> None:
     work_dir.mkdir(parents=True, exist_ok=True)
     ctx = make_spawn_context()
     workers = max(1, int(args.workers))
+    if args.part == "render":
+        rp = work_dir / "r3_summary.json"
+        if not rp.exists():
+            rp = ROOT / "docs" / "data" / "mc_r3_summary.json"
+        s_obj = json.loads(rp.read_text(encoding="utf-8"))
+        (work_dir / "r3_summary.json").write_text(json.dumps(s_obj, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        (ROOT / "docs" / "data" / "mc_r3_summary.json").write_text(json.dumps(s_obj, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        write_markdown_block(ROOT / "docs" / "EXPERIMENTS.md", render_r3_markdown(s_obj), "<!-- MC_R3_BEGIN -->", "<!-- MC_R3_END -->")
+        print("[r3 render] re-rendered mc_r3_summary.json and EXPERIMENTS.md MC_R3 block from saved summary (no new simulations)", flush=True)
+        return
 
     if args.part in ("collect", "all"):
         t_jobs = [{"seed": 100 + i * 17, "B": 12, "T_ms": int(args.collect_ms)} for i in range(int(args.n_collect_seeds))]
@@ -1250,6 +1310,7 @@ def main() -> None:
                     "final_abs_rate_E_diff_hz_summary": summary_stats([r["final_abs_rate_E_diff"] for r in recs]),
                     "mean_final_rate_A_hz": float(np.mean([r["final_rates_A_B"][0] for r in recs])),
                     "mean_final_rate_B_hz": float(np.mean([r["final_rates_A_B"][1] for r in recs])),
+                    "f_theta_unchanged_all": all(bool(r.get("f_theta_unchanged_during_closed_loop", False)) for r in recs),
                     "per_seed": [{k: v for k, v in r.items() if k != "manifest"} for r in recs],
                     "manifests": [r["manifest"] for r in recs],
                 }
@@ -1291,6 +1352,7 @@ def main() -> None:
                 "C_minus_A_gain_summary_hz": summary_stats(diffs),
                 "C_minus_A_ind_summary_hz": summary_stats(ind_diffs),
                 "C_minus_A_perm_p_one_sided": c_perm,
+                "C_f_theta_unchanged_all": all(bool(r.get("C_f_theta_unchanged", False)) for r in c_recs),
                 "C_adopted_over_A": bool(
                     len(diffs) >= 5 and c_perm < 0.05 and float(np.mean(diffs)) > 0
                     and float(np.mean(ind_diffs)) > 0

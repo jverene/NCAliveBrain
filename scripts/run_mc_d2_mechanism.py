@@ -812,8 +812,8 @@ def build_d2_official_summary(arm: str, work_dir: Path, out_data: Path) -> dict[
 
 
 def render_d2_markdown(s: dict[str, Any]) -> str:
-    cs_un = claim_scope_label("unmatched_prediction", "algorithmic_level_only")
-    cs_il = claim_scope_label("in_silico_model_reliance_only", "algorithmic_level_only")
+    cs_un = claim_scope_label("unmatched_prediction", "algorithmic_level_only").replace("|", "/")
+    cs_il = claim_scope_label("in_silico_model_reliance_only", "algorithmic_level_only").replace("|", "/")
     cm = s.get("ckpt_meta") or {}
     idt = cm.get("input_diet") or {}
     lines = [
@@ -867,7 +867,7 @@ def render_d2_markdown(s: dict[str, Any]) -> str:
 
     if "scramble" in parts:
         sc = parts["scramble"]
-        scs = sc.get("claim_scope", cs_il)
+        scs = str(sc.get("claim_scope", cs_il)).replace("|", "/")
         rnull = sc.get("random_channel_selection_null", {})
         tch = rnull.get("target_channel", "")
         lines += [
@@ -896,7 +896,7 @@ def render_d2_markdown(s: dict[str, Any]) -> str:
 
     if "scale_sweep" in parts:
         sw = parts["scale_sweep"]
-        scs = sw.get("claim_scope", cs_il)
+        scs = str(sw.get("claim_scope", cs_il)).replace("|", "/")
         base = sw.get("baseline_agg", {})
         lines += [
             "### 4. Pre-registered `scale_latent_decay` directional and `Delta_50` shift test (`tau_new = gamma * tau_old`, non-retroactive at clone life start)",
@@ -937,7 +937,7 @@ def render_d2_markdown(s: dict[str, Any]) -> str:
 
     if "menv" in parts:
         m = parts["menv"]
-        cs_m = m.get("claim_scope", cs_un)
+        cs_m = str(m.get("claim_scope", cs_un)).replace("|", "/")
         lines += [
             "### 5. `M_env` timing interventions (`delay_reward(extra_delay_ms)` and outcome-window `zero_modulator` blocking)",
             "",

@@ -153,22 +153,23 @@ Reported honestly for breadth (`configs/delayed_xor.yaml` base overridden to tas
 - No-learning control synaptic `s_ampa` bitwise unchanged from init on all seeds: **True**. Mean `s_ampa` (plastic arm) init → post-acq: 0.800 → 0.521 (fraction clamped at `s_max`: 0.013).
 - Bitwise CPU checkpoint resume mid-acquisition (memory + file checkpoint) all checked: **True**.
 - Level 1 gate pass: **True**.
+- Table below compares model-internal measurements (`Claim scope` uses `unmatched_prediction`, `algorithmic_level_only`); per-seed manifests in `mc_g1_gate.json` retain their exact recorded `comparison_type` tags verbatim.
 
 ### Closed-loop stability and canonical isolation
 
 - Closed-loop task-driven run `20000` ms with plasticity ON: mean E rate 11.69 Hz (1 s windows min 7.79, max 23.57, final 5 s mean 16.74 Hz); finite tensors ok `True`, `s_*` bounds ok `True`.
 - Canonical organism tensors, `tick`, RNG sub-streams, `EventBus` counter, and task state all unchanged by branch-clone probes and `elig` scramble intervention: **True**. Pass: **True**.
 
-| Seed | L0 target acc (`o_preout_bins`) | L1 gain 777 (Hz) | L1 gain held-out (Hz) | Ridge target acc `plastic` / `no_learning` | `s_max` frac (`plastic`) |
-|---:|---:|---:|---:|---:|---:|
-| 11 | 1.000 | +2.0839 | +1.9737 | 0.975 / 0.800 | 0.000 |
-| 22 | 0.963 | +9.8847 | +9.4684 | 1.000 / 0.700 | 0.062 |
-| 33 | 1.000 | +3.1980 | +3.5502 | 1.000 / 0.900 | 0.002 |
-| 44 | 0.988 | +6.3145 | +6.6399 | 0.975 / 0.700 | 0.010 |
-| 55 | 0.950 | +8.0775 | +8.0631 | 1.000 / 0.750 | 0.023 |
-| 66 | 0.900 | +2.5056 | +2.4053 | 1.000 / 0.650 | 0.000 |
-| 77 | 1.000 | +0.9718 | +1.0987 | 0.600 / 0.975 | 0.000 |
-| 88 | 1.000 | +7.1813 | +7.0530 | 1.000 / 0.950 | 0.008 |
+| Seed | L0 target acc (`o_preout_bins`) | L1 gain 777 (Hz) | L1 gain held-out (Hz) | Ridge target acc `plastic` / `no_learning` | `s_max` frac (`plastic`) | Claim scope |
+|---:|---:|---:|---:|---:|---:|---|
+| 11 | 1.000 | +2.0839 | +1.9737 | 0.975 / 0.800 | 0.000 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 22 | 0.963 | +9.8847 | +9.4684 | 1.000 / 0.700 | 0.062 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 33 | 1.000 | +3.1980 | +3.5502 | 1.000 / 0.900 | 0.002 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 44 | 0.988 | +6.3145 | +6.6399 | 0.975 / 0.700 | 0.010 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 55 | 0.950 | +8.0775 | +8.0631 | 1.000 / 0.750 | 0.023 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 66 | 0.900 | +2.5056 | +2.4053 | 1.000 / 0.650 | 0.000 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 77 | 1.000 | +0.9718 | +1.0987 | 0.600 / 0.975 | 0.000 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 88 | 1.000 | +7.1813 | +7.0530 | 1.000 / 0.950 | 0.008 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
 <!-- MC_G1_END -->
 
 <!-- MC_R1_BEGIN -->
@@ -180,14 +181,14 @@ Reported honestly for breadth (`configs/delayed_xor.yaml` base overridden to tas
 
 | Mechanism | Status | Mean ± sd | Median | Threshold | Per-seed values (5 seeds) | n seeds ≥ thr | Kill any seed | Pre-run amended | Caveat / validity note | Claim scope |
 |---|---|---:|---:|---:|---|---:|---|---|---|---|
-| adaptation | **admitted** | 0.4207 ± 0.0086 | 0.4251 | 0.050 | [0.4137, 0.4284, 0.4251, 0.4095, 0.4270] | 5/5 | False | True | — | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
-| stp | **admitted** | 0.0628 ± 0.0000 | 0.0628 | 0.050 | [0.0628, 0.0628, 0.0628, 0.0628, 0.0628] | 5/5 | False | True | deterministic pair probe from rest -> zero across-seed variance by construction (see note) | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
-| gabab | **admitted** | 0.2344 ± 0.0333 | 0.2307 | 0.150 | [0.2795, 0.2554, 0.2307, 0.2024, 0.2038] | 5/5 | False | True | — | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
-| neuromod_fields | **admitted** | 16.9260 ± 1.2279 | 16.6169 | 0.500 | [16.6169, 15.3248, 17.7694, 16.4368, 18.4820] | 5/5 | False | False | — | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
-| extracellular_k | **admitted** | 0.0780 ± 0.0019 | 0.0767 | 0.050 | [0.0807, 0.0765, 0.0767, 0.0766, 0.0794] | 5/5 | False | True | — | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
-| synaptic_tag | **admitted** | 0.9310 ± 0.9547 | 0.3036 | 0.500 | [1.6815, 0.2961, 0.1488, 0.3036, 2.2247] | 2/5 | False | True | only 2/5 seeds individually exceed 0.5 Hz threshold; median (0.304) below mean (0.931) -> wide seed variance (original lr=0.03 fixture ran away at 330 Hz, pre-run lowered to lr=0.003 in D44) | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
-| spine_turnover | **admitted** | 0.1983 ± 0.0059 | 0.1976 | 0.050 | [0.1976, 0.2063, 0.1957, 0.2012, 0.1905] | 5/5 | False | True | — | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
-| structural_birth | **admitted** | 0.1000 ± 0.2236 | 0.0000 | 0.050 | [0.5000, 0.0000, 0.0000, 0.0000, 0.0000] | 1/5 | False | False | **METRIC VALIDITY WARNING (see below): True recovery frac = 0 on 5/5 seeds; diff driven by False = -0.5 noise** | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| adaptation | **admitted** | 0.4207 ± 0.0086 | 0.4251 | 0.050 | [0.4137, 0.4284, 0.4251, 0.4095, 0.4270] | 5/5 | False | True | — | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| stp | **admitted** | 0.0628 ± 0.0000 | 0.0628 | 0.050 | [0.0628, 0.0628, 0.0628, 0.0628, 0.0628] | 5/5 | False | True | deterministic pair probe from rest -> zero across-seed variance by construction (see note) | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| gabab | **admitted** | 0.2344 ± 0.0333 | 0.2307 | 0.150 | [0.2795, 0.2554, 0.2307, 0.2024, 0.2038] | 5/5 | False | True | — | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| neuromod_fields | **admitted** | 16.9260 ± 1.2279 | 16.6169 | 0.500 | [16.6169, 15.3248, 17.7694, 16.4368, 18.4820] | 5/5 | False | False | — | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| extracellular_k | **admitted** | 0.0780 ± 0.0019 | 0.0767 | 0.050 | [0.0807, 0.0765, 0.0767, 0.0766, 0.0794] | 5/5 | False | True | — | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| synaptic_tag | **admitted** | 0.9310 ± 0.9547 | 0.3036 | 0.500 | [1.6815, 0.2961, 0.1488, 0.3036, 2.2247] | 2/5 | False | True | only 2/5 seeds individually exceed 0.5 Hz threshold; median (0.304) below mean (0.931) -> wide seed variance (original lr=0.03 fixture ran away at 330 Hz, pre-run lowered to lr=0.003 in D44) | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| spine_turnover | **admitted** | 0.1983 ± 0.0059 | 0.1976 | 0.050 | [0.1976, 0.2063, 0.1957, 0.2012, 0.1905] | 5/5 | False | True | — | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| structural_birth | **admitted** | 0.1000 ± 0.2236 | 0.0000 | 0.050 | [0.5000, 0.0000, 0.0000, 0.0000, 0.0000] | 1/5 | False | False | **METRIC VALIDITY WARNING (see below): True recovery frac = 0 on 5/5 seeds; diff driven by False = -0.5 noise** | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
 
 ### Per-mechanism detail and pre-run amendment summaries
 
@@ -233,9 +234,9 @@ Reported honestly for breadth (`configs/delayed_xor.yaml` base overridden to tas
 
 | Role | wkf_id / exp_id | Cre / specimen | ROIs | Camera Hz | sha256 prefix | Claim scope |
 |---|---|---|---:|---:|---|---|
-| primary_fit_heldout_and_locomotion | 516878322 / 504637623 | Cux2-CreERT2 / 497589976 | 197 | 30.148 | `3d7fdce3427b` | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
-| heldout_session_2 | 652268512 / 652094901 | Slc17a7-IRES2-Cre / 643479450 | 207 | 30.960 | `b70c353264f0` | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
-| heldout_session_3 | 545670200 / 545446482 | Emx1-IRES-Cre / 529503639 | 171 | 30.148 | `d0519c102f14` | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| primary_fit_heldout_and_locomotion | 516878322 / 504637623 | Cux2-CreERT2 / 497589976 | 197 | 30.148 | `3d7fdce3427b` | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| heldout_session_2 | 652268512 / 652094901 | Slc17a7-IRES2-Cre / 643479450 | 207 | 30.960 | `b70c353264f0` | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| heldout_session_3 | 545670200 / 545446482 | Emx1-IRES-Cre / 529503639 | 171 | 30.148 | `d0519c102f14` | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
 
 ### Stationary calibration fit vs held-out temporal frequencies and cross-session generalization
 
@@ -243,22 +244,22 @@ Reported honestly for breadth (`configs/delayed_xor.yaml` base overridden to tas
 
 | Model parameter set | n params / rule | Cal loss (normalized MSE) | Held-out TF mean norm. MSE | Held-out TF mean R(ori) RMSE (dF/F) | Cross-session mean cal norm. MSE (S2/S3) | Claim scope |
 |---|---|---:|---:|---:|---:|---|
-| Baseline uncalibrated start | 5 params at fixed default start | 176.3895 | 178.95760891958244 | 0.605722913524082 | 185.79420499801972 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
-| Calibrated start 0 (best CEM) | 5 params CEM | 0.3746 | 0.6154499874518737 | 0.024188744848634203 | 1.6199558935860858 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
-| Calibrated start 1 (best CEM) | 5 params CEM | 0.3683 | 0.6439373773033646 | 0.02576333636902161 | 1.5500771598010685 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
-| Calibrated start 2 (best CEM) | 5 params CEM | 2.7721 | 2.655654796043911 | 0.01718906524015592 | 3.1220214505415687 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
-| Calibrated start 3 (best CEM) | 5 params CEM | 0.3514 | 0.6831435137010614 | 0.02572334865558972 | 1.7137360377934994 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
-| Calibrated start 4 (best CEM) | 5 params CEM | 0.4608 | 0.7250214717398934 | 0.031204084453962902 | 1.714980313586691 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| Baseline uncalibrated start | 5 params at fixed default start | 176.3895 | 178.95760891958244 | 0.605722913524082 | 185.79420499801972 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| Calibrated start 0 (best CEM) | 5 params CEM | 0.3746 | 0.6154499874518737 | 0.024188744848634203 | 1.6199558935860858 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| Calibrated start 1 (best CEM) | 5 params CEM | 0.3683 | 0.6439373773033646 | 0.02576333636902161 | 1.5500771598010685 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| Calibrated start 2 (best CEM) | 5 params CEM | 2.7721 | 2.655654796043911 | 0.01718906524015592 | 3.1220214505415687 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| Calibrated start 3 (best CEM) | 5 params CEM | 0.3514 | 0.6831435137010614 | 0.02572334865558972 | 1.7137360377934994 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| Calibrated start 4 (best CEM) | 5 params CEM | 0.4608 | 0.7250214717398934 | 0.031204084453962902 | 1.714980313586691 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
 - Across 5 calibrated starts (mean of per-start mean-over-2-eval-seed metrics): cal loss `0.8654412296571646` vs baseline `176.38950294017638`; held-out TF mean norm. MSE `1.0646414292480206` vs baseline `178.95760891958244`; fraction of 5 starts improving held-out over baseline: `1.0`.
 
 #### Per-held-out-TF summary error (mean across 5 calibrated starts vs baseline)
 
 | Held-out TF (Hz) | Calibrated mean norm. MSE | Baseline norm. MSE | Calibrated R(ori) RMSE (dF/F) | Baseline R(ori) RMSE | Calibrated mean R(ori) Pearson r | Claim scope |
 |---:|---:|---:|---:|---:|---:|---|
-| 1.0 | 1.3172719513875581 | 180.3875 | 0.01961 | 0.57062 | -0.335 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
-| 4.0 | 0.9118137595100244 | 171.8287 | 0.02231 | 0.60621 | 0.108 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
-| 8.0 | 0.9662566368348534 | 176.6955 | 0.02741 | 0.61437 | 0.177 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
-| 15.0 | 1.0632233692596476 | 186.9187 | 0.02993 | 0.63169 | 0.229 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 1.0 | 1.3172719513875581 | 180.3875 | 0.01961 | 0.57062 | -0.335 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 4.0 | 0.9118137595100244 | 171.8287 | 0.02231 | 0.60621 | 0.108 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 8.0 | 0.9662566368348534 | 176.6955 | 0.02741 | 0.61437 | 0.177 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 15.0 | 1.0632233692596476 | 186.9187 | 0.02993 | 0.63169 | 0.229 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
 - Pattern-shape vs amplitude honesty check: mean held-out `R(ori)` absolute RMSE is `0.02481` dF/F (calibrated) vs `0.60572` dF/F (uncalibrated baseline — lower is much better), but mean `R(ori)` orientation-curve Pearson r is only `0.045` (calibrated) vs `0.110` (baseline). Small absolute tuning RMSE after amplitude correction does NOT imply strong orientation tuning shape correlation (and equifinality across comparable-fit parameter sets further limits mechanistic uniqueness).
 
 ### Multi-start equifinality analysis (5 independent random initial parameter draws)
@@ -268,11 +269,11 @@ Reported honestly for breadth (`configs/delayed_xor.yaml` base overridden to tas
 
 | Parameter | Median calibrated value | All-5-starts CV (std/mean) | Comparable-fit CV | Prior log-bounds width | Comparable std_log / prior log width | Sensitivity column norm | Claim scope |
 |---|---:|---:|---:|---:|---:|---:|---|
-| `background.ext_e_hz` | 5093 | 0.364 | 0.425 | 1.386 | 0.312 | 65.232 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
-| `background.q_bg_e` | 0.032887 | 0.399 | 0.257 | 1.427 | 0.181 | 69.800 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
-| `background.q_bg_i` | 0.020389 | 0.356 | 0.391 | 1.476 | 0.286 | 26.898 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
-| `graph.init_s_ampa_mean` | 0.92575 | 0.433 | 0.331 | 1.609 | 0.235 | 3.914 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
-| `sens_drive_gain` | 0.51957 | 1.300 | 0.505 | 2.996 | 0.170 | 2.690 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| `background.ext_e_hz` | 5093 | 0.364 | 0.425 | 1.386 | 0.312 | 65.232 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| `background.q_bg_e` | 0.032887 | 0.399 | 0.257 | 1.427 | 0.181 | 69.800 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| `background.q_bg_i` | 0.020389 | 0.356 | 0.391 | 1.476 | 0.286 | 26.898 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| `graph.init_s_ampa_mean` | 0.92575 | 0.433 | 0.331 | 1.609 | 0.235 | 3.914 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| `sens_drive_gain` | 0.51957 | 1.300 | 0.505 | 2.996 | 0.170 | 2.690 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
 
 ### Local sensitivity analysis (central differences in log-parameter space, ±ln(1.1))
 
@@ -282,22 +283,22 @@ Reported honestly for breadth (`configs/delayed_xor.yaml` base overridden to tas
 
 ### Held-out natural condition: locomotion modulation (`out_of_condition_natural`)
 
-- **Claim scope (all rows):** Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) (`comparison_type='out_of_condition_natural'`, `biological_claim_ceiling='algorithmic_level_only'`). Running in 2P is associated with arousal/neuromodulatory changes and is NOT a clean causal perturbation. Model locomotion gain multiplier `1.25` was fixed a priori, never fitted to locomotion.
+- **Claim scope (all rows):** Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) (`comparison_type='out_of_condition_natural'`, `biological_claim_ceiling='algorithmic_level_only'`). Running in 2P is associated with arousal/neuromodulatory changes and is NOT a clean causal perturbation. Model locomotion gain multiplier `1.25` was fixed a priori, never fitted to locomotion.
 
 | Threshold (cm/s) | Model set | Model Δ mean dF/F (loc − stat) | Real Δ mean dF/F (mean ± draw SD) | Direction match ΔdF/F | Model Δ pairwise corr | Real Δ pairwise corr | Model internal control ΔdF/F (gain 1.0 vs 1.0) | Claim scope |
 |---:|---|---:|---:|---|---:|---:|---:|---|
-| 2.0 | start_0 | +0.01088 | +0.04271 ± 0.01250 | True | +0.00908 | -0.01115 | +0.00167 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
-| 2.0 | start_1 | +0.01732 | +0.04271 ± 0.01250 | True | +0.02544 | -0.01115 | +0.00206 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
-| 2.0 | start_2 | +0.00008 | +0.04271 ± 0.01250 | True | +0.00049 | -0.01115 | -0.00006 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
-| 2.0 | start_3 | +0.00983 | +0.04271 ± 0.01250 | True | +0.01657 | -0.01115 | +0.00148 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
-| 2.0 | start_4 | +0.01562 | +0.04271 ± 0.01250 | True | +0.02920 | -0.01115 | +0.00080 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
-| 2.0 | baseline_uncalibrated | +0.09415 | +0.04271 ± 0.01250 | True | +0.03226 | -0.01115 | +0.00492 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
-| 5.0 | start_0 | +0.01088 | +0.04489 ± 0.01223 | True | +0.00908 | -0.01628 | +0.00167 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
-| 5.0 | start_1 | +0.01732 | +0.04489 ± 0.01223 | True | +0.02544 | -0.01628 | +0.00206 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
-| 5.0 | start_2 | +0.00008 | +0.04489 ± 0.01223 | True | +0.00049 | -0.01628 | -0.00006 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
-| 5.0 | start_3 | +0.00983 | +0.04489 ± 0.01223 | True | +0.01657 | -0.01628 | +0.00148 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
-| 5.0 | start_4 | +0.01562 | +0.04489 ± 0.01223 | True | +0.02920 | -0.01628 | +0.00080 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
-| 5.0 | baseline_uncalibrated | +0.09415 | +0.04489 ± 0.01223 | True | +0.03226 | -0.01628 | +0.00492 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 2.0 | start_0 | +0.01088 | +0.04271 ± 0.01250 | True | +0.00908 | -0.01115 | +0.00167 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 2.0 | start_1 | +0.01732 | +0.04271 ± 0.01250 | True | +0.02544 | -0.01115 | +0.00206 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 2.0 | start_2 | +0.00008 | +0.04271 ± 0.01250 | True | +0.00049 | -0.01115 | -0.00006 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 2.0 | start_3 | +0.00983 | +0.04271 ± 0.01250 | True | +0.01657 | -0.01115 | +0.00148 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 2.0 | start_4 | +0.01562 | +0.04271 ± 0.01250 | True | +0.02920 | -0.01115 | +0.00080 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 2.0 | baseline_uncalibrated | +0.09415 | +0.04271 ± 0.01250 | True | +0.03226 | -0.01115 | +0.00492 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 5.0 | start_0 | +0.01088 | +0.04489 ± 0.01223 | True | +0.00908 | -0.01628 | +0.00167 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 5.0 | start_1 | +0.01732 | +0.04489 ± 0.01223 | True | +0.02544 | -0.01628 | +0.00206 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 5.0 | start_2 | +0.00008 | +0.04489 ± 0.01223 | True | +0.00049 | -0.01628 | -0.00006 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 5.0 | start_3 | +0.00983 | +0.04489 ± 0.01223 | True | +0.01657 | -0.01628 | +0.00148 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 5.0 | start_4 | +0.01562 | +0.04489 ± 0.01223 | True | +0.02920 | -0.01628 | +0.00080 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 5.0 | baseline_uncalibrated | +0.09415 | +0.04489 ± 0.01223 | True | +0.03226 | -0.01628 | +0.00492 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
 - Post-eval spread-lookup bug audit (zero new simulations; CEM unchanged): `run_eval originally looked up heldout per_tf dict with key f'heldout_tf_{float(tf)}' while per_tf keys are str(float(tf)) ('1.0','4.0',...); that yielded 0 matching comp_vecs, mean_heldout_pred_sd_over_scale=None, and equifinality_supported forced False irrespective of data.` Fixed via `Recomputed exact held-out prediction SD/fit_scale across comparable-fit starts from ALREADY SAVED per-start b['heldout']['per_tf'][str(float(tf))]['model_summary_mean_vec'] vectors and primary fit_scales_vec; identical criterion formula; zero new simulations run and CEM results untouched.` (before `{'equifinality_supported_by_pre_specified_criterion': False, 'mean_heldout_pred_sd_over_scale_comparable_fits': None, 'n_tf_entries_in_spread': 0}` -> after `mean_heldout_pred_sd_over_scale=0.13938052067957288`, `equifinality_supported=True`).
 
 ### MICrONS access outcome & measured priors
@@ -310,24 +311,24 @@ Reported honestly for breadth (`configs/delayed_xor.yaml` base overridden to tas
 
 - Plant: `N=1200`, `mean_in_degree=40.0`, fixed positions, `plasticity_enabled=False` during activity benchmark. Nulls per graph per type: `20`.
 - Precheck-locked background (selected on seeds 101–102, disjoint from activity seeds): `{'enabled': True, 'ext_e_hz': 6200.0, 'ext_i_hz': 3600.0, 'q_bg_e': 0.028, 'q_bg_i': 0.018}`. Spatial null swap attempts per edge `10.0` (`bin_width_um=50.0`, per-slot distance bin & exact in/out degrees enforced).
-- All comparisons below are model/model-prior benchmarks (`comparison_type='unmatched_prediction'`, `biological_claim_ceiling='algorithmic_level_only'`). **Claim scope:** Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim).
+- All comparisons below are model/model-prior benchmarks (`comparison_type='unmatched_prediction'`, `biological_claim_ceiling='algorithmic_level_only'`). **Claim scope:** Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim).
 
 ### Structural metrics vs distance-binned degree-preserving nulls and ER G(N,M) nulls (mean across graph seeds)
 
-| Substrate | Metric | Observed mean | Spatial degree-preserving null mean | Spatial z | Spatial enrichment | ER null mean | ER z | ER enrichment |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| v1_laminar | reciprocity_frac_edges | 0.0901 | 0.09 | 3.03 | 1.040 | 0.03 | 50.47 | 2.724 |
-| v1_laminar | mutual_dyads | 2155.2000 | 2072.46 | 3.03 | 1.040 | 791.18 | 50.47 | 2.724 |
-| v1_laminar | mean_local_clustering_undirected | 0.1182 | 0.11 | 17.19 | 1.039 | 0.07 | 254.22 | 1.805 |
-| v1_laminar | transitive_triangles | 143294.8000 | 136207.32 | 22.15 | 1.052 | 63459.80 | 318.76 | 2.258 |
-| v1_laminar | chain3_no_shortcut | 1888070.6000 | 1895323.56 | -22.14 | 0.996 | 1843515.93 | 33.73 | 1.024 |
-| v1_laminar | cycles_3 | 40978.2000 | 39967.01 | 6.76 | 1.025 | 21139.29 | 129.83 | 1.939 |
-| generic | reciprocity_frac_edges | 0.0684 | 0.07 | 0.13 | 1.003 | 0.03 | 29.04 | 2.058 |
-| generic | mutual_dyads | 1640.4000 | 1634.78 | 0.13 | 1.003 | 797.22 | 29.04 | 2.058 |
-| generic | mean_local_clustering_undirected | 0.0997 | 0.10 | 2.47 | 1.005 | 0.07 | 150.58 | 1.522 |
-| generic | transitive_triangles | 99703.8000 | 99239.37 | 1.71 | 1.005 | 63714.31 | 136.18 | 1.565 |
-| generic | chain3_no_shortcut | 1813802.0000 | 1814277.67 | -1.69 | 1.000 | 1849845.71 | -27.73 | 0.981 |
-| generic | cycles_3 | 31483.8000 | 31252.50 | 1.70 | 1.007 | 21225.58 | 73.28 | 1.483 |
+| Substrate | Metric | Observed mean | Spatial degree-preserving null mean | Spatial z | Spatial enrichment | ER null mean | ER z | ER enrichment | Claim scope |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| v1_laminar | reciprocity_frac_edges | 0.0901 | 0.09 | 3.03 | 1.040 | 0.03 | 50.47 | 2.724 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| v1_laminar | mutual_dyads | 2155.2000 | 2072.46 | 3.03 | 1.040 | 791.18 | 50.47 | 2.724 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| v1_laminar | mean_local_clustering_undirected | 0.1182 | 0.11 | 17.19 | 1.039 | 0.07 | 254.22 | 1.805 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| v1_laminar | transitive_triangles | 143294.8000 | 136207.32 | 22.15 | 1.052 | 63459.80 | 318.76 | 2.258 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| v1_laminar | chain3_no_shortcut | 1888070.6000 | 1895323.56 | -22.14 | 0.996 | 1843515.93 | 33.73 | 1.024 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| v1_laminar | cycles_3 | 40978.2000 | 39967.01 | 6.76 | 1.025 | 21139.29 | 129.83 | 1.939 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| generic | reciprocity_frac_edges | 0.0684 | 0.07 | 0.13 | 1.003 | 0.03 | 29.04 | 2.058 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| generic | mutual_dyads | 1640.4000 | 1634.78 | 0.13 | 1.003 | 797.22 | 29.04 | 2.058 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| generic | mean_local_clustering_undirected | 0.0997 | 0.10 | 2.47 | 1.005 | 0.07 | 150.58 | 1.522 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| generic | transitive_triangles | 99703.8000 | 99239.37 | 1.71 | 1.005 | 63714.31 | 136.18 | 1.565 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| generic | chain3_no_shortcut | 1813802.0000 | 1814277.67 | -1.69 | 1.000 | 1849845.71 | -27.73 | 0.981 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| generic | cycles_3 | 31483.8000 | 31252.50 | 1.70 | 1.007 | 21225.58 | 73.28 | 1.483 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
 
 - Spatial null preservation verified on sampled nulls: `degrees_preserved_exact_all = True`, `distance_bins_preserved_exact_all = True`; mean swap acceptance `0.019825481420202545`.
 
@@ -335,20 +336,20 @@ Reported honestly for breadth (`configs/delayed_xor.yaml` base overridden to tas
 
 - Potjans source: https://pmc.ncbi.nlm.nih.gov/articles/PMC3920768/ (`full_mean_rates` from PD14 `parameter_definitions.py`). PD14 is a **current-based** full-density reference simulation (`iaf_psc_exp`, `~77,169` neurons, ~`K_CC` 1500–2900 in-degrees) while our scaffold is **conductance-based** and subsampled (`N=1200`, `mean_in_degree=40.0`) with fixed weights. These are model-prior reference values, NOT direct in-vivo ground truth. **Claim scope:** Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim).
 
-| Population | Model mean rate (Hz) ± SD across seeds | PD14 reference simulated rate (Hz) | Ratio (model/PD14) |
-|---|---:|---:|---:|
-| L23E | 4.524 ± 0.054 | 0.903 | 5.010 |
-| L23I | 4.940 ± 0.082 | 2.965 | 1.666 |
-| L4E | 4.224 ± 0.025 | 4.414 | 0.957 |
-| L4I | 5.266 ± 0.056 | 5.876 | 0.896 |
-| L5E | 5.130 ± 0.053 | 7.569 | 0.678 |
-| L5I | 4.585 ± 0.077 | 8.633 | 0.531 |
-| L6E | 4.151 ± 0.057 | 1.105 | 3.757 |
-| L6I | 4.365 ± 0.201 | 7.829 | 0.558 |
+| Population | Model mean rate (Hz) ± SD across seeds | PD14 reference simulated rate (Hz) | Ratio (model/PD14) | Claim scope |
+|---|---:|---:|---:|---|
+| L23E | 4.524 ± 0.054 | 0.903 | 5.010 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| L23I | 4.940 ± 0.082 | 2.965 | 1.666 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| L4E | 4.224 ± 0.025 | 4.414 | 0.957 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| L4I | 5.266 ± 0.056 | 5.876 | 0.896 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| L5E | 5.130 ± 0.053 | 7.569 | 0.678 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| L5I | 4.585 ± 0.077 | 8.633 | 0.531 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| L6E | 4.151 ± 0.057 | 1.105 | 3.757 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| L6I | 4.365 ± 0.201 | 7.829 | 0.558 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
 - Cross-population correlation across 8 populations: Pearson `r = 0.3191662444367568`; overall E mean rate `4.378 Hz`, E ISI CV `0.874566731755311`, sync `max20/mean = 1.3190391540527344`.
 
-| Substrate | E mean rate (Hz) | I mean rate (Hz) | E ISI CV | active E frac >0.5Hz | sync max20/mean | pairwise corr 10ms |
-|---|---:|---:|---:|---:|---:|---:|
-| v1_laminar | 4.378 | 4.920 | 0.874566731755311 | 1.000 | 1.319 | 0.0003 |
-| generic | 4.819 | 4.782 | 0.8717083955922869 | 1.000 | 1.328 | 0.0001 |
+| Substrate | E mean rate (Hz) | I mean rate (Hz) | E ISI CV | active E frac >0.5Hz | sync max20/mean | pairwise corr 10ms | Claim scope |
+|---|---:|---:|---:|---:|---:|---:|---|
+| v1_laminar | 4.378 | 4.920 | 0.874566731755311 | 1.000 | 1.319 | 0.0003 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| generic | 4.819 | 4.782 | 0.8717083955922869 | 1.000 | 1.328 | 0.0001 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
 <!-- MC_R2_END -->

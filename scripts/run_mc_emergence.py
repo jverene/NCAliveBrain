@@ -864,7 +864,7 @@ def summarize_arm_life_runs(records: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def render_d1_markdown(summary: dict[str, Any]) -> str:
-    cs_scope = claim_scope_label("unmatched_prediction", "algorithmic_level_only")
+    cs_scope = claim_scope_label("unmatched_prediction", "algorithmic_level_only").replace("|", "/")
     lines = [
         "## Microcircuit D1 — `E-strict` emergence existence proof and mandatory controls (frozen `f_theta` during life)",
         "",

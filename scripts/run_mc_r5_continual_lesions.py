@@ -782,8 +782,8 @@ def aggregate_lesions(recs: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def render_r5_markdown(c_agg: dict[str, Any] | None, l_agg: dict[str, Any] | None, meta: dict[str, Any]) -> str:
-    cs_un = claim_scope_label("unmatched_prediction", "algorithmic_level_only")
-    cs_il = claim_scope_label("in_silico_model_reliance_only", "algorithmic_level_only")
+    cs_un = claim_scope_label("unmatched_prediction", "algorithmic_level_only").replace("|", "/")
+    cs_il = claim_scope_label("in_silico_model_reliance_only", "algorithmic_level_only").replace("|", "/")
     lines = [
         "## Microcircuit R5 — Frozen-rule local plasticity, continual learning, lesions and recovery (plus API/CLI/viewer track)",
         "",
@@ -838,7 +838,7 @@ def render_r5_markdown(c_agg: dict[str, Any] | None, l_agg: dict[str, Any] | Non
             lines.append(
                 f"| {an} | {ab['post_o_anticip_mean_rate_hz']['mean']:.3f} | {ab['functional_recovery_delta_rate_hz']['mean']:+.3f} | "
                 f"{pr['mean']:+.3f} ± {pr['std']:.3f} (p={ab['paired_post_minus_no_learning_perm_p_one_sided']:.4f}) | {rf} | "
-                f"{ab['gross_added_pairs_present_at_end_mean']:.1f} | {ab['net_edge_change_mean']:+.1f} | {ab['post_stable_rate_lt_45hz_all_seeds']} | **{ab['plasticity_over_frozen_gain_supported']}** | {l_agg['claim_scope']} |"
+                f"{ab['gross_added_pairs_present_at_end_mean']:.1f} | {ab['net_edge_change_mean']:+.1f} | {ab['post_stable_rate_lt_45hz_all_seeds']} | **{ab['plasticity_over_frozen_gain_supported']}** | {l_agg['claim_scope'].replace("|", "/")} |"
             )
         dv = l_agg["developmental_birth_budget_scaling"]
         lines += [
@@ -866,7 +866,7 @@ def render_r5_markdown(c_agg: dict[str, Any] | None, l_agg: dict[str, Any] | Non
             p2 = pb.get("perm_p_two_sided")
             p1s = f"{p1:.4f}" if p1 is not None else "n/a"
             p2s = f"{p2:.4f}" if p2 is not None else "n/a"
-            lines.append(f"| {pl_lbl} | {r_sum['mean']:+.4f} ± {r_sum.get('std', 0.0):.4f} | {p1s} | {p2s} | {t_sum['mean']:+.4f} | {pb.get('lifetime_matched_duration_all')} | {vp['claim_scope']} |")
+            lines.append(f"| {pl_lbl} | {r_sum['mean']:+.4f} ± {r_sum.get('std', 0.0):.4f} | {p1s} | {p2s} | {t_sum['mean']:+.4f} | {pb.get('lifetime_matched_duration_all')} | {vp['claim_scope'].replace("|", "/")} |")
         lines.append("- Note: interpret signed mean first (negative = VIP incoming lesion reduced this readout relative to matched-duration unperturbed branch); both exact one-sided (>0) and two-sided sign-flip permutation p values are reported.")
     return "\n".join(lines)
 

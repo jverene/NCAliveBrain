@@ -53,7 +53,7 @@
         "threshold_type": "mean_paired_difference_gte"
       },
       "evidence_file": "docs/data/mc_r1_admissions_summary.json",
-      "code_version": "abc727fa5379c722a4db17b4c6cc0f9e6584ab66+dirty",
+      "code_version": "a6853aed16beee048e340d0dc8b5db5860cb02db+dirty",
       "mechanism_origin": "mechanistic_teacher_reference_optional_mechanism",
       "metric": "adaptation_index_early_minus_late_over_early (paired True minus False mean on driven probe)",
       "std_metric_value": 0.008574724244504206,
@@ -99,7 +99,7 @@
         "threshold_type": "mean_paired_difference_gte"
       },
       "evidence_file": "docs/data/mc_r1_admissions_summary.json",
-      "code_version": "abc727fa5379c722a4db17b4c6cc0f9e6584ab66+dirty",
+      "code_version": "a6853aed16beee048e340d0dc8b5db5860cb02db+dirty",
       "mechanism_origin": "mechanistic_teacher_reference_optional_mechanism",
       "metric": "short_term_filtering_deviation_abs_pp_minus_1 (|PP_50ms - 1| on True minus |PP_50ms - 1| on False, paired mean; PP_50ms = u2*x1/(u1*x1) normalized release ratio)",
       "std_metric_value": 0.0,
@@ -144,7 +144,7 @@
         "threshold_type": "mean_paired_difference_gte"
       },
       "evidence_file": "docs/data/mc_r1_admissions_summary.json",
-      "code_version": "abc727fa5379c722a4db17b4c6cc0f9e6584ab66+dirty",
+      "code_version": "a6853aed16beee048e340d0dc8b5db5860cb02db+dirty",
       "mechanism_origin": "mechanistic_teacher_reference_optional_mechanism",
       "metric": "late_post_inhibitory_hyperpolarization_mv (mean (v_baseline - v(t)) over [20, 100] ms after inhibitory burst, True minus False paired)",
       "std_metric_value": 0.03331624223452595,
@@ -190,7 +190,7 @@
         "threshold_type": "mean_paired_difference_gte"
       },
       "evidence_file": "docs/data/mc_r1_admissions_summary.json",
-      "code_version": "abc727fa5379c722a4db17b4c6cc0f9e6584ab66+dirty",
+      "code_version": "a6853aed16beee048e340d0dc8b5db5860cb02db+dirty",
       "mechanism_origin": "mechanistic_teacher_reference_optional_mechanism",
       "metric": "local_gain_spatial_contrast_hz ((rate change in stimulated patch vs distant cells on True) minus (same rate-change contrast on False control))",
       "std_metric_value": 1.2279304756436773,
@@ -230,7 +230,7 @@
         "threshold_type": "mean_paired_difference_gte"
       },
       "evidence_file": "docs/data/mc_r1_admissions_summary.json",
-      "code_version": "abc727fa5379c722a4db17b4c6cc0f9e6584ab66+dirty",
+      "code_version": "a6853aed16beee048e340d0dc8b5db5860cb02db+dirty",
       "mechanism_origin": "mechanistic_teacher_reference_optional_mechanism",
       "metric": "k_ext_dynamic_signal_mM (mean K_ext excess above baseline during driven burst minus pre-burst baseline on True; False has no K_ext field = 0.0)",
       "std_metric_value": 0.0019271954367145602,
@@ -276,7 +276,7 @@
         "threshold_type": "mean_paired_difference_gte"
       },
       "evidence_file": "docs/data/mc_r1_admissions_summary.json",
-      "code_version": "abc727fa5379c722a4db17b4c6cc0f9e6584ab66+dirty",
+      "code_version": "a6853aed16beee048e340d0dc8b5db5860cb02db+dirty",
       "mechanism_origin": "mechanistic_teacher_reference_optional_mechanism",
       "metric": "pruning_activity_selectivity_corr (correlation of pre-prune local spine/activity proxy with edge survival; False with 0 pruning = 0.0)",
       "std_metric_value": 0.005926428116758063,
@@ -324,7 +324,7 @@
         "threshold_type": "mean_paired_difference_gte"
       },
       "evidence_file": "docs/data/mc_r1_admissions_summary.json",
-      "code_version": "abc727fa5379c722a4db17b4c6cc0f9e6584ab66+dirty",
+      "code_version": "a6853aed16beee048e340d0dc8b5db5860cb02db+dirty",
       "mechanism_origin": "mechanistic_teacher_reference_optional_mechanism",
       "metric": "post_lesion_functional_recovery_fraction (O rate recovery toward pre-lesion rate normalized by lesion-induced drop, True minus False paired)",
       "std_metric_value": 0.22360680087372914,
@@ -364,7 +364,7 @@
         "threshold_type": "mean_paired_difference_gte"
       },
       "evidence_file": "docs/data/mc_r1_admissions_summary.json",
-      "code_version": "abc727fa5379c722a4db17b4c6cc0f9e6584ab66+dirty",
+      "code_version": "a6853aed16beee048e340d0dc8b5db5860cb02db+dirty",
       "mechanism_origin": "mechanistic_teacher_reference_optional_mechanism",
       "metric": "long_delay_L1_gain_hz_difference (A_anticipation_diff after long-delay acquisition vs paired no_learning, True minus False paired)",
       "std_metric_value": 0.9546641855273954,
@@ -416,9 +416,9 @@
     "convergence_evidence": "not_evaluated",
     "causal_ablation_evidence": "not_evaluated",
     "biological_claim_ceiling": "algorithmic_level_only",
-    "code_version": "abc727fa5379c722a4db17b4c6cc0f9e6584ab66+dirty",
+    "code_version": "a6853aed16beee048e340d0dc8b5db5860cb02db+dirty",
     "seed": 42,
-    "created_wall_time": 1798142706.100839,
+    "created_wall_time": 1798144236.171347,
     "experiment": "mc_r1_mechanism_admissions",
     "n_seeds_per_mechanism": 5,
     "admitted_mechanisms": [
@@ -437,5 +437,5 @@
   "comparison_type": "unmatched_prediction",
   "biological_claim_ceiling": "algorithmic_level_only",
   "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
-  "code_version": "abc727fa5379c722a4db17b4c6cc0f9e6584ab66+dirty"
+  "code_version": "a6853aed16beee048e340d0dc8b5db5860cb02db+dirty"
 }

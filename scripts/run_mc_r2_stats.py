@@ -309,17 +309,18 @@ def _aggregate_null_summary(per_seed: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def render_r2_markdown(s: dict[str, Any]) -> str:
+    cs_un = claim_scope_label("unmatched_prediction", "algorithmic_level_only").replace("|", "/")
     lines = [
         "## Microcircuit R2 — Circuit statistics vs spatial degree-preserving and ER nulls; Potjans reference comparison",
         "",
         f"- Plant: `N={s['n_cells']}`, `mean_in_degree={s['mean_in_degree']}`, fixed positions, `plasticity_enabled=False` during activity benchmark. Nulls per graph per type: `{s['n_null']}`.",
         f"- Precheck-locked background (selected on seeds 101–102, disjoint from activity seeds): `{s['chosen_background']}`. Spatial null swap attempts per edge `{s['swap_attempts_per_edge']}` (`bin_width_um={s['bin_width_um']}`, per-slot distance bin & exact in/out degrees enforced).",
-        f"- All comparisons below are model/model-prior benchmarks (`comparison_type='unmatched_prediction'`, `biological_claim_ceiling='algorithmic_level_only'`). **Claim scope:** {claim_scope_label('unmatched_prediction', 'algorithmic_level_only')}.",
+        f"- All comparisons below are model/model-prior benchmarks (`comparison_type='unmatched_prediction'`, `biological_claim_ceiling='algorithmic_level_only'`). **Claim scope:** {cs_un}.",
         "",
         "### Structural metrics vs distance-binned degree-preserving nulls and ER G(N,M) nulls (mean across graph seeds)",
         "",
-        "| Substrate | Metric | Observed mean | Spatial degree-preserving null mean | Spatial z | Spatial enrichment | ER null mean | ER z | ER enrichment |",
-        "|---|---|---:|---:|---:|---:|---:|---:|---:|",
+        "| Substrate | Metric | Observed mean | Spatial degree-preserving null mean | Spatial z | Spatial enrichment | ER null mean | ER z | ER enrichment | Claim scope |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---|",
     ]
     for sub, blk in s["by_substrate"].items():
         sp = blk["spatial_null_summary_over_seeds"]
@@ -332,7 +333,7 @@ def render_r2_markdown(s: dict[str, Any]) -> str:
             brr = f"{b['enrichment_ratio_mean_over_seeds']:.3f}" if b["enrichment_ratio_mean_over_seeds"] is not None else "n/a"
             nm_sp = f"{a['null_mean_over_seeds']:.2f}" if a["null_mean_over_seeds"] is not None else "n/a"
             nm_er = f"{b['null_mean_over_seeds']:.2f}" if b["null_mean_over_seeds"] is not None else "n/a"
-            lines.append(f"| {sub} | {k} | {a['observed_mean_over_seeds']:.4f} | {nm_sp} | {sz} | {erat} | {nm_er} | {ez} | {brr} |")
+            lines.append(f"| {sub} | {k} | {a['observed_mean_over_seeds']:.4f} | {nm_sp} | {sz} | {erat} | {nm_er} | {ez} | {brr} | {cs_un} |")
     lines += [
         "",
         f"- Spatial null preservation verified on sampled nulls: `degrees_preserved_exact_all = {s.get('degrees_preserved_exact_all')}`, `distance_bins_preserved_exact_all = {s.get('distance_bins_preserved_exact_all')}`; mean swap acceptance `{s.get('mean_swap_acceptance_rate')}`.",
@@ -341,27 +342,27 @@ def render_r2_markdown(s: dict[str, Any]) -> str:
         "",
         f"- Potjans source: {s['potjans_source_url']} (`full_mean_rates` from PD14 `parameter_definitions.py`). PD14 is a **current-based** full-density reference simulation (`iaf_psc_exp`, `~77,169` neurons, ~`K_CC` 1500–2900 in-degrees) while our scaffold is **conductance-based** and subsampled (`N={s['n_cells']}`, `mean_in_degree={s['mean_in_degree']}`) with fixed weights. These are model-prior reference values, NOT direct in-vivo ground truth. **Claim scope:** {claim_scope_label('unmatched_prediction', 'algorithmic_level_only')}.",
         "",
-        "| Population | Model mean rate (Hz) ± SD across seeds | PD14 reference simulated rate (Hz) | Ratio (model/PD14) |",
-        "|---|---:|---:|---:|",
+        "| Population | Model mean rate (Hz) ± SD across seeds | PD14 reference simulated rate (Hz) | Ratio (model/PD14) | Claim scope |",
+        "|---|---:|---:|---:|---|",
     ]
     pc = s["potjans_rate_comparison"]
     for i, name in enumerate(POPULATIONS):
         m = pc["model_mean_rates_hz"][i]
         sd = pc["model_std_rates_hz"][i]
         r = pc["potjans_rates_hz"][i]
-        lines.append(f"| {name} | {m:.3f} ± {sd:.3f} | {r:.3f} | {m / max(r, 1e-9):.3f} |")
+        lines.append(f"| {name} | {m:.3f} ± {sd:.3f} | {r:.3f} | {m / max(r, 1e-9):.3f} | {cs_un} |")
     lines += [
         f"- Cross-population correlation across 8 populations: Pearson `r = {pc['pearson_r_across_8_pops']}`; overall E mean rate `{pc['model_overall_E_rate_hz']:.3f} Hz`, E ISI CV `{pc['model_E_isi_cv']}`, sync `max20/mean = {pc['model_sync_max20_over_mean']}`.",
         "",
-        "| Substrate | E mean rate (Hz) | I mean rate (Hz) | E ISI CV | active E frac >0.5Hz | sync max20/mean | pairwise corr 10ms |",
-        "|---|---:|---:|---:|---:|---:|---:|",
+        "| Substrate | E mean rate (Hz) | I mean rate (Hz) | E ISI CV | active E frac >0.5Hz | sync max20/mean | pairwise corr 10ms | Claim scope |",
+        "|---|---:|---:|---:|---:|---:|---:|---|",
     ]
     for sub, blk in s["by_substrate"].items():
         ac = blk["activity_summary"]
         st = ac["spike_stats_mean"]
         lines.append(
             f"| {sub} | {st['exc_mean_rate_hz']:.3f} | {st['inh_mean_rate_hz']:.3f} | {st['exc_isi_cv_mean']} | "
-            f"{st['exc_active_frac']:.3f} | {st['sync_max20_over_mean']:.3f} | {st['pairwise_corr_10ms_mean']:.4f} |"
+            f"{st['exc_active_frac']:.3f} | {st['sync_max20_over_mean']:.3f} | {st['pairwise_corr_10ms_mean']:.4f} | {cs_un} |"
         )
     return "\n".join(lines)
 
@@ -377,7 +378,7 @@ def write_md_block(path: Path, block: str, begin: str, end: str) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--part", choices=("precheck", "full", "all"), default="all")
+    ap.add_argument("--part", choices=("precheck", "full", "render", "all"), default="all")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--n-cells", type=int, default=DEFAULT_R2_N)
     ap.add_argument("--mean-in-degree", type=float, default=DEFAULT_R2_DEG)
@@ -390,6 +391,16 @@ def main() -> None:
     work_dir = ROOT / args.work_dir
     work_dir.mkdir(parents=True, exist_ok=True)
     workers = max(1, int(args.workers))
+
+    if args.part == "render":
+        s_path = work_dir / "r2_summary.json"
+        if not s_path.exists():
+            s_path = ROOT / "docs" / "data" / "mc_r2_summary.json"
+        s = json.loads(s_path.read_text(encoding="utf-8"))
+        (ROOT / "docs" / "data" / "mc_r2_summary.json").write_text(json.dumps(s, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        write_md_block(ROOT / "docs" / "EXPERIMENTS.md", render_r2_markdown(s), "<!-- MC_R2_BEGIN -->", "<!-- MC_R2_END -->")
+        print("[r2 render] re-rendered EXPERIMENTS.md MC_R2 block with Claim scope table columns from saved summary", flush=True)
+        return
 
     if args.part in ("precheck", "all"):
         pre = run_precheck(work_dir, workers, int(args.n_cells), float(args.mean_in_degree))

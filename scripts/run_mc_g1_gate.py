@@ -65,7 +65,7 @@ from ncalive_brain.microcircuit.evaluation import (
     summary_stats,
 )
 from ncalive_brain.microcircuit.interventions import scale_latent_decay, scramble_channel
-from ncalive_brain.microcircuit.provenance import build_base_manifest, validate_manifest
+from ncalive_brain.microcircuit.provenance import build_base_manifest, claim_scope_label, validate_manifest
 from ncalive_brain.microcircuit.tasks import create_task_for_engine, ridge_sanity_check
 
 GATE_SEEDS = [11, 22, 33, 44, 55, 66, 77, 88]
@@ -1076,6 +1076,7 @@ def run_gate_part(
 
 
 def render_g1_markdown(s: dict[str, Any]) -> str:
+    cs_un = claim_scope_label("unmatched_prediction", "algorithmic_level_only").replace("|", "/")
     l0 = s["l0"]
     l1 = s["l1"]
     inv = s["closed_loop_and_invariants"]
@@ -1104,28 +1105,29 @@ def render_g1_markdown(s: dict[str, Any]) -> str:
         f"- No-learning control synaptic `s_ampa` bitwise unchanged from init on all seeds: **{l1['nl_weights_untouched_all_seeds']}**. Mean `s_ampa` (plastic arm) init → post-acq: {l1['mean_s_ampa_init_to_final_pl'][0]:.3f} → {l1['mean_s_ampa_init_to_final_pl'][1]:.3f} (fraction clamped at `s_max`: {l1['mean_s_ampa_frac_at_max_pl']:.3f}).",
         f"- Bitwise CPU checkpoint resume mid-acquisition (memory + file checkpoint) all checked: **{l1['ckpt_bitwise_all_checked']}**.",
         f"- Level 1 gate pass: **{l1['l1_gate_pass']}**.",
+        f"- Table below compares model-internal measurements (`Claim scope` uses `unmatched_prediction`, `algorithmic_level_only`); per-seed manifests in `mc_g1_gate.json` retain their exact recorded `comparison_type` tags verbatim.",
         "",
         "### Closed-loop stability and canonical isolation",
         "",
         f"- Closed-loop task-driven run `{inv['stability_ticks']}` ms with plasticity ON: mean E rate {inv['mean_e_rate_hz']:.2f} Hz (1 s windows min {inv['min_1s_e_rate_hz']:.2f}, max {inv['max_1s_e_rate_hz']:.2f}, final 5 s mean {inv['final_5s_mean_e_rate_hz']:.2f} Hz); finite tensors ok `{inv['finite_ok']}`, `s_*` bounds ok `{inv['s_bounds_ok']}`.",
         f"- Canonical organism tensors, `tick`, RNG sub-streams, `EventBus` counter, and task state all unchanged by branch-clone probes and `elig` scramble intervention: **{all(inv['canonical_unchanged_checks'].values())}**. Pass: **{inv['stability_pass']}**.",
         "",
-        "| Seed | L0 target acc (`o_preout_bins`) | L1 gain 777 (Hz) | L1 gain held-out (Hz) | Ridge target acc `plastic` / `no_learning` | `s_max` frac (`plastic`) |",
-        "|---:|---:|---:|---:|---:|---:|",
+        "| Seed | L0 target acc (`o_preout_bins`) | L1 gain 777 (Hz) | L1 gain held-out (Hz) | Ridge target acc `plastic` / `no_learning` | `s_max` frac (`plastic`) | Claim scope |",
+        "|---:|---:|---:|---:|---:|---:|---|",
     ]
     for r0, r1 in zip(s["l0_per_seed"], s["l1_per_seed"]):
         acc0 = r0["views"]["o_preout_bins"]["target"]["accuracy"]
         racc_p = r1["probe_777"]["ridge"]["o_preout_bins"]["pl_target"]["accuracy"]
         racc_n = r1["probe_777"]["ridge"]["o_preout_bins"]["nl_target"]["accuracy"]
         lines.append(
-            f"| {r1['seed']} | {acc0:.3f} | {r1['probe_777']['gain_anticip_diff_hz']:+.4f} | {r1['probe_individual_heldout']['gain_anticip_diff_hz']:+.4f} | {racc_p:.3f} / {racc_n:.3f} | {r1['s_ampa_frac_at_max_pl']:.3f} |"
+            f"| {r1['seed']} | {acc0:.3f} | {r1['probe_777']['gain_anticip_diff_hz']:+.4f} | {r1['probe_individual_heldout']['gain_anticip_diff_hz']:+.4f} | {racc_p:.3f} / {racc_n:.3f} | {r1['s_ampa_frac_at_max_pl']:.3f} | {cs_un} |"
         )
     return "\n".join(lines)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--part", choices=("plant", "calib", "gate", "all"), default="all")
+    ap.add_argument("--part", choices=("plant", "calib", "gate", "render", "all"), default="all")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--num-cells", type=int, default=1000)
     ap.add_argument("--measure-ms", type=int, default=1500)
@@ -1143,6 +1145,20 @@ def main() -> None:
     locked_in = json.loads(Path(ROOT / args.locked).read_text()) if Path(ROOT / args.locked).exists() else None
 
     docs_target = None if args.quick else out_data
+    if args.part == "render":
+        sp = out_data / "mc_g1_gate.json"
+        s_obj = json.loads(sp.read_text(encoding="utf-8"))
+        md = render_g1_markdown(s_obj)
+        exp_path = ROOT / "docs" / "EXPERIMENTS.md"
+        existing = exp_path.read_text(encoding="utf-8")
+        begin, end = "<!-- MC_G1_BEGIN -->", "<!-- MC_G1_END -->"
+        if begin in existing and end in existing:
+            new_txt = existing.split(begin)[0] + begin + "\n" + md + "\n" + end + existing.split(end)[1]
+        else:
+            new_txt = existing.rstrip() + "\n\n" + begin + "\n" + md + "\n" + end + "\n"
+        exp_path.write_text(new_txt, encoding="utf-8")
+        print("[g1 render] re-rendered EXPERIMENTS.md MC_G1 block with Claim scope column (no new simulations)", flush=True)
+        return
 
     plant_summary = None
     if args.part in ("plant", "all"):

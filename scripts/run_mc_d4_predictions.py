@@ -432,7 +432,7 @@ def render_d4_markdown(d: dict[str, Any]) -> str:
         st = rt.get("passed_falsifier_test")
         st_s = "SURVIVED" if st is True else ("FALSIFIED" if st is False else "not tested on matched biology (null)")
         lines.append(
-            f"| {p['id']} | {p['title']} | {p['arm']} / {p['mechanism_origin']} | {p['comparison_type']} | {rt['status']} | {st_s} | {p['claim_scope']} |"
+            f"| {p['id']} | {p['title']} | {p['arm']} / {p['mechanism_origin']} | {p['comparison_type']} | {rt['status']} | {st_s} | {p['claim_scope'].replace("|", "/")} |"
         )
     lines.append("")
     for p in d["predictions"]:
