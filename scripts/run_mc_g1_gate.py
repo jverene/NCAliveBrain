@@ -287,12 +287,13 @@ class _ModPulseTask:
 def plant_closed_loop_worker(job: tuple[dict[str, float], dict[str, Any]]) -> dict[str, Any]:
     p, common = job
     torch.set_num_threads(1)
+    bg_cfg = {"enabled": True, **{k: float(p[k]) for k in ("ext_e_hz", "ext_i_hz", "q_bg_e", "q_bg_i")}}
     cfg = MicrocircuitConfig.for_arm(
         "A",
         seed=int(common["seed"]),
         overrides={
             "graph": {"num_cells": int(common["num_cells"]), "mean_in_degree": float(common["mean_in_degree"])},
-            "background": p,
+            "background": bg_cfg,
             "plasticity": {"plasticity_enabled": True, "mech_lr": 0.05},
             "task": {"name": "none"},
         },
@@ -676,12 +677,10 @@ def run_plant_part(out_data: Path | None, work_dir: Path, workers: int, num_cell
         )
     ]
     for i in range(samples):
-        qe = float(np.exp(rng.uniform(np.log(0.008), np.log(0.04))))
-        qi = float(qe * np.exp(rng.uniform(np.log(0.5), np.log(1.6))))
-        target_ga = float(rng.uniform(0.2, 0.55))
-        target_gg = float(rng.uniform(0.1, 0.6))
-        ext_e = target_ga / (qe * 2.0) * 1000.0
-        ext_i = target_gg / (qi * 5.0) * 1000.0
+        qe = float(np.exp(rng.uniform(np.log(0.0015), np.log(0.03))))
+        qi = float(qe * np.exp(rng.uniform(np.log(0.5), np.log(1.8))))
+        ext_e = float(np.exp(rng.uniform(np.log(3000.0), np.log(80000.0))))
+        ext_i = float(np.exp(rng.uniform(np.log(2000.0), np.log(60000.0))))
         common = {"num_cells": num_cells, "mean_in_degree": 40.0, "seed": 123, "measure_ms": measure_ms, "warmup_ms": 200, "target_e_rate_hz": 4.0}
         params.append((i, {"ext_e_hz": ext_e, "ext_i_hz": ext_i, "q_bg_e": qe, "q_bg_i": qi}, common))
 
