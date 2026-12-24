@@ -43,6 +43,7 @@ INFRA_META_KEYS = frozenset(
 
 ALLOWED_DIAG_CFG_PATHS = frozenset(
     {
+        "input_diet.K_latent",
         "input_diet.mod_env_scale",
         "input_diet.latent_tau_prior",
         "input_diet.learn_log_tau",

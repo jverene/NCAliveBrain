@@ -173,3 +173,32 @@ def test_committed_budget_ledger_and_batchA_record_integrity():
     for m in ba["manifests"]:
         validate_manifest(m)
     assert _contains_forbidden(ba) is None
+
+
+def test_committed_d37_wave_plans_register_cleanly_on_temp_copy(tmp_path: Path):
+    import shutil
+    import sys
+
+    root = Path(__file__).resolve().parent.parent
+    if str(root / "scripts") not in sys.path:
+        sys.path.insert(0, str(root / "scripts"))
+    import run_mc_d1_wave_screen as ws
+
+    budget_path = root / "docs" / "data" / "mc_e_diagnostic_budget.json"
+    bdoc = load_budget(budget_path)
+    ladder = json.loads((root / "docs" / "data" / "mc_d1_ladder.json").read_text())
+    wroot = tmp_path / "work"
+
+    w1_jobs, w1_specs = ws.build_wave_jobs(bdoc["allocation_plan"]["wave1_screen"], ladder, wroot)
+    assert len(w1_jobs) == 4
+    tmp_b = tmp_path / "budget_copy.json"
+    shutil.copyfile(budget_path, tmp_b)
+    ids1 = register_e_strict_runs_batch(tmp_b, w1_specs)
+    assert len(ids1) == 4
+
+    w2_jobs, w2_specs = ws.build_wave_jobs(bdoc["allocation_plan"]["wave2_optional_if_zero_wave1_screen_positive"], ladder, wroot)
+    assert len(w2_jobs) == 2
+    register_e_strict_runs_batch(tmp_b, w2_specs)
+    doc_after = load_budget(tmp_b)
+    assert diagnostic_search_count(doc_after) == 6 + 4 + 2 == 12
+    assert doc_after["cap"] == 20
