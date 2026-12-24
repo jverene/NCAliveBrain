@@ -1,5 +1,5 @@
 {
-  "code_version": "21863aa50b54ec3d015a6b7b0b45adbfb2b8354c+dirty",
+  "code_version": "1504ed7a6b24e4b3959c888e8e46c86fea289e12+dirty",
   "platform": "macOS-26.2-arm64-arm-64bit",
   "lazy_vs_dense_operational_scale": [
     {
@@ -13,7 +13,7 @@
       "max_abs_diff": 5.3290705182007514e-14,
       "touched_row_counts_exact_match_all_ticks": true,
       "lazy_dense_all_edge_passes_lazy": 0,
-      "wall_sec": 1.161
+      "wall_sec": 1.016
     },
     {
       "arm": "E-strict",
@@ -26,7 +26,7 @@
       "max_abs_diff": 5.88418203051333e-15,
       "touched_row_counts_exact_match_all_ticks": true,
       "lazy_dense_all_edge_passes_lazy": 0,
-      "wall_sec": 3.382
+      "wall_sec": 1.867
     },
     {
       "arm": "B",
@@ -39,7 +39,7 @@
       "max_abs_diff": 7.327471962526033e-15,
       "touched_row_counts_exact_match_all_ticks": true,
       "lazy_dense_all_edge_passes_lazy": 0,
-      "wall_sec": 4.323
+      "wall_sec": 2.129
     },
     {
       "arm": "C",
@@ -52,7 +52,7 @@
       "max_abs_diff": 5.3290705182007514e-14,
       "touched_row_counts_exact_match_all_ticks": true,
       "lazy_dense_all_edge_passes_lazy": 0,
-      "wall_sec": 3.057
+      "wall_sec": 2.466
     },
     {
       "arm": "E-strict",
@@ -65,7 +65,7 @@
       "max_abs_diff": 7.748603820800781e-07,
       "touched_row_counts_exact_match_all_ticks": true,
       "lazy_dense_all_edge_passes_lazy": 0,
-      "wall_sec": 1.52
+      "wall_sec": 1.194
     },
     {
       "arm": "A",
@@ -78,7 +78,7 @@
       "max_abs_diff": 5.054473876953125e-05,
       "touched_row_counts_exact_match_all_ticks": true,
       "lazy_dense_all_edge_passes_lazy": 0,
-      "wall_sec": 0.69
+      "wall_sec": 0.721
     }
   ],
   "lazy_vs_dense_scale_sweep": [
@@ -93,7 +93,7 @@
       "max_abs_diff": 1.6653345369377348e-14,
       "touched_row_counts_exact_match_all_ticks": true,
       "lazy_dense_all_edge_passes_lazy": 0,
-      "wall_sec": 2.031
+      "wall_sec": 1.789
     },
     {
       "arm": "E-strict",
@@ -106,7 +106,7 @@
       "max_abs_diff": 2.1457672119140625e-06,
       "touched_row_counts_exact_match_all_ticks": true,
       "lazy_dense_all_edge_passes_lazy": 0,
-      "wall_sec": 1.216
+      "wall_sec": 1.114
     },
     {
       "arm": "B",
@@ -119,7 +119,7 @@
       "max_abs_diff": 6.750155989720952e-14,
       "touched_row_counts_exact_match_all_ticks": true,
       "lazy_dense_all_edge_passes_lazy": 0,
-      "wall_sec": 2.544
+      "wall_sec": 2.094
     },
     {
       "arm": "B",
@@ -132,7 +132,7 @@
       "max_abs_diff": 5.245208740234375e-05,
       "touched_row_counts_exact_match_all_ticks": true,
       "lazy_dense_all_edge_passes_lazy": 0,
-      "wall_sec": 1.374
+      "wall_sec": 1.254
     },
     {
       "arm": "E-strict",
@@ -145,7 +145,7 @@
       "max_abs_diff": 1.0746958878371515e-13,
       "touched_row_counts_exact_match_all_ticks": true,
       "lazy_dense_all_edge_passes_lazy": 0,
-      "wall_sec": 2.25
+      "wall_sec": 1.75
     },
     {
       "arm": "E-strict",
@@ -158,7 +158,7 @@
       "max_abs_diff": 1.52587890625e-05,
       "touched_row_counts_exact_match_all_ticks": true,
       "lazy_dense_all_edge_passes_lazy": 0,
-      "wall_sec": 1.379
+      "wall_sec": 1.167
     },
     {
       "arm": "B",
@@ -171,7 +171,7 @@
       "max_abs_diff": 5.227374089145087e-12,
       "touched_row_counts_exact_match_all_ticks": true,
       "lazy_dense_all_edge_passes_lazy": 0,
-      "wall_sec": 2.8
+      "wall_sec": 2.024
     },
     {
       "arm": "B",
@@ -184,7 +184,7 @@
       "max_abs_diff": 0.008840560913085938,
       "touched_row_counts_exact_match_all_ticks": true,
       "lazy_dense_all_edge_passes_lazy": 0,
-      "wall_sec": 1.432
+      "wall_sec": 1.257
     }
   ],
   "sparse_counters": {
@@ -202,7 +202,7 @@
     "modulator_onset_consolidations": 2,
     "dense_all_edge_passes": 0,
     "explicit_bulk_materializations": 0,
-    "plasticity_only_wall_sec": 2.676
+    "plasticity_only_wall_sec": 1.52
   },
   "notes": [
     "Lazy runtime never runs dense all-edge passes during normal step(); dense_all_edge_passes == 0 verified.",

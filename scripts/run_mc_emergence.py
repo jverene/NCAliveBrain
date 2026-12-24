@@ -93,9 +93,9 @@ D1_TASK = {
 }
 
 D1_META_DEFAULTS = {
-    "B": 12,
+    "B": 8,
     "K_trials_in_win": 2,
-    "n_meta_updates": 64,
+    "n_meta_updates": 120,
     "lr": 3e-3,
     "surrogate_temp": 2.0,
     "w_task": 1.0,
@@ -110,8 +110,19 @@ D1_META_DEFAULTS = {
     "edge_layers": 2,
     "K_latent": 8,
     "learn_log_tau": True,
-    "num_threads_per_worker": 2,
+    "num_threads_per_worker": 1,
+    "loss_mode": "segment_rate",
 }
+
+
+def boost_worker_priority() -> None:
+    """Move worker process out of macOS Darwin background priority so it is not starved by desktop apps."""
+    try:
+        import os
+        import subprocess
+        subprocess.run(["taskpolicy", "-B", "-p", str(os.getpid())], capture_output=True, check=False)
+    except Exception:
+        pass
 
 D1_LIFE_DEFAULTS = {
     "n_life_trials": 40,
@@ -179,10 +190,12 @@ def balanced_contingency_seeds(B: int, base_seed: int) -> list[int]:
 
 
 def build_meta_training_signal(meta: dict[str, Any], dt_ms: float, period_ms: float) -> str:
-    bptt_ms = float(meta["K_trials_in_win"]) * float(period_ms) * (dt_ms / 1.0)
+    bptt_ms = float(meta["K_trials_in_win"]) * float(period_ms)
+    lmode = str(meta.get("loss_mode", "segment_rate"))
+    agg = "segment_mean_rate_MSE_hz2" if lmode == "segment_rate" else "per_tick_rate_MSE_hz2"
     return (
-        f"functional_objective_masked_anticipation: {meta['w_task']}*MSE(readout_mean_rate_hz, "
-        f"target_rate_hz[{meta['tgt_low_hz']}|{meta['tgt_high_hz']}]) on pre-outcome anticipation ticks "
+        f"functional_objective_{agg}: {meta['w_task']}*{agg}(readout_mean_rate_hz, "
+        f"target_rate_hz[{meta['tgt_low_hz']}|{meta['tgt_high_hz']}]) on pre-outcome anticipation segments "
         f"of trials >=1 in window of {meta['K_trials_in_win']} trials "
         f"+ {meta['w_rate']}*hinge(mean_rate_hz outside [{meta['min_hz']},{meta['max_hz']}])^2 "
         f"+ {meta['w_energy']}*mean(s_*^2); BPTT horizon {bptt_ms:.1f} ms (detach between multi-trial "
@@ -191,10 +204,11 @@ def build_meta_training_signal(meta: dict[str, Any], dt_ms: float, period_ms: fl
 
 
 def meta_train_worker(job: dict[str, Any]) -> dict[str, Any]:
+    boost_worker_priority()
     t0 = time.perf_counter()
     cpu0 = time.process_time()
     mp_params = job["meta_params"]
-    nt = int(mp_params.get("num_threads_per_worker", 2))
+    nt = int(mp_params.get("num_threads_per_worker", 1))
     torch.set_num_threads(max(1, nt))
 
     arm = str(job["arm"])
@@ -241,6 +255,16 @@ def meta_train_worker(job: dict[str, Any]) -> dict[str, Any]:
         trial_local = t // period_for_mask
         mask_list.append(1.0 if (trial_local >= 1 and ant_a <= rel < ant_b) else 0.0)
     task_loss_mask = torch.tensor(mask_list, dtype=dtype, device=device)  # [T_win]
+    loss_mode = str(mp_params.get("loss_mode", "segment_rate"))
+    bin_ids_list: list[int] = []
+    for t in range(T_win):
+        rel = t % period_for_mask
+        trial_local = t // period_for_mask
+        if trial_local >= 1 and ant_a <= rel < ant_b:
+            bin_ids_list.append(int(trial_local - 1))  # segment per scored trial's anticipation window
+        else:
+            bin_ids_list.append(-1)
+    bin_ids = torch.tensor(bin_ids_list, dtype=torch.long, device=device)
 
     n_updates = int(mp_params["n_meta_updates"])
     curve: list[dict[str, Any]] = []
@@ -296,7 +320,8 @@ def meta_train_worker(job: dict[str, Any]) -> dict[str, Any]:
             w_energy=float(mp_params["w_energy"]),
             min_mean_rate_hz=float(mp_params["min_hz"]),
             max_mean_rate_hz=float(mp_params["max_hz"]),
-            task_loss_mask=task_loss_mask,
+            task_loss_mask=(None if loss_mode == "segment_rate" else task_loss_mask),
+            bin_ids=(bin_ids if loss_mode == "segment_rate" else None),
         )
         if not torch.isfinite(loss.detach()):
             nonfinite_losses += 1
@@ -542,6 +567,7 @@ def eval_one_life_arm(
 
 
 def eval_trained_seed_worker(job: dict[str, Any]) -> dict[str, Any]:
+    boost_worker_priority()
     torch.set_num_threads(int(job.get("num_threads", 1)))
     t0 = time.perf_counter()
     ckpt = load_checkpoint_file(job["ckpt_path"], map_location="cpu")
@@ -979,6 +1005,7 @@ def main() -> None:
     ap.add_argument("--probe-trials", type=int, default=None)
     ap.add_argument("--include-delay-life", action="store_true")
     ap.add_argument("--skip-a", action="store_true")
+    ap.add_argument("--write-docs", action="store_true", help="write docs/data/mc_d1_summary.json and EXPERIMENTS.md block (official final runs only)")
     ap.add_argument("--allow-unladdered", action="store_true")
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--work-dir", type=str, default="results/mc_experiments/d1")
@@ -986,7 +1013,8 @@ def main() -> None:
 
     work_dir = ROOT / args.work_dir
     work_dir.mkdir(parents=True, exist_ok=True)
-    out_data = None if args.quick else (ROOT / "docs" / "data")
+    write_official_docs = bool(args.write_docs and not args.quick and args.part != "train" and args.part != "ladder")
+    out_data = (ROOT / "docs" / "data") if write_official_docs else None
     seeds = [int(s) for s in args.seeds.split(",") if s.strip()]
     arms = [a.strip() for a in args.arms.split(",") if a.strip()]
 
@@ -1123,8 +1151,8 @@ def main() -> None:
     for r in all_recs:
         validate_manifest(r["manifest"])
     write_json(work_dir / "d1_summary.json", summary)
-    if out_data is not None:
-        write_json(out_data / "mc_d1_summary.json", summary)
+    if write_official_docs:
+        write_json(ROOT / "docs" / "data" / "mc_d1_summary.json", summary)
         md_block = render_d1_markdown(summary)
         exp_path = ROOT / "docs" / "EXPERIMENTS.md"
         existing = exp_path.read_text(encoding="utf-8")

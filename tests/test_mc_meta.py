@@ -191,3 +191,29 @@ def test_functional_objective_and_tbptt_detach():
     assert not eng.state.edge_ch.requires_grad
     assert not eng.state.cell_ch.requires_grad
     assert eng.state._decay_rates_override is None
+
+
+def test_segment_bin_ids_mse_matches_manual_segment_means():
+    cfg = MicrocircuitConfig.for_arm("E-strict", seed=5, overrides={"graph": {"num_cells": 20, "mean_in_degree": 6}})
+    eng = MicrocircuitEngine(cfg, B=2, device="cpu")
+    T, B, N = 6, 2, eng.N
+    readout = torch.zeros(N, dtype=torch.bool)
+    readout[:4] = True
+    # Construct spk values constant per segment on readout: seg0 ticks 0..2 pred rate 10Hz, seg1 ticks 3..5 pred rate 20Hz
+    dt_ms = cfg.plant.dt_ms
+    spk = torch.zeros((T, B, N))
+    for t in range(T):
+        hz = 10.0 if t < 3 else 20.0
+        spk[t, :, readout] = hz * dt_ms / 1000.0
+    tgt_hz = torch.zeros((T, B))
+    tgt_hz[:3] = 8.0  # seg0 target mean 8 Hz (err +2 Hz -> 4)
+    tgt_hz[3:] = 24.0  # seg1 target mean 24 Hz (err -4 Hz -> 16)
+    bids = torch.tensor([0, 0, 0, 1, 1, 1])
+    loss, parts = functional_objective_loss(spk, spk, eng.state, tgt_hz, readout, w_rate=0.0, w_energy=0.0, bin_ids=bids)
+    expected = 0.5 * ((10.0 - 8.0) ** 2 + (20.0 - 24.0) ** 2)
+    assert abs(parts["loss_task"] - expected) < 1e-4, f"got {parts['loss_task']} expected {expected}"
+    # Unrelated unbinned ticks do not contribute when bin_ids = -1
+    bids2 = torch.tensor([-1, 0, 0, -1, 1, 1])
+    # With -1 at t=0, seg0 has ticks 1,2 still at 10Hz -> still exact segment means
+    _, parts2 = functional_objective_loss(spk, spk, eng.state, tgt_hz, readout, w_rate=0.0, w_energy=0.0, bin_ids=bids2)
+    assert abs(parts2["loss_task"] - expected) < 1e-4

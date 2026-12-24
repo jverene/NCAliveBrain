@@ -104,6 +104,7 @@ def functional_objective_loss(
     min_mean_rate_hz: float = 0.5,
     max_mean_rate_hz: float = 20.0,
     task_loss_mask: torch.Tensor | None = None,
+    bin_ids: torch.Tensor | None = None,
 ) -> tuple[torch.Tensor, dict[str, Any]]:
     """High-level functional objective ONLY (never teacher Delta-s or eligibility targets).
 
@@ -119,14 +120,38 @@ def functional_objective_loss(
     dt_ms = float(state.cfg.plant.dt_ms)
     pred_rate_hz = spike_stack[:, :, readout_mask].mean(dim=-1) * (1000.0 / dt_ms)
     tgt = target_rate_hz.to(device=pred_rate_hz.device, dtype=pred_rate_hz.dtype)
-    sq = (pred_rate_hz - tgt).pow(2)
-    if task_loss_mask is None:
-        loss_task = sq.mean()
+    if bin_ids is not None:
+        # Segment mean-rate MSE: average firing rate (Hz) over each segment of ticks labelled by
+        # bin_ids [T_win] (non-negative integer segment ids; -1 = ignore), compared to segment mean target rate.
+        # Avoids 1-ms Bernoulli spike quantization noise dominating objective variance.
+        bids = bin_ids.to(device=pred_rate_hz.device, dtype=torch.long).reshape(-1)
+        if bids.numel() != pred_rate_hz.shape[0]:
+            raise ValueError("bin_ids length must match T_win")
+        valid = bids >= 0
+        v_idx = torch.nonzero(valid, as_tuple=False).squeeze(-1)
+        if v_idx.numel() == 0:
+            loss_task = (pred_rate_hz * 0.0).mean()
+        else:
+            seg_t = bids[v_idx]
+            Bn = int(pred_rate_hz.shape[1])
+            n_seg = int(seg_t.max().detach().item()) + 1
+            vals_p = pred_rate_hz[v_idx, :]  # [Nv, B]
+            vals_t = tgt[v_idx, :]
+            b_grid = torch.arange(Bn, device=pred_rate_hz.device, dtype=torch.long).unsqueeze(0).expand(len(v_idx), -1)
+            flat_idx = (seg_t.unsqueeze(1) * Bn + b_grid).reshape(-1)
+            sum_p = pred_rate_hz.new_zeros(n_seg * Bn).index_add(0, flat_idx, vals_p.reshape(-1)).view(n_seg, Bn)
+            sum_t = pred_rate_hz.new_zeros(n_seg * Bn).index_add(0, flat_idx, vals_t.reshape(-1)).view(n_seg, Bn)
+            cnt = pred_rate_hz.new_zeros(n_seg * Bn).index_add(0, flat_idx, torch.ones_like(vals_p).reshape(-1)).view(n_seg, Bn).clamp(min=1.0)
+            loss_task = ((sum_p - sum_t) / cnt).pow(2).mean()
     else:
-        m = task_loss_mask.to(device=sq.device, dtype=sq.dtype)
-        if m.dim() == 1:
-            m = m.unsqueeze(1).expand_as(sq)
-        loss_task = (sq * m).sum() / m.sum().clamp(min=1.0)
+        sq = (pred_rate_hz - tgt).pow(2)
+        if task_loss_mask is None:
+            loss_task = sq.mean()
+        else:
+            m = task_loss_mask.to(device=sq.device, dtype=sq.dtype)
+            if m.dim() == 1:
+                m = m.unsqueeze(1).expand_as(sq)
+            loss_task = (sq * m).sum() / m.sum().clamp(min=1.0)
 
     rate_hz = spike_stack.mean(dim=(0, 2)) * (1000.0 / dt_ms)
     loss_rate = (
