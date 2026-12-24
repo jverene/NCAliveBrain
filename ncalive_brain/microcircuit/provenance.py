@@ -180,6 +180,7 @@ class ParameterProvenanceLedger:
         constraints_summary: str,
         value: Any = None,
         extra: dict[str, Any] | None = None,
+        **extra_fields: Any,
     ) -> None:
         if origin not in PARAMETER_ORIGINS:
             raise ValueError(f"invalid parameter origin {origin!r}; expected one of {PARAMETER_ORIGINS}")
@@ -193,8 +194,13 @@ class ParameterProvenanceLedger:
             "constraints_summary": str(constraints_summary),
             "value": value,
         }
-        if extra:
-            rec.update(extra)
+        merged_extra: dict[str, Any] = dict(extra or {})
+        nested_extra = extra_fields.pop("extra", None)
+        if isinstance(nested_extra, dict):
+            merged_extra.update(nested_extra)
+        merged_extra.update(extra_fields)
+        if merged_extra:
+            rec.update(merged_extra)
         self.entries[str(param)] = rec
 
     def counts(self) -> dict[str, int]:

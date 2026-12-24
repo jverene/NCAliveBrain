@@ -914,7 +914,7 @@ def render_r4_markdown(s: dict[str, Any]) -> str:
     lines = [
         "## Microcircuit R4 — External GCaMP model + Allen Visual Coding 2P summary-statistic calibration (provenance, equifinality, sensitivity, held-out, locomotion)",
         "",
-        f"- Scope: **calibrated model summary-statistic fit** (`biological_claim_ceiling='algorithmic_level_only'`). We do NOT claim ground-truth cortical dynamics, matched biological pathway perturbation, or molecular identity. `controlled_perturbation_matched` is never used (`count = {s.get('controlled_perturbation_matched_count', 0)}`).",
+        f"- Scope: **calibrated model summary-statistic fit** (`biological_claim_ceiling='algorithmic_level_only'`). We do NOT claim unique biological ground-truth dynamics, matched biological pathway perturbation, or molecular identity. `controlled_perturbation_matched` is never used (`count = {s.get('controlled_perturbation_matched_count', 0)}`).",
         f"- Pre-registration: `{s['prereg_commit']}` (git HEAD blob verified equal to work file before CEM). Rule arm **A** mechanistic plant (`plasticity_enabled=False` during calibration simulations; `mechanism_origin='mechanistic_teacher'`; `training_signal` = summary-stat matching via external GCaMP model, never spike-to-dF/F direct imitation).",
         f"- Plant/scaffold: V1 laminar conductance spiking graph `N={s['protocol']['n_cells_model']}`, `mean_in_degree={s['protocol']['mean_in_degree_model']}`, L4E orientation-tuned external AMPA sensory drive (`sigma_ori=25°` prior), external `observation.py` 2-state GCaMP6f effective kinetics -> 30 Hz/session-rate `dF/F` on 100 L2/3E cells. `obs_cfg` fixed a priori `{s['obs_cfg']}`.",
         "",
@@ -963,6 +963,17 @@ def render_r4_markdown(s: dict[str, Any]) -> str:
             f"| {tf} | {hc['mean_norm_mse']} | {hb['normalized_mse_over_fit_scales']:.4f} | {hc['mean_R_ori_rmse_dff']:.5f} | {hb['R_ori_rmse_dff']:.5f} | {pr_s} | {cs_un} |"
         )
 
+    tfs_list = [float(x) for x in s["protocol"]["heldout_tfs_hz"]]
+    cal_rmse_mean = float(np.mean([hc['mean_R_ori_rmse_dff'] for hc in (s['stationary_and_heldout']['heldout_tf_aggregated_across_starts'][str(float(t))] for t in tfs_list) if hc.get('mean_R_ori_rmse_dff') is not None]))
+    base_rmse_mean = float(np.mean([b["heldout"]["per_tf"][str(float(t))]['R_ori_rmse_dff'] for t in tfs_list]))
+    cal_pr_vals = [s['stationary_and_heldout']['heldout_tf_aggregated_across_starts'][str(float(t))].get('mean_R_ori_pearson_r') for t in tfs_list]
+    cal_pr_vals = [float(x) for x in cal_pr_vals if x is not None]
+    base_pr_vals = [b["heldout"]["per_tf"][str(float(t))].get("R_ori_pearson_r") for t in tfs_list]
+    base_pr_vals = [float(x) for x in base_pr_vals if x is not None]
+    lines.append(
+        f"- Pattern-shape vs amplitude honesty check: mean held-out `R(ori)` absolute RMSE is `{cal_rmse_mean:.5f}` dF/F (calibrated) vs `{base_rmse_mean:.5f}` dF/F (uncalibrated baseline — lower is much better), but mean `R(ori)` orientation-curve Pearson r is only `{float(np.mean(cal_pr_vals)):.3f}` (calibrated) vs `{float(np.mean(base_pr_vals)) if base_pr_vals else float('nan'):.3f}` (baseline). Small absolute tuning RMSE after amplitude correction does NOT imply strong orientation tuning shape correlation (and equifinality across comparable-fit parameter sets further limits mechanistic uniqueness)."
+    )
+
     eq = s["equifinality"]
     lines += [
         "",
@@ -999,14 +1010,20 @@ def render_r4_markdown(s: dict[str, Any]) -> str:
         "| Threshold (cm/s) | Model set | Model Δ mean dF/F (loc − stat) | Real Δ mean dF/F (mean ± draw SD) | Direction match ΔdF/F | Model Δ pairwise corr | Real Δ pairwise corr | Model internal control ΔdF/F (gain 1.0 vs 1.0) | Claim scope |",
         "|---:|---|---:|---:|---|---:|---:|---:|---|",
     ]
-    for thr_key, tb in s["locomotion"]["by_threshold_cm_s"].items():
-        rb = tb["real"]
+    loc_src = s["locomotion"].get("by_threshold_cm_s", s["locomotion"]) if isinstance(s.get("locomotion"), dict) else {}
+    for thr_key, tb in loc_src.items():
+        rbm = tb["real"]["metrics_mean_over_draws"]
         for mrow in tb["models"]:
+            ctrl_v = mrow.get("model_control_diff_dff")
+            ctrl_s = f"{ctrl_v:+.5f}" if ctrl_v is not None else "n/a"
             lines.append(
-                f"| {thr_key} | {mrow['model_label']} | {mrow['model_diff_dff_loc_minus_stat']:+.5f} | {rb['diff_dff_loc_minus_stat']['mean']:+.5f} ± {rb['diff_dff_loc_minus_stat']['sd_across_draws']:.5f} | "
-                f"{mrow['direction_match_dff']} | {mrow['model_corr_diff']:+.5f} | {rb['corr_diff_loc_minus_stat']['mean']:+.5f} | {mrow['model_control_diff_dff']:+.5f} | {cs_loc} |"
+                f"| {thr_key} | {mrow['model_label']} | {mrow['model_diff_dff_loc_minus_stat']:+.5f} | {rbm['diff_dff_loc_minus_stat']['mean']:+.5f} ± {rbm['diff_dff_loc_minus_stat']['sd_across_draws']:.5f} | "
+                f"{mrow['direction_match_dff']} | {mrow['model_corr_diff']:+.5f} | {rbm['corr_diff_loc_minus_stat']['mean']:+.5f} | {ctrl_s} | {cs_loc} |"
             )
 
+    if s.get("post_eval_equifinality_spread_fix_audit"):
+        fa = s["post_eval_equifinality_spread_fix_audit"]
+        lines.append(f"- Post-eval spread-lookup bug audit (zero new simulations; CEM unchanged): `{fa['bug_description']}` Fixed via `{fa['fix_description']}` (before `{fa['before_fix_fields']}` -> after `mean_heldout_pred_sd_over_scale={fa['after_fix_mean_heldout_pred_sd_over_scale']}`, `equifinality_supported={fa['after_fix_equifinality_supported']}`).")
     lines += [
         "",
         "### MICrONS access outcome & measured priors",
@@ -1023,6 +1040,72 @@ def write_md_block(path: Path, block: str, begin: str, end: str) -> None:
     else:
         new = txt.rstrip() + "\n\n" + begin + "\n" + block + "\n" + end + "\n"
     path.write_text(new, encoding="utf-8")
+
+
+def compute_heldout_pred_spread(cal_blocks: list[dict[str, Any]], comp_idx: list[int], heldout_tfs: list[float], scales_vec: list[float]) -> tuple[dict[str, Any], float | None]:
+    """Mean over components of (SD across comparable-fit starts of held-out model summary vector / fit_scale), per TF."""
+    pred_spread_per_tf: dict[str, Any] = {}
+    pred_spread_vals_norm: list[float] = []
+    for tf in heldout_tfs:
+        key = str(float(tf))
+        comp_vecs = []
+        for i in comp_idx:
+            b = next((x for x in cal_blocks if x.get("start_index") == i), None)
+            if b is not None and key in b.get("heldout", {}).get("per_tf", {}):
+                vec = b["heldout"]["per_tf"][key].get("model_summary_mean_vec")
+                if vec is not None:
+                    comp_vecs.append(vec)
+        if len(comp_vecs) >= 2:
+            arr = np.asarray(comp_vecs, dtype=np.float64)
+            sd_v = arr.std(axis=0, ddof=1)
+            rel_sd = sd_v / np.asarray(scales_vec, dtype=np.float64)
+            pred_spread_per_tf[str(tf)] = {
+                "prediction_std_per_component": sd_v.tolist(),
+                "prediction_std_over_fit_scale_per_component": rel_sd.tolist(),
+                "mean_std_over_scale": float(np.mean(rel_sd)),
+            }
+            pred_spread_vals_norm.append(float(np.mean(rel_sd)))
+    mean_pred_sd_over_scale = float(np.mean(pred_spread_vals_norm)) if pred_spread_vals_norm else None
+    return pred_spread_per_tf, mean_pred_sd_over_scale
+
+
+def recompute_equifinality_in_saved_summary(summary: dict[str, Any]) -> dict[str, Any]:
+    """Recompute held-out prediction spread from ALREADY SAVED per-start model_summary_mean_vec (zero new sims)."""
+    eq = summary["equifinality"]
+    sh = summary["stationary_and_heldout"]
+    scales_vec = summary["real_reference_primary_summary"]["fit_scales_vec"]
+    heldout_tfs = summary["protocol"]["heldout_tfs_hz"]
+    comp_idx = list(eq["comparable_fit_start_indices"])
+    old = {
+        "equifinality_supported_by_pre_specified_criterion": eq.get("equifinality_supported_by_pre_specified_criterion"),
+        "mean_heldout_pred_sd_over_scale_comparable_fits": eq.get("mean_heldout_pred_sd_over_scale_comparable_fits"),
+        "n_tf_entries_in_spread": len(eq.get("heldout_prediction_spread_across_comparable_starts") or {}),
+    }
+    pred_spread_per_tf, mean_sd = compute_heldout_pred_spread(sh["calibrated_per_start"], comp_idx, heldout_tfs, scales_vec)
+    mean_cv = eq.get("mean_param_cv_comparable_fits")
+    crit = eq["criteria"]
+    n_comp = int(eq["n_comparable_fit_starts"])
+    eq_sup = bool(
+        n_comp >= 2
+        and mean_cv is not None and float(mean_cv) > float(crit["param_cv_threshold"])
+        and mean_sd is not None and float(mean_sd) < float(crit["heldout_pred_spread_over_scale_threshold"])
+    )
+    eq["heldout_prediction_spread_across_comparable_starts"] = pred_spread_per_tf
+    eq["mean_heldout_pred_sd_over_scale_comparable_fits"] = mean_sd
+    eq["equifinality_supported_by_pre_specified_criterion"] = eq_sup
+    summary["post_eval_equifinality_spread_fix_audit"] = {
+        "bug_description": "run_eval originally looked up heldout per_tf dict with key f'heldout_tf_{float(tf)}' while per_tf keys are str(float(tf)) ('1.0','4.0',...); that yielded 0 matching comp_vecs, mean_heldout_pred_sd_over_scale=None, and equifinality_supported forced False irrespective of data.",
+        "fix_description": "Recomputed exact held-out prediction SD/fit_scale across comparable-fit starts from ALREADY SAVED per-start b['heldout']['per_tf'][str(float(tf))]['model_summary_mean_vec'] vectors and primary fit_scales_vec; identical criterion formula; zero new simulations run and CEM results untouched.",
+        "before_fix_fields": old,
+        "after_fix_mean_heldout_pred_sd_over_scale": mean_sd,
+        "after_fix_mean_param_cv": mean_cv,
+        "after_fix_equifinality_supported": eq_sup,
+        "ledger_impact": "None on docs/data/parameter_provenance.json: ledger stored parameter spread_across_starts (from CEM theta values) and sensitivity norms only, neither affected by per_tf summary-vector key lookup.",
+        "recomputed_at_unix": time.time(),
+        "code_version": code_version(),
+    }
+    summary = _json_safe(summary)
+    return summary
 
 
 def run_eval(args: argparse.Namespace, write_docs: bool, update_ledger: bool) -> dict[str, Any]:
@@ -1179,27 +1262,7 @@ def run_eval(args: argparse.Namespace, write_docs: bool, update_ledger: bool) ->
     comp_param_cvs = [v["cv"] for v in spread_comp_params.values() if v.get("cv") is not None and math.isfinite(v["cv"])]
     mean_param_cv = float(np.mean(comp_param_cvs)) if comp_param_cvs else None
 
-    # Held-out prediction spread across comparable-fit starts: mean over each start's heldout summary_vec_mean per TF, std across starts / fit_scale
-    pred_spread_per_tf = {}
-    pred_spread_vals_norm = []
-    for tf in heldout_tfs:
-        key = f"heldout_tf_{float(tf)}"
-        comp_vecs = []
-        for i in comp_idx:
-            b = next((x for x in cal_blocks if x["start_index"] == i), None)
-            if b is not None and key in b["heldout"]["per_tf"]:
-                comp_vecs.append(b["heldout"]["per_tf"][key]["model_summary_mean_vec"])
-        if len(comp_vecs) >= 2:
-            arr = np.asarray(comp_vecs, dtype=np.float64)
-            sd_v = arr.std(axis=0, ddof=1)
-            rel_sd = sd_v / np.asarray(scales_vec, dtype=np.float64)
-            pred_spread_per_tf[str(tf)] = {
-                "prediction_std_per_component": sd_v.tolist(),
-                "prediction_std_over_fit_scale_per_component": rel_sd.tolist(),
-                "mean_std_over_scale": float(np.mean(rel_sd)),
-            }
-            pred_spread_vals_norm.append(float(np.mean(rel_sd)))
-    mean_pred_sd_over_scale = float(np.mean(pred_spread_vals_norm)) if pred_spread_vals_norm else None
+    pred_spread_per_tf, mean_pred_sd_over_scale = compute_heldout_pred_spread(cal_blocks, comp_idx, heldout_tfs, scales_vec)
 
     eq_crit = pr["equifinality_criteria"]
     n_comp = int(len(comp_idx))
@@ -1432,7 +1495,7 @@ def run_eval(args: argparse.Namespace, write_docs: bool, update_ledger: bool) ->
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--part", choices=("precheck-model", "pre-register", "calibrate", "eval", "all"), default="all")
+    ap.add_argument("--part", choices=("precheck-model", "pre-register", "calibrate", "eval", "render", "all"), default="all")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--n-cells-model", type=int, default=600)
     ap.add_argument("--mean-in-degree-model", type=float, default=32.0)
@@ -1460,6 +1523,20 @@ def main() -> None:
         return
     if args.part == "eval":
         run_eval(args, args.write_docs, args.update_ledger)
+        return
+    if args.part == "render":
+        p_saved = ROOT / args.work_dir / "mc_r4_calibration.json"
+        if not p_saved.exists():
+            p_saved = ROOT / "docs" / "data" / "mc_r4_calibration.json"
+        s = json.loads(p_saved.read_text(encoding="utf-8"))
+        if s.get("equifinality", {}).get("mean_heldout_pred_sd_over_scale_comparable_fits") is None or "post_eval_equifinality_spread_fix_audit" not in s:
+            s = recompute_equifinality_in_saved_summary(s)
+        md = render_r4_markdown(s)
+        write_md_block(ROOT / "docs" / "EXPERIMENTS.md", md, "<!-- MC_R4_BEGIN -->", "<!-- MC_R4_END -->")
+        out_p = ROOT / "docs" / "data" / "mc_r4_calibration.json"
+        out_p.write_text(json.dumps(s, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        (ROOT / args.work_dir / "mc_r4_calibration.json").write_text(json.dumps(s, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        print(f"[r4 render] rendered EXPERIMENTS.md MC_R4 block and wrote {out_p} from saved summary (no new simulations); eq_supported={s['equifinality']['equifinality_supported_by_pre_specified_criterion']} mean_pred_sd_over_scale={s['equifinality']['mean_heldout_pred_sd_over_scale_comparable_fits']}", flush=True)
         return
 
 

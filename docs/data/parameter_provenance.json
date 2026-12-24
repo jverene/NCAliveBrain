@@ -2,9 +2,9 @@
   "schema_version": 1,
   "origin_counts": {
     "fixed_physics": 2,
-    "measured": 0,
-    "literature": 27,
-    "inferred": 47,
+    "measured": 9,
+    "literature": 29,
+    "inferred": 60,
     "free_latent": 3
   },
   "parameters": {
@@ -481,6 +481,566 @@
       "source": "https://github.com/INM-6/microcircuit-PD14-model/blob/main/PyNEST/src/microcircuit/parameter_definitions.py conn_probs_th",
       "constraints_summary": "Thalamic connection probabilities per cortical target population (L4E 0.0983, L4I 0.0619, L6E 0.0512, L6I 0.0196)",
       "value": "CONN_PROBS_TH"
+    },
+    "measured.allen2p.Exc6f_NWB_516878322_exp504637623_spec497589976_d175.nwb.session": {
+      "origin": "measured",
+      "source": "Allen Brain Map public NWB https://api.brain-map.org/api/v2/well_known_file_download/516878322 (wkf_id=516878322, ophys_experiment_id=504637623, specimen_id=497589976, Cux2-CreERT2, GCaMP6f, VISp); sha256=3d7fdce3427be766b71fbbe7032307b9273d9e49564b812d7f83aaf5c871772d",
+      "constraints_summary": "Session indicator, cortical area, depth, ROI count, measured 2P frame rate and neuropil correlation r from HDF5 fields",
+      "value": {
+        "indicator": "GCaMP6f",
+        "location": "VISp",
+        "imaging_depth_um": "175 microns",
+        "n_rois": 197,
+        "measured_frame_hz": 30.14772384670897,
+        "neuropil_r_mean": 0.32003553303402993,
+        "role": "primary_fit_heldout_and_locomotion"
+      }
+    },
+    "measured.allen2p.Exc6f_NWB_652268512_exp652094901_spec643479450_d175.nwb.session": {
+      "origin": "measured",
+      "source": "Allen Brain Map public NWB https://api.brain-map.org/api/v2/well_known_file_download/652268512 (wkf_id=652268512, ophys_experiment_id=652094901, specimen_id=643479450, Slc17a7-IRES2-Cre, GCaMP6f, VISp); sha256=b70c353264f038d0191b8682d55b467db9c26969ac21cf9e7b59dd1df5411913",
+      "constraints_summary": "Session indicator, cortical area, depth, ROI count, measured 2P frame rate and neuropil correlation r from HDF5 fields",
+      "value": {
+        "indicator": "GCaMP6f",
+        "location": "VISp",
+        "imaging_depth_um": "175 microns",
+        "n_rois": 207,
+        "measured_frame_hz": 30.95975232190715,
+        "neuropil_r_mean": 0.2543043475508114,
+        "role": "heldout_session_2"
+      }
+    },
+    "measured.allen2p.Exc6f_NWB_545670200_exp545446482_spec529503639_d175.nwb.session": {
+      "origin": "measured",
+      "source": "Allen Brain Map public NWB https://api.brain-map.org/api/v2/well_known_file_download/545670200 (wkf_id=545670200, ophys_experiment_id=545446482, specimen_id=529503639, Emx1-IRES-Cre, GCaMP6f, VISp); sha256=d0519c102f1415fe12f652b1ee1cee135e993f500519347731e6d2c7d8566671",
+      "constraints_summary": "Session indicator, cortical area, depth, ROI count, measured 2P frame rate and neuropil correlation r from HDF5 fields",
+      "value": {
+        "indicator": "GCaMP6f",
+        "location": "VISp",
+        "imaging_depth_um": "175 microns",
+        "n_rois": 171,
+        "measured_frame_hz": 30.147723846812298,
+        "neuropil_r_mean": 0.17591228070314865,
+        "role": "heldout_session_3"
+      }
+    },
+    "measured.allen2p.primary_cal_target_summaries": {
+      "origin": "measured",
+      "source": "Allen Visual Coding 2P primary session NWB download https://api.brain-map.org/api/v2/well_known_file_download/516878322 (sha256 3d7fdce3427be766b71fbbe7032307b9273d9e49564b812d7f83aaf5c871772d); HDF5 DfOverF path processing/brain_observatory_pipeline/DfOverF/imaging_plane_1/data and drifting_gratings_stimulus paths",
+      "constraints_summary": "Constrained 6 stationary dF/F summary statistics on calibration trials (8 orientations at TF=2.0 Hz) and spontaneous segments via 16 matched-duration draws over 100 ROI subset; values are mean and bootstrap SD. NOT ground-truth physiology \u2014 summary-statistic targets only.",
+      "value": {
+        "summary_names": [
+          "dff_std_spont",
+          "mean_evoked_dff",
+          "pairwise_corr_spont",
+          "pairwise_corr_evoked",
+          "dff_std_evoked",
+          "gosi_mean"
+        ],
+        "target_mean_vec": [
+          0.0580801239511041,
+          0.019791426101745255,
+          0.019852991362211247,
+          0.036161491497755785,
+          0.09335401684037921,
+          0.4492332310091052
+        ],
+        "bootstrap_sd_vec": [
+          0.0122860448188675,
+          0.0094071315635981,
+          0.009228469773169268,
+          0.010693249935929388,
+          0.014372488141661869,
+          0.036279196602312394
+        ],
+        "fit_scales_vec": [
+          0.02,
+          0.02,
+          0.03,
+          0.03,
+          0.02,
+          0.1
+        ]
+      }
+    },
+    "measured.allen2p.heldout_sessions_target_summaries": {
+      "origin": "measured",
+      "source": "Allen Brain Map public NWB downloads wkf_ids [652268512, 545670200] (different specimens from primary session); exact URLs and sha256 recorded in mc_r4_targets_prereg.json",
+      "constraints_summary": "Held-out cross-session dF/F summary-statistic targets (2 independent mice, calibration TF and held-out TFs); used ONLY for held-out evaluation, never in CEM fit.",
+      "value": {
+        "session_2": {
+          "n_rois": 100,
+          "target_mean_vec": [
+            0.06824399265531456,
+            0.004209647431340535,
+            0.06615633779645672,
+            0.09257299623902433,
+            0.07410072412594897,
+            0.43722425152516675
+          ]
+        },
+        "session_3": {
+          "n_rois": 100,
+          "target_mean_vec": [
+            0.07134069853202801,
+            -0.0005353451361397778,
+            0.020258387173170887,
+            0.04968312553445786,
+            0.07227823618380586,
+            0.3941369740999959
+          ]
+        }
+      }
+    },
+    "measured.allen2p.primary_locomotion_condition_matched_2cms": {
+      "origin": "measured",
+      "source": "Allen Brain Map primary NWB wkf_id=516878322 running_speed path processing/brain_observatory_pipeline/BehavioralTimeSeries/running_speed/data (cm/s per AllenSDK get_running_speed https://github.com/allenInstitute/AllenSDK/blob/master/allensdk/core/brain_observatory_nwb_data_set.py)",
+      "constraints_summary": "Measured condition-matched locomotion vs stationary dF/F summary differences on held-out TF sweeps at 2.0 cm/s window-mean threshold. Held-out natural state \u2014 NOT a clean causal perturbation.",
+      "value": {
+        "mean_dff_stat": {
+          "mean": 0.021699468712334864,
+          "sd_across_draws": 0.011436904926887743
+        },
+        "mean_dff_loc": {
+          "mean": 0.06441416178321219,
+          "sd_across_draws": 0.006250370343448516
+        },
+        "diff_dff_loc_minus_stat": {
+          "mean": 0.042714693070877316,
+          "sd_across_draws": 0.012495377080322076
+        },
+        "mi_dff": {
+          "mean": 0.5189729712164799,
+          "sd_across_draws": 0.1881742222873727
+        },
+        "dff_std_stat": {
+          "mean": 0.10568883167950752,
+          "sd_across_draws": 0.02046718869790625
+        },
+        "dff_std_loc": {
+          "mean": 0.15651796138640356,
+          "sd_across_draws": 0.00671715438519753
+        },
+        "pairwise_corr_stat": {
+          "mean": 0.041825764702923325,
+          "sd_across_draws": 0.011951607550201615
+        },
+        "pairwise_corr_loc": {
+          "mean": 0.030675964854530113,
+          "sd_across_draws": 0.003927837701008396
+        },
+        "corr_diff_loc_minus_stat": {
+          "mean": -0.011149799848393217,
+          "sd_across_draws": 0.012602970695005211
+        }
+      },
+      "comparison_type": "out_of_condition_natural",
+      "biological_claim_ceiling": "algorithmic_level_only"
+    },
+    "measured.microns_static_v661.n_input_degree_stats": {
+      "origin": "measured",
+      "source": "MICrONS public static v661 table synapses_pni_2_in_out_degree.csv.gz (https://storage.googleapis.com/mat_dbs/public/minnie65_phase3_v1/v661/synapses_pni_2_in_out_degree.csv.gz, sha256=9325f926d3146251576cfb8bcb5ef137b89282359b668fb2b7c0536dd40a2866) \u2014 anonymous HTTPS HTTP 200, NO CAVE token",
+      "constraints_summary": "Full-table EM synaptic input degree (`n_input`) distribution summary; prior for incoming synaptic fan-in heterogeneity. Out-degree less complete for unproofread axons; root IDs are segmentation IDs.",
+      "value": {
+        "n_rows": 4112409,
+        "n_input_all": {
+          "n": 4112409,
+          "mean": 60.62417672950332,
+          "std": 468.0220551699395,
+          "cv": 7.72005626168235,
+          "quantiles": {
+            "0.05": 1.0,
+            "0.25": 1.0,
+            "0.5": 1.0,
+            "0.75": 2.0,
+            "0.95": 71.0,
+            "0.99": 2169.0
+          }
+        }
+      }
+    },
+    "measured.microns_static_v661.ei_join_input_degree_ratio": {
+      "origin": "measured",
+      "source": "MICrONS v661 synapses_pni_2_in_out_degree.csv.gz (https://storage.googleapis.com/mat_dbs/public/minnie65_phase3_v1/v661/synapses_pni_2_in_out_degree.csv.gz) joined on pt_root_id==root_id to v661 baylor_log_reg_cell_type_coarse_v1_merged.csv.gz (https://storage.googleapis.com/mat_dbs/public/minnie65_phase3_v1/v661/baylor_log_reg_cell_type_coarse_v1_merged.csv.gz)",
+      "constraints_summary": "Version-matched (v661) excitatory vs inhibitory `n_input` means and ratio; constrains E/I synaptic input asymmetry prior, not synaptic conductance strength directly.",
+      "value": {
+        "excitatory_mean_n_input": 2509.776784801325,
+        "inhibitory_mean_n_input": 4056.581439722463,
+        "inhibitory_to_excitatory_mean_n_input_ratio": 1.61631164344505,
+        "inhibitory_fraction_of_typed_roots_in_degree_table": 0.10546246158349187,
+        "n_excitatory_joined": 48899,
+        "n_inhibitory_joined": 5765
+      }
+    },
+    "measured.microns_static_sample.psd_size_and_soma_distance": {
+      "origin": "measured",
+      "source": "Stratified HTTP Range GETs of https://storage.googleapis.com/mat_dbs/public/minnie65_phase3_v1/v661/synapses_pni_2_v1_filtered_view.csv.gz (16 ranges, exact byte offsets & Content-Range recorded in mc_microns_static_summary.json)",
+      "constraints_summary": "Measured PSD `size` raw voxel-count distribution and soma-to-soma distance proxy on nucleus-mapped sampled pairs; partial stratified sample with stated root-mapping and proofreading caveats (not complete-population connectivity ground truth).",
+      "value": {
+        "psd_size_raw_quantiles": {
+          "0.05": 484.0,
+          "0.25": 2236.0,
+          "0.5": 4384.0,
+          "0.75": 8828.0,
+          "0.95": 21713.599999999977,
+          "0.99": 33444.0
+        },
+        "soma_d_um_quantiles": {
+          "0.05": 0.0,
+          "0.25": 9.582290331648288,
+          "0.5": 86.97618984526746,
+          "0.75": 153.15443896929662,
+          "0.95": 301.73669054296107,
+          "0.99": 430.4143700814016
+        },
+        "fraction_synapses_both_roots_mapped_to_nuclei": 0.004993165383553009
+      }
+    },
+    "literature.gcaf6f.1ap_time_to_peak_ms": {
+      "origin": "literature",
+      "source": "https://neuronline.sfn.org/-/media/Project/Neuronline/PDFs/2015/Engineering-Fluorescent-Calcium-Sensor-Proteins-for-Imaging-Neural-Activity_with_logo.pdf",
+      "constraints_summary": "Literature 1-AP time-to-peak (~50 ms) used with half-decay landmark to derive effective 2-state ODE kinetics in external GCaMP observation model.",
+      "value": 50.0
+    },
+    "literature.gcaf6f.1ap_half_decay_ms": {
+      "origin": "literature",
+      "source": "https://neuronline.sfn.org/-/media/Project/Neuronline/PDFs/2015/Engineering-Fluorescent-Calcium-Sensor-Proteins-for-Imaging-Neural-Activity_with_logo.pdf",
+      "constraints_summary": "Literature GCaMP6f 1-AP half-decay t_1/2 (~140 ms; cross-checked against ~200 ms decay constant = 140/ln2) used to derive effective tail tau_decay.",
+      "value": 140.0
+    },
+    "observation.gcaf6f_2state.tau_rise_ms": {
+      "origin": "inferred",
+      "source": "observation.derive_gcamp6f_effective_taus from literature landmarks t_peak=50 ms and t_1/2=140 ms",
+      "constraints_summary": "Derived effective 2-state ODE rise time constant matching both literature landmarks; external observation parameter, never brain state.",
+      "value": 20.94435998663856,
+      "derived_kernel_t_peak_ms": 49.999999948858026
+    },
+    "observation.gcaf6f_2state.tau_decay_ms": {
+      "origin": "inferred",
+      "source": "observation.derive_gcamp6f_effective_taus from literature landmarks t_peak=50 ms and t_1/2=140 ms",
+      "constraints_summary": "Derived effective 2-state ODE decay time constant matching literature half-decay landmark (t_1/2 = tau_decay*ln2 tail approximation refined jointly).",
+      "value": 169.8148199502582
+    },
+    "observation.gcaf6f.noise_and_gain_constants": {
+      "origin": "inferred",
+      "source": "Fixed a priori observation-model constants in mc_r4_targets_prereg.json (obs_cfg) \u2014 NOT tuned on Allen dF/F",
+      "constraints_summary": "Single-spike peak dF/F gain 0.2, baseline photons 1500/frame (~2.6% baseline shot-noise SD), read noise SD 0.01 dF/F, fixed obs_seed=777 common random numbers; fixed priors constraining simulated dF/F scale and noise, not uniquely identified by data.",
+      "value": {
+        "peak_dff_per_spike": 0.2,
+        "f0_photons": 1500.0,
+        "read_noise_dff": 0.01,
+        "obs_seed": 777
+      }
+    },
+    "calibrated.background.ext_e_hz": {
+      "origin": "inferred",
+      "source": "R4 CEM multi-start summary-stat calibration on v1_laminar conductance plant (5 starts, N=600), prereg commit 7b03ecce4713c9762fe82c0500c757d293cfc8f9, code_version 0d4e22cc73a0d09adec8a0fddc2b6ed823bc3c17",
+      "constraints_summary": "Inferred by matching 6 dF/F summary statistics ['dff_std_spont', 'mean_evoked_dff', 'pairwise_corr_spont', 'pairwise_corr_evoked', 'dff_std_evoked', 'gosi_mean'] on calibration TF=2.0 Hz and spontaneous windows of primary Allen VISp session wkf_id=516878322; cross-session and held-out TF performance reported separately; subject to equifinality (see spread fields).",
+      "value": 5093.042274077767,
+      "prior_bounds_physical": [
+        2500.0,
+        10000.0
+      ],
+      "prior_origin": "inferred_log_uniform_prior_bounds_fixed_a_priori",
+      "spread_across_starts": {
+        "n": 5,
+        "values": [
+          5619.756991129569,
+          3300.3786837982007,
+          5093.042274077767,
+          7160.752765533121,
+          2876.968065792453
+        ],
+        "mean": 4810.179756066222,
+        "median": 5093.042274077767,
+        "std": 1751.957954239752,
+        "cv": 0.3642188115798209,
+        "iqr": 2319.378307331368,
+        "min": 2876.968065792453,
+        "max": 7160.752765533121,
+        "std_log": 0.37952996994826504,
+        "std_log_over_prior_log_width": 0.2737730027565494
+      },
+      "spread_across_comparable_fit_starts": {
+        "n": 4,
+        "values": [
+          5619.756991129569,
+          3300.3786837982007,
+          7160.752765533121,
+          2876.968065792453
+        ],
+        "mean": 4739.464126563336,
+        "median": 4460.067837463885,
+        "std": 2014.7301464113386,
+        "cv": 0.42509661274137606,
+        "iqr": 2810.479905433693,
+        "min": 2876.968065792453,
+        "max": 7160.752765533121,
+        "std_log": 0.43211270582481087,
+        "std_log_over_prior_log_width": 0.3117034288992828
+      },
+      "sensitivity_scaled_jacobian_column_norm": 65.23232214316059,
+      "cem_best_per_start_values": [
+        5619.756991129569,
+        3300.3786837982007,
+        5093.042274077767,
+        7160.752765533121,
+        2876.968065792453
+      ]
+    },
+    "calibrated.background.q_bg_e": {
+      "origin": "inferred",
+      "source": "R4 CEM multi-start summary-stat calibration on v1_laminar conductance plant (5 starts, N=600), prereg commit 7b03ecce4713c9762fe82c0500c757d293cfc8f9, code_version 0d4e22cc73a0d09adec8a0fddc2b6ed823bc3c17",
+      "constraints_summary": "Inferred by matching 6 dF/F summary statistics ['dff_std_spont', 'mean_evoked_dff', 'pairwise_corr_spont', 'pairwise_corr_evoked', 'dff_std_evoked', 'gosi_mean'] on calibration TF=2.0 Hz and spontaneous windows of primary Allen VISp session wkf_id=516878322; cross-session and held-out TF performance reported separately; subject to equifinality (see spread fields).",
+      "value": 0.03288665521500227,
+      "prior_bounds_physical": [
+        0.012,
+        0.05
+      ],
+      "prior_origin": "inferred_log_uniform_prior_bounds_fixed_a_priori",
+      "spread_across_starts": {
+        "n": 5,
+        "values": [
+          0.03288665521500227,
+          0.04166750833442179,
+          0.014999811057022184,
+          0.027802107458976565,
+          0.05000000000000001
+        ],
+        "mean": 0.033471216413084565,
+        "median": 0.03288665521500227,
+        "std": 0.01336088705961064,
+        "cv": 0.39917542567671976,
+        "iqr": 0.013865400875445223,
+        "min": 0.014999811057022184,
+        "max": 0.05000000000000001,
+        "std_log": 0.4632287218435229,
+        "std_log_over_prior_log_width": 0.32459071750721924
+      },
+      "spread_across_comparable_fit_starts": {
+        "n": 4,
+        "values": [
+          0.03288665521500227,
+          0.04166750833442179,
+          0.027802107458976565,
+          0.05000000000000001
+        ],
+        "mean": 0.03808906775210016,
+        "median": 0.03727708177471203,
+        "std": 0.00979050887839377,
+        "cv": 0.2570424916176622,
+        "iqr": 0.012135112974820506,
+        "min": 0.027802107458976565,
+        "max": 0.05000000000000001,
+        "std_log": 0.2583837849777251,
+        "std_log_over_prior_log_width": 0.18105306127041385
+      },
+      "sensitivity_scaled_jacobian_column_norm": 69.80030028808531,
+      "cem_best_per_start_values": [
+        0.03288665521500227,
+        0.04166750833442179,
+        0.014999811057022184,
+        0.027802107458976565,
+        0.05000000000000001
+      ]
+    },
+    "calibrated.background.q_bg_i": {
+      "origin": "inferred",
+      "source": "R4 CEM multi-start summary-stat calibration on v1_laminar conductance plant (5 starts, N=600), prereg commit 7b03ecce4713c9762fe82c0500c757d293cfc8f9, code_version 0d4e22cc73a0d09adec8a0fddc2b6ed823bc3c17",
+      "constraints_summary": "Inferred by matching 6 dF/F summary statistics ['dff_std_spont', 'mean_evoked_dff', 'pairwise_corr_spont', 'pairwise_corr_evoked', 'dff_std_evoked', 'gosi_mean'] on calibration TF=2.0 Hz and spontaneous windows of primary Allen VISp session wkf_id=516878322; cross-session and held-out TF performance reported separately; subject to equifinality (see spread fields).",
+      "value": 0.020388963069615088,
+      "prior_bounds_physical": [
+        0.008,
+        0.035
+      ],
+      "prior_origin": "inferred_log_uniform_prior_bounds_fixed_a_priori",
+      "spread_across_starts": {
+        "n": 5,
+        "values": [
+          0.02956202954335087,
+          0.013418444516516767,
+          0.020388963069615088,
+          0.03384730759366385,
+          0.019100818732583694
+        ],
+        "mean": 0.023263512691146054,
+        "median": 0.020388963069615088,
+        "std": 0.008279559966545075,
+        "cv": 0.3559032583112964,
+        "iqr": 0.010461210810767178,
+        "min": 0.013418444516516767,
+        "max": 0.03384730759366385,
+        "std_log": 0.36845851744810776,
+        "std_log_over_prior_log_width": 0.24964895303507864
+      },
+      "spread_across_comparable_fit_starts": {
+        "n": 4,
+        "values": [
+          0.02956202954335087,
+          0.013418444516516767,
+          0.03384730759366385,
+          0.019100818732583694
+        ],
+        "mean": 0.023982150096528796,
+        "median": 0.02433142413796728,
+        "std": 0.00937862211894972,
+        "cv": 0.3910667759646451,
+        "iqr": 0.012953123877362156,
+        "min": 0.013418444516516767,
+        "max": 0.03384730759366385,
+        "std_log": 0.42239628420596653,
+        "std_log_over_prior_log_width": 0.2861944699996746
+      },
+      "sensitivity_scaled_jacobian_column_norm": 26.897997998365934,
+      "cem_best_per_start_values": [
+        0.02956202954335087,
+        0.013418444516516767,
+        0.020388963069615088,
+        0.03384730759366385,
+        0.019100818732583694
+      ]
+    },
+    "calibrated.graph.init_s_ampa_mean": {
+      "origin": "inferred",
+      "source": "R4 CEM multi-start summary-stat calibration on v1_laminar conductance plant (5 starts, N=600), prereg commit 7b03ecce4713c9762fe82c0500c757d293cfc8f9, code_version 0d4e22cc73a0d09adec8a0fddc2b6ed823bc3c17",
+      "constraints_summary": "Inferred by matching 6 dF/F summary statistics ['dff_std_spont', 'mean_evoked_dff', 'pairwise_corr_spont', 'pairwise_corr_evoked', 'dff_std_evoked', 'gosi_mean'] on calibration TF=2.0 Hz and spontaneous windows of primary Allen VISp session wkf_id=516878322; cross-session and held-out TF performance reported separately; subject to equifinality (see spread fields).",
+      "value": 0.9257529297557374,
+      "prior_bounds_physical": [
+        0.4,
+        2.0
+      ],
+      "prior_origin": "inferred_log_uniform_prior_bounds_fixed_a_priori",
+      "spread_across_starts": {
+        "n": 5,
+        "values": [
+          0.9257529297557374,
+          1.27290540804412,
+          0.4066428640201174,
+          0.5277078607219927,
+          1.0537711135670236
+        ],
+        "mean": 0.8373560352217982,
+        "median": 0.9257529297557374,
+        "std": 0.3625426116617199,
+        "cv": 0.43296112574824863,
+        "iqr": 0.5260632528450309,
+        "min": 0.4066428640201174,
+        "max": 1.27290540804412,
+        "std_log": 0.48357711110318186,
+        "std_log_over_prior_log_width": 0.30046335268182167
+      },
+      "spread_across_comparable_fit_starts": {
+        "n": 4,
+        "values": [
+          0.9257529297557374,
+          1.27290540804412,
+          0.5277078607219927,
+          1.0537711135670236
+        ],
+        "mean": 0.9450343280222184,
+        "median": 0.9897620216613805,
+        "std": 0.3129729947209195,
+        "cv": 0.3311763239076341,
+        "iqr": 0.28231302468899644,
+        "min": 0.5277078607219927,
+        "max": 1.27290540804412,
+        "std_log": 0.37896742640780695,
+        "std_log_over_prior_log_width": 0.23546570108731926
+      },
+      "sensitivity_scaled_jacobian_column_norm": 3.9143374955257535,
+      "cem_best_per_start_values": [
+        0.9257529297557374,
+        1.27290540804412,
+        0.4066428640201174,
+        0.5277078607219927,
+        1.0537711135670236
+      ]
+    },
+    "calibrated.sens_drive_gain": {
+      "origin": "inferred",
+      "source": "R4 CEM multi-start summary-stat calibration on v1_laminar conductance plant (5 starts, N=600), prereg commit 7b03ecce4713c9762fe82c0500c757d293cfc8f9, code_version 0d4e22cc73a0d09adec8a0fddc2b6ed823bc3c17",
+      "constraints_summary": "Inferred by matching 6 dF/F summary statistics ['dff_std_spont', 'mean_evoked_dff', 'pairwise_corr_spont', 'pairwise_corr_evoked', 'dff_std_evoked', 'gosi_mean'] on calibration TF=2.0 Hz and spontaneous windows of primary Allen VISp session wkf_id=516878322; cross-session and held-out TF performance reported separately; subject to equifinality (see spread fields).",
+      "value": 0.5195713313776232,
+      "prior_bounds_physical": [
+        0.2,
+        4.0
+      ],
+      "prior_origin": "inferred_log_uniform_prior_bounds_fixed_a_priori",
+      "spread_across_starts": {
+        "n": 5,
+        "values": [
+          0.3334854105132931,
+          0.24167642197004824,
+          3.639872157422044,
+          0.7773778344546409,
+          0.5195713313776232
+        ],
+        "mean": 1.10239663114753,
+        "median": 0.5195713313776232,
+        "std": 1.4331929683752862,
+        "cv": 1.3000701633888492,
+        "iqr": 0.4438924239413478,
+        "min": 0.24167642197004824,
+        "max": 3.639872157422044,
+        "std_log": 1.0576090240323899,
+        "std_log_over_prior_log_width": 0.3530385653514004
+      },
+      "spread_across_comparable_fit_starts": {
+        "n": 4,
+        "values": [
+          0.3334854105132931,
+          0.24167642197004824,
+          0.7773778344546409,
+          0.5195713313776232
+        ],
+        "mean": 0.46802774957890136,
+        "median": 0.42652837094545815,
+        "std": 0.23642530909979742,
+        "cv": 0.5051523319130465,
+        "iqr": 0.2734897937693958,
+        "min": 0.24167642197004824,
+        "max": 0.7773778344546409,
+        "std_log": 0.5106971872737128,
+        "std_log_over_prior_log_width": 0.17047490918400615
+      },
+      "sensitivity_scaled_jacobian_column_norm": 2.6900079227092717,
+      "cem_best_per_start_values": [
+        0.3334854105132931,
+        0.24167642197004824,
+        3.639872157422044,
+        0.7773778344546409,
+        0.5195713313776232
+      ]
+    },
+    "r4_fixed.graph.mean_in_degree": {
+      "origin": "inferred",
+      "source": "Fixed R4 scaffold/protocol constant recorded in mc_r4_targets_prereg.json",
+      "constraints_summary": "Fixed subsampled fan-in for R4 simulations (in-degree reduced from cortical ~K_CC 1600-2900 to tractable laptop budget with conductance weights calibrated); not varied in 5-parameter CEM fit.",
+      "value": 32.0
+    },
+    "r4_fixed.graph.init_s_gaba_mean": {
+      "origin": "inferred",
+      "source": "Fixed R4 scaffold/protocol constant recorded in mc_r4_targets_prereg.json",
+      "constraints_summary": "Fixed initial inhibitory strength scale 1.0 default; NOT fitted in 5-parameter CEM (unconstrained by current R4 calibration).",
+      "value": 1.0
+    },
+    "r4_fixed.background.ext_i_hz": {
+      "origin": "inferred",
+      "source": "Fixed R4 scaffold/protocol constant recorded in mc_r4_targets_prereg.json",
+      "constraints_summary": "Fixed inhibitory background Poisson rate 3600 Hz (G0 slice plant default); not varied in 5-parameter CEM.",
+      "value": 3600.0
+    },
+    "observation.lgn_sigma_ori_deg": {
+      "origin": "inferred",
+      "source": "Fixed R4 scaffold/protocol constant recorded in mc_r4_targets_prereg.json",
+      "constraints_summary": "Fixed Gaussian LGN-to-L4 orientation convergence tuning width prior (25 deg); fixed scaffold prior not fitted to Allen OSI directly.",
+      "value": 25.0
+    },
+    "observation.model_loco_gain_mult": {
+      "origin": "inferred",
+      "source": "Fixed R4 scaffold/protocol constant recorded in mc_r4_targets_prereg.json",
+      "constraints_summary": "Fixed a priori locomotion sensory gain multiplier 1.25; never optimized against real locomotion (held-out natural condition prediction).",
+      "value": 1.25
     }
   }
 }

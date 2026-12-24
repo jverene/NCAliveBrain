@@ -221,3 +221,86 @@ Reported honestly for breadth (`configs/delayed_xor.yaml` base overridden to tas
 - `structural_birth` formal admission is kept faithful to pre-registered rule 11 (`reference_profile` default-deny rule requires mechanical consistency), but its `metric_validity_caveat` is stored directly in `docs/data/mechanism_admissions.json` and the summary JSON. It explicitly warns that functional recovery was NOT demonstrated by that ablation. Independent R5 laminar `L4E -> L23E` lesion recovery experiments evaluate functional compensation vs exact reformation with separate anatomy and frozen-clone functional readouts and pre-registered paired criteria.
 - Reference runtime cost note: enabling admitted mechanisms together (`reference_profile`) adds channels/ODE terms/structural passes on interval ticks; post-R1 runtime throughput is measured separately in `docs/PERFORMANCE.md` (frozen-rule runtime benchmarks).
 <!-- MC_R1_END -->
+
+<!-- MC_R4_BEGIN -->
+## Microcircuit R4 — External GCaMP model + Allen Visual Coding 2P summary-statistic calibration (provenance, equifinality, sensitivity, held-out, locomotion)
+
+- Scope: **calibrated model summary-statistic fit** (`biological_claim_ceiling='algorithmic_level_only'`). We do NOT claim unique biological ground-truth dynamics, matched biological pathway perturbation, or molecular identity. `controlled_perturbation_matched` is never used (`count = 0`).
+- Pre-registration: `7b03ecce4713c9762fe82c0500c757d293cfc8f9` (git HEAD blob verified equal to work file before CEM). Rule arm **A** mechanistic plant (`plasticity_enabled=False` during calibration simulations; `mechanism_origin='mechanistic_teacher'`; `training_signal` = summary-stat matching via external GCaMP model, never spike-to-dF/F direct imitation).
+- Plant/scaffold: V1 laminar conductance spiking graph `N=600`, `mean_in_degree=32.0`, L4E orientation-tuned external AMPA sensory drive (`sigma_ori=25°` prior), external `observation.py` 2-state GCaMP6f effective kinetics -> 30 Hz/session-rate `dF/F` on 100 L2/3E cells. `obs_cfg` fixed a priori `{'peak_dff_per_spike': 0.2, 'f0_photons': 1500.0, 'read_noise_dff': 0.01, 'obs_seed': 777}`.
+
+### Real datasets used (public Allen Brain Map NWB, measured provenance)
+
+| Role | wkf_id / exp_id | Cre / specimen | ROIs | Camera Hz | sha256 prefix | Claim scope |
+|---|---|---|---:|---:|---|---|
+| primary_fit_heldout_and_locomotion | 516878322 / 504637623 | Cux2-CreERT2 / 497589976 | 197 | 30.148 | `3d7fdce3427b` | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| heldout_session_2 | 652268512 / 652094901 | Slc17a7-IRES2-Cre / 643479450 | 207 | 30.960 | `b70c353264f0` | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| heldout_session_3 | 545670200 / 545446482 | Emx1-IRES-Cre / 529503639 | 171 | 30.148 | `d0519c102f14` | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+
+### Stationary calibration fit vs held-out temporal frequencies and cross-session generalization
+
+- Calibration conditions: 8 orientations at `TF = 2.0 Hz` + spontaneous windows. **Held-out TFs** (`[1.0, 4.0, 8.0, 15.0] Hz`) and **held-out mice** (2 independent specimens) never entered CEM loss. Held-out comparisons below are model-prior / out-of-sample summary comparisons (`comparison_type='unmatched_prediction'`).
+
+| Model parameter set | n params / rule | Cal loss (normalized MSE) | Held-out TF mean norm. MSE | Held-out TF mean R(ori) RMSE (dF/F) | Cross-session mean cal norm. MSE (S2/S3) | Claim scope |
+|---|---|---:|---:|---:|---:|---|
+| Baseline uncalibrated start | 5 params at fixed default start | 176.3895 | 178.95760891958244 | 0.605722913524082 | 185.79420499801972 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| Calibrated start 0 (best CEM) | 5 params CEM | 0.3746 | 0.6154499874518737 | 0.024188744848634203 | 1.6199558935860858 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| Calibrated start 1 (best CEM) | 5 params CEM | 0.3683 | 0.6439373773033646 | 0.02576333636902161 | 1.5500771598010685 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| Calibrated start 2 (best CEM) | 5 params CEM | 2.7721 | 2.655654796043911 | 0.01718906524015592 | 3.1220214505415687 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| Calibrated start 3 (best CEM) | 5 params CEM | 0.3514 | 0.6831435137010614 | 0.02572334865558972 | 1.7137360377934994 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| Calibrated start 4 (best CEM) | 5 params CEM | 0.4608 | 0.7250214717398934 | 0.031204084453962902 | 1.714980313586691 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+- Across 5 calibrated starts (mean of per-start mean-over-2-eval-seed metrics): cal loss `0.8654412296571646` vs baseline `176.38950294017638`; held-out TF mean norm. MSE `1.0646414292480206` vs baseline `178.95760891958244`; fraction of 5 starts improving held-out over baseline: `1.0`.
+
+#### Per-held-out-TF summary error (mean across 5 calibrated starts vs baseline)
+
+| Held-out TF (Hz) | Calibrated mean norm. MSE | Baseline norm. MSE | Calibrated R(ori) RMSE (dF/F) | Baseline R(ori) RMSE | Calibrated mean R(ori) Pearson r | Claim scope |
+|---:|---:|---:|---:|---:|---:|---|
+| 1.0 | 1.3172719513875581 | 180.3875 | 0.01961 | 0.57062 | -0.335 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 4.0 | 0.9118137595100244 | 171.8287 | 0.02231 | 0.60621 | 0.108 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 8.0 | 0.9662566368348534 | 176.6955 | 0.02741 | 0.61437 | 0.177 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 15.0 | 1.0632233692596476 | 186.9187 | 0.02993 | 0.63169 | 0.229 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+- Pattern-shape vs amplitude honesty check: mean held-out `R(ori)` absolute RMSE is `0.02481` dF/F (calibrated) vs `0.60572` dF/F (uncalibrated baseline — lower is much better), but mean `R(ori)` orientation-curve Pearson r is only `0.045` (calibrated) vs `0.110` (baseline). Small absolute tuning RMSE after amplitude correction does NOT imply strong orientation tuning shape correlation (and equifinality across comparable-fit parameter sets further limits mechanistic uniqueness).
+
+### Multi-start equifinality analysis (5 independent random initial parameter draws)
+
+- Best CEM losses across 5 starts: `[0.3294, 0.3573, 2.7403, 0.3812, 0.4084]`; comparable-fit criterion `loss <= 1.5 * min_loss` selected `4/5` starts (indices `[0, 1, 3, 4]`).
+- Pre-registered equifinality criterion (param mean CV `> 0.2` AND mean held-out prediction SD/fit-scale `< 0.5` with `>=2` comparable starts): **equifinality_supported = `True`** (measured mean param CV `0.3819069072288729`, measured mean held-out pred SD/scale `0.13938052067957288`).
+
+| Parameter | Median calibrated value | All-5-starts CV (std/mean) | Comparable-fit CV | Prior log-bounds width | Comparable std_log / prior log width | Sensitivity column norm | Claim scope |
+|---|---:|---:|---:|---:|---:|---:|---|
+| `background.ext_e_hz` | 5093 | 0.364 | 0.425 | 1.386 | 0.312 | 65.232 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| `background.q_bg_e` | 0.032887 | 0.399 | 0.257 | 1.427 | 0.181 | 69.800 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| `background.q_bg_i` | 0.020389 | 0.356 | 0.391 | 1.476 | 0.286 | 26.898 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| `graph.init_s_ampa_mean` | 0.92575 | 0.433 | 0.331 | 1.609 | 0.235 | 3.914 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| `sens_drive_gain` | 0.51957 | 1.300 | 0.505 | 2.996 | 0.170 | 2.690 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+
+### Local sensitivity analysis (central differences in log-parameter space, ±ln(1.1))
+
+- Anchors: `['start_0', 'start_3']` (`model_seed=42`, common random numbers). Sensitivities are scale-normalized `J_std[i,j] = (∂S_i/∂ln p_j) / fit_scale_i`.
+- Parameter sensitivity norm ranking (most to least influential on fitted summaries): `['background.q_bg_e', 'background.ext_e_hz', 'background.q_bg_i', 'graph.init_s_ampa_mean', 'sens_drive_gain']`. Weakly constrained relative parameters (`< 0.25 * max_norm`): `['graph.init_s_ampa_mean', 'sens_drive_gain']`.
+- Dominant parameter per summary statistic (largest `|J_std[i,j]|`): `{'dff_std_spont': 'background.q_bg_e', 'mean_evoked_dff': 'background.q_bg_e', 'pairwise_corr_spont': 'background.q_bg_e', 'pairwise_corr_evoked': 'background.q_bg_e', 'dff_std_evoked': 'background.q_bg_e', 'gosi_mean': 'background.ext_e_hz'}`.
+
+### Held-out natural condition: locomotion modulation (`out_of_condition_natural`)
+
+- **Claim scope (all rows):** Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) (`comparison_type='out_of_condition_natural'`, `biological_claim_ceiling='algorithmic_level_only'`). Running in 2P is associated with arousal/neuromodulatory changes and is NOT a clean causal perturbation. Model locomotion gain multiplier `1.25` was fixed a priori, never fitted to locomotion.
+
+| Threshold (cm/s) | Model set | Model Δ mean dF/F (loc − stat) | Real Δ mean dF/F (mean ± draw SD) | Direction match ΔdF/F | Model Δ pairwise corr | Real Δ pairwise corr | Model internal control ΔdF/F (gain 1.0 vs 1.0) | Claim scope |
+|---:|---|---:|---:|---|---:|---:|---:|---|
+| 2.0 | start_0 | +0.01088 | +0.04271 ± 0.01250 | True | +0.00908 | -0.01115 | +0.00167 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 2.0 | start_1 | +0.01732 | +0.04271 ± 0.01250 | True | +0.02544 | -0.01115 | +0.00206 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 2.0 | start_2 | +0.00008 | +0.04271 ± 0.01250 | True | +0.00049 | -0.01115 | -0.00006 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 2.0 | start_3 | +0.00983 | +0.04271 ± 0.01250 | True | +0.01657 | -0.01115 | +0.00148 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 2.0 | start_4 | +0.01562 | +0.04271 ± 0.01250 | True | +0.02920 | -0.01115 | +0.00080 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 2.0 | baseline_uncalibrated | +0.09415 | +0.04271 ± 0.01250 | True | +0.03226 | -0.01115 | +0.00492 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 5.0 | start_0 | +0.01088 | +0.04489 ± 0.01223 | True | +0.00908 | -0.01628 | +0.00167 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 5.0 | start_1 | +0.01732 | +0.04489 ± 0.01223 | True | +0.02544 | -0.01628 | +0.00206 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 5.0 | start_2 | +0.00008 | +0.04489 ± 0.01223 | True | +0.00049 | -0.01628 | -0.00006 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 5.0 | start_3 | +0.00983 | +0.04489 ± 0.01223 | True | +0.01657 | -0.01628 | +0.00148 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 5.0 | start_4 | +0.01562 | +0.04489 ± 0.01223 | True | +0.02920 | -0.01628 | +0.00080 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 5.0 | baseline_uncalibrated | +0.09415 | +0.04489 ± 0.01223 | True | +0.03226 | -0.01628 | +0.00492 | Held-out natural condition (e.g. locomotion in 2P) — correlational/state-dependent, NOT a clean causal perturbation | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+- Post-eval spread-lookup bug audit (zero new simulations; CEM unchanged): `run_eval originally looked up heldout per_tf dict with key f'heldout_tf_{float(tf)}' while per_tf keys are str(float(tf)) ('1.0','4.0',...); that yielded 0 matching comp_vecs, mean_heldout_pred_sd_over_scale=None, and equifinality_supported forced False irrespective of data.` Fixed via `Recomputed exact held-out prediction SD/fit_scale across comparable-fit starts from ALREADY SAVED per-start b['heldout']['per_tf'][str(float(tf))]['model_summary_mean_vec'] vectors and primary fit_scales_vec; identical criterion formula; zero new simulations run and CEM results untouched.` (before `{'equifinality_supported_by_pre_specified_criterion': False, 'mean_heldout_pred_sd_over_scale_comparable_fits': None, 'n_tf_entries_in_spread': 0}` -> after `mean_heldout_pred_sd_over_scale=0.13938052067957288`, `equifinality_supported=True`).
+
+### MICrONS access outcome & measured priors
+
+- MICrONS CAVE anonymous queries: `Blocked by OAuth redirect to Google sign-in HTML on anonymous probes (documented D40 and mc_r4_microns_cave_probe record); CAVE raw queries NOT obtained; private tokens never read or bypassed. MICrONS priors from anonymous public static CSVs (HTTP 200, measured) + published peer-reviewed values.`. Real measured MICrONS structural priors came from anonymous public static release CSV tables (HTTP 200, sha256 recorded) and stratified HTTP Range synapse samples summarized in `docs/data/mc_microns_static_summary.json` (loaded: `True`). No CAVE private tokens were read or bypassed.
+<!-- MC_R4_END -->
