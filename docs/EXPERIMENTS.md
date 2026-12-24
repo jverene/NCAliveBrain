@@ -304,3 +304,51 @@ Reported honestly for breadth (`configs/delayed_xor.yaml` base overridden to tas
 
 - MICrONS CAVE anonymous queries: `Blocked by OAuth redirect to Google sign-in HTML on anonymous probes (documented D40 and mc_r4_microns_cave_probe record); CAVE raw queries NOT obtained; private tokens never read or bypassed. MICrONS priors from anonymous public static CSVs (HTTP 200, measured) + published peer-reviewed values.`. Real measured MICrONS structural priors came from anonymous public static release CSV tables (HTTP 200, sha256 recorded) and stratified HTTP Range synapse samples summarized in `docs/data/mc_microns_static_summary.json` (loaded: `True`). No CAVE private tokens were read or bypassed.
 <!-- MC_R4_END -->
+
+<!-- MC_R2_BEGIN -->
+## Microcircuit R2 — Circuit statistics vs spatial degree-preserving and ER nulls; Potjans reference comparison
+
+- Plant: `N=1200`, `mean_in_degree=40.0`, fixed positions, `plasticity_enabled=False` during activity benchmark. Nulls per graph per type: `20`.
+- Precheck-locked background (selected on seeds 101–102, disjoint from activity seeds): `{'enabled': True, 'ext_e_hz': 6200.0, 'ext_i_hz': 3600.0, 'q_bg_e': 0.028, 'q_bg_i': 0.018}`. Spatial null swap attempts per edge `10.0` (`bin_width_um=50.0`, per-slot distance bin & exact in/out degrees enforced).
+- All comparisons below are model/model-prior benchmarks (`comparison_type='unmatched_prediction'`, `biological_claim_ceiling='algorithmic_level_only'`). **Claim scope:** Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim).
+
+### Structural metrics vs distance-binned degree-preserving nulls and ER G(N,M) nulls (mean across graph seeds)
+
+| Substrate | Metric | Observed mean | Spatial degree-preserving null mean | Spatial z | Spatial enrichment | ER null mean | ER z | ER enrichment |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| v1_laminar | reciprocity_frac_edges | 0.0901 | 0.09 | 3.03 | 1.040 | 0.03 | 50.47 | 2.724 |
+| v1_laminar | mutual_dyads | 2155.2000 | 2072.46 | 3.03 | 1.040 | 791.18 | 50.47 | 2.724 |
+| v1_laminar | mean_local_clustering_undirected | 0.1182 | 0.11 | 17.19 | 1.039 | 0.07 | 254.22 | 1.805 |
+| v1_laminar | transitive_triangles | 143294.8000 | 136207.32 | 22.15 | 1.052 | 63459.80 | 318.76 | 2.258 |
+| v1_laminar | chain3_no_shortcut | 1888070.6000 | 1895323.56 | -22.14 | 0.996 | 1843515.93 | 33.73 | 1.024 |
+| v1_laminar | cycles_3 | 40978.2000 | 39967.01 | 6.76 | 1.025 | 21139.29 | 129.83 | 1.939 |
+| generic | reciprocity_frac_edges | 0.0684 | 0.07 | 0.13 | 1.003 | 0.03 | 29.04 | 2.058 |
+| generic | mutual_dyads | 1640.4000 | 1634.78 | 0.13 | 1.003 | 797.22 | 29.04 | 2.058 |
+| generic | mean_local_clustering_undirected | 0.0997 | 0.10 | 2.47 | 1.005 | 0.07 | 150.58 | 1.522 |
+| generic | transitive_triangles | 99703.8000 | 99239.37 | 1.71 | 1.005 | 63714.31 | 136.18 | 1.565 |
+| generic | chain3_no_shortcut | 1813802.0000 | 1814277.67 | -1.69 | 1.000 | 1849845.71 | -27.73 | 0.981 |
+| generic | cycles_3 | 31483.8000 | 31252.50 | 1.70 | 1.007 | 21225.58 | 73.28 | 1.483 |
+
+- Spatial null preservation verified on sampled nulls: `degrees_preserved_exact_all = True`, `distance_bins_preserved_exact_all = True`; mean swap acceptance `0.019825481420202545`.
+
+### Potjans & Diesmann (2014) 8-population reference mean rate comparison (V1 laminar substrate)
+
+- Potjans source: https://pmc.ncbi.nlm.nih.gov/articles/PMC3920768/ (`full_mean_rates` from PD14 `parameter_definitions.py`). PD14 is a **current-based** full-density reference simulation (`iaf_psc_exp`, `~77,169` neurons, ~`K_CC` 1500–2900 in-degrees) while our scaffold is **conductance-based** and subsampled (`N=1200`, `mean_in_degree=40.0`) with fixed weights. These are model-prior reference values, NOT direct in-vivo ground truth. **Claim scope:** Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim).
+
+| Population | Model mean rate (Hz) ± SD across seeds | PD14 reference simulated rate (Hz) | Ratio (model/PD14) |
+|---|---:|---:|---:|
+| L23E | 4.524 ± 0.054 | 0.903 | 5.010 |
+| L23I | 4.940 ± 0.082 | 2.965 | 1.666 |
+| L4E | 4.224 ± 0.025 | 4.414 | 0.957 |
+| L4I | 5.266 ± 0.056 | 5.876 | 0.896 |
+| L5E | 5.130 ± 0.053 | 7.569 | 0.678 |
+| L5I | 4.585 ± 0.077 | 8.633 | 0.531 |
+| L6E | 4.151 ± 0.057 | 1.105 | 3.757 |
+| L6I | 4.365 ± 0.201 | 7.829 | 0.558 |
+- Cross-population correlation across 8 populations: Pearson `r = 0.3191662444367568`; overall E mean rate `4.378 Hz`, E ISI CV `0.874566731755311`, sync `max20/mean = 1.3190391540527344`.
+
+| Substrate | E mean rate (Hz) | I mean rate (Hz) | E ISI CV | active E frac >0.5Hz | sync max20/mean | pairwise corr 10ms |
+|---|---:|---:|---:|---:|---:|---:|
+| v1_laminar | 4.378 | 4.920 | 0.874566731755311 | 1.000 | 1.319 | 0.0003 |
+| generic | 4.819 | 4.782 | 0.8717083955922869 | 1.000 | 1.328 | 0.0001 |
+<!-- MC_R2_END -->
