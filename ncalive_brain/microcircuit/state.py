@@ -363,6 +363,8 @@ class MicrocircuitState:
         self.counters: dict[str, int] = {
             "edge_rows_gathered": 0,
             "edge_rows_touched": 0,
+            "edge_rows_materialized": 0,
+            "edge_plasticity_rows_updated": 0,
             "edge_head_rows_evaluated": 0,
             "explicit_bulk_materializations": 0,
             "dense_all_edge_passes": 0,
@@ -401,22 +403,20 @@ class MicrocircuitState:
         if explicit_bulk:
             self.counters["explicit_bulk_materializations"] += 1
 
-    def apply_lazy_impulses(
-        self, eids: torch.Tensor, delta: torch.Tensor, touched_b: torch.Tensor, t: int | None = None
-    ) -> torch.Tensor:
-        """Apply impulses on touched rows; untouched (b, e) rows remain bit-identical.
-
-        eids must be unique 1-D int64 indices. delta has shape [B, K, C_edge].
-        touched_b has shape [B, K] bool. Returns materialized pre-impulse vals.
-        """
+    def commit_lazy_rows(
+        self,
+        eids: torch.Tensor,
+        mat: torch.Tensor,
+        delta: torch.Tensor,
+        touched_b: torch.Tensor,
+        t: int | None = None,
+    ) -> None:
+        """Write materialized values + impulse deltas on touched rows only (eids unique)."""
         t_now = self.tick if t is None else int(t)
         if eids.numel() == 0:
-            return torch.zeros((self.B, 0, self.reg.n_edge), device=self.device, dtype=self.dtype)
-        stored = self.edge_ch[:, eids, :]
+            return
         last_t = self.edge_last_t[:, eids]
-        elapsed_ms = (t_now - last_t).to(self.dtype) * self.dt_ms
-        rates = self.effective_decay_rates()
-        mat = stored * torch.exp(-elapsed_ms.unsqueeze(-1) * rates.unsqueeze(0).unsqueeze(0))
+        stored = self.edge_ch[:, eids, :]
         tb = touched_b.unsqueeze(-1)
         new_vals = torch.where(tb, mat + delta, stored)
         new_last = torch.where(touched_b, torch.full_like(last_t, t_now), last_t)
@@ -428,6 +428,16 @@ class MicrocircuitState:
             self.edge_last_t[:, eids] = new_last
         self.counters["edge_rows_gathered"] += int(self.B * eids.numel())
         self.counters["edge_rows_touched"] += int(touched_b.sum().item())
+        self.counters["edge_rows_materialized"] += int(touched_b.sum().item())
+        self.counters["edge_plasticity_rows_updated"] += int(touched_b.sum().item())
+
+    def apply_lazy_impulses(
+        self, eids: torch.Tensor, delta: torch.Tensor, touched_b: torch.Tensor, t: int | None = None
+    ) -> torch.Tensor:
+        """Apply impulses on touched rows; untouched (b, e) rows remain bit-identical."""
+        t_now = self.tick if t is None else int(t)
+        mat = self.materialize_rows(eids, t=t_now)
+        self.commit_lazy_rows(eids, mat, delta, touched_b, t=t_now)
         return mat
 
     def clone_shallow_tensors(self) -> "MicrocircuitState":
