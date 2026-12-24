@@ -43,6 +43,14 @@ if str(ROOT) not in sys.path:
 
 from ncalive_brain.checkpoint import code_version, load_checkpoint_file, save_checkpoint_file
 from ncalive_brain.microcircuit.config import MicrocircuitConfig
+from ncalive_brain.microcircuit.diagnostic_budget import (
+    PURPOSES,
+    TASK_LADDER_KNOB_PATHS,
+    complete_e_strict_run,
+    full_flat_paths,
+    register_e_strict_runs_batch,
+    validate_strict_e_cfg_dict,
+)
 from ncalive_brain.microcircuit.engine import MicrocircuitEngine
 from ncalive_brain.microcircuit.evaluation import (
     bitwise_state_equal,
@@ -139,12 +147,15 @@ def d1_overrides(
     task_extra: dict[str, Any] | None = None,
     plast_extra: dict[str, Any] | None = None,
     meta_extra: dict[str, Any] | None = None,
+    diet_extra: dict[str, Any] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     meta = dict(D1_META_DEFAULTS)
     if arm == "E-noLatent":
         meta["K_latent"] = 0
     if meta_extra:
         meta.update(meta_extra)
+    if diet_extra and "K_latent" in diet_extra:
+        meta["K_latent"] = int(diet_extra["K_latent"])
     if arm == "E-noLatent" and int(meta["K_latent"]) != 0:
         raise ValueError("E-noLatent requires K_latent = 0")
     g = dict(D1_GRAPH)
@@ -173,6 +184,10 @@ def d1_overrides(
             "learn_log_tau": bool(meta["learn_log_tau"]),
         },
     }
+    if diet_extra:
+        ov["input_diet"].update(diet_extra)
+        ov["input_diet"]["K_latent"] = int(meta["K_latent"])
+        ov["input_diet"]["learn_log_tau"] = bool(meta["learn_log_tau"])
     if arm == "A":
         cfg = MicrocircuitConfig.for_arm("A", seed=seed, overrides=ov)
     else:
@@ -638,6 +653,7 @@ def eval_trained_seed_worker(job: dict[str, Any]) -> dict[str, Any]:
         "life_init_bitwise_equal_all_arms": start_eq_ok,
         "f_theta_unchanged_all_life_arms": f_theta_all_unchanged,
         "bptt_horizon_ms": ckpt.get("bptt_horizon_ms", 0.0),
+        "loss_mode": str(ckpt.get("meta_params", {}).get("loss_mode", "per_tick")),
         "life_arms": life_arms,
         "manifest": manifest,
         "wall_sec": time.perf_counter() - t0,
@@ -646,6 +662,7 @@ def eval_trained_seed_worker(job: dict[str, Any]) -> dict[str, Any]:
 
 def eval_arm_A_reference_worker(job: dict[str, Any]) -> dict[str, Any]:
     """Mechanistic arm A reference through the exact same life-arm protocol as E arms."""
+    boost_worker_priority()
     torch.set_num_threads(int(job.get("num_threads", 1)))
     t0 = time.perf_counter()
     seed = int(job["seed"])
@@ -694,6 +711,7 @@ def eval_arm_A_reference_worker(job: dict[str, Any]) -> dict[str, Any]:
         "life_init_bitwise_equal_all_arms": True,
         "f_theta_unchanged_all_life_arms": all(v["f_theta_unchanged_during_life"] for v in life_arms.values()),
         "bptt_horizon_ms": 0.0,
+        "loss_mode": "mechanistic",
         "life_arms": life_arms,
         "manifest": manifest,
         "wall_sec": time.perf_counter() - t0,
@@ -713,6 +731,7 @@ def summarize_arm_life_runs(records: list[dict[str, Any]]) -> dict[str, Any]:
         "f_theta_unchanged_all": all(r["f_theta_unchanged_all_life_arms"] for r in records),
         "life_init_bitwise_equal_all": all(r["life_init_bitwise_equal_all_arms"] for r in records),
         "bptt_horizon_ms": records[0]["bptt_horizon_ms"],
+        "loss_mode": records[0].get("loss_mode", "segment_rate"),
         "per_life_arm_probes": {},
         "paired_vs_no_learning": {},
         "contingent_contrasts": {},
@@ -789,6 +808,46 @@ def summarize_arm_life_runs(records: list[dict[str, Any]]) -> dict[str, Any]:
         and excl_shuf_777.get("permutation_p_one_sided", 1.0) < 0.05
         and excl_zm_777.get("permutation_p_one_sided", 1.0) < 0.05
     )
+
+    per_seed_conv = []
+    for r in records:
+        la = r["life_arms"]
+        c7 = float(la["contingent"]["probe_777_o_anticip"]["diff_hz"])
+        nl7 = float(la["no_learning"]["probe_777_o_anticip"]["diff_hz"])
+        ci = float(la["contingent"]["probe_ind_o_anticip"]["diff_hz"])
+        nli = float(la["no_learning"]["probe_ind_o_anticip"]["diff_hz"])
+        sh7 = float(la["shuffled_M_env"]["probe_777_o_anticip"]["diff_hz"])
+        zm7 = float(la["zero_modulator"]["probe_777_o_anticip"]["diff_hz"])
+        e_rate = float(la["contingent"]["probe_777_mean_e_rate_hz"])
+        rate_ok = bool(e_rate < 45.0)
+        conv = bool((c7 - nl7) > 0.0 and (ci - nli) > 0.0 and (c7 - sh7) > 0.0 and (c7 - zm7) > 0.0 and rate_ok)
+        per_seed_conv.append(
+            {
+                "seed": int(r["seed"]),
+                "converged": conv,
+                "gain_vs_no_learning_777_hz": c7 - nl7,
+                "gain_vs_no_learning_ind_hz": ci - nli,
+                "contingent_minus_shuffled_777_hz": c7 - sh7,
+                "contingent_minus_zero_modulator_777_hz": c7 - zm7,
+                "contingent_probe_e_rate_hz": e_rate,
+                "stability_rate_ok_lt_45hz": rate_ok,
+            }
+        )
+    n_conv = sum(1 for x in per_seed_conv if x["converged"])
+    frac_conv = n_conv / max(1, len(per_seed_conv))
+    out["per_seed_convergence"] = per_seed_conv
+    out["n_seeds_converged"] = n_conv
+    out["convergence_fraction"] = frac_conv
+    out["per_seed_convergence_criterion"] = (
+        "directional on seed: (contingent-no_learning)>0 on both 777 and ind, "
+        "(contingent-shuffled_M_env)>0 and (contingent-zero_modulator)>0 on 777, "
+        "and contingent probe_777 mean E rate < 45 Hz"
+    )
+    out["low_convergence_label"] = (
+        "low-convergence / anecdotal — weak evidence for constraint-driven generality"
+        if frac_conv < 0.5
+        else None
+    )
     return out
 
 
@@ -798,12 +857,13 @@ def render_d1_markdown(summary: dict[str, Any]) -> str:
         "",
         f"- Plant/task: `N={summary['plant']['num_cells']}`, `mean_in_degree={summary['plant']['mean_in_degree']}`; task `delayed_reward_cue` (`period_ms={summary['task']['period_ms']}`, trace delay `reward_delay_ms={summary['task']['reward_delay_ms']}` cue-offset-to-outcome). Three-level ladder on exact D1 plant/task: L0 pass `{summary['ladder']['l0_pass']}`, L1 pass `{summary['ladder']['l1_pass']}`.",
         f"- Anti-rescue / diet integrity: `E-strict` inputs strictly `{summary['strict_diet_groups']}`; `K_latent` per arm in table; offline BPTT horizon `bptt_horizon_ms` reported per arm; `f_theta` verified **bitwise unchanged during life** across all life arms: `{summary['all_f_theta_bitwise_unchanged_during_life']}`.",
-        "- Functional target is scored ONLY on pre-outcome anticipation ticks of trials `>=1` within each multi-trial BPTT window (never before reward in the same trial). Emergence claim is about the frozen local rule's forward-pass impulses at life, not BPTT lacking temporal credit.",
+        "- Functional target is scored ONLY on pre-outcome anticipation windows of trials `>=1` within each multi-trial BPTT window (never before reward in the same trial). `segment_rate` mode minimizes squared error between segment mean readout firing rate (Hz) and target segment rate; `per_tick` mode minimizes per-tick rate MSE in Hz². Emergence claim is about the frozen local rule's forward-pass impulses at life, not BPTT lacking temporal credit.",
+        "- Per-seed convergence criterion (for `k/n` D3 seed fractions): directional on that seed — `(contingent - no_learning) > 0` on both `777` and individual held-out probe, `(contingent - shuffled_M_env) > 0` and `(contingent - zero_modulator) > 0` on `777`, and contingent probe mean E rate `< 45 Hz`. Group D1 existence uses paired permutation tests below.",
         "",
         "### Per-arm summary (O anticipation differential rate Hz on frozen clones with plasticity OFF, c_plus minus other cue)",
         "",
-        "| Arm | n seeds | Probe diff 777 (mean ± std Hz) | Probe diff ind-heldout (Hz) | Life contingent vs no_learning Δ (777 Hz), perm p | vs no_learning (ind Hz), perm p | contingent vs shuffled_M_env Δ (777 Hz), p | contingent vs zero_modulator Δ (777 Hz), p | Above-chance vs no_learning | Emergent reward-gated claim supported |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---|---|",
+        "| Arm | n seeds | loss_mode | BPTT horizon (ms) | Probe diff 777 (mean ± std Hz) | Probe diff ind-heldout (Hz) | Life contingent vs no_learning Δ (777 Hz), perm p | vs no_learning (ind Hz), perm p | contingent vs shuffled_M_env Δ (777 Hz), p | contingent vs zero_modulator Δ (777 Hz), p | Above-chance vs no_learning | Emergent reward-gated claim supported | Per-seed converged k/n |",
+        "|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---|---|---:|",
     ]
     for arm_key, blk in summary["arms"].items():
         pa = blk["per_life_arm_probes"]["contingent"]
@@ -818,19 +878,21 @@ def render_d1_markdown(summary: dict[str, Any]) -> str:
             return f"{d['diff_summary']['mean']:+.3f} (p={d['permutation_p_one_sided']:.4f})"
 
         lines.append(
-            f"| {arm_key} | {blk['n_seeds']} | {pa['o_anticip_diff_777_hz']['mean']:.3f} ± {pa['o_anticip_diff_777_hz']['std']:.3f} | "
+            f"| {arm_key} | {blk['n_seeds']} | {blk.get('loss_mode', 'segment_rate')} | {blk['bptt_horizon_ms']:.1f} | {pa['o_anticip_diff_777_hz']['mean']:.3f} ± {pa['o_anticip_diff_777_hz']['std']:.3f} | "
             f"{pa['o_anticip_diff_ind_hz']['mean']:.3f} ± {pa['o_anticip_diff_ind_hz']['std']:.3f} | "
             f"{fmt_c(nl777)} | {fmt_c(nli)} | {fmt_c(cs)} | {fmt_c(cz)} | "
-            f"{blk['above_chance_vs_no_learning_preregistered']} | **{blk['emergent_reward_gated_credit_assignment_supported']}** |"
+            f"{blk['above_chance_vs_no_learning_preregistered']} | **{blk['emergent_reward_gated_credit_assignment_supported']}** | {blk.get('n_seeds_converged', 0)}/{blk['n_seeds']} |"
         )
     lines += [
         "",
         "- `shuffled_M_env` life: `task.shuffled_reward=True` during acquisition (same `M_env` marginal probability and outcome timing window, broken cue contingency), probed afterward on clean held-out streams. `zero_modulator` life: `set_modulator_gain(0.0)` during acquisition (plasticity ON, `M_env` blocked from head inputs and touches). `no_learning` life: `plasticity_enabled=False` from identical initial snapshot. All life arms branch from a bitwise-identical life-start engine snapshot.",
         "- Claim ceiling: `biological_claim_ceiling='algorithmic_level_only'`. Even a positive result licenses only: *\"Hand-specifying an eligibility equation is not necessary for this mechanism to arise in this class of functionally optimized artificial networks.\"* It does not establish what biological evolution did.",
     ]
-    if summary.get("low_convergence_labels"):
-        for lbl in summary["low_convergence_labels"]:
-            lines.append(f"- Convergence note: {lbl}")
+    for arm_key, blk in summary["arms"].items():
+        if blk.get("low_convergence_label"):
+            lines.append(f"- Convergence `{arm_key}` ({blk.get('n_seeds_converged', 0)}/{blk['n_seeds']}): {blk['low_convergence_label']}")
+    if summary.get("missing_checkpoints"):
+        lines.append(f"- Missing requested checkpoints (not evaluated, listed explicitly): `{summary['missing_checkpoints']}`")
     return "\n".join(lines)
 
 
@@ -1001,6 +1063,34 @@ def run_ladder(work_dir: Path, out_data: Path | None, workers: int, quick: bool)
     return out
 
 
+def _load_json_dict_arg(raw: str | None) -> dict[str, Any]:
+    if not raw:
+        return {}
+    p = Path(raw)
+    obj = json.loads(p.read_text(encoding="utf-8") if p.exists() else raw)
+    if not isinstance(obj, dict):
+        raise ValueError("JSON override must decode to a dict")
+    return obj
+
+
+def _task_extra_from_args(args: Any) -> dict[str, Any]:
+    out = dict(_load_json_dict_arg(args.task_extra_json))
+    t_map = {
+        "reward_delay_ms": args.reward_delay_ms, "cue_duration_ms": args.cue_duration_ms,
+        "period_ms": args.period_ms, "reward_amplitude": args.reward_amp,
+        "m_env_unrewarded_amplitude": args.reward_unrewarded_amp,
+        "reward_duration_ms": args.reward_duration_ms, "cue_amplitude": args.cue_amplitude,
+    }
+    for k, v in t_map.items():
+        if v is not None:
+            out[k] = v
+    return out
+
+
+def _graph_extra_from_args(args: Any) -> dict[str, Any]:
+    return dict(_load_json_dict_arg(args.graph_extra_json))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--part", choices=("ladder", "train", "eval", "summarize"), default="eval")
@@ -1017,6 +1107,40 @@ def main() -> None:
     ap.add_argument("--allow-unladdered", action="store_true")
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--work-dir", type=str, default="results/mc_experiments/d1")
+    ap.add_argument("--loss-mode", choices=("segment_rate", "per_tick"), default=None)
+    ap.add_argument("--lr", type=float, default=None)
+    ap.add_argument("--w-task", type=float, default=None)
+    ap.add_argument("--w-rate", type=float, default=None)
+    ap.add_argument("--w-energy", type=float, default=None)
+    ap.add_argument("--min-hz", type=float, default=None)
+    ap.add_argument("--max-hz", type=float, default=None)
+    ap.add_argument("--tgt-high-hz", type=float, default=None)
+    ap.add_argument("--tgt-low-hz", type=float, default=None)
+    ap.add_argument("--mod-env-scale", type=float, default=None)
+    ap.add_argument("--k-latent", type=int, default=None)
+    ap.add_argument("--latent-tau-prior", choices=("log_spaced", "uniform_tau", "random_loguniform"), default=None)
+    ap.add_argument("--learn-log-tau", action=argparse.BooleanOptionalAction, default=None)
+    ap.add_argument("--bptt-trials", type=int, default=None)
+    ap.add_argument("--plasticity-interval", type=int, default=None)
+    ap.add_argument("--reward-delay-ms", type=float, default=None)
+    ap.add_argument("--cue-duration-ms", type=float, default=None)
+    ap.add_argument("--period-ms", type=float, default=None)
+    ap.add_argument("--reward-amp", type=float, default=None)
+    ap.add_argument("--reward-unrewarded-amp", type=float, default=None)
+    ap.add_argument("--reward-duration-ms", type=float, default=None)
+    ap.add_argument("--cue-amplitude", type=float, default=None)
+    ap.add_argument("--graph-extra-json", type=str, default=None)
+    ap.add_argument("--task-extra-json", type=str, default=None)
+    ap.add_argument("--plast-extra-json", type=str, default=None)
+    ap.add_argument("--diet-extra-json", type=str, default=None)
+    ap.add_argument("--meta-extra-json", type=str, default=None)
+    ap.add_argument("--diagnostic-label", type=str, default=None)
+    ap.add_argument("--diagnostic-purpose", choices=sorted(PURPOSES), default="diagnostic_search")
+    ap.add_argument("--diagnostic-purpose-note", type=str, default="")
+    ap.add_argument("--pre-registration-ref", type=str, default=None)
+    ap.add_argument("--allowed-axis-overrides", type=str, default="")
+    ap.add_argument("--budget-file", type=str, default="docs/data/mc_e_diagnostic_budget.json")
+    ap.add_argument("--ladder-verified-file", type=str, default=None)
     args = ap.parse_args()
 
     work_dir = ROOT / args.work_dir
@@ -1038,48 +1162,136 @@ def main() -> None:
         if ladder is None or not ladder.get("ladder_pass"):
             if not args.allow_unladdered:
                 raise SystemExit("D1 ladder has not passed on exact D1 plant/task; run --part ladder first or pass --allow-unladdered (logged)")
-        task_base_extra = ladder["chosen_A_task_extra"] if ladder else {}
+        task_base_extra = dict(ladder["chosen_A_task_extra"]) if ladder else {}
+        meta_extra_cli: dict[str, Any] = dict(_load_json_dict_arg(args.meta_extra_json))
+        task_extra_cli: dict[str, Any] = _task_extra_from_args(args)
+        plast_extra_cli: dict[str, Any] = dict(_load_json_dict_arg(args.plast_extra_json))
+        diet_extra_cli: dict[str, Any] = dict(_load_json_dict_arg(args.diet_extra_json))
+        graph_extra_cli: dict[str, Any] = _graph_extra_from_args(args)
+
+        m_map = {
+            "loss_mode": args.loss_mode, "lr": args.lr, "w_task": args.w_task, "w_rate": args.w_rate,
+            "w_energy": args.w_energy, "min_hz": args.min_hz, "max_hz": args.max_hz,
+            "tgt_high_hz": args.tgt_high_hz, "tgt_low_hz": args.tgt_low_hz,
+            "K_latent": args.k_latent, "latent_tau_prior": args.latent_tau_prior,
+            "learn_log_tau": args.learn_log_tau, "K_trials_in_win": args.bptt_trials,
+            "B": args.b_size, "n_meta_updates": args.n_meta_updates,
+        }
+        for k, v in m_map.items():
+            if v is not None:
+                meta_extra_cli[k] = v
+        d_map = {"mod_env_scale": args.mod_env_scale, "latent_tau_prior": args.latent_tau_prior, "learn_log_tau": args.learn_log_tau}
+        for k, v in d_map.items():
+            if v is not None:
+                diet_extra_cli[k] = v
+        if args.plasticity_interval is not None:
+            plast_extra_cli["plasticity_interval_ticks"] = int(args.plasticity_interval)
+        if args.latent_tau_prior is not None:
+            meta_extra_cli.pop("latent_tau_prior", None)
+
+        budget_path = ROOT / args.budget_file
         ckpt_dir = work_dir / "rules"
         jobs = []
+        specs_e: list[dict[str, Any]] = []
+        spec_job_idx: list[int] = []
         for arm in arms:
             for s in seeds:
                 arm_task_extra = dict(task_base_extra)
-                meta_extra: dict[str, Any] = {}
-                if args.n_meta_updates is not None:
-                    meta_extra["n_meta_updates"] = int(args.n_meta_updates)
-                if args.b_size is not None:
-                    meta_extra["B"] = int(args.b_size)
+                arm_task_extra.update(task_extra_cli)
+                me = dict(meta_extra_cli)
                 if args.quick:
-                    meta_extra.update({"B": 6, "n_meta_updates": 4, "K_trials_in_win": 2, "num_threads_per_worker": 1})
-                cfg_dict, meta = d1_overrides(arm, seed=s, task_extra=arm_task_extra, meta_extra=meta_extra)
-                # task_extra in cfg_dict for ladder chosen task amplitude; keep task contingency handled by task object
-                if arm == "E-strict":
-                    arm_out_name = "E-strict"
-                else:
-                    arm_out_name = arm
+                    me.update({"B": 6, "n_meta_updates": 4, "K_trials_in_win": 2, "num_threads_per_worker": 1})
+                cfg_dict, meta = d1_overrides(
+                    arm, seed=s, graph_extra=graph_extra_cli or None, task_extra=arm_task_extra,
+                    plast_extra=plast_extra_cli or None, meta_extra=me or None,
+                    diet_extra=diet_extra_cli or None,
+                )
+                cfg_dict["params"]["rule_init_seed"] = int(s) * 1000003 + 55001
+                arm_out_name = arm
+                label = args.diagnostic_label or f"{arm_out_name}_s{s}"
                 jobs.append(
                     {
                         "arm": arm,
                         "seed": s,
                         "cfg_dict": cfg_dict,
                         "meta_params": meta,
-                        "label": f"{arm_out_name}:s{s}",
+                        "label": f"{label}:{arm_out_name}:s{s}" if args.diagnostic_label else f"{arm_out_name}:s{s}",
                         "ckpt_path": str(ckpt_dir / f"{arm_out_name}_seed{s}.pt"),
                         "ladder_pass_verified": bool(ladder and ladder.get("ladder_pass")),
                         "allow_unladdered": bool(args.allow_unladdered),
                     }
                 )
-        t_jobs = []
-        for j in jobs:
-            nt = int(j["meta_params"].get("num_threads_per_worker", 2))
-            t_jobs.append(j)
-        summaries = run_pool(meta_train_worker, t_jobs, max(1, int(args.workers)), "d1_meta_train")
+                if arm == "E-strict":
+                    validate_strict_e_cfg_dict(cfg_dict)
+                    if not args.quick:
+                        if not budget_path.exists():
+                            raise SystemExit(f"E-strict budget file missing: {budget_path}. Initialize and commit it before non-quick E-strict training.")
+                        base_lad = ladder.get("task_base", {}) if ladder else {}
+                        lad_ov, lad_meta = d1_overrides("A", seed=0, task_extra=base_lad)
+                        lad_flat = full_flat_paths(lad_meta, lad_ov)
+                        cand_flat = full_flat_paths(meta, cfg_dict)
+                        lad_paths_changed = [
+                            p for p in TASK_LADDER_KNOB_PATHS
+                            if p in cand_flat and (p not in lad_flat or cand_flat[p] != lad_flat[p])
+                        ]
+                        ladder_ver_task = False
+                        if lad_paths_changed:
+                            if args.ladder_verified_file:
+                                lv = json.loads(Path(args.ladder_verified_file).read_text(encoding="utf-8"))
+                                if lv.get("ladder_pass"):
+                                    lv_ov, lv_meta = d1_overrides("A", seed=0, task_extra=lv.get("task_base", {}))
+                                    lv_flat = full_flat_paths(lv_meta, lv_ov)
+                                    if all(cand_flat.get(p) == lv_flat.get(p) for p in TASK_LADDER_KNOB_PATHS if p in cand_flat):
+                                        ladder_ver_task = True
+                        if args.allow_unladdered and lad_paths_changed:
+                            raise SystemExit("Refusing --allow-unladdered for E-strict task timing/reward changes; run L0/L1 ladder on exact task config")
+                        allowed_axes = [x.strip() for x in args.allowed_axis_overrides.split(",") if x.strip()]
+                        specs_e.append(
+                            {
+                                "label": label if args.diagnostic_label else f"{label}_s{s}",
+                                "cfg_dict": cfg_dict,
+                                "meta": meta,
+                                "purpose": args.diagnostic_purpose,
+                                "ladder_verified_for_task": bool(ladder_ver_task),
+                                "pre_registration_ref": args.pre_registration_ref,
+                                "allowed_axis_overrides": allowed_axes,
+                                "purpose_note": args.diagnostic_purpose_note,
+                            }
+                        )
+                        spec_job_idx.append(len(jobs) - 1)
+        e_ids: list[int] = []
+        if specs_e:
+            e_ids = register_e_strict_runs_batch(budget_path, specs_e)
+            print(f"[d1 budget] registered E-strict entry_ids={e_ids} in {budget_path}", flush=True)
+        try:
+            summaries = run_pool(meta_train_worker, jobs, max(1, int(args.workers)), "d1_meta_train")
+        except BaseException as exc:
+            for idx, eid in zip(spec_job_idx, e_ids):
+                complete_e_strict_run(budget_path, eid, "failed_or_aborted", {"error": str(exc)[:500], "still_counted_against_budget": True})
+            raise
+        job_pos_by_eid = {eid: idx for idx, eid in zip(spec_job_idx, e_ids)}
+        for pos, (j, summ) in enumerate(zip(jobs, summaries)):
+            for eid, jpos in job_pos_by_eid.items():
+                if jpos == pos:
+                    complete_e_strict_run(
+                        budget_path, eid, "completed",
+                        {
+                            "ckpt_path": summ["ckpt_path"],
+                            "wall_sec": summ["wall_sec"],
+                            "cpu_sec": summ.get("cpu_sec"),
+                            "final_loss_task": summ["final_loss_task"],
+                            "final_mean_rate_hz": summ["final_mean_rate_hz"],
+                            "nonfinite_losses": summ["nonfinite_losses"],
+                            "rule_frozen": summ["rule_frozen"],
+                        },
+                    )
         write_json(work_dir / f"train_summary_{'_'.join(arms)}_{seeds[0]}_{seeds[-1]}.json", summaries)
         print(f"[d1 train] finished {len(summaries)} meta-training runs", flush=True)
         return
 
     # eval or summarize
     jobs = []
+    missing_ckpts: list[str] = []
     for arm in arms:
         for s in seeds:
             p = work_dir / "rules" / f"{arm}_seed{s}.pt"
@@ -1098,6 +1310,8 @@ def main() -> None:
                         "num_threads": 1,
                     }
                 )
+            else:
+                missing_ckpts.append(f"{arm}_seed{s}")
     life_recs = run_pool(eval_trained_seed_worker, jobs, max(1, int(args.workers)), "d1_life_eval") if jobs else []
     write_json(work_dir / "d1_life_records_partial.json", life_recs)
 
@@ -1129,10 +1343,8 @@ def main() -> None:
     by_arm: dict[str, list[dict[str, Any]]] = {}
     for r in all_recs:
         by_arm.setdefault(r["arm"], []).append(r)
-    # Merge repeated runs in same arm label if life records loaded incrementally
     arm_summaries = {}
     for label, recs in by_arm.items():
-        # Deduplicate by seed keeping last
         dedup = {}
         for r in recs:
             dedup[int(r["seed"])] = r
@@ -1141,20 +1353,22 @@ def main() -> None:
     strict_groups = list(MicrocircuitConfig.for_arm("E-strict").input_diet.allowed_groups)
     meta_recs = [r for r in all_recs if r["base_arm"] != "A"]
     summary = {
-        "plant": dict(D1_GRAPH),
-        "task": {**D1_TASK, **(ladder["chosen_A_task_extra"] if ladder else {})},
+        "diagnostic_label": args.diagnostic_label,
+        "plant": {**D1_GRAPH, **_graph_extra_from_args(args)},
+        "task": {**D1_TASK, **(ladder["chosen_A_task_extra"] if ladder else {}), **_task_extra_from_args(args)},
         "ladder": ladder or {"l0_pass": False, "l1_pass": False},
         "strict_diet_groups": strict_groups,
         "arms": arm_summaries,
+        "missing_checkpoints": missing_ckpts,
         "all_f_theta_bitwise_unchanged_during_life": bool(
             len(meta_recs) > 0 and all(r["f_theta_unchanged_all_life_arms"] for r in meta_recs)
         ),
         "allow_unladdered_flag": bool(args.allow_unladdered),
-        "low_convergence_labels": [
-            f"{k}: {blk['n_seeds']} seeds" for k, blk in arm_summaries.items() if k != "A" and blk.get("emergent_reward_gated_credit_assignment_supported") is False
-        ],
+        "verbatim_low_convergence_labels": {
+            k: blk["low_convergence_label"] for k, blk in arm_summaries.items() if blk.get("low_convergence_label")
+        },
         "code_version": code_version(),
-        "wall_note": "All timing from real runs; summaries per arm computed only from present seeds.",
+        "wall_note": "All timing from real runs; summaries per arm computed only from present seeds; missing requested checkpoints listed explicitly.",
     }
     # Ensure per-seed manifests validated
     for r in all_recs:
