@@ -1,0 +1,162 @@
+{
+  "record_type": "measured_D41_post_screen_weight_channel_audit",
+  "audit_type": "contingent life-only acquisition (40 trials, plasticity ON, f_theta frozen) from saved life_init snapshots; reports post-life edge channel means and life anticip diff (no probe pass, documented distinct from probe_777 rates)",
+  "per_config": [
+    {
+      "label": "S1_seg_base_wE2",
+      "seed": 101,
+      "budget_entry_id": 7,
+      "s_ampa_end_mean": 0.00016269562183879316,
+      "s_nmda_end_mean": 0.7562025785446167,
+      "s_gaba_end_mean": 0.0,
+      "life_o_anticip_diff_hz": -2.4214181286549703,
+      "life_mean_e_rate_hz": 11.459146341463414,
+      "f_theta_unchanged": true,
+      "nonfinite_ok": true,
+      "wall_sec": 14.939390207990073
+    },
+    {
+      "label": "S2_seg_modscale3",
+      "seed": 102,
+      "budget_entry_id": 8,
+      "s_ampa_end_mean": 0.0,
+      "s_nmda_end_mean": 0.8583467602729797,
+      "s_gaba_end_mean": 0.0,
+      "life_o_anticip_diff_hz": -0.9374999999999982,
+      "life_mean_e_rate_hz": 11.24939024390244,
+      "f_theta_unchanged": true,
+      "nonfinite_ok": true,
+      "wall_sec": 14.666870790999383
+    },
+    {
+      "label": "S3_seg_K12_bptt4_wE5",
+      "seed": 103,
+      "budget_entry_id": 9,
+      "s_ampa_end_mean": 0.036078061908483505,
+      "s_nmda_end_mean": 0.3118096590042114,
+      "s_gaba_end_mean": 0.0,
+      "life_o_anticip_diff_hz": 1.4319586530264274,
+      "life_mean_e_rate_hz": 9.622560975609757,
+      "f_theta_unchanged": true,
+      "nonfinite_ok": true,
+      "wall_sec": 14.58901962498203
+    },
+    {
+      "label": "S4_seg_lr1e2_mod3_wE10",
+      "seed": 104,
+      "budget_entry_id": 10,
+      "s_ampa_end_mean": 0.0,
+      "s_nmda_end_mean": 3.1700947284698486,
+      "s_gaba_end_mean": 0.0,
+      "life_o_anticip_diff_hz": 25.920922096908924,
+      "life_mean_e_rate_hz": 135.3262195121951,
+      "f_theta_unchanged": true,
+      "nonfinite_ok": true,
+      "wall_sec": 30.39141679101158
+    },
+    {
+      "label": "W2a_lr1e3_mod4_wE0p01",
+      "seed": 105,
+      "budget_entry_id": 11,
+      "s_ampa_end_mean": 0.13890188932418823,
+      "s_nmda_end_mean": 0.4174341857433319,
+      "s_gaba_end_mean": 0.18094977736473083,
+      "life_o_anticip_diff_hz": 0.895182291666667,
+      "life_mean_e_rate_hz": 10.301219512195122,
+      "f_theta_unchanged": true,
+      "nonfinite_ok": true,
+      "wall_sec": 10.96537770901341
+    },
+    {
+      "label": "W2b_lr2e3_K12_mod6_wE0",
+      "seed": 106,
+      "budget_entry_id": 12,
+      "s_ampa_end_mean": 0.0,
+      "s_nmda_end_mean": 3.202322006225586,
+      "s_gaba_end_mean": 0.0,
+      "life_o_anticip_diff_hz": 18.618792625745982,
+      "life_mean_e_rate_hz": 159.8719512195122,
+      "f_theta_unchanged": true,
+      "nonfinite_ok": true,
+      "wall_sec": 26.710009708069265
+    }
+  ],
+  "summary_means": {
+    "s_ampa_end_mean": {
+      "n": 6,
+      "mean": 0.029190441142418422,
+      "std": 0.05564691681348178,
+      "sem": 0.022717758658688733,
+      "values": [
+        0.00016269562183879316,
+        0.0,
+        0.036078061908483505,
+        0.0,
+        0.13890188932418823,
+        0.0
+      ]
+    },
+    "s_nmda_end_mean": {
+      "n": 6,
+      "mean": 1.4527016530434291,
+      "std": 1.3581157775419948,
+      "sem": 0.5544484444335195,
+      "values": [
+        0.7562025785446167,
+        0.8583467602729797,
+        0.3118096590042114,
+        3.1700947284698486,
+        0.4174341857433319,
+        3.202322006225586
+      ]
+    },
+    "s_gaba_end_mean": {
+      "n": 6,
+      "mean": 0.03015829622745514,
+      "std": 0.07387243726896799,
+      "sem": 0.030158296227455146,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.18094977736473083,
+        0.0
+      ]
+    },
+    "life_o_anticip_diff_hz": {
+      "n": 6,
+      "mean": 7.251322923115505,
+      "std": 11.938656250230355,
+      "sem": 4.873936004592256,
+      "values": [
+        -2.4214181286549703,
+        -0.9374999999999982,
+        1.4319586530264274,
+        25.920922096908924,
+        0.895182291666667,
+        18.618792625745982
+      ]
+    },
+    "life_mean_e_rate_hz": {
+      "n": 6,
+      "mean": 56.305081300813015,
+      "std": 71.14383038795756,
+      "sem": 29.044347132934707,
+      "values": [
+        11.459146341463414,
+        11.24939024390244,
+        9.622560975609757,
+        135.3262195121951,
+        10.301219512195122,
+        159.8719512195122
+      ]
+    }
+  },
+  "all_f_theta_unchanged": true,
+  "comparison_type": "unmatched_prediction",
+  "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
+  "biological_claim_ceiling": "algorithmic_level_only",
+  "code_version": "0c551d3406bfa78e6fc375f58ba1e813fecae83f",
+  "wall_sec": 43.58302875002846
+}
