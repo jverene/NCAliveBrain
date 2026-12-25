@@ -5,7 +5,7 @@
   "all_passed": true,
   "engine_kind": "microcircuit",
   "n_cells": 800,
-  "wall_time_sec": 30.46098303794861,
+  "wall_time_sec": 27.362964153289795,
   "uncaught_js_exceptions": [],
   "console_errors": [],
   "checks": [
@@ -42,12 +42,12 @@
     {
       "name": "Play button runs simulation and server lifetime advances",
       "passed": true,
-      "detail": "steps 0 -> 370 -> 736"
+      "detail": "steps 0 -> 201 -> 416"
     },
     {
       "name": "Viewer lifetime step label updates live",
       "passed": true,
-      "detail": "label 736 -> 1062"
+      "detail": "label 444 -> 557"
     },
     {
       "name": "Microcircuit cell_class and region/layer colour modes switch cleanly",
@@ -57,7 +57,7 @@
     {
       "name": "Clicking viewport selects cell; microcircuit inspector shows named v/g/fields and no latent channels",
       "passed": true,
-      "detail": "selected=540 mc_txt=MC named (\u00b5m pos -245.6,73.0,-3.2): v=-53.44mV gA=0.228 gN=0.011 gG=0.348 rate~2"
+      "detail": "selected=540 mc_txt=MC named (\u00b5m pos -245.6,73.0,-3.2): v=-54.69mV gA=0.256 gN=0.011 gG=0.342 rate~1"
     },
     {
       "name": "Speed dropdown command updates microcircuit runtime speed",
@@ -87,17 +87,17 @@
     {
       "name": "Lesion command removes synapses with in_silico_model_reliance_only tag and same lifetime continues",
       "passed": true,
-      "detail": "lost_syn=1184 step 2508->2669"
+      "detail": "lost_syn=1184 step 1538->1629"
     },
     {
       "name": "Checkpoint save and resume via HTTP preserve lifetime step on microcircuit server",
       "passed": true,
-      "detail": "saved=2678 after_resume=2681"
+      "detail": "saved=1631 after_resume=1634"
     },
     {
       "name": "Pause stops lifetime advance and live viewer screenshot captured",
       "passed": true,
-      "detail": "paused steps 2687->2687 shot=/Users/hjiang/Developer/NCAlive/Brain/results/mc_viewer_e2e/mc_viewer_e2e.png"
+      "detail": "paused steps 1637->1637 shot=/Users/hjiang/Developer/NCAlive/Brain/results/mc_viewer_e2e/mc_viewer_e2e.png"
     },
     {
       "name": "Zero uncaught JavaScript exceptions",

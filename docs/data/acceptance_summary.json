@@ -8,7 +8,7 @@
       "milestone": "M0",
       "criterion": "CPU smoke geometry/spatial/scaffold tests pass",
       "passed": true,
-      "evidence": "13 passed in 1.77s (2.3s)"
+      "evidence": "13 passed in 2.34s (3.1s)"
     },
     {
       "milestone": "M0",
@@ -32,7 +32,7 @@
       "milestone": "M1",
       "criterion": "Activity propagates only over synapses, delay exact, pause & persistence tests pass",
       "passed": true,
-      "evidence": "11 passed in 4.06s (4.9s)"
+      "evidence": "11 passed in 5.79s (6.9s)"
     },
     {
       "milestone": "M1",
@@ -44,7 +44,7 @@
       "milestone": "M2",
       "criterion": "Weight plasticity and structural rewiring tests pass (bounds, reasons, toggles)",
       "passed": true,
-      "evidence": "13 passed in 5.59s (6.4s)"
+      "evidence": "13 passed in 5.24s (6.2s)"
     },
     {
       "milestone": "M2",
@@ -68,7 +68,7 @@
       "milestone": "M0-M2",
       "criterion": "Interactive 3D viewer E2E (rendering, controls, selection/inspector, pathways, events, lesions) passes",
       "passed": true,
-      "evidence": "Viewer E2E summary: 15/15 checks passed. (27.7s)"
+      "evidence": "Viewer E2E summary: 15/15 checks passed. (29.5s)"
     },
     {
       "milestone": "M3",
