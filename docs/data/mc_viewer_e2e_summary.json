@@ -1,0 +1,113 @@
+{
+  "total_checks": 20,
+  "passed": 20,
+  "failed": 0,
+  "all_passed": true,
+  "engine_kind": "microcircuit",
+  "n_cells": 800,
+  "wall_time_sec": 30.46098303794861,
+  "uncaught_js_exceptions": [],
+  "console_errors": [],
+  "checks": [
+    {
+      "name": "serve-mc HTTP server healthy with engine_kind=microcircuit",
+      "passed": true,
+      "detail": "ready=True step=0"
+    },
+    {
+      "name": "Built viewer index.html served at /",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Headless Chrome DevTools endpoint available",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Page connects WS, renders WebGL canvas, and store engineKind is microcircuit",
+      "passed": true,
+      "detail": "nAlloc=800"
+    },
+    {
+      "name": "Viewer receives non-zero synapse counts",
+      "passed": true,
+      "detail": "kpi-syn=31,866"
+    },
+    {
+      "name": "Microcircuit cell_class populated and zero latent channels in snapshot payload",
+      "passed": true,
+      "detail": "cellClass len=800 distinct=5 latent_absent=True"
+    },
+    {
+      "name": "Play button runs simulation and server lifetime advances",
+      "passed": true,
+      "detail": "steps 0 -> 370 -> 736"
+    },
+    {
+      "name": "Viewer lifetime step label updates live",
+      "passed": true,
+      "detail": "label 736 -> 1062"
+    },
+    {
+      "name": "Microcircuit cell_class and region/layer colour modes switch cleanly",
+      "passed": true,
+      "detail": "cm1=cell_class regionNames=['L2/3', 'L4', 'L5', 'L6']"
+    },
+    {
+      "name": "Clicking viewport selects cell; microcircuit inspector shows named v/g/fields and no latent channels",
+      "passed": true,
+      "detail": "selected=540 mc_txt=MC named (\u00b5m pos -245.6,73.0,-3.2): v=-53.44mV gA=0.228 gN=0.011 gG=0.348 rate~2"
+    },
+    {
+      "name": "Speed dropdown command updates microcircuit runtime speed",
+      "passed": true,
+      "detail": "speed=200.0"
+    },
+    {
+      "name": "Pathway button populates DOWNSTREAM pathway inspector",
+      "passed": true,
+      "detail": "DOWNSTREAM of #540: 800 cells, 799 synapses."
+    },
+    {
+      "name": "Viewer stimulate button applies external drive and logs stimulation events",
+      "passed": true,
+      "detail": "stimulation events 0 -> 2"
+    },
+    {
+      "name": "Regions & Health tab renders connectivity metrics on microcircuit",
+      "passed": true,
+      "detail": "st-comp=1"
+    },
+    {
+      "name": "Reward pulse API works and online f_theta training rejected by API",
+      "passed": true,
+      "detail": "reward=200 online_train_status=400"
+    },
+    {
+      "name": "Lesion command removes synapses with in_silico_model_reliance_only tag and same lifetime continues",
+      "passed": true,
+      "detail": "lost_syn=1184 step 2508->2669"
+    },
+    {
+      "name": "Checkpoint save and resume via HTTP preserve lifetime step on microcircuit server",
+      "passed": true,
+      "detail": "saved=2678 after_resume=2681"
+    },
+    {
+      "name": "Pause stops lifetime advance and live viewer screenshot captured",
+      "passed": true,
+      "detail": "paused steps 2687->2687 shot=/Users/hjiang/Developer/NCAlive/Brain/results/mc_viewer_e2e/mc_viewer_e2e.png"
+    },
+    {
+      "name": "Zero uncaught JavaScript exceptions",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Zero browser console.error messages",
+      "passed": true,
+      "detail": ""
+    }
+  ]
+}
