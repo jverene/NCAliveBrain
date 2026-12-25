@@ -226,6 +226,23 @@ def build_condition_cfg_meta(ref: dict[str, Any], cspec: dict[str, Any], seed: i
     return cfg_dict, meta, ch
 
 
+def condition_cfg_meta_with_ladder(ref: dict[str, Any], cs: dict[str, Any], seed: int, out_dir: Path) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    cfg_dict, meta, _ = build_condition_cfg_meta(ref, cs, seed)
+    if cs.get("task_ladder"):
+        lp = ladder_json_path(out_dir, str(cs["ladder_gate"]))
+        if lp.exists():
+            lv = json.loads(lp.read_text(encoding="utf-8"))
+            tb = lv.get("task_base") or {}
+            if "cue_amplitude" in tb:
+                cfg_dict["task"]["cue_amplitude"] = float(tb["cue_amplitude"])
+    base_flat = full_flat_paths(ref["base_meta"], ref["base_cfg"])
+    ch = diff_flat(base_flat, full_flat_paths(meta, cfg_dict))
+    extra = sorted(set(ch.keys()) - set(cs["allowed_axes"]))
+    if extra:
+        raise RuntimeError(f"D3 condition {cs['key']} seed {seed} changes undeclared paths {extra} (allowed {cs['allowed_axes']})")
+    return cfg_dict, meta, ch
+
+
 def baseline_ckpt_for(ref: dict[str, Any], seed: int) -> Path:
     return Path(ref["primary_dir"]) / "rules" / f"{ref['ref_arm']}_seed{seed}.pt"
 
@@ -528,7 +545,7 @@ def part_train(args: argparse.Namespace, budget_path: Path, out_dir: Path) -> No
 
         bmap.setdefault(ck, {})
         for s in SEEDS_5:
-            cfg_dict, meta, ch = build_condition_cfg_meta(ref, cs, s)
+            cfg_dict, meta, ch = condition_cfg_meta_with_ladder(ref, cs, s, out_dir)
             tknobs = sorted(k for k in ch if k in TASK_LADDER_KNOB_PATHS)
             lver = bool(tknobs and lv is not None and verify_task_ladder_match(lv, cfg_dict))
             if tknobs and not lver:
@@ -743,7 +760,7 @@ def part_eval(args: argparse.Namespace, budget_path: Path, out_dir: Path) -> Non
             )
             job_tags.append(f"{ck}|E|{s}")
         if cspec_needs_matched_A(cs):
-            cfg_dict, _, _ = build_condition_cfg_meta(ref, cs, seed=0)
+            cfg_dict, _, _ = condition_cfg_meta_with_ladder(ref, cs, 0, out_dir)
             for s in SEEDS_5:
                 jobs.append(
                     {
@@ -800,15 +817,14 @@ def part_eval(args: argparse.Namespace, budget_path: Path, out_dir: Path) -> Non
         gate_file_key = cs.get("gate_key") or cs.get("ladder_gate")
         if gate_file_key:
             gp = ldir / f"{gate_file_key}.json"
-            if gp.exists():
-                g_obj = json.loads(gp.read_text(encoding="utf-8"))
-                gate_info = {k: g_obj.get(k) for k in ("gate_key", "l0_pass", "l1_pass", "ladder_pass", "l0_mean_acc_target_o_preout_fresh", "l0_n_seeds_pass_fresh", "l1_info", "note") if k in g_obj}
-                if cs.get("task_ladder") or (cs.get("gate_key") and not str(cs["gate_key"]).endswith("_L0")):
-                    uninterpretable = not bool(g_obj.get("ladder_pass"))
-                else:
-                    uninterpretable = not bool(g_obj.get("l0_pass"))
+            if not gp.exists():
+                raise SystemExit(f"required ladder gate JSON missing for {ck}: {gp} (run --part gates --gate {gate_file_key} first; rule 8 forbids interpreting unladdered cells)")
+            g_obj = json.loads(gp.read_text(encoding="utf-8"))
+            gate_info = {k: g_obj.get(k) for k in ("gate_key", "l0_pass", "l1_pass", "ladder_pass", "l0_mean_acc_target_o_preout_fresh", "l0_n_seeds_pass_fresh", "l1_info", "note") if k in g_obj}
+            if cs.get("task_ladder") or (cs.get("gate_key") and not str(cs["gate_key"]).endswith("_L0")):
+                uninterpretable = not bool(g_obj.get("ladder_pass"))
             else:
-                gate_info = {"missing_gate_file": str(gp), "ladder_gate_pending": True}
+                uninterpretable = not bool(g_obj.get("l0_pass"))
 
         a_block = None
         if cspec_needs_matched_A(cs):
@@ -816,7 +832,7 @@ def part_eval(args: argparse.Namespace, budget_path: Path, out_dir: Path) -> Non
             if a_recs:
                 a_block = em.summarize_arm_life_runs(a_recs)
 
-        cfg0, _, ch = build_condition_cfg_meta(ref, cs, seed=SEEDS_5[0])
+        cfg0, _, ch = condition_cfg_meta_with_ladder(ref, cs, SEEDS_5[0], out_dir)
         frac = float(s_agg["convergence_fraction"])
         cond_entry = {
             "key": cond_id, "cond_key": ck, "sub_stage": ("d3b_baseline_ref" if ck == "baseline" else sub), "status": "completed",
