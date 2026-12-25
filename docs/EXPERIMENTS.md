@@ -540,7 +540,7 @@ Reported honestly for breadth (`configs/delayed_xor.yaml` base overridden to tas
 ## Microcircuit D3 — Staged convergence (reported incrementally per completed sub-stage)
 
 - Pre-registration: `docs/D3_PREREGISTRATION.md` (committed before D3 runs). Verbatim low-convergence label applied wherever `k/n < 0.5`: **"low-convergence / anecdotal — weak evidence for constraint-driven generality"**. `f_theta` frozen in all life evaluations and verified bitwise unchanged (`f_theta` never trained at life). Every condition states its true arm label (`E-strict` strict diet vs `E-assisted` assisted diet) and BPTT horizon.
-- Last incremental update unix `1798200854.1497338` (`code_version=77369c6ff4e146c30506bdca14324c17b7d16416+dirty`). **Claim scope:** Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim).
+- Last incremental update unix `1798208436.321662` (`code_version=8cde44a311c77fe399ae77ae3f226917753a87e9`). **Claim scope:** Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim).
 
 ### D3a — Independent meta-training seeds (reported immediately after D1)
 
@@ -573,12 +573,15 @@ Reported honestly for breadth (`configs/delayed_xor.yaml` base overridden to tas
 
 ### D3c — Task families, delays, and noise regimes
 
-- Status: `partial_incremental_report`; meta conditions completed so far: `['delayed_xor']`.
+- Status: `completed`; meta conditions completed so far: `['background_noise_plus25pct', 'delay_plus30ms', 'delayed_xor', 'stochastic_release_0p7']`.
 
 | Condition | Arm (diet honesty) | k/n converged | Low-convergence label (if k/n<0.5) | Above-chance vs no_learning | Paired Δ vs no_learning 777 Hz (perm p) | f_theta frozen all | Ladder gate pass | Uninterpretable due to ladder fail | BPTT horizon (ms) | Claim scope |
 |---|---|---:|---|---|---|---|---|---|---:|---|
 | baseline | E-strict (`E-strict`, K=8) | 0/5 | low-convergence / anecdotal — weak evidence for constraint-driven generality | False | +0.217 (p=0.4688) | True | n/a (baseline/task unchanged) | False | 600 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| delay_plus30ms | E-strict (`E-strict`, K=8) | 0/5 | low-convergence / anecdotal — weak evidence for constraint-driven generality | False | -0.300 (p=0.7188) | True | True | False | 600 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
 | delayed_xor (E not trained) | E-strict | 0/0 (gate skip) | — | n/a | n/a | n/a | False | True (rule 8 gate failed) | n/a | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| stochastic_release_0p7 | E-strict (`E-strict`, K=8) | 0/5 | low-convergence / anecdotal — weak evidence for constraint-driven generality | False | -0.293 (p=0.9062) | True | True | False | 600 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| background_noise_plus25pct | E-strict (`E-strict`, K=8) | 0/5 | low-convergence / anecdotal — weak evidence for constraint-driven generality | False | +0.580 (p=0.1875) | True | True | False | 600 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
 
 - Convergence per-seed criterion is D1 pre-registered functional + contingency-control criterion (`(contingent-no_learning)>0` on 777 and ind, `(contingent-shuffled_M_env)>0` and `(contingent-zero_modulator)>0` on 777, probe E rate `<45 Hz`). D2 `S_sel` and `scale_latent_decay` causal trace evidence are reported separately in `MC_D2` and are required alongside `k/n` before claiming a specific causal trace mechanism.
 - Claim ceilings: `biological_claim_ceiling='algorithmic_level_only'`, `comparison_type='unmatched_prediction'`. Even robust cross-seed/cross-condition convergence licenses only that a mechanism can arise across this class of functionally optimized artificial networks — not what biological evolution did or that any specific molecule implements a trace.
