@@ -1,0 +1,103 @@
+{
+  "gate_key": "delayed_xor_ladder",
+  "l0_pass": false,
+  "l1_pass": true,
+  "ladder_pass": false,
+  "l0_mean_acc_target_o_preout_fresh": 0.55,
+  "l0_n_seeds_pass_fresh": 0,
+  "l1_info": {
+    "fresh_seeds": [
+      421,
+      422,
+      423,
+      424,
+      425,
+      426,
+      427,
+      428
+    ],
+    "l1_gain_777_mean_hz": 0.13563368055555713,
+    "l1_gain_ind_mean_hz": 0.05010955381165716,
+    "l1_perm_p_777": 0.00390625,
+    "l1_nl_weights_untouched_all": true,
+    "l1_pl_e_rate_hz_mean": 18.825
+  },
+  "protocol": "Exact L0/L1 pass predicates of run_mc_emergence.run_ladder (fresh >=5 seeds, perm p<0.05 on 777 and positive mean gains on both 777/ind, weights_frozen_bitwise on L0)",
+  "code_version": "1468ee02135b213b8d5e44bf9fd1bcbaab66c5a4+dirty",
+  "completed_at_unix": 1798192528.7068381,
+  "l0_grid_calib": [
+    {
+      "gi": 0,
+      "cue_amplitude": 3.0,
+      "mean_acc_target_o_preout": 0.55,
+      "n_pass": 0
+    },
+    {
+      "gi": 1,
+      "cue_amplitude": 6.0,
+      "mean_acc_target_o_preout": 0.5333333333333333,
+      "n_pass": 0
+    }
+  ],
+  "l1_grid_calib": [
+    {
+      "li": 0,
+      "mech_lr": 0.005,
+      "mean_gain_777": 0.13563368055555713,
+      "mean_gain_ind": 0.1611931950911778,
+      "perm_p_777": 0.125,
+      "pl_probe_e_rate_hz": 18.825
+    },
+    {
+      "li": 1,
+      "mech_lr": 0.015,
+      "mean_gain_777": 0.10850694444444464,
+      "mean_gain_ind": -0.3721436913993112,
+      "perm_p_777": 0.125,
+      "pl_probe_e_rate_hz": 20.33719512195122
+    },
+    {
+      "li": 2,
+      "mech_lr": 0.03,
+      "mean_gain_777": 0.21701388888888928,
+      "mean_gain_ind": -0.2244113256313464,
+      "perm_p_777": 0.125,
+      "pl_probe_e_rate_hz": 21.401219512195123
+    }
+  ],
+  "chosen_A_mech_lr": 0.005,
+  "task_base": {
+    "name": "delayed_xor",
+    "period_ms": 200.0,
+    "cue_duration_ms": 20.0,
+    "reward_delay_ms": 65.0,
+    "reward_duration_ms": 15.0,
+    "reward_amplitude": 1.0,
+    "m_env_unrewarded_amplitude": -1.0,
+    "cue_amplitude": 3.0,
+    "sensory_cells_per_cue": 16,
+    "readout_cells_per_group": 24,
+    "sensory_delay_ms": 5.0,
+    "reversible": false,
+    "shuffled_reward": false,
+    "base_reward_prob": 0.5,
+    "block_trials": 20,
+    "readout_tonic_conductance": 0.005,
+    "target_high_rate_hz": 12.0,
+    "min_patch_sep_um": 150.0,
+    "extra_reward_delay_ms": 0.0,
+    "contingency_seed": -1,
+    "params": {}
+  },
+  "fresh_seeds": [
+    421,
+    422,
+    423,
+    424,
+    425,
+    426,
+    427,
+    428
+  ],
+  "ridge_sanity_noiseless_r2": 1.0
+}

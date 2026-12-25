@@ -540,7 +540,7 @@ Reported honestly for breadth (`configs/delayed_xor.yaml` base overridden to tas
 ## Microcircuit D3 — Staged convergence (reported incrementally per completed sub-stage)
 
 - Pre-registration: `docs/D3_PREREGISTRATION.md` (committed before D3 runs). Verbatim low-convergence label applied wherever `k/n < 0.5`: **"low-convergence / anecdotal — weak evidence for constraint-driven generality"**. `f_theta` frozen in all life evaluations and verified bitwise unchanged (`f_theta` never trained at life). Every condition states its true arm label (`E-strict` strict diet vs `E-assisted` assisted diet) and BPTT horizon.
-- Last incremental update unix `1798178254.6105568` (`code_version=a79c2ff5850ac7517c1b968daa05c3a7bc199354+dirty`). **Claim scope:** Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim).
+- Last incremental update unix `1798192528.709549` (`code_version=1468ee02135b213b8d5e44bf9fd1bcbaab66c5a4+dirty`). **Claim scope:** Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim).
 
 ### D3a — Independent meta-training seeds (reported immediately after D1)
 
@@ -550,6 +550,14 @@ Reported honestly for breadth (`configs/delayed_xor.yaml` base overridden to tas
 | E-assisted | 8 | 0/8 | 0.000 | False | False | +0.357 (p=0.1641) | 600 | low-convergence / anecdotal — weak evidence for constraint-driven generality | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
 | E-noLatent | 8 | 0/8 | 0.000 | False | False | +0.154 (p=0.3242) | 600 | low-convergence / anecdotal — weak evidence for constraint-driven generality | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
 | E-strict | 8 | 0/8 | 0.000 | False | False | +0.022 (p=0.4688) | 600 | low-convergence / anecdotal — weak evidence for constraint-driven generality | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+
+### D3c — Task families, delays, and noise regimes
+
+- Status: `partial_incremental_report`; meta conditions completed so far: `['delayed_xor']`.
+
+| Condition | Arm (diet honesty) | k/n converged | Low-convergence label (if k/n<0.5) | Above-chance vs no_learning | Paired Δ vs no_learning 777 Hz (perm p) | f_theta frozen all | Ladder gate pass | Uninterpretable due to ladder fail | BPTT horizon (ms) | Claim scope |
+|---|---|---:|---|---|---|---|---|---|---:|---|
+| delayed_xor (E not trained) | E-strict | 0/0 (gate skip) | — | n/a | n/a | n/a | False | True (rule 8 gate failed) | n/a | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
 
 - Convergence per-seed criterion is D1 pre-registered functional + contingency-control criterion (`(contingent-no_learning)>0` on 777 and ind, `(contingent-shuffled_M_env)>0` and `(contingent-zero_modulator)>0` on 777, probe E rate `<45 Hz`). D2 `S_sel` and `scale_latent_decay` causal trace evidence are reported separately in `MC_D2` and are required alongside `k/n` before claiming a specific causal trace mechanism.
 - Claim ceilings: `biological_claim_ceiling='algorithmic_level_only'`, `comparison_type='unmatched_prediction'`. Even robust cross-seed/cross-condition convergence licenses only that a mechanism can arise across this class of functionally optimized artificial networks — not what biological evolution did or that any specific molecule implements a trace.

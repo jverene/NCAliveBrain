@@ -3762,12 +3762,64 @@
           }
         }
       }
+    },
+    "d3c": {
+      "status": "partial_incremental_report",
+      "expected_meta_conditions": [
+        "delay_plus30ms",
+        "delayed_xor",
+        "stochastic_release_0p7",
+        "background_noise_plus25pct"
+      ],
+      "completed_meta_conditions": [
+        "delayed_xor"
+      ],
+      "last_reported_at_unix": 1798192528.709547
     }
   },
-  "conditions": {},
+  "conditions": {
+    "delayed_xor": {
+      "key": "delayed_xor",
+      "cond_key": "delayed_xor",
+      "sub_stage": "d3c",
+      "status": "completed_skipped_ladder_gate_failed",
+      "skipped_due_to_ladder_gate_failure": true,
+      "uninterpretable_due_to_ladder_failure": true,
+      "arm": "E-strict",
+      "strict_E_diet": true,
+      "n_seeds": 0,
+      "n_converged": 0,
+      "low_convergence_label": null,
+      "ladder_gate": {
+        "ladder_pass": false,
+        "l0_pass": false,
+        "l1_pass": true,
+        "l0_mean_acc_target_o_preout_fresh": 0.55,
+        "l1_info": {
+          "fresh_seeds": [
+            421,
+            422,
+            423,
+            424,
+            425,
+            426,
+            427,
+            428
+          ],
+          "l1_gain_777_mean_hz": 0.13563368055555713,
+          "l1_gain_ind_mean_hz": 0.05010955381165716,
+          "l1_perm_p_777": 0.00390625,
+          "l1_nl_weights_untouched_all": true,
+          "l1_pl_e_rate_hz_mean": 18.825
+        }
+      },
+      "skip_reason": "Rule 8 and D3 pre-registration: delayed_xor E meta-training is forbidden when L0 or L1 fails on DelayedXORTask; this entry records the completed negative gate outcome (0 E runs).",
+      "completed_at_unix": 1798192528.709532
+    }
+  },
   "comparison_type": "unmatched_prediction",
   "biological_claim_ceiling": "algorithmic_level_only",
-  "last_updated_unix": 1798178254.6105568,
-  "code_version": "a79c2ff5850ac7517c1b968daa05c3a7bc199354+dirty",
+  "last_updated_unix": 1798192528.709549,
+  "code_version": "1468ee02135b213b8d5e44bf9fd1bcbaab66c5a4+dirty",
   "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
 }
