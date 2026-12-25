@@ -471,11 +471,12 @@ def _life_perf_plastic_only(
     base_eng: MicrocircuitEngine,
     n_life_trials: int,
     n_probe_trials: int = 20,
+    plastic_on: bool = True,
 ) -> dict[str, float]:
-    """Single plasticity-ON life segment from base_eng snapshot followed by frozen-clone probe."""
+    """Single life segment with plasticity flag `plastic_on` from base_eng snapshot followed by frozen-clone probe."""
     eng = base_eng.clone()
     eng.rule.set_frozen(True)
-    eng.plasticity_enabled = True
+    eng.plasticity_enabled = bool(plastic_on)
     eng.task.shuffled_reward = False
     eng.modulator_gain = 1.0
     eng.task.phase_origin_tick = eng.tick
@@ -519,7 +520,7 @@ def run_scramble_for_seed(job: dict[str, Any]) -> dict[str, Any]:
     nl_eng.load_state_dict(branch_sd)
     nl_eng.rule.set_frozen(True)
     nl_eng.plasticity_enabled = False
-    nl_res = _life_perf_plastic_only(nl_eng, n_post, n_probe_trials=n_pr)
+    nl_res = _life_perf_plastic_only(nl_eng, n_post, n_probe_trials=n_pr, plastic_on=False)
 
     clean_eng = MicrocircuitEngine(base_eng.cfg, B=1, device="cpu")
     clean_eng.set_task(create_task_for_engine(base_eng.cfg, clean_eng.topo))
