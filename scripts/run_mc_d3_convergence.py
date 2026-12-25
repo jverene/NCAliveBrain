@@ -345,8 +345,11 @@ def _ladder_summary_from_parts(
 def run_task_ladder_gate(gate_key: str, base_cfg: dict[str, Any], extra_task_over: dict[str, Any], grid_cue_values: list[float], out_dir: Path, workers: int) -> dict[str, Any]:
     task_base_fixed = {**base_cfg["task"], **extra_task_over}
     task_base_fixed["readout_tonic_conductance"] = float(base_cfg["task"]["readout_tonic_conductance"])
-    base_ov = _deep_merge_into(base_cfg, {"task": task_base_fixed})
-    base_ov = _deep_merge_into(base_ov, {"plasticity": {"rule_origin": "A"}})
+    base_ov, _ = em.d1_overrides(
+        "A", seed=0, task_extra=task_base_fixed, graph_extra=dict(base_cfg["graph"]),
+        plast_extra={"mech_lr": 0.03, "mech_tau_elig_ms": 200.0, "mech_mult_soft": False, "mech_mod_source": "m_env"},
+    )
+    base_ov = _deep_merge_into(base_ov, {"background": dict(base_cfg.get("background", {}))})
 
     calib_seeds = [411, 412, 413]
     ridge_s = ridge_sanity_check()
@@ -362,7 +365,11 @@ def run_task_ladder_gate(gate_key: str, base_cfg: dict[str, Any], extra_task_ove
         rows = [l0_raw[i] for i in range(len(l0_jobs)) if l0_jobs[i]["gi"] == gi]
         l0_sum.append({"gi": gi, "cue_amplitude": float(ca), "mean_acc_target_o_preout": float(np.mean([r["views"]["o_preout_bins"]["target"]["accuracy"] for r in rows])), "n_pass": sum(1 for r in rows if r["l0_pass"])})
     best_l0 = max(l0_sum, key=lambda x: (x["n_pass"], x["mean_acc_target_o_preout"]))
-    chosen_task_full = {**task_base_fixed, "cue_amplitude": float(best_l0["cue_amplitude"])}
+    chosen_ov_full, _ = em.d1_overrides(
+        "A", seed=0, task_extra={**task_base_fixed, "cue_amplitude": float(best_l0["cue_amplitude"])},
+        graph_extra=dict(base_cfg["graph"]),
+    )
+    chosen_task_full = dict(chosen_ov_full["task"])
 
     l1_lrs = [0.005, 0.015, 0.03]
     l1_jobs = []

@@ -1,0 +1,155 @@
+{
+  "gates": {
+    "release_0p7_L0": {
+      "gate_key": "release_0p7_L0",
+      "l0_pass": true,
+      "l1_pass": null,
+      "ladder_pass": true,
+      "l0_mean_acc_target_o_preout_fresh": 0.7666666666666667,
+      "l0_n_seeds_pass_fresh": 8,
+      "l1_info": null,
+      "protocol": "Exact L0/L1 pass predicates of run_mc_emergence.run_ladder (fresh >=5 seeds, perm p<0.05 on 777 and positive mean gains on both 777/ind, weights_frozen_bitwise on L0)",
+      "code_version": "82ad6c9e54f1dd4b341b5d63dbbc42c970583bbe",
+      "completed_at_unix": 1798191644.083891,
+      "fresh_seeds": [
+        421,
+        422,
+        423,
+        424,
+        425,
+        426,
+        427,
+        428
+      ],
+      "note": "Noise-axis L0 oracle signal gate on exact noise config; matched arm-A life reference also run in eval for L1 context."
+    },
+    "bg_plus25_L0": {
+      "gate_key": "bg_plus25_L0",
+      "l0_pass": true,
+      "l1_pass": null,
+      "ladder_pass": true,
+      "l0_mean_acc_target_o_preout_fresh": 0.7166666666666667,
+      "l0_n_seeds_pass_fresh": 8,
+      "l1_info": null,
+      "protocol": "Exact L0/L1 pass predicates of run_mc_emergence.run_ladder (fresh >=5 seeds, perm p<0.05 on 777 and positive mean gains on both 777/ind, weights_frozen_bitwise on L0)",
+      "code_version": "82ad6c9e54f1dd4b341b5d63dbbc42c970583bbe+dirty",
+      "completed_at_unix": 1798191669.842169,
+      "fresh_seeds": [
+        421,
+        422,
+        423,
+        424,
+        425,
+        426,
+        427,
+        428
+      ],
+      "note": "Noise-axis L0 oracle signal gate on exact noise config; matched arm-A life reference also run in eval for L1 context."
+    },
+    "laminar_slab": {
+      "gate_key": "laminar_slab",
+      "l0_pass": true,
+      "l1_pass": true,
+      "ladder_pass": true,
+      "l0_mean_acc_target_o_preout_fresh": 0.75,
+      "l0_n_seeds_pass_fresh": 8,
+      "l1_info": {
+        "fresh_seeds": [
+          421,
+          422,
+          423,
+          424,
+          425,
+          426,
+          427,
+          428
+        ],
+        "l1_gain_777_mean_hz": 2.3953111946532983,
+        "l1_gain_ind_mean_hz": 1.8894491170473005,
+        "l1_perm_p_777": 0.00390625,
+        "l1_nl_weights_untouched_all": true,
+        "l1_pl_e_rate_hz_mean": 11.814634146341463
+      },
+      "protocol": "Exact L0/L1 pass predicates of run_mc_emergence.run_ladder (fresh >=5 seeds, perm p<0.05 on 777 and positive mean gains on both 777/ind, weights_frozen_bitwise on L0)",
+      "code_version": "82ad6c9e54f1dd4b341b5d63dbbc42c970583bbe+dirty",
+      "completed_at_unix": 1798191827.4384341,
+      "chosen_A_mech_lr": 0.03,
+      "l1_grid_calib": [
+        {
+          "li": 0,
+          "mech_lr": 0.015,
+          "mean_gain_777": 0.6200396825396819
+        },
+        {
+          "li": 1,
+          "mech_lr": 0.03,
+          "mean_gain_777": 2.3953111946532983
+        }
+      ],
+      "fresh_seeds": [
+        421,
+        422,
+        423,
+        424,
+        425,
+        426,
+        427,
+        428
+      ],
+      "task_unchanged_from_laddered_D1": true
+    },
+    "sparser_local": {
+      "gate_key": "sparser_local",
+      "l0_pass": true,
+      "l1_pass": true,
+      "ladder_pass": true,
+      "l0_mean_acc_target_o_preout_fresh": 0.65,
+      "l0_n_seeds_pass_fresh": 8,
+      "l1_info": {
+        "fresh_seeds": [
+          421,
+          422,
+          423,
+          424,
+          425,
+          426,
+          427,
+          428
+        ],
+        "l1_gain_777_mean_hz": 4.881996658312448,
+        "l1_gain_ind_mean_hz": 4.470610965144306,
+        "l1_perm_p_777": 0.00390625,
+        "l1_nl_weights_untouched_all": true,
+        "l1_pl_e_rate_hz_mean": 13.928658536585365
+      },
+      "protocol": "Exact L0/L1 pass predicates of run_mc_emergence.run_ladder (fresh >=5 seeds, perm p<0.05 on 777 and positive mean gains on both 777/ind, weights_frozen_bitwise on L0)",
+      "code_version": "82ad6c9e54f1dd4b341b5d63dbbc42c970583bbe+dirty",
+      "completed_at_unix": 1798191978.8456671,
+      "chosen_A_mech_lr": 0.03,
+      "l1_grid_calib": [
+        {
+          "li": 0,
+          "mech_lr": 0.015,
+          "mean_gain_777": 1.896016081871342
+        },
+        {
+          "li": 1,
+          "mech_lr": 0.03,
+          "mean_gain_777": 4.881996658312448
+        }
+      ],
+      "fresh_seeds": [
+        421,
+        422,
+        423,
+        424,
+        425,
+        426,
+        427,
+        428
+      ],
+      "task_unchanged_from_laddered_D1": true
+    }
+  },
+  "code_version": "82ad6c9e54f1dd4b341b5d63dbbc42c970583bbe+dirty"
+}
