@@ -851,7 +851,7 @@ def render_d2_markdown(s: dict[str, Any]) -> str:
             "",
             f"- `ds_on_z` in-sample linear ridge R² mean `{tau.get('mean_ds_on_z_linear_r2'):.4f}`; top-weight channel per seed `{tau.get('top_weight_channel_per_seed')}`. Note `ds` weight fit uses in-sample linear ridge over `R_rew*E` pair samples with `K` features (overfitting negligible at that ratio, reported as in-sample fit).",
             "",
-            "| Channel | τ_emp ms (mean ± sd across seeds) | Mean exp fit R² | Frac seeds single-exp good (R²≥0.8) | Mean |linear weight| share for ds | Mean linear weight (ds per z) | Claim scope |",
+            "| Channel | τ_emp ms (mean ± sd across seeds) | Mean exp fit R² | Frac seeds single-exp good (R²≥0.8) | Mean abs(linear weight) share for ds | Mean linear weight (ds per z) | Claim scope |",
             "|---|---:|---:|---:|---:|---:|---|",
         ]
         for ch in tau.get("channels", []):
