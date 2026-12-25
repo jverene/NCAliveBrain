@@ -1,0 +1,398 @@
+{
+  "arm": "E-strict",
+  "seeds": [
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28
+  ],
+  "channels": [
+    {
+      "channel": "e_lat_0",
+      "tau_base_ms_mean": 4.952206552028656,
+      "sep10_lag_profile": [
+        {
+          "lag_ms": 1.0,
+          "mean_auc_across_seeds": 0.5720727592343987,
+          "mean_frac_above_null95_across_seeds": 0.1328125
+        },
+        {
+          "lag_ms": 5.0,
+          "mean_auc_across_seeds": 0.5832927430602469,
+          "mean_frac_above_null95_across_seeds": 0.22135416666666669
+        },
+        {
+          "lag_ms": 20.0,
+          "mean_auc_across_seeds": 0.5614448115312041,
+          "mean_frac_above_null95_across_seeds": 0.1875
+        },
+        {
+          "lag_ms": 50.0,
+          "mean_auc_across_seeds": 0.5539521463405672,
+          "mean_frac_above_null95_across_seeds": 0.17708333333333331
+        },
+        {
+          "lag_ms": 100.0,
+          "mean_auc_across_seeds": 0.5583414202338869,
+          "mean_frac_above_null95_across_seeds": 0.171875
+        },
+        {
+          "lag_ms": 200.0,
+          "mean_auc_across_seeds": 0.5601011657578014,
+          "mean_frac_above_null95_across_seeds": 0.16927083333333334
+        },
+        {
+          "lag_ms": 500.0,
+          "mean_auc_across_seeds": 0.5584136799998412,
+          "mean_frac_above_null95_across_seeds": 0.16145833333333334
+        }
+      ],
+      "max_mean_auc": 0.5832927430602469,
+      "mean_frac_syn_any_lag_above_null95": 0.2760416666666667,
+      "off0_max_mean_auc": 0.7951004708541167
+    },
+    {
+      "channel": "e_lat_1",
+      "tau_base_ms_mean": 11.286876678466797,
+      "sep10_lag_profile": [
+        {
+          "lag_ms": 1.0,
+          "mean_auc_across_seeds": 0.5521620609156854,
+          "mean_frac_above_null95_across_seeds": 0.08333333333333333
+        },
+        {
+          "lag_ms": 5.0,
+          "mean_auc_across_seeds": 0.5566090348966325,
+          "mean_frac_above_null95_across_seeds": 0.1171875
+        },
+        {
+          "lag_ms": 20.0,
+          "mean_auc_across_seeds": 0.5421739937395105,
+          "mean_frac_above_null95_across_seeds": 0.09635416666666667
+        },
+        {
+          "lag_ms": 50.0,
+          "mean_auc_across_seeds": 0.5326205644071211,
+          "mean_frac_above_null95_across_seeds": 0.08854166666666667
+        },
+        {
+          "lag_ms": 100.0,
+          "mean_auc_across_seeds": 0.5340544986597181,
+          "mean_frac_above_null95_across_seeds": 0.08333333333333333
+        },
+        {
+          "lag_ms": 200.0,
+          "mean_auc_across_seeds": 0.5379328664660181,
+          "mean_frac_above_null95_across_seeds": 0.11718750000000001
+        },
+        {
+          "lag_ms": 500.0,
+          "mean_auc_across_seeds": 0.5478561916068173,
+          "mean_frac_above_null95_across_seeds": 0.09114583333333334
+        }
+      ],
+      "max_mean_auc": 0.5566090348966325,
+      "mean_frac_syn_any_lag_above_null95": 0.17447916666666666,
+      "off0_max_mean_auc": 0.7133854951552232
+    },
+    {
+      "channel": "e_lat_2",
+      "tau_base_ms_mean": 26.480482816696167,
+      "sep10_lag_profile": [
+        {
+          "lag_ms": 1.0,
+          "mean_auc_across_seeds": 0.5703436433806017,
+          "mean_frac_above_null95_across_seeds": 0.171875
+        },
+        {
+          "lag_ms": 5.0,
+          "mean_auc_across_seeds": 0.5749363150142096,
+          "mean_frac_above_null95_across_seeds": 0.20572916666666666
+        },
+        {
+          "lag_ms": 20.0,
+          "mean_auc_across_seeds": 0.57335818316709,
+          "mean_frac_above_null95_across_seeds": 0.20833333333333334
+        },
+        {
+          "lag_ms": 50.0,
+          "mean_auc_across_seeds": 0.5606079552747427,
+          "mean_frac_above_null95_across_seeds": 0.17447916666666669
+        },
+        {
+          "lag_ms": 100.0,
+          "mean_auc_across_seeds": 0.5624186571724457,
+          "mean_frac_above_null95_across_seeds": 0.1875
+        },
+        {
+          "lag_ms": 200.0,
+          "mean_auc_across_seeds": 0.5630646779154017,
+          "mean_frac_above_null95_across_seeds": 0.20833333333333334
+        },
+        {
+          "lag_ms": 500.0,
+          "mean_auc_across_seeds": 0.5692270907188552,
+          "mean_frac_above_null95_across_seeds": 0.20052083333333331
+        }
+      ],
+      "max_mean_auc": 0.5749363150142096,
+      "mean_frac_syn_any_lag_above_null95": 0.2890625,
+      "off0_max_mean_auc": 0.7960134267898992
+    },
+    {
+      "channel": "e_lat_3",
+      "tau_base_ms_mean": 63.906601428985596,
+      "sep10_lag_profile": [
+        {
+          "lag_ms": 1.0,
+          "mean_auc_across_seeds": 0.5710516594472379,
+          "mean_frac_above_null95_across_seeds": 0.15885416666666666
+        },
+        {
+          "lag_ms": 5.0,
+          "mean_auc_across_seeds": 0.5734242586821345,
+          "mean_frac_above_null95_across_seeds": 0.18489583333333331
+        },
+        {
+          "lag_ms": 20.0,
+          "mean_auc_across_seeds": 0.5739704517540617,
+          "mean_frac_above_null95_across_seeds": 0.18749999999999997
+        },
+        {
+          "lag_ms": 50.0,
+          "mean_auc_across_seeds": 0.5650250251872551,
+          "mean_frac_above_null95_across_seeds": 0.15885416666666666
+        },
+        {
+          "lag_ms": 100.0,
+          "mean_auc_across_seeds": 0.5609996457651741,
+          "mean_frac_above_null95_across_seeds": 0.19270833333333334
+        },
+        {
+          "lag_ms": 200.0,
+          "mean_auc_across_seeds": 0.5634656818841925,
+          "mean_frac_above_null95_across_seeds": 0.18229166666666666
+        },
+        {
+          "lag_ms": 500.0,
+          "mean_auc_across_seeds": 0.5680794852482975,
+          "mean_frac_above_null95_across_seeds": 0.20833333333333334
+        }
+      ],
+      "max_mean_auc": 0.5739704517540617,
+      "mean_frac_syn_any_lag_above_null95": 0.2682291666666667,
+      "off0_max_mean_auc": 0.7974078447562832
+    },
+    {
+      "channel": "e_lat_4",
+      "tau_base_ms_mean": 147.5931625366211,
+      "sep10_lag_profile": [
+        {
+          "lag_ms": 1.0,
+          "mean_auc_across_seeds": 0.5608703132142837,
+          "mean_frac_above_null95_across_seeds": 0.09114583333333333
+        },
+        {
+          "lag_ms": 5.0,
+          "mean_auc_across_seeds": 0.5607427132532461,
+          "mean_frac_above_null95_across_seeds": 0.0859375
+        },
+        {
+          "lag_ms": 20.0,
+          "mean_auc_across_seeds": 0.5624339902361994,
+          "mean_frac_above_null95_across_seeds": 0.10416666666666667
+        },
+        {
+          "lag_ms": 50.0,
+          "mean_auc_across_seeds": 0.5578072678992603,
+          "mean_frac_above_null95_across_seeds": 0.08854166666666667
+        },
+        {
+          "lag_ms": 100.0,
+          "mean_auc_across_seeds": 0.5571696407123814,
+          "mean_frac_above_null95_across_seeds": 0.11197916666666667
+        },
+        {
+          "lag_ms": 200.0,
+          "mean_auc_across_seeds": 0.5545421835830391,
+          "mean_frac_above_null95_across_seeds": 0.11979166666666666
+        },
+        {
+          "lag_ms": 500.0,
+          "mean_auc_across_seeds": 0.5638326656045162,
+          "mean_frac_above_null95_across_seeds": 0.13802083333333334
+        }
+      ],
+      "max_mean_auc": 0.5638326656045162,
+      "mean_frac_syn_any_lag_above_null95": 0.22135416666666669,
+      "off0_max_mean_auc": 0.7939821311458314
+    },
+    {
+      "channel": "e_lat_5",
+      "tau_base_ms_mean": 356.502254486084,
+      "sep10_lag_profile": [
+        {
+          "lag_ms": 1.0,
+          "mean_auc_across_seeds": 0.5585318330257596,
+          "mean_frac_above_null95_across_seeds": 0.12499999999999999
+        },
+        {
+          "lag_ms": 5.0,
+          "mean_auc_across_seeds": 0.5609446626070249,
+          "mean_frac_above_null95_across_seeds": 0.15104166666666669
+        },
+        {
+          "lag_ms": 20.0,
+          "mean_auc_across_seeds": 0.5615386430091012,
+          "mean_frac_above_null95_across_seeds": 0.14322916666666666
+        },
+        {
+          "lag_ms": 50.0,
+          "mean_auc_across_seeds": 0.5587891328933736,
+          "mean_frac_above_null95_across_seeds": 0.13541666666666666
+        },
+        {
+          "lag_ms": 100.0,
+          "mean_auc_across_seeds": 0.561570372896426,
+          "mean_frac_above_null95_across_seeds": 0.1484375
+        },
+        {
+          "lag_ms": 200.0,
+          "mean_auc_across_seeds": 0.5592909593693198,
+          "mean_frac_above_null95_across_seeds": 0.15885416666666669
+        },
+        {
+          "lag_ms": 500.0,
+          "mean_auc_across_seeds": 0.5699374758473674,
+          "mean_frac_above_null95_across_seeds": 0.19791666666666669
+        }
+      ],
+      "max_mean_auc": 0.5699374758473674,
+      "mean_frac_syn_any_lag_above_null95": 0.25,
+      "off0_max_mean_auc": 0.7699945326650415
+    },
+    {
+      "channel": "e_lat_6",
+      "tau_base_ms_mean": 819.1242218017578,
+      "sep10_lag_profile": [
+        {
+          "lag_ms": 1.0,
+          "mean_auc_across_seeds": 0.5392906696014131,
+          "mean_frac_above_null95_across_seeds": 0.08593750000000001
+        },
+        {
+          "lag_ms": 5.0,
+          "mean_auc_across_seeds": 0.5381494049638667,
+          "mean_frac_above_null95_across_seeds": 0.0859375
+        },
+        {
+          "lag_ms": 20.0,
+          "mean_auc_across_seeds": 0.5450773434679793,
+          "mean_frac_above_null95_across_seeds": 0.08333333333333334
+        },
+        {
+          "lag_ms": 50.0,
+          "mean_auc_across_seeds": 0.5463466741190683,
+          "mean_frac_above_null95_across_seeds": 0.09895833333333333
+        },
+        {
+          "lag_ms": 100.0,
+          "mean_auc_across_seeds": 0.5361438708729946,
+          "mean_frac_above_null95_across_seeds": 0.09375
+        },
+        {
+          "lag_ms": 200.0,
+          "mean_auc_across_seeds": 0.5444367039159224,
+          "mean_frac_above_null95_across_seeds": 0.12239583333333334
+        },
+        {
+          "lag_ms": 500.0,
+          "mean_auc_across_seeds": 0.5569662663363498,
+          "mean_frac_above_null95_across_seeds": 0.13020833333333331
+        }
+      ],
+      "max_mean_auc": 0.5569662663363498,
+      "mean_frac_syn_any_lag_above_null95": 0.17447916666666666,
+      "off0_max_mean_auc": 0.7217902386077765
+    },
+    {
+      "channel": "e_lat_7",
+      "tau_base_ms_mean": 2041.2872467041016,
+      "sep10_lag_profile": [
+        {
+          "lag_ms": 1.0,
+          "mean_auc_across_seeds": 0.559130976421016,
+          "mean_frac_above_null95_across_seeds": 0.16666666666666669
+        },
+        {
+          "lag_ms": 5.0,
+          "mean_auc_across_seeds": 0.560723710642131,
+          "mean_frac_above_null95_across_seeds": 0.16927083333333334
+        },
+        {
+          "lag_ms": 20.0,
+          "mean_auc_across_seeds": 0.5616872107332707,
+          "mean_frac_above_null95_across_seeds": 0.16145833333333334
+        },
+        {
+          "lag_ms": 50.0,
+          "mean_auc_across_seeds": 0.5661432059422719,
+          "mean_frac_above_null95_across_seeds": 0.16666666666666666
+        },
+        {
+          "lag_ms": 100.0,
+          "mean_auc_across_seeds": 0.5521417581250228,
+          "mean_frac_above_null95_across_seeds": 0.16666666666666669
+        },
+        {
+          "lag_ms": 200.0,
+          "mean_auc_across_seeds": 0.56263188090517,
+          "mean_frac_above_null95_across_seeds": 0.18489583333333334
+        },
+        {
+          "lag_ms": 500.0,
+          "mean_auc_across_seeds": 0.5667762706279924,
+          "mean_frac_above_null95_across_seeds": 0.21875
+        }
+      ],
+      "max_mean_auc": 0.5667762706279924,
+      "mean_frac_syn_any_lag_above_null95": 0.2526041666666667,
+      "off0_max_mean_auc": 0.7764116901254573
+    }
+  ],
+  "code_version": "88898a38289c6ef0a87110b22a02e9f450852df9",
+  "comparison_type": "unmatched_prediction",
+  "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
+  "manifest": {
+    "training_signal": "functional_objective_segment_mean_rate_MSE_hz2: 1.0*segment_mean_rate_MSE_hz2(readout_mean_rate_hz, target_rate_hz[3.0|14.0]) on pre-outcome anticipation segments of trials >=1 in window of 3 trials + 0.5*hinge(mean_rate_hz outside [1.0,20.0])^2 + 2.0*mean(s_*^2); BPTT horizon 600.0 ms (detach between multi-trial windows only); no teacher Delta-s or trace targets; f_theta frozen during life",
+    "mechanism_origin": "meta_learned_functional_objective",
+    "arm": "E-strict",
+    "input_diet": {
+      "mode": "E-strict",
+      "allowed_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "K_latent": 8
+    },
+    "latent_tau_prior": "log_spaced",
+    "comparison_type": "unmatched_prediction",
+    "convergence_evidence": "see docs/data/mc_d2_* for mc_d2_blind_lag_decoding multi-seed summary",
+    "causal_ablation_evidence": "branch-clone interventions/probes with plasticity OFF and f_theta frozen for mc_d2_blind_lag_decoding",
+    "biological_claim_ceiling": "algorithmic_level_only",
+    "code_version": "88898a38289c6ef0a87110b22a02e9f450852df9",
+    "seed": 21,
+    "created_wall_time": 1798178739.096344,
+    "experiment": "mc_d2_blind_lag_decoding",
+    "bptt_horizon_ms": 600.0,
+    "f_theta_frozen_during_probes": true,
+    "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+  }
+}

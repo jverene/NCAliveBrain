@@ -1,0 +1,670 @@
+{
+  "arm": "E-strict",
+  "seeds": [
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28
+  ],
+  "comparison_type": "in_silico_model_reliance_only",
+  "claim_scope": "In-silico lesion/intervention on model only \u2014 shows what the model relies on, not biological necessity | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
+  "definition": "S_sel = L_delay - L_imm with L_c = clean_probe_diff_c - scrambled_probe_diff_c measured on frozen clones (plasticity OFF, f_theta frozen) after N post-scramble life trials; delayed metric = O anticipation diff (Hz), immediate metric = O post-cue diff (Hz); scramble applied at populated mid-life branch tick",
+  "per_channel_summary": [
+    {
+      "channel": "e_lat_0",
+      "mode": "permute",
+      "S_sel_mean": 0.0,
+      "L_delay_mean": 0.0,
+      "L_imm_mean": 0.0,
+      "S_sel_values_per_seed": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mean_S_sel_minus_other_latent_mean": -0.07494729662699136,
+      "perm_p_vs_other_latent_mean": 1.0,
+      "control_S_sel_mean_per_seed": [
+        0.0,
+        0.17051091269840515,
+        0.004960317460317855,
+        0.04805307539682602,
+        0.0,
+        0.3407118055556201,
+        0.03534226190476174,
+        0.0
+      ],
+      "S_sel_boot_ci95_ms_hz": [
+        0.0,
+        0.0
+      ],
+      "frac_seeds_S_sel_positive": 0.0,
+      "S_sel_minus_other_latent_boot_ci95_hz": [
+        -0.15512617807541018,
+        -0.01069568452380963
+      ]
+    },
+    {
+      "channel": "e_lat_0",
+      "mode": "zero",
+      "S_sel_mean": 0.0,
+      "L_delay_mean": 0.0,
+      "L_imm_mean": 0.0,
+      "S_sel_values_per_seed": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mean_S_sel_minus_other_latent_mean": -0.049990699404766914,
+      "perm_p_vs_other_latent_mean": 0.921875,
+      "control_S_sel_mean_per_seed": [
+        -0.043092757936508165,
+        -0.01767113095238975,
+        -0.009920634920634695,
+        0.04619295634920765,
+        0.0,
+        0.2055431547619467,
+        0.09517609126984018,
+        0.12369791666667343
+      ],
+      "S_sel_boot_ci95_ms_hz": [
+        0.0,
+        0.0
+      ],
+      "frac_seeds_S_sel_positive": 0.0,
+      "S_sel_minus_other_latent_boot_ci95_hz": [
+        -0.11230856274803212,
+        0.0009697808159735839
+      ]
+    },
+    {
+      "channel": "e_lat_1",
+      "mode": "permute",
+      "S_sel_mean": -0.013563368055557135,
+      "L_delay_mean": -0.013563368055557135,
+      "L_imm_mean": 0.0,
+      "S_sel_values_per_seed": [
+        0.0,
+        -0.10850694444445708,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mean_S_sel_minus_other_latent_mean": -0.09044828869048521,
+      "perm_p_vs_other_latent_mean": 1.0,
+      "control_S_sel_mean_per_seed": [
+        0.0,
+        0.18601190476189902,
+        0.004960317460317855,
+        0.04805307539682602,
+        0.0,
+        0.3407118055556201,
+        0.03534226190476174,
+        0.0
+      ],
+      "S_sel_boot_ci95_ms_hz": [
+        -0.040690104166671404,
+        0.0
+      ],
+      "frac_seeds_S_sel_positive": 0.0,
+      "S_sel_minus_other_latent_boot_ci95_hz": [
+        -0.2014024522569702,
+        -0.0110444568452382
+      ]
+    },
+    {
+      "channel": "e_lat_1",
+      "mode": "zero",
+      "S_sel_mean": -0.013563368055557135,
+      "L_delay_mean": -0.013563368055557135,
+      "L_imm_mean": 0.0,
+      "S_sel_values_per_seed": [
+        0.0,
+        -0.10850694444445708,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mean_S_sel_minus_other_latent_mean": -0.06549169146826078,
+      "perm_p_vs_other_latent_mean": 0.96875,
+      "control_S_sel_mean_per_seed": [
+        -0.043092757936508165,
+        -0.0021701388888958817,
+        -0.009920634920634695,
+        0.04619295634920765,
+        0.0,
+        0.2055431547619467,
+        0.09517609126984018,
+        0.12369791666667343
+      ],
+      "S_sel_boot_ci95_ms_hz": [
+        -0.040690104166671404,
+        0.0
+      ],
+      "frac_seeds_S_sel_positive": 0.0,
+      "S_sel_minus_other_latent_boot_ci95_hz": [
+        -0.11690557570685814,
+        -0.015576559399801846
+      ]
+    },
+    {
+      "channel": "e_lat_2",
+      "mode": "permute",
+      "S_sel_mean": 0.022515190972224985,
+      "L_delay_mean": -0.033908420138889284,
+      "L_imm_mean": -0.05642361111111427,
+      "S_sel_values_per_seed": [
+        0.0,
+        -0.10850694444445708,
+        0.0,
+        0.0,
+        0.0,
+        0.28862847222225696,
+        0.0,
+        0.0
+      ],
+      "mean_S_sel_minus_other_latent_mean": -0.04921564980159136,
+      "perm_p_vs_other_latent_mean": 1.0,
+      "control_S_sel_mean_per_seed": [
+        0.0,
+        0.18601190476189902,
+        0.004960317460317855,
+        0.04805307539682602,
+        0.0,
+        0.2994791666667262,
+        0.03534226190476174,
+        0.0
+      ],
+      "S_sel_boot_ci95_ms_hz": [
+        -0.040690104166671404,
+        0.10823567708334636
+      ],
+      "frac_seeds_S_sel_positive": 0.125,
+      "S_sel_minus_other_latent_boot_ci95_hz": [
+        -0.12114315941221422,
+        -0.005425347222234617
+      ]
+    },
+    {
+      "channel": "e_lat_2",
+      "mode": "zero",
+      "S_sel_mean": 0.012478298611110716,
+      "L_delay_mean": -0.013563368055557135,
+      "L_imm_mean": -0.02604166666666785,
+      "S_sel_values_per_seed": [
+        0.0,
+        -0.10850694444445708,
+        0.0,
+        0.0,
+        0.0,
+        0.2083333333333428,
+        0.0,
+        0.0
+      ],
+      "mean_S_sel_minus_other_latent_mean": -0.035729786706354676,
+      "perm_p_vs_other_latent_mean": 0.921875,
+      "control_S_sel_mean_per_seed": [
+        -0.043092757936508165,
+        -0.0021701388888958817,
+        -0.009920634920634695,
+        0.04619295634920765,
+        0.0,
+        0.1757812500000406,
+        0.09517609126984018,
+        0.12369791666667343
+      ],
+      "S_sel_boot_ci95_ms_hz": [
+        -0.040690104166671404,
+        0.07812500000000355
+      ],
+      "frac_seeds_S_sel_positive": 0.125,
+      "S_sel_minus_other_latent_boot_ci95_hz": [
+        -0.07956756107391637,
+        0.007791186135907938
+      ]
+    },
+    {
+      "channel": "e_lat_3",
+      "mode": "permute",
+      "S_sel_mean": 0.07731119791667851,
+      "L_delay_mean": 0.033908420138892836,
+      "L_imm_mean": -0.04340277777778567,
+      "S_sel_values_per_seed": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.6184895833334281,
+        0.0,
+        0.0
+      ],
+      "mean_S_sel_minus_other_latent_mean": 0.01340835813492694,
+      "perm_p_vs_other_latent_mean": 0.5,
+      "control_S_sel_mean_per_seed": [
+        0.0,
+        0.17051091269840515,
+        0.004960317460317855,
+        0.04805307539682602,
+        0.0,
+        0.2523561507937018,
+        0.03534226190476174,
+        0.0
+      ],
+      "S_sel_boot_ci95_ms_hz": [
+        0.0,
+        0.23193359375003553
+      ],
+      "frac_seeds_S_sel_positive": 0.125,
+      "S_sel_minus_other_latent_boot_ci95_hz": [
+        -0.06948610336061335,
+        0.12468222966271453
+      ]
+    },
+    {
+      "channel": "e_lat_3",
+      "mode": "zero",
+      "S_sel_mean": 0.04258897569444864,
+      "L_delay_mean": 0.033908420138892836,
+      "L_imm_mean": -0.008680555555555802,
+      "S_sel_values_per_seed": [
+        0.0,
+        0.0,
+        0.0,
+        0.06944444444444642,
+        0.0,
+        0.2712673611111427,
+        0.0,
+        0.0
+      ],
+      "mean_S_sel_minus_other_latent_mean": -0.001317584325397048,
+      "perm_p_vs_other_latent_mean": 0.5234375,
+      "control_S_sel_mean_per_seed": [
+        -0.043092757936508165,
+        -0.01767113095238975,
+        -0.009920634920634695,
+        0.036272321428572445,
+        0.0,
+        0.16679067460321204,
+        0.09517609126984018,
+        0.12369791666667343
+      ],
+      "S_sel_boot_ci95_ms_hz": [
+        0.0,
+        0.11040581597223431
+      ],
+      "frac_seeds_S_sel_positive": 0.25,
+      "S_sel_minus_other_latent_boot_ci95_hz": [
+        -0.05263264973958362,
+        0.044487847222222
+      ]
+    },
+    {
+      "channel": "e_lat_4",
+      "mode": "permute",
+      "S_sel_mean": 0.1057942708333437,
+      "L_delay_mean": 0.04069010416666785,
+      "L_imm_mean": -0.06510416666667584,
+      "S_sel_values_per_seed": [
+        0.0,
+        0.04991319444443576,
+        0.0,
+        0.0,
+        0.0,
+        0.7964409722223138,
+        0.0,
+        0.0
+      ],
+      "mean_S_sel_minus_other_latent_mean": 0.04596044146825858,
+      "perm_p_vs_other_latent_mean": 0.5,
+      "control_S_sel_mean_per_seed": [
+        0.0,
+        0.16338045634920004,
+        0.004960317460317855,
+        0.04805307539682602,
+        0.0,
+        0.22693452380957524,
+        0.03534226190476174,
+        0.0
+      ],
+      "S_sel_boot_ci95_ms_hz": [
+        0.0,
+        0.30490451388892215
+      ],
+      "frac_seeds_S_sel_positive": 0.25,
+      "S_sel_minus_other_latent_boot_ci95_hz": [
+        -0.051386757502481006,
+        0.20633370535715764
+      ]
+    },
+    {
+      "channel": "e_lat_4",
+      "mode": "zero",
+      "S_sel_mean": 0.06863064236111693,
+      "L_delay_mean": 0.03390842013889195,
+      "L_imm_mean": -0.034722222222224985,
+      "S_sel_values_per_seed": [
+        0.0,
+        0.17361111111110716,
+        0.0,
+        0.0,
+        0.0,
+        0.3754340277778283,
+        0.0,
+        0.0
+      ],
+      "mean_S_sel_minus_other_latent_mean": 0.028444320436509574,
+      "perm_p_vs_other_latent_mean": 0.265625,
+      "control_S_sel_mean_per_seed": [
+        -0.043092757936508165,
+        -0.042472718253976485,
+        -0.009920634920634695,
+        0.04619295634920765,
+        0.0,
+        0.15190972222225696,
+        0.09517609126984018,
+        0.12369791666667343
+      ],
+      "S_sel_boot_ci95_ms_hz": [
+        0.0,
+        0.162489149305574
+      ],
+      "frac_seeds_S_sel_positive": 0.25,
+      "S_sel_minus_other_latent_boot_ci95_hz": [
+        -0.051889570932541616,
+        0.1153419131324487
+      ]
+    },
+    {
+      "channel": "e_lat_5",
+      "mode": "permute",
+      "S_sel_mean": 0.12749565972222854,
+      "L_delay_mean": 0.040690104166666075,
+      "L_imm_mean": -0.08680555555556246,
+      "S_sel_values_per_seed": [
+        0.0,
+        0.7421874999999929,
+        -0.03472222222222143,
+        0.0,
+        0.0,
+        0.31250000000005684,
+        0.0,
+        0.0
+      ],
+      "mean_S_sel_minus_other_latent_mean": 0.07076202876984126,
+      "perm_p_vs_other_latent_mean": 0.46875,
+      "control_S_sel_mean_per_seed": [
+        0.0,
+        0.06448412698412044,
+        0.009920634920635203,
+        0.04805307539682602,
+        0.0,
+        0.29606894841275483,
+        0.03534226190476174,
+        0.0
+      ],
+      "S_sel_boot_ci95_ms_hz": [
+        -0.008680555555555358,
+        0.35210503472223387
+      ],
+      "frac_seeds_S_sel_positive": 0.25,
+      "S_sel_minus_other_latent_boot_ci95_hz": [
+        -0.02875434027777774,
+        0.2517748635912697
+      ]
+    },
+    {
+      "channel": "e_lat_5",
+      "mode": "zero",
+      "S_sel_mean": 0.11555989583333892,
+      "L_delay_mean": 0.06781684027777901,
+      "L_imm_mean": -0.04774305555555991,
+      "S_sel_values_per_seed": [
+        -0.06944444444444553,
+        0.03472222222220722,
+        -0.03472222222222143,
+        0.37109375,
+        0.0,
+        0.6228298611111711,
+        0.0,
+        0.0
+      ],
+      "mean_S_sel_minus_other_latent_mean": 0.08207775297619185,
+      "perm_p_vs_other_latent_mean": 0.2265625,
+      "control_S_sel_mean_per_seed": [
+        -0.033172123015873085,
+        -0.022631448412705066,
+        -0.004960317460317347,
+        -0.006820436507935211,
+        0.0,
+        0.1165674603174937,
+        0.09517609126984018,
+        0.12369791666667343
+      ],
+      "S_sel_boot_ci95_ms_hz": [
+        -0.017361111111114935,
+        0.294867621527791
+      ],
+      "frac_seeds_S_sel_positive": 0.375,
+      "S_sel_minus_other_latent_boot_ci95_hz": [
+        -0.048687647259429936,
+        0.25627015128968694
+      ]
+    },
+    {
+      "channel": "e_lat_6",
+      "mode": "permute",
+      "S_sel_mean": 0.09629991319445708,
+      "L_delay_mean": 0.07459852430556202,
+      "L_imm_mean": -0.021701388888895057,
+      "S_sel_values_per_seed": [
+        0.0,
+        -0.2669270833333357,
+        -0.03472222222222143,
+        0.23220486111111427,
+        0.0,
+        0.7313368055556566,
+        0.10850694444444287,
+        0.0
+      ],
+      "mean_S_sel_minus_other_latent_mean": 0.03510974702381674,
+      "perm_p_vs_other_latent_mean": 0.34375,
+      "control_S_sel_mean_per_seed": [
+        0.0,
+        0.20864335317459595,
+        0.009920634920635203,
+        0.01488095238095255,
+        0.0,
+        0.2362351190476691,
+        0.0198412698412699,
+        0.0
+      ],
+      "S_sel_boot_ci95_ms_hz": [
+        -0.06684027777777836,
+        0.3125000000000382
+      ],
+      "frac_seeds_S_sel_positive": 0.375,
+      "S_sel_minus_other_latent_boot_ci95_hz": [
+        -0.15117536272321208,
+        0.21333240327382808
+      ]
+    },
+    {
+      "channel": "e_lat_6",
+      "mode": "zero",
+      "S_sel_mean": 0.10796440972223498,
+      "L_delay_mean": -0.013563368055549141,
+      "L_imm_mean": -0.12152777777778412,
+      "S_sel_values_per_seed": [
+        0.0,
+        -0.6467013888888928,
+        -0.13888888888888928,
+        0.5338541666666679,
+        0.0,
+        0.03689236111117111,
+        0.21267361111110894,
+        0.865885416666714
+      ],
+      "mean_S_sel_minus_other_latent_mean": 0.07339719742064446,
+      "perm_p_vs_other_latent_mean": 0.3671875,
+      "control_S_sel_mean_per_seed": [
+        -0.043092757936508165,
+        0.07471478174602351,
+        0.009920634920635203,
+        -0.030071924603173476,
+        0.0,
+        0.20027281746035083,
+        0.06479414682539605,
+        0.0
+      ],
+      "S_sel_boot_ci95_ms_hz": [
+        -0.16663953993054187,
+        0.3906114366319597
+      ],
+      "frac_seeds_S_sel_positive": 0.5,
+      "S_sel_minus_other_latent_boot_ci95_hz": [
+        -0.22902715773808752,
+        0.3764018709697418
+      ]
+    },
+    {
+      "channel": "e_lat_7",
+      "mode": "permute",
+      "S_sel_mean": 0.1087782118055638,
+      "L_delay_mean": 0.06103515625000355,
+      "L_imm_mean": -0.04774305555556024,
+      "S_sel_values_per_seed": [
+        0.0,
+        0.8854166666666572,
+        0.10416666666666785,
+        0.10416666666666785,
+        0.0,
+        -0.3624131944443718,
+        0.13888888888888928,
+        0.0
+      ],
+      "mean_S_sel_minus_other_latent_mean": 0.0493706597222244,
+      "perm_p_vs_other_latent_mean": 0.28125,
+      "control_S_sel_mean_per_seed": [
+        0.0,
+        0.04402281746031126,
+        -0.009920634920634695,
+        0.03317212301587347,
+        0.0,
+        0.3924851190476732,
+        0.015500992063491838,
+        0.0
+      ],
+      "S_sel_boot_ci95_ms_hz": [
+        -0.0925021701388613,
+        0.3624131944444411
+      ],
+      "frac_seeds_S_sel_positive": 0.5,
+      "S_sel_minus_other_latent_boot_ci95_hz": [
+        -0.24038066561259194,
+        0.3463696676587291
+      ]
+    },
+    {
+      "channel": "e_lat_7",
+      "mode": "zero",
+      "S_sel_mean": 0.0162760416666754,
+      "L_delay_mean": 0.18988715277778012,
+      "L_imm_mean": 0.17361111111110472,
+      "S_sel_values_per_seed": [
+        -0.2322048611111116,
+        0.5316840277777644,
+        0.10416666666666785,
+        -0.6510416666666607,
+        0.0,
+        -0.075954861111029,
+        0.45355902777777235,
+        0.0
+      ],
+      "mean_S_sel_minus_other_latent_mean": -0.03138950892856646,
+      "perm_p_vs_other_latent_mean": 0.578125,
+      "control_S_sel_mean_per_seed": [
+        -0.009920634920635076,
+        -0.09362599206349895,
+        -0.024801587301587245,
+        0.1391989087301592,
+        0.0,
+        0.21639384920637944,
+        0.030381944444444135,
+        0.12369791666667343
+      ],
+      "S_sel_boot_ci95_ms_hz": [
+        -0.2311469184027752,
+        0.2574801974826333
+      ],
+      "frac_seeds_S_sel_positive": 0.375,
+      "S_sel_minus_other_latent_boot_ci95_hz": [
+        -0.32323443700396126,
+        0.2440485878596182
+      ]
+    }
+  ],
+  "random_channel_selection_null": {
+    "target_channel_selected_by": "argmax mean_abs_weight_share_for_ds from mc_d2_tau summary (or --channel if given); NEVER selected by S_sel",
+    "target_channel": "e_lat_0",
+    "mode": "permute",
+    "target_mean_S_sel": 0.0,
+    "random_single_channel_mean_S_sel_null_mean": 0.06595920138889537,
+    "random_single_channel_mean_S_sel_null_95": 0.1991102430555669,
+    "target_exceeds_random_single_channel_null95": false,
+    "random_half_channel_subset_mean_S_sel_null_95": 0.10823906792535742,
+    "n_null_draws": 2000
+  },
+  "s_ampa_positive_control_S_sel_mean": -1.1515299479166665,
+  "clean_probe_delay_diff_mean_hz": -0.13563368055554959,
+  "clean_probe_imm_diff_mean_hz": 1.332465277777772,
+  "clean_gain_delay_mean_hz": 0.10850694444445363,
+  "clean_gain_imm_mean_hz": 0.5251736111111035,
+  "clean_gain_delay_definition": "clean_probe_delay_hz - nl_probe_delay_hz (paired no_learning branch from same post-branch snapshot)",
+  "manifest": {
+    "training_signal": "functional_objective_segment_mean_rate_MSE_hz2: 1.0*segment_mean_rate_MSE_hz2(readout_mean_rate_hz, target_rate_hz[3.0|14.0]) on pre-outcome anticipation segments of trials >=1 in window of 3 trials + 0.5*hinge(mean_rate_hz outside [1.0,20.0])^2 + 2.0*mean(s_*^2); BPTT horizon 600.0 ms (detach between multi-trial windows only); no teacher Delta-s or trace targets; f_theta frozen during life",
+    "mechanism_origin": "meta_learned_functional_objective",
+    "arm": "E-strict",
+    "input_diet": {
+      "mode": "E-strict",
+      "allowed_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "K_latent": 8
+    },
+    "latent_tau_prior": "log_spaced",
+    "comparison_type": "in_silico_model_reliance_only",
+    "convergence_evidence": "S_sel per-seed fractions in JSON (8 seeds)",
+    "causal_ablation_evidence": "paired mid-life branch clones: channel permute/zero vs unperturbed clone, s_ampa permute damage control, other-latent and random-channel nulls",
+    "biological_claim_ceiling": "algorithmic_level_only",
+    "code_version": "88898a38289c6ef0a87110b22a02e9f450852df9+dirty",
+    "seed": 21,
+    "created_wall_time": 1798179171.649709,
+    "experiment": "mc_d2_scramble_selectivity",
+    "claim_scope": "In-silico lesion/intervention on model only \u2014 shows what the model relies on, not biological necessity | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+  },
+  "code_version": "88898a38289c6ef0a87110b22a02e9f450852df9+dirty"
+}

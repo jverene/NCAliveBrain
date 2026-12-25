@@ -1,0 +1,241 @@
+{
+  "arm": "E-strict",
+  "seeds": [
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28
+  ],
+  "channels": [
+    {
+      "channel": "e_lat_0",
+      "tau_emp_ms_summary": {
+        "n": 8,
+        "mean": 4.952206726017943,
+        "std": 0.44256355737169495,
+        "sem": 0.15646984626178356,
+        "values": [
+          4.947942795726579,
+          4.698584557875362,
+          4.759317446452447,
+          4.43657956244718,
+          5.218094935674613,
+          4.498891461579312,
+          5.353387567288099,
+          5.704855481099955
+        ]
+      },
+      "mean_r2": 0.9999999999999982,
+      "frac_seeds_single_exp_good": 1.0,
+      "mean_abs_weight_share_for_ds": 0.24832839840584106,
+      "mean_linear_weight_for_ds": -1.4905978414384782
+    },
+    {
+      "channel": "e_lat_1",
+      "tau_emp_ms_summary": {
+        "n": 8,
+        "mean": 11.286876631735517,
+        "std": 0.6300627913522403,
+        "sem": 0.22276083616924694,
+        "values": [
+          10.569102860830762,
+          12.164487962393322,
+          11.179650593585052,
+          10.705040582517796,
+          11.254453211263847,
+          11.946139833667242,
+          10.645203596185791,
+          11.830934413440326
+        ]
+      },
+      "mean_r2": 0.9999999999999971,
+      "frac_seeds_single_exp_good": 1.0,
+      "mean_abs_weight_share_for_ds": 0.10695498911928865,
+      "mean_linear_weight_for_ds": -1.4100021753353507
+    },
+    {
+      "channel": "e_lat_2",
+      "tau_emp_ms_summary": {
+        "n": 8,
+        "mean": 26.480482958536506,
+        "std": 0.7007877043919397,
+        "sem": 0.24776586897384711,
+        "values": [
+          27.066962033282117,
+          26.35863682136964,
+          26.4074422122694,
+          25.37293056288749,
+          25.834710724389517,
+          26.531577226192123,
+          26.602700838545534,
+          27.668903249356227
+        ]
+      },
+      "mean_r2": 0.9999999999999969,
+      "frac_seeds_single_exp_good": 1.0,
+      "mean_abs_weight_share_for_ds": 0.06513046122676969,
+      "mean_linear_weight_for_ds": -0.8964137175199944
+    },
+    {
+      "channel": "e_lat_3",
+      "tau_emp_ms_summary": {
+        "n": 8,
+        "mean": 63.90660202394483,
+        "std": 4.030609767664629,
+        "sem": 1.425035749516197,
+        "values": [
+          61.456762906421346,
+          60.03288631814541,
+          60.839699211306566,
+          65.39558623744713,
+          71.87260335264757,
+          66.43944505344163,
+          60.62742231180841,
+          64.58841080034051
+        ]
+      },
+      "mean_r2": 0.9999999999999963,
+      "frac_seeds_single_exp_good": 1.0,
+      "mean_abs_weight_share_for_ds": 0.06072144058948893,
+      "mean_linear_weight_for_ds": 1.6775681184600155
+    },
+    {
+      "channel": "e_lat_4",
+      "tau_emp_ms_summary": {
+        "n": 8,
+        "mean": 147.5931645731406,
+        "std": 9.850564468088882,
+        "sem": 3.482700466950452,
+        "values": [
+          143.30557756804438,
+          147.7771180534492,
+          138.77325443244905,
+          155.36917056961184,
+          148.40785677966255,
+          144.2527795818381,
+          135.9168837302539,
+          166.94267586981573
+        ]
+      },
+      "mean_r2": 0.9999999999999961,
+      "frac_seeds_single_exp_good": 1.0,
+      "mean_abs_weight_share_for_ds": 0.05536812761898943,
+      "mean_linear_weight_for_ds": 1.6929304528334836
+    },
+    {
+      "channel": "e_lat_5",
+      "tau_emp_ms_summary": {
+        "n": 8,
+        "mean": 356.5022537799142,
+        "std": 30.507743601528528,
+        "sem": 10.786116189670663,
+        "values": [
+          399.16813206262407,
+          352.44849144054484,
+          306.1351576456976,
+          336.27837731831835,
+          367.2779669817864,
+          340.1897705044933,
+          357.2812880299418,
+          393.2388462559076
+        ]
+      },
+      "mean_r2": 0.9999999999999944,
+      "frac_seeds_single_exp_good": 1.0,
+      "mean_abs_weight_share_for_ds": 0.10397015310344494,
+      "mean_linear_weight_for_ds": 2.6010448291921624
+    },
+    {
+      "channel": "e_lat_6",
+      "tau_emp_ms_summary": {
+        "n": 8,
+        "mean": 819.1242170802666,
+        "std": 57.895037414977125,
+        "sem": 20.468986776589606,
+        "values": [
+          898.5922771073726,
+          784.6396699050281,
+          710.9286926904628,
+          808.2337824886448,
+          821.7865049503326,
+          821.5047290706623,
+          824.1901140202856,
+          883.1179664093439
+        ]
+      },
+      "mean_r2": 0.9999999999999856,
+      "frac_seeds_single_exp_good": 1.0,
+      "mean_abs_weight_share_for_ds": 0.202481570827968,
+      "mean_linear_weight_for_ds": -4.47651174267877
+    },
+    {
+      "channel": "e_lat_7",
+      "tau_emp_ms_summary": {
+        "n": 8,
+        "mean": 2041.2873237825593,
+        "std": 197.90397201414936,
+        "sem": 69.96962031747886,
+        "values": [
+          2373.463831328485,
+          1965.7846420008939,
+          1707.8675891773564,
+          1972.0912377014868,
+          2063.899592875214,
+          1942.8047691180323,
+          2212.8263673178412,
+          2091.5605607411644
+        ]
+      },
+      "mean_r2": 0.9999999999999318,
+      "frac_seeds_single_exp_good": 1.0,
+      "mean_abs_weight_share_for_ds": 0.1570448591082093,
+      "mean_linear_weight_for_ds": -0.19228474770330484
+    }
+  ],
+  "mean_ds_on_z_linear_r2": 0.8706973793263286,
+  "top_weight_channel_per_seed": [
+    0,
+    0,
+    0,
+    0,
+    7,
+    0,
+    7,
+    6
+  ],
+  "comparison_type": "unmatched_prediction",
+  "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
+  "manifest": {
+    "training_signal": "functional_objective_segment_mean_rate_MSE_hz2: 1.0*segment_mean_rate_MSE_hz2(readout_mean_rate_hz, target_rate_hz[3.0|14.0]) on pre-outcome anticipation segments of trials >=1 in window of 3 trials + 0.5*hinge(mean_rate_hz outside [1.0,20.0])^2 + 2.0*mean(s_*^2); BPTT horizon 600.0 ms (detach between multi-trial windows only); no teacher Delta-s or trace targets; f_theta frozen during life",
+    "mechanism_origin": "meta_learned_functional_objective",
+    "arm": "E-strict",
+    "input_diet": {
+      "mode": "E-strict",
+      "allowed_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "K_latent": 8
+    },
+    "latent_tau_prior": "log_spaced",
+    "comparison_type": "unmatched_prediction",
+    "convergence_evidence": "see docs/data/mc_d2_* for mc_d2_tau_emp_and_ds_weights multi-seed summary",
+    "causal_ablation_evidence": "branch-clone interventions/probes with plasticity OFF and f_theta frozen for mc_d2_tau_emp_and_ds_weights",
+    "biological_claim_ceiling": "algorithmic_level_only",
+    "code_version": "88898a38289c6ef0a87110b22a02e9f450852df9+dirty",
+    "seed": 21,
+    "created_wall_time": 1798178862.270436,
+    "experiment": "mc_d2_tau_emp_and_ds_weights",
+    "bptt_horizon_ms": 600.0,
+    "f_theta_frozen_during_probes": true,
+    "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+  },
+  "code_version": "88898a38289c6ef0a87110b22a02e9f450852df9+dirty"
+}

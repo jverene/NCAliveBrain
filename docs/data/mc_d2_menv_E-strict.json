@@ -1,0 +1,87 @@
+{
+  "arm": "E-strict",
+  "seeds": [
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28
+  ],
+  "comparison_type": "unmatched_prediction",
+  "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
+  "delay_reward_shift_curves_summary": [
+    {
+      "extra_delay_ms": -20.0,
+      "mean_gain_delay_hz": -0.3945707070707072,
+      "mean_pl_delay_hz": -0.364977904040404,
+      "mean_nl_delay_hz": 0.029592803030303205,
+      "paired_gain_diff_vs_0shift_hz": -1.0252673216540353,
+      "perm_p_one_sided_vs_0shift": 0.9921875
+    },
+    {
+      "extra_delay_ms": 0.0,
+      "mean_gain_delay_hz": 0.6306966145833283,
+      "mean_pl_delay_hz": 0.061035156249995115,
+      "mean_nl_delay_hz": -0.5696614583333331,
+      "paired_gain_diff_vs_0shift_hz": null,
+      "perm_p_one_sided_vs_0shift": null
+    },
+    {
+      "extra_delay_ms": 30.0,
+      "mean_gain_delay_hz": 0.5877459490740824,
+      "mean_pl_delay_hz": 0.14467592592593437,
+      "mean_nl_delay_hz": -0.44307002314814803,
+      "paired_gain_diff_vs_0shift_hz": -0.04295066550924587,
+      "perm_p_one_sided_vs_0shift": 0.546875
+    },
+    {
+      "extra_delay_ms": 70.0,
+      "mean_gain_delay_hz": 0.19467422385620692,
+      "mean_pl_delay_hz": 0.08297589869280808,
+      "mean_nl_delay_hz": -0.11169832516339884,
+      "paired_gain_diff_vs_0shift_hz": -0.43602239072712135,
+      "perm_p_one_sided_vs_0shift": 0.76171875
+    }
+  ],
+  "skipped_shifts_due_to_phase_bounds_count": 0,
+  "outcome_window_mod_blocked": {
+    "mean_gain_delay_hz": 0.5357530381944406,
+    "mean_pl_delay_hz": -0.0339084201388925,
+    "mean_nl_delay_hz": -0.5696614583333331,
+    "unblocked_0shift_mean_gain_delay_hz": 0.6306966145833283,
+    "paired_unblocked_minus_blocked_gain_drop_hz": 0.09494357638888762,
+    "perm_p_one_sided_unblocked_gt_blocked": 0.46875
+  },
+  "manifest": {
+    "training_signal": "functional_objective_segment_mean_rate_MSE_hz2: 1.0*segment_mean_rate_MSE_hz2(readout_mean_rate_hz, target_rate_hz[3.0|14.0]) on pre-outcome anticipation segments of trials >=1 in window of 3 trials + 0.5*hinge(mean_rate_hz outside [1.0,20.0])^2 + 2.0*mean(s_*^2); BPTT horizon 600.0 ms (detach between multi-trial windows only); no teacher Delta-s or trace targets; f_theta frozen during life",
+    "mechanism_origin": "meta_learned_functional_objective",
+    "arm": "E-strict",
+    "input_diet": {
+      "mode": "E-strict",
+      "allowed_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "K_latent": 8
+    },
+    "latent_tau_prior": "log_spaced",
+    "comparison_type": "unmatched_prediction",
+    "convergence_evidence": "see docs/data/mc_d2_* for mc_d2_menv_timing multi-seed summary",
+    "causal_ablation_evidence": "branch-clone interventions/probes with plasticity OFF and f_theta frozen for mc_d2_menv_timing",
+    "biological_claim_ceiling": "algorithmic_level_only",
+    "code_version": "88898a38289c6ef0a87110b22a02e9f450852df9+dirty",
+    "seed": 21,
+    "created_wall_time": 1798179345.224523,
+    "experiment": "mc_d2_menv_timing",
+    "bptt_horizon_ms": 600.0,
+    "f_theta_frozen_during_probes": true,
+    "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+  },
+  "code_version": "88898a38289c6ef0a87110b22a02e9f450852df9+dirty"
+}

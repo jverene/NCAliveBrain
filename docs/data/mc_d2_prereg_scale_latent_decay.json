@@ -1,0 +1,188 @@
+{
+  "protocol": "D2 scale_latent_decay Delta_50 shift pre-registration (committed before running scale_sweep)",
+  "arm": "E-strict",
+  "seeds": [
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28
+  ],
+  "work_dir": "results/mc_experiments/d1_primary",
+  "ckpt_paths": [
+    "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d1_primary/rules/E-strict_seed21.pt",
+    "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d1_primary/rules/E-strict_seed22.pt",
+    "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d1_primary/rules/E-strict_seed23.pt",
+    "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d1_primary/rules/E-strict_seed24.pt",
+    "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d1_primary/rules/E-strict_seed25.pt",
+    "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d1_primary/rules/E-strict_seed26.pt",
+    "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d1_primary/rules/E-strict_seed27.pt",
+    "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d1_primary/rules/E-strict_seed28.pt"
+  ],
+  "ckpt_rule_sha256": [
+    "387e0374ffc32140168a048726c1e7d6b338d7fd8840d269fd08ec521bac18c1",
+    "acf0e2e70bb57268870d6a8e7602b3a07e4441ab249e5ead3d06f2024d2af187",
+    "a81f33e88b337b4bdad5e0e715781d889604f2093d10bf6aca77febd354fef7e",
+    "52f956d3667e8d295949ab0534568bd5c88d77886e205fe67a24b28e3eb0775d",
+    "cb05bdcb20ed7c81a17946d802c6e60f205c180938704506046aa168b015bf8b",
+    "a3c7283b343e40adf3f26ad45ad1afc4445fc3607b74159707a5945635a922ef",
+    "7f03895abd513bbf310ebba50aad7c724eb94ee2de37483e1ef9c8cd5edc1ff9",
+    "197954d9a427d50714ab82f04f68c9d77f143d6c2221dcfddc3968d039173aa0"
+  ],
+  "channel_k": 0,
+  "channel_name": "e_lat_0",
+  "tau_emp_info": {
+    "channel": "e_lat_0",
+    "tau_emp_ms_summary": {
+      "n": 8,
+      "mean": 4.952206726017943,
+      "std": 0.44256355737169495,
+      "sem": 0.15646984626178356,
+      "values": [
+        4.947942795726579,
+        4.698584557875362,
+        4.759317446452447,
+        4.43657956244718,
+        5.218094935674613,
+        4.498891461579312,
+        5.353387567288099,
+        5.704855481099955
+      ]
+    },
+    "mean_r2": 0.9999999999999982,
+    "frac_seeds_single_exp_good": 1.0,
+    "mean_abs_weight_share_for_ds": 0.24832839840584106,
+    "mean_linear_weight_for_ds": -1.4905978414384782
+  },
+  "delays_ms": [
+    20.0,
+    35.0,
+    65.0,
+    110.0,
+    170.0,
+    240.0
+  ],
+  "period_ms_fixed": 310.0,
+  "n_life_trials": 30,
+  "gammas": [
+    0.5,
+    2.0
+  ],
+  "baseline_curve": {
+    "delays_ms": [
+      20.0,
+      35.0,
+      65.0,
+      110.0,
+      170.0,
+      240.0
+    ],
+    "mean_gains_hz": [
+      -2.582465277777777,
+      0.07233796296295936,
+      0.3051757812500011,
+      0.3353851010101043,
+      -0.22467320261438417,
+      0.0434027777777809
+    ],
+    "Delta_50_ms": null,
+    "censoring": "no_positive_reference_gain",
+    "g_ref_hz": -0.3418061428985526,
+    "curve_auc_log_delay": -0.424165449717856,
+    "per_seed_curve_auc_log_delay": [
+      0.7110120908547638,
+      9.891468266161102,
+      -0.17709524031491128,
+      -8.184197384511807,
+      -1.2741693762616633,
+      -3.423821970941859,
+      -0.887545955928359,
+      -0.04897402680011442
+    ],
+    "per_seed_Delta_50_ms": [
+      57.430724388580686,
+      null,
+      29.93942619647644,
+      null,
+      null,
+      null,
+      null,
+      113.28133431653931
+    ],
+    "n_seeds_with_uncensored_Delta_50": 3,
+    "period_ms_fixed": 310.0
+  },
+  "predictions": [
+    {
+      "gamma": 0.5,
+      "reference_Delta50_ms": null,
+      "model_assumption": "half-effect reward delay Delta_50 scales proportionally to effective trace time constant tau_eff",
+      "predicted_direction": "decrease",
+      "predicted_ratio_central": 0.5,
+      "predicted_ratio_band": [
+        0.3535533905932738,
+        0.7071067811865476
+      ],
+      "predicted_Delta50_ms_central": null,
+      "predicted_Delta50_ms_band": null,
+      "tol_exponents": [
+        0.5,
+        1.5
+      ],
+      "tau_emp_ms_baseline_channel": 4.952206726017943,
+      "tau_eff_ms_predicted_channel": 2.4761033630089715
+    },
+    {
+      "gamma": 2.0,
+      "reference_Delta50_ms": null,
+      "model_assumption": "half-effect reward delay Delta_50 scales proportionally to effective trace time constant tau_eff",
+      "predicted_direction": "increase",
+      "predicted_ratio_central": 2.0,
+      "predicted_ratio_band": [
+        1.4142135623730951,
+        2.8284271247461903
+      ],
+      "predicted_Delta50_ms_central": null,
+      "predicted_Delta50_ms_band": null,
+      "tol_exponents": [
+        0.5,
+        1.5
+      ],
+      "tau_emp_ms_baseline_channel": 4.952206726017943,
+      "tau_eff_ms_predicted_channel": 9.904413452035886
+    }
+  ],
+  "manifest": {
+    "training_signal": "functional_objective_segment_mean_rate_MSE_hz2: 1.0*segment_mean_rate_MSE_hz2(readout_mean_rate_hz, target_rate_hz[3.0|14.0]) on pre-outcome anticipation segments of trials >=1 in window of 3 trials + 0.5*hinge(mean_rate_hz outside [1.0,20.0])^2 + 2.0*mean(s_*^2); BPTT horizon 600.0 ms (detach between multi-trial windows only); no teacher Delta-s or trace targets; f_theta frozen during life",
+    "mechanism_origin": "meta_learned_functional_objective",
+    "arm": "E-strict",
+    "input_diet": {
+      "mode": "E-strict",
+      "allowed_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "K_latent": 8
+    },
+    "latent_tau_prior": "log_spaced",
+    "comparison_type": "in_silico_model_reliance_only",
+    "convergence_evidence": "not_evaluated",
+    "causal_ablation_evidence": "not_evaluated",
+    "biological_claim_ceiling": "algorithmic_level_only",
+    "code_version": "88898a38289c6ef0a87110b22a02e9f450852df9+dirty",
+    "seed": 21,
+    "created_wall_time": 1798179670.750676,
+    "experiment": "mc_d2_scale_latent_decay_prereg",
+    "claim_scope": "In-silico lesion/intervention on model only \u2014 shows what the model relies on, not biological necessity | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+  },
+  "censoring_fallback_rule": "If baseline Delta_50_ms is None (right-censored) OR a gamma condition Delta_50_ms is censored, point-ratio evaluation is marked non-evaluable; pre-declared fallback tests log-delay AUC of acquisition gain: gamma=0.5 (faster trace decay, shorter tau) must DECREASE curve_auc_log_delay vs baseline, and gamma=2.0 (slower trace decay) must INCREASE curve_auc_log_delay vs baseline (paired per-seed permutation one-sided p reported). If baseline gain is ~0 everywhere (no baseline credit assignment to shift), test is uninterpretable and reported as such.",
+  "tau_semantics_convention": "scale_latent_decay(factor=gamma) multiplies tau_eff by gamma (gamma<1 faster decay, gamma>1 slower decay), non-retroactive at tick t=0 of life on branch clone",
+  "created_at_unix": 1798179670.7514088,
+  "code_version": "88898a38289c6ef0a87110b22a02e9f450852df9+dirty"
+}
