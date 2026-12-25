@@ -223,7 +223,7 @@ def main() -> None:
         sh = r4["stationary_and_heldout"]
         base_blk = sh["baseline_uncalibrated"]
         cal_sum = sh["calibrated_summary_across_5_starts"]
-        tf_agg = sh["heldout_tf_aggregated_across_tfs"]
+        tf_agg = sh["heldout_tf_aggregated_across_starts"]
         base_per_tf = base_blk["heldout"]["per_tf"]
         tf_keys = sorted(tf_agg.keys(), key=lambda k: float(k))
         improved_tfs = []
@@ -264,7 +264,7 @@ def main() -> None:
             },
             "real_data_test": {
                 "status": "tested_heldout_real_data",
-                "dataset_source": r4["nwb_files"][0] if r4.get("nwb_files") else "Allen Visual Coding 2P primary VISp session",
+                "dataset_source": r4["nwb_files"][0]["filename"] if r4.get("nwb_files") and isinstance(r4["nwb_files"][0], dict) and "filename" in r4["nwb_files"][0] else "Allen Visual Coding 2P primary VISp session",
                 "measured_model_value": {
                     "calibrated_mean_heldout_normalized_mse_over_fit_scales": mean_ho_cal,
                     "calibrated_per_tf_mean_norm_mse": {k: tf_agg[k]["mean_norm_mse"] for k in tf_keys},
