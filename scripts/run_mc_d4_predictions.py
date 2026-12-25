@@ -395,6 +395,11 @@ def main() -> None:
         assert _manifest_field_diet_matches(p, m)
         manifests.append(m)
 
+    for p in predictions:
+        p["real_data_test"]["comparison_type"] = p["comparison_type"]
+        p["real_data_test"]["claim_scope"] = p["claim_scope"]
+        p["real_data_test"]["pre_specified_threshold"] = p["real_data_test"].get("falsifier_rule")
+
     out = {
         "record_type": "measured_D4_biological_relevance_predictions",
         "protocol_doc": "docs/D4_PROTOCOL.md",

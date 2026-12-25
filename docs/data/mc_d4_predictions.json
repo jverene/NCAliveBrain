@@ -1,0 +1,1231 @@
+{
+  "record_type": "measured_D4_biological_relevance_predictions",
+  "protocol_doc": "docs/D4_PROTOCOL.md",
+  "passed_falsifier_test_semantics": "True = prediction survived its stated falsifier rule on that test; False = falsifier fired (reported honestly); None = no matched biological test data so biological falsification test NOT performed (null, never counted as pass).",
+  "predictions": [
+    {
+      "id": "D4_P1_trace_tau_delay50_scaling",
+      "title": "Local trace time-constant perturbation shifts half-maximal reward-delay learning point (Delta_50)",
+      "source_model_lane": "discovery_emergence_D2",
+      "source_mechanism_origin": "model_channel_tau_intervention_in_silico_only",
+      "arm": "E-strict",
+      "mechanism_origin": "meta_learned_functional_objective",
+      "training_signal": "functional_objective_segment_mean_rate_MSE_hz2: 1.0*segment_mean_rate_MSE_hz2(readout_mean_rate_hz, target_rate_hz[3.0|14.0]) on pre-outcome anticipation segments of trials >=1 in window of 3 trials + 0.5*hinge(mean_rate_hz outside [1.0,20.0])^2 + 2.0*mean(s_*^2); BPTT horizon 600.0 ms (detach between multi-trial windows only); no teacher Delta-s or trace targets; f_theta frozen during life",
+      "input_diet": {
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "edge_latent",
+          "mod_env"
+        ],
+        "K_latent": 8
+      },
+      "latent_tau_prior": "log_spaced",
+      "bptt_horizon_ms": 600.0,
+      "comparison_type": "unmatched_prediction",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
+      "test_preregistration_status": "falsifier_rule_fixed_in_D4_generator_before_running_D4; model-side scale_sweep outcomes already measured and reported verbatim",
+      "algorithmic_hypothesis": "A local credit-assignment mechanism depends on a temporary local state whose persistence time constant bounds the maximum delay over which pre/post activity remains creditable.",
+      "distinctive_prediction": "Multiplying effective decay timescale of the credit-relevant trace variable by gamma<1 (faster decay) shifts half-effect reward delay Delta_50 downward (and by gamma>1 upward), with Delta_50 approximately proportional to effective trace timescale; selective trace shortening should hurt long-delay acquisition before short-delay acquisition.",
+      "alternative_explanation": "Delay dependence arises instead from network-level steady-state rate adaptation, homeostatic excitability, or readout-only temporal summation that would NOT scale systematically with a specific internal trace channel's tau_k when perturbed alone (or would shift immediate and delayed metrics identically).",
+      "falsifier": "Biological falsifier: in a matched local circuit with an experimentally manipulable synaptic trace timescale, selectively shortening that timescale (gamma~0.5) does NOT decrease half-maximal delay learning point Delta_50 relative to baseline (95% CI of log Delta_50 ratio contains 1.0 and mean log-ratio >= 0), or increases it. Model-side falsifier recorded in model_evidence: pre-registered scale_latent_decay overall_pass=False (reported verbatim below).",
+      "biological_test_sketch": "In acute cortical slice or in vivo optogenetically controllable synaptic-trace model circuit, run a multi-animal trace-conditioning delay generalization curve across >=6 log-spaced cue-outcome delays. Perturb trace persistence selectively (e.g. phosphatase/kinase activity or genetically encoded trace-stabilization domain with local specificity and measured target engagement; control viral fluorophore and temperature/light-matched stimulation) at two factor levels (faster vs slower trace clearance), measuring acquisition gain vs untrained/delayed-shuffled controls, and estimate Delta_50 by non-increasing isotonic regression with paired animal bootstrap CIs.",
+      "model_finding_reference": "docs/data/mc_d2_scale_sweep_E-strict.json (arm=E-strict, channel_k=0); Baseline arm `E-strict` did NOT pass above-chance learning gate for trace claims (`baseline_above_chance_learning_for_trace_claims=False`); predictions grounded in D2 trace measurements are EXPLORATORY candidate hypotheses with that negative baseline explicitly attached, never emergence evidence.",
+      "model_evidence": {
+        "baseline_Delta_50_ms": null,
+        "baseline_censoring": "no_positive_reference_gain",
+        "period_ms_fixed": 310.0,
+        "predicted_direction_match_by_gamma": {
+          "0.5": false,
+          "2.0": false
+        },
+        "observed_Delta50_ratio_by_gamma": {
+          "0.5": null,
+          "2.0": null
+        },
+        "point_band_and_direction_all_pass": false,
+        "all_predictions_pass_prereg": false,
+        "quantitative_tau_emp_correspondence": {
+          "tau_emp_ms_baseline_mean": 4.952206726017943,
+          "by_gamma": {
+            "0.5": {
+              "Delta50_over_tau_emp_baseline_ratio": null,
+              "Delta50_over_predicted_scaled_tau_emp_ratio": null,
+              "observed_Delta50_over_baseline_Delta50_ratio": null,
+              "predicted_Delta50_ratio_central": 0.5,
+              "predicted_Delta50_ratio_band": [
+                0.3535533905932738,
+                0.7071067811865476
+              ]
+            },
+            "2.0": {
+              "Delta50_over_tau_emp_baseline_ratio": null,
+              "Delta50_over_predicted_scaled_tau_emp_ratio": null,
+              "observed_Delta50_over_baseline_Delta50_ratio": null,
+              "predicted_Delta50_ratio_central": 2.0,
+              "predicted_Delta50_ratio_band": [
+                1.4142135623730951,
+                2.8284271247461903
+              ]
+            }
+          },
+          "baseline_Delta50_over_tau_emp_ratio": 13.505863547484271
+        }
+      },
+      "real_data_test": {
+        "status": "model_only_untested_on_matched_biology",
+        "passed_falsifier_test": null,
+        "falsifier_rule": "Requires matched biological selective trace-timescale perturbation with delay-generalization curves; not available in downloaded datasets (controlled_perturbation_matched_count=0).",
+        "model_side_prereg_test_passed": false,
+        "passed_falsifier_test_note": "null = biological test NOT performed (no matched real perturbation data); model-side pre-registered test result reported separately above.",
+        "comparison_type": "unmatched_prediction",
+        "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
+        "pre_specified_threshold": "Requires matched biological selective trace-timescale perturbation with delay-generalization curves; not available in downloaded datasets (controlled_perturbation_matched_count=0)."
+      }
+    },
+    {
+      "id": "D4_P2_trace_scramble_delayed_selectivity",
+      "title": "Selective trace-state disruption preferentially impairs delayed relative to immediate responding",
+      "source_model_lane": "discovery_emergence_D2",
+      "source_mechanism_origin": "in_silico_model_reliance_only_for_model_scrambles_unmatched_prediction_for_biological_hypothesis",
+      "arm": "E-strict",
+      "mechanism_origin": "meta_learned_functional_objective",
+      "training_signal": "functional_objective_segment_mean_rate_MSE_hz2: 1.0*segment_mean_rate_MSE_hz2(readout_mean_rate_hz, target_rate_hz[3.0|14.0]) on pre-outcome anticipation segments of trials >=1 in window of 3 trials + 0.5*hinge(mean_rate_hz outside [1.0,20.0])^2 + 2.0*mean(s_*^2); BPTT horizon 600.0 ms (detach between multi-trial windows only); no teacher Delta-s or trace targets; f_theta frozen during life",
+      "input_diet": {
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "edge_latent",
+          "mod_env"
+        ],
+        "K_latent": 8
+      },
+      "latent_tau_prior": "log_spaced",
+      "bptt_horizon_ms": 600.0,
+      "comparison_type": "unmatched_prediction",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
+      "test_preregistration_status": "falsifier_rule_fixed_in_D4_generator; model S_sel outcomes already measured",
+      "algorithmic_hypothesis": "Some plasticity-relevant variable retains pre/post coincidence information transiently between stimulus and outcome so that disrupting that variable degrades long-delay credit assignment more than fast post-stimulus responding.",
+      "distinctive_prediction": "Scrambling the credit-weighted trace variable selectively reduces delayed acquisition/expression (L_delay) more than immediate/post-cue readout (L_imm), yielding S_sel = L_delay - L_imm > 0 above other-channel/random-channel nulls, whereas scrambling non-trace synaptic state perturbs both equally or immediate more. Model measured clean gain S_sel reference: target channel e_lat_0.",
+      "alternative_explanation": "Channel scramble degrades general network excitability or immediate visual drive equally at both windows (non-selective state corruption), or apparent selectivity is only regression to the mean of noisy probe estimates.",
+      "falsifier": "Biological falsifier: perturbing a candidate trace state produces L_delay - L_imm <= 0 (paired difference of performance losses with 95% CI including 0 or negative) across animals/tasks when delayed learning was demonstrably present pre-perturbation (baseline gain > chance and unaffected by vehicle). Model-side warning: in_silico_model_reliance_only scrambles on a non-learning baseline cannot support trace mechanism claims (gate state recorded in model_evidence).",
+      "biological_test_sketch": "Use within-animal paired perturbation of a candidate local plasticity trace substrate (or temporally patterned optogenetic interference tuned to the trace window vs stimulus window) with three matched test readouts on the same prepared tissue/animal cohort: (a) short-interval stimulus-outcome learning (immediate control), (b) long-interval trace conditioning with identical marginal sensory and outcome statistics, (c) non-specific arousal/motion control metrics. Pre-register primary S_sel = (Perf_clean_delay - Perf_pert_delay) - (Perf_clean_imm - Perf_pert_imm) and compare against random-region perturbation and non-target molecular state controls across >=6 animals.",
+      "model_finding_reference": "docs/data/mc_d2_scramble_E-strict.json; Baseline arm `E-strict` did NOT pass above-chance learning gate for trace claims (`baseline_above_chance_learning_for_trace_claims=False`); predictions grounded in D2 trace measurements are EXPLORATORY candidate hypotheses with that negative baseline explicitly attached, never emergence evidence.",
+      "model_evidence": {
+        "target_random_channel_null": {
+          "target_channel_selected_by": "argmax mean_abs_weight_share_for_ds from mc_d2_tau summary (or --channel if given); NEVER selected by S_sel",
+          "target_channel": "e_lat_0",
+          "mode": "permute",
+          "target_mean_S_sel": 0.0,
+          "random_single_channel_mean_S_sel_null_mean": 0.06595920138889537,
+          "random_single_channel_mean_S_sel_null_95": 0.1991102430555669,
+          "target_exceeds_random_single_channel_null95": false,
+          "random_half_channel_subset_mean_S_sel_null_95": 0.10823906792535742,
+          "n_null_draws": 2000
+        },
+        "clean_gain_delay_mean_hz": 0.10850694444445363,
+        "clean_gain_imm_mean_hz": 0.5251736111111035,
+        "s_ampa_positive_control_S_sel_mean": -1.1515299479166665,
+        "model_scramble_comparison_type": "in_silico_model_reliance_only",
+        "baseline_trace_claim_gate_passed": false
+      },
+      "real_data_test": {
+        "status": "model_only_untested_on_matched_biology",
+        "passed_falsifier_test": null,
+        "falsifier_rule": "Requires matched biological pathway/trace-state perturbation on delayed and immediate readouts; not present in public datasets downloaded here.",
+        "model_side_selectivity_above_random_null": false,
+        "model_side_note": "Model-side S_sel is in_silico_model_reliance_only and additionally gated by baseline above-chance learning.",
+        "comparison_type": "unmatched_prediction",
+        "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
+        "pre_specified_threshold": "Requires matched biological pathway/trace-state perturbation on delayed and immediate readouts; not present in public datasets downloaded here."
+      }
+    },
+    {
+      "id": "D4_P3_phasic_modulator_timing_over_tonic_level",
+      "title": "Outcome-window phasic modulator timing rather than integrated tonic modulator amount drives delayed credit",
+      "source_model_lane": "discovery_emergence_D2",
+      "source_mechanism_origin": "in_silico_modulator_timing_manipulation_unmatched_prediction_biologically",
+      "arm": "E-strict",
+      "mechanism_origin": "meta_learned_functional_objective",
+      "training_signal": "functional_objective_segment_mean_rate_MSE_hz2: 1.0*segment_mean_rate_MSE_hz2(readout_mean_rate_hz, target_rate_hz[3.0|14.0]) on pre-outcome anticipation segments of trials >=1 in window of 3 trials + 0.5*hinge(mean_rate_hz outside [1.0,20.0])^2 + 2.0*mean(s_*^2); BPTT horizon 600.0 ms (detach between multi-trial windows only); no teacher Delta-s or trace targets; f_theta frozen during life",
+      "input_diet": {
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "edge_latent",
+          "mod_env"
+        ],
+        "K_latent": 8
+      },
+      "latent_tau_prior": "log_spaced",
+      "bptt_horizon_ms": 600.0,
+      "comparison_type": "unmatched_prediction",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
+      "test_preregistration_status": "falsifier_rule_fixed_in_D4_generator; D2 menv outcomes already measured",
+      "algorithmic_hypothesis": "Local plasticity reads phasic modulatory gating overlapping transient local traces within the outcome window (three-factor coincidence), so temporally displacing or suppressing phasic modulator within that window reduces credit assignment even if total modulator presence over a trial is matched.",
+      "distinctive_prediction": "Suppressing modulatory gain specifically during [out_start, out_end) or delaying M_env outside the trace lifetime reduces delayed acquisition gain relative to baseline stream, whereas shifting reward by small amounts within the trace lifetime preserves graded acquisition (gain decreases with delay proportional to trace decay).",
+      "alternative_explanation": "Plasticity integrates average modulator concentration over a broad window or responds to tonic average reward rate; if so, redistributing the same total modulator dose out of the immediate outcome window changes delayed acquisition little once integrated dose is matched.",
+      "falsifier": "Biological falsifier: with total integrated modulatory dose and sensory stimulation matched, blocking phasic release in the outcome window produces NO reduction in delayed learning gain (paired difference unblocked minus blocked <= 0 or 95% CI upper bound within 10% of unblocked gain) while baseline unblocked learning is significantly above no-learning controls.",
+      "biological_test_sketch": "Pair classical trace conditioning (cue -> variable delay -> outcome) with temporally precise optogenetic/dialysis control of the relevant neuromodulatory projection (e.g. VTA dopamine or basal forebrain ACh depending on circuit; fluorophore and opsin-negative controls). Compare four dose-matched schedules across >=8 animals per arm counterbalanced: (i) natural phasic outcome pulse, (ii) outcome-window phasic block with compensated tonic background, (iii) same pulse delayed by +0.5x and +2x trace timescale outside trace lifetime, (iv) shuffled-reward non-contingent control. Measure pre-outcome anticipatory neural/behavioral metric on held-out probe days with local plasticity state readouts.",
+      "model_finding_reference": "docs/data/mc_d2_menv_E-strict.json; Baseline arm `E-strict` did NOT pass above-chance learning gate for trace claims (`baseline_above_chance_learning_for_trace_claims=False`); predictions grounded in D2 trace measurements are EXPLORATORY candidate hypotheses with that negative baseline explicitly attached, never emergence evidence.",
+      "model_evidence": {
+        "outcome_window_mod_blocked": {
+          "mean_gain_delay_hz": 0.5357530381944406,
+          "mean_pl_delay_hz": -0.0339084201388925,
+          "mean_nl_delay_hz": -0.5696614583333331,
+          "unblocked_0shift_mean_gain_delay_hz": 0.6306966145833283,
+          "paired_unblocked_minus_blocked_gain_drop_hz": 0.09494357638888762,
+          "perm_p_one_sided_unblocked_gt_blocked": 0.46875
+        },
+        "delay_reward_shift_curves_summary": [
+          {
+            "extra_delay_ms": -20.0,
+            "mean_gain_delay_hz": -0.3945707070707072,
+            "mean_pl_delay_hz": -0.364977904040404,
+            "mean_nl_delay_hz": 0.029592803030303205,
+            "paired_gain_diff_vs_0shift_hz": -1.0252673216540353,
+            "perm_p_one_sided_vs_0shift": 0.9921875
+          },
+          {
+            "extra_delay_ms": 0.0,
+            "mean_gain_delay_hz": 0.6306966145833283,
+            "mean_pl_delay_hz": 0.061035156249995115,
+            "mean_nl_delay_hz": -0.5696614583333331,
+            "paired_gain_diff_vs_0shift_hz": null,
+            "perm_p_one_sided_vs_0shift": null
+          },
+          {
+            "extra_delay_ms": 30.0,
+            "mean_gain_delay_hz": 0.5877459490740824,
+            "mean_pl_delay_hz": 0.14467592592593437,
+            "mean_nl_delay_hz": -0.44307002314814803,
+            "paired_gain_diff_vs_0shift_hz": -0.04295066550924587,
+            "perm_p_one_sided_vs_0shift": 0.546875
+          },
+          {
+            "extra_delay_ms": 70.0,
+            "mean_gain_delay_hz": 0.19467422385620692,
+            "mean_pl_delay_hz": 0.08297589869280808,
+            "mean_nl_delay_hz": -0.11169832516339884,
+            "paired_gain_diff_vs_0shift_hz": -0.43602239072712135,
+            "perm_p_one_sided_vs_0shift": 0.76171875
+          }
+        ],
+        "measured_gain_drop_hz": 0.09494357638888762,
+        "measured_perm_p_one_sided": 0.46875
+      },
+      "real_data_test": {
+        "status": "model_only_untested_on_matched_biology",
+        "passed_falsifier_test": null,
+        "falsifier_rule": "Requires dose-matched phasic modulator window perturbation data not present in downloaded datasets.",
+        "model_side_direction_supported": false,
+        "comparison_type": "unmatched_prediction",
+        "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
+        "pre_specified_threshold": "Requires dose-matched phasic modulator window perturbation data not present in downloaded datasets."
+      }
+    },
+    {
+      "id": "D4_P4_summary_fit_generalizes_heldout_temporal_frequencies",
+      "title": "Five-parameter summary-stat calibrated cortical point-neuron model generalizes to unseen drifting-grating temporal frequencies",
+      "source_model_lane": "reference_R4_calibration",
+      "source_mechanism_origin": "mechanistic_teacher_calibrated_not_emergent",
+      "arm": "A_cem_calibrated",
+      "mechanism_origin": "mechanistic_teacher",
+      "training_signal": "CEM summary-statistic fit on cal TF=2.0 Hz and spontaneous windows only (plasticity OFF during sim; GCaMP external)",
+      "input_diet": {
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "edge_latent",
+          "mod_env",
+          "pre_rate",
+          "post_rate",
+          "post_v",
+          "pre_trace",
+          "post_trace",
+          "elig"
+        ],
+        "K_latent": 8
+      },
+      "latent_tau_prior": "log_spaced",
+      "bptt_horizon_ms": 0.0,
+      "comparison_type": "unmatched_prediction",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
+      "test_preregistration_status": "posthoc_test_rule_written_after_R4_eval_summary_existed_not_blindly_preregistered_explicitly_labelled_as_such",
+      "algorithmic_hypothesis": "Matching a small set of global firing/correlation/dF-F summary statistics constrains recurrent coupling and sensory gain sufficiently to predict response statistics at temporal frequencies not used in fitting.",
+      "distinctive_prediction": "A CEM-calibrated parameter vector (fit only at calibration TF and spontaneous windows) predicts lower scale-normalized error on held-out temporal frequencies [1, 4, 8, 15] Hz than the uncalibrated prior parameter vector on held-out model seeds and condition multisets (both population summary vectors and orientation tuning R(ori) RMSE).",
+      "alternative_explanation": "CEM fit overfits 6 calibration summary numbers (equifinality/mode collapse along weakly constrained directions), improving training-fit loss (~0.33 vs ~179 baseline) while failing to generalize out-of-condition stimulus frequency content.",
+      "falsifier": "Falsifier fires (passed_falsifier_test=False) if mean held-out normalized MSE of calibrated mean (1.0646414292480206) is NOT below uncalibrated baseline (178.95760891958244), OR fewer than 3 of 4 held-out TFs individually improve over baseline, OR fraction of 5 CEM starts beating baseline held-out MSE is <= 0.5. All thresholds in this rule fixed before running D4 generator; computed on R4 metrics that already existed (not blind pre-registration \u2014 explicitly labelled).",
+      "biological_test_sketch": "Already tested against measured held-out TF summary statistics from Allen Visual Coding 2P primary VISp session (conditions at held-out TFs not used in CEM fit, evaluated on 2 model seeds and fixed prereg real target vectors with primary fit_scales unchanged); true independent biological replication still requires additional animals/sessions beyond those 3 specimens.",
+      "model_finding_reference": "docs/data/mc_r4_calibration.json (stationary_and_heldout, heldout_tf_aggregated_across_tfs, fraction_starts_improving_heldout_vs_baseline); mechanism_origin='mechanistic_teacher' (A arm, NOT emergent).",
+      "model_evidence": {
+        "cal_mean_heldout_norm_mse": 1.0646414292480206,
+        "baseline_mean_heldout_norm_mse": 178.95760891958244,
+        "heldout_tf_aggregated_across_starts": {
+          "1.0": {
+            "mean_norm_mse": 1.3172719513875581,
+            "mean_R_ori_rmse_dff": 0.01960890738694309,
+            "mean_R_ori_pearson_r": -0.3349479182192427
+          },
+          "4.0": {
+            "mean_norm_mse": 0.9118137595100244,
+            "mean_R_ori_rmse_dff": 0.022306832325273813,
+            "mean_R_ori_pearson_r": 0.10839377428665602
+          },
+          "8.0": {
+            "mean_norm_mse": 0.9662566368348534,
+            "mean_R_ori_rmse_dff": 0.027406674914668777,
+            "mean_R_ori_pearson_r": 0.17663464337789245
+          },
+          "15.0": {
+            "mean_norm_mse": 1.0632233692596476,
+            "mean_R_ori_rmse_dff": 0.029932449027005804,
+            "mean_R_ori_pearson_r": 0.22852392467881472
+          }
+        },
+        "baseline_heldout_per_tf": {
+          "1.0": {
+            "model_summary_mean_vec": [
+              0.13844223979584602,
+              0.5997610494868755,
+              0.06042317408183656,
+              0.37012907678310253,
+              0.33816577161950645,
+              0.19943564639499473
+            ],
+            "real_summary_mean_vec": [
+              0.0580801239511041,
+              0.02999278249750198,
+              0.019852991362211247,
+              0.04090452959888179,
+              0.11361557007875099,
+              0.4498779975934989
+            ],
+            "normalized_mse_over_fit_scales": 180.38746894096394,
+            "normalized_rmse": 13.430840217237488,
+            "abs_diff_per_summary": {
+              "dff_std_spont": 0.08036211584474193,
+              "mean_evoked_dff": 0.5697682669893736,
+              "pairwise_corr_spont": 0.040570182719625314,
+              "pairwise_corr_evoked": 0.32922454718422073,
+              "dff_std_evoked": 0.22455020154075545,
+              "gosi_mean": -0.25044235119850417
+            },
+            "R_ori_model": [
+              0.5825129339541648,
+              0.5750808870491111,
+              0.6452726301219988,
+              0.6106827406055996,
+              0.5789526761222297,
+              0.5804743871410185,
+              0.6336775462399871,
+              0.591434594660895
+            ],
+            "R_ori_real": [
+              0.015659289964594092,
+              0.04709436105387521,
+              0.02070848991840674,
+              0.04318265175196498,
+              0.04447625897737856,
+              0.029090121256454785,
+              0.02664706145279025,
+              0.01308402560455116
+            ],
+            "R_ori_rmse_dff": 0.5706240641560497,
+            "R_ori_pearson_r": -0.27884286022830124
+          },
+          "4.0": {
+            "model_summary_mean_vec": [
+              0.13844223979584602,
+              0.6206981020281852,
+              0.06042317408183656,
+              0.09007171780375436,
+              0.2731273338134774,
+              0.19990166046402835
+            ],
+            "real_summary_mean_vec": [
+              0.0580801239511041,
+              0.014998048001638205,
+              0.019852991362211247,
+              0.03142427745382173,
+              0.08873874192176959,
+              0.4644233721295499
+            ],
+            "normalized_mse_over_fit_scales": 171.82868862300032,
+            "normalized_rmse": 13.108344236515928,
+            "abs_diff_per_summary": {
+              "dff_std_spont": 0.08036211584474193,
+              "mean_evoked_dff": 0.605700054026547,
+              "pairwise_corr_spont": 0.040570182719625314,
+              "pairwise_corr_evoked": 0.058647440349932634,
+              "dff_std_evoked": 0.18438859189170784,
+              "gosi_mean": -0.2645217116655216
+            },
+            "R_ori_model": [
+              0.6390158229793621,
+              0.5857439039768808,
+              0.6460299488353349,
+              0.6083318656484498,
+              0.6058242650501329,
+              0.5965945419701622,
+              0.679213685104517,
+              0.6048307826606412
+            ],
+            "R_ori_real": [
+              0.030040662799342092,
+              0.017147207326434256,
+              0.018064051050043318,
+              0.01663619693388463,
+              0.008777190816140371,
+              0.009015518425545852,
+              0.024423266672154557,
+              -0.004119710010439454
+            ],
+            "R_ori_rmse_dff": 0.6062057607231166,
+            "R_ori_pearson_r": 0.587744745788091
+          },
+          "8.0": {
+            "model_summary_mean_vec": [
+              0.13844223979584602,
+              0.6205006823255601,
+              0.06042317408183656,
+              0.06575822983786145,
+              0.27438075416870056,
+              0.2042854738581866
+            ],
+            "real_summary_mean_vec": [
+              0.0580801239511041,
+              0.006984228768857057,
+              0.019852991362211247,
+              0.03552122790028337,
+              0.08040324183317427,
+              0.451450569644819
+            ],
+            "normalized_mse_over_fit_scales": 176.69553371077959,
+            "normalized_rmse": 13.292687226846931,
+            "abs_diff_per_summary": {
+              "dff_std_spont": 0.08036211584474193,
+              "mean_evoked_dff": 0.613516453556703,
+              "pairwise_corr_spont": 0.040570182719625314,
+              "pairwise_corr_evoked": 0.030237001937578077,
+              "dff_std_evoked": 0.1939775123355263,
+              "gosi_mean": -0.2471650957866324
+            },
+            "R_ori_model": [
+              0.6271524892939047,
+              0.5705176375407981,
+              0.6696059697152867,
+              0.606052375456644,
+              0.6172067736640525,
+              0.5965739469477608,
+              0.6497061663386612,
+              0.6271900996473726
+            ],
+            "R_ori_real": [
+              0.004735760446833854,
+              0.022716322691992495,
+              0.013078374730416242,
+              -0.009592607602182716,
+              0.002421124625829538,
+              0.01653462502651334,
+              0.008050193360719165,
+              -0.002069963129265456
+            ],
+            "R_ori_rmse_dff": 0.6143730255861486,
+            "R_ori_pearson_r": -0.22499340491318578
+          },
+          "15.0": {
+            "model_summary_mean_vec": [
+              0.13844223979584602,
+              0.6327846052255498,
+              0.06042317408183656,
+              0.05977759378070413,
+              0.2756343618756606,
+              0.2029885894157508
+            ],
+            "real_summary_mean_vec": [
+              0.0580801239511041,
+              0.001495367360906139,
+              0.019852991362211247,
+              0.03894708990398414,
+              0.07413623395588168,
+              0.43184126576095966
+            ],
+            "normalized_mse_over_fit_scales": 186.91874440358592,
+            "normalized_rmse": 13.671823009518004,
+            "abs_diff_per_summary": {
+              "dff_std_spont": 0.08036211584474193,
+              "mean_evoked_dff": 0.6312892378646436,
+              "pairwise_corr_spont": 0.040570182719625314,
+              "pairwise_corr_evoked": 0.02083050387671999,
+              "dff_std_evoked": 0.20149812791977892,
+              "gosi_mean": -0.22885267634520887
+            },
+            "R_ori_model": [
+              0.6246061595493154,
+              0.6228245326605054,
+              0.6651867409416572,
+              0.6130938518368956,
+              0.6221125354125372,
+              0.6236066252674779,
+              0.6806546802551944,
+              0.610191715880815
+            ],
+            "R_ori_real": [
+              -0.0022527806719958026,
+              -0.007908086294315787,
+              0.013063310661349204,
+              -0.0014450024746399158,
+              -0.003966119417239453,
+              -0.0013558617288174173,
+              0.003408552242661051,
+              0.012418926570247235
+            ],
+            "R_ori_rmse_dff": 0.6316888036310132,
+            "R_ori_pearson_r": 0.3557374955691044
+          }
+        },
+        "improved_tf_keys": [
+          "1.0",
+          "4.0",
+          "8.0",
+          "15.0"
+        ],
+        "n_tfs_improved": 4,
+        "fraction_cem_starts_beating_baseline_heldout": 1.0,
+        "mechanism_label_note": "distilled and hard-coded microscopic biophysics, potentially producing emergent collective computation and organization"
+      },
+      "real_data_test": {
+        "status": "tested_heldout_real_data",
+        "dataset_source": "Exc6f_NWB_516878322_exp504637623_spec497589976_d175.nwb",
+        "measured_model_value": {
+          "calibrated_mean_heldout_normalized_mse_over_fit_scales": 1.0646414292480206,
+          "calibrated_per_tf_mean_norm_mse": {
+            "1.0": 1.3172719513875581,
+            "4.0": 0.9118137595100244,
+            "8.0": 0.9662566368348534,
+            "15.0": 1.0632233692596476
+          },
+          "calibrated_per_tf_R_ori_pearson_r_mean": {
+            "1.0": -0.3349479182192427,
+            "4.0": 0.10839377428665602,
+            "8.0": 0.17663464337789245,
+            "15.0": 0.22852392467881472
+          },
+          "n_tfs_improved_over_baseline": 4
+        },
+        "measured_real_value": {
+          "note": "Real target summary vectors used to score model MSE are measured real Allen dF/F summary vectors at held-out TFs; comparison baseline is uncalibrated model on the same real targets.",
+          "baseline_uncalibrated_model_mean_heldout_normalized_mse": 178.95760891958244,
+          "baseline_per_tf_norm_mse": {
+            "1.0": 180.38746894096394,
+            "4.0": 171.82868862300032,
+            "8.0": 176.69553371077959,
+            "15.0": 186.91874440358592
+          },
+          "fraction_of_5_cem_starts_beating_baseline": 1.0
+        },
+        "falsifier_rule": "Survives falsification (passed_falsifier_test=True) iff cal_mean_ho_mse < base_mean_ho_mse AND n_tfs_improved >= 3 AND fraction_starts_beating_baseline > 0.5.",
+        "passed_falsifier_test": true,
+        "comparison_type": "unmatched_prediction",
+        "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
+        "pre_specified_threshold": "Survives falsification (passed_falsifier_test=True) iff cal_mean_ho_mse < base_mean_ho_mse AND n_tfs_improved >= 3 AND fraction_starts_beating_baseline > 0.5."
+      }
+    },
+    {
+      "id": "D4_P5_cross_session_zero_refit_summary_transfer",
+      "title": "Calibrated summary fit transfers across two held-out mouse specimens' independent imaging sessions without refitting",
+      "source_model_lane": "reference_R4_calibration",
+      "source_mechanism_origin": "mechanistic_teacher_calibrated_not_emergent",
+      "arm": "A_cem_calibrated",
+      "mechanism_origin": "mechanistic_teacher",
+      "training_signal": "CEM fit on primary specimen session only; tested zero-refit on 2 held-out specimens/sessions",
+      "input_diet": {
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "edge_latent",
+          "mod_env",
+          "pre_rate",
+          "post_rate",
+          "post_v",
+          "pre_trace",
+          "post_trace",
+          "elig"
+        ],
+        "K_latent": 8
+      },
+      "latent_tau_prior": "log_spaced",
+      "bptt_horizon_ms": 0.0,
+      "comparison_type": "out_of_condition_natural",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "claim_scope": "Held-out natural condition (e.g. locomotion in 2P) \u2014 correlational/state-dependent, NOT a clean causal perturbation | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
+      "test_preregistration_status": "posthoc_test_rule_written_after_R4_eval_summary_existed_explicitly_labelled; cross-session is out-of-condition natural recording condition",
+      "algorithmic_hypothesis": "Parameters identified from population summary statistics on one animal's VISp session capture shared recurrent/gain relationships generalizable across excitatory L2/3 populations in other animals, beyond single-animal idiosyncratic tuning.",
+      "distinctive_prediction": "Without refitting any parameter or rescaling fit scales, calibrated parameters yield lower scale-normalized summary MSE on held-out sessions from 2 independent specimens (all 6 summary statistics including spontaneous and orientation/TF metrics) than uncalibrated prior parameters.",
+      "alternative_explanation": "5-start calibrated parameters absorbed session-specific spontaneous rate/correlation offsets or depth/indicator expression differences specific to primary specimen (equifinality to session state), failing to transfer to other Cre lines/specimens.",
+      "falsifier": "Survives iff mean cross-session normalized MSE across the 2 held-out sessions for calibrated fits is strictly below uncalibrated baseline cross-session MSE (AND primary held-out TF mean MSE also below baseline); otherwise falsifier fires. Computed on already-summarized R4 cross-session fields (post-hoc rule timing explicitly disclosed).",
+      "biological_test_sketch": "Uses measured data from two independent Allen NWB three_session_A VISp excitatory sessions (`real_heldout_sessions` in prereg; wkf 652268512 specimen 643479450 Slc17a7-IRES2-Cre and wkf 545670200 specimen 529503639 Emx1-IRES-Cre), evaluated with primary fit_scales_vec unchanged and zero refit. Differences in transgenic Cre line or locomotion fraction across sessions are uncontrolled state variables \u2014 tagged out_of_condition_natural, NOT a controlled causal test.",
+      "model_finding_reference": "docs/data/mc_r4_calibration.json (stationary_and_heldout cross_session fields, cross_session_scale_note); mechanism_origin='mechanistic_teacher' (A arm, not emergent).",
+      "model_evidence": {
+        "cal_cross_session_mean_norm_mse": 1.9441541710617827,
+        "baseline_cross_session_mean_norm_mse": 185.79420499801972,
+        "per_start_cross_session": [
+          {
+            "start_index": 0,
+            "cross_session_mean_norm_mse": 1.6199558935860858,
+            "per_session": [
+              {
+                "session_index": 2,
+                "cal_norm_mse": 2.367185188112282,
+                "heldout_mean_norm_mse": 3.788202146144127
+              },
+              {
+                "session_index": 3,
+                "cal_norm_mse": 0.8727265990598898,
+                "heldout_mean_norm_mse": 1.0253941405272702
+              }
+            ]
+          },
+          {
+            "start_index": 1,
+            "cross_session_mean_norm_mse": 1.5500771598010685,
+            "per_session": [
+              {
+                "session_index": 2,
+                "cal_norm_mse": 2.21091555781801,
+                "heldout_mean_norm_mse": 3.63362982207227
+              },
+              {
+                "session_index": 3,
+                "cal_norm_mse": 0.8892387617841271,
+                "heldout_mean_norm_mse": 1.0842924435526229
+              }
+            ]
+          },
+          {
+            "start_index": 2,
+            "cross_session_mean_norm_mse": 3.1220214505415687,
+            "per_session": [
+              {
+                "session_index": 2,
+                "cal_norm_mse": 4.061510201414609,
+                "heldout_mean_norm_mse": 5.621464058053762
+              },
+              {
+                "session_index": 3,
+                "cal_norm_mse": 2.182532699668528,
+                "heldout_mean_norm_mse": 2.272164519555709
+              }
+            ]
+          },
+          {
+            "start_index": 3,
+            "cross_session_mean_norm_mse": 1.7137360377934994,
+            "per_session": [
+              {
+                "session_index": 2,
+                "cal_norm_mse": 2.4264528988796115,
+                "heldout_mean_norm_mse": 3.9719725402695243
+              },
+              {
+                "session_index": 3,
+                "cal_norm_mse": 1.0010191767073873,
+                "heldout_mean_norm_mse": 1.160177620750627
+              }
+            ]
+          },
+          {
+            "start_index": 4,
+            "cross_session_mean_norm_mse": 1.714980313586691,
+            "per_session": [
+              {
+                "session_index": 2,
+                "cal_norm_mse": 2.2317620209694744,
+                "heldout_mean_norm_mse": 3.8619985419136227
+              },
+              {
+                "session_index": 3,
+                "cal_norm_mse": 1.1981986062039074,
+                "heldout_mean_norm_mse": 1.3820759657064146
+              }
+            ]
+          }
+        ],
+        "baseline_per_session": [
+          {
+            "session_index": 2,
+            "cal_norm_mse": 183.32646106462423,
+            "heldout_mean_norm_mse": 183.09422465686876
+          },
+          {
+            "session_index": 3,
+            "cal_norm_mse": 188.26194893141522,
+            "heldout_mean_norm_mse": 187.66022528368146
+          }
+        ]
+      },
+      "real_data_test": {
+        "status": "tested_natural_condition",
+        "dataset_source": "Allen Visual Coding 2P two held-out sessions (wkf 652268512 and wkf 545670200; independent specimens from prereg)",
+        "measured_model_value": {
+          "calibrated_mean_cross_session_norm_mse": 1.9441541710617827,
+          "calibrated_primary_heldout_norm_mse": 1.0646414292480206
+        },
+        "measured_real_value": {
+          "baseline_model_mean_cross_session_norm_mse": 185.79420499801972,
+          "baseline_primary_heldout_norm_mse": 178.95760891958244,
+          "scale_note": "Primary fit_scales_vec reused unchanged for all cross-session normalized MSE comparisons."
+        },
+        "falsifier_rule": "Survives (passed_falsifier_test=True) iff cal_cross_session_mean_norm_mse < base_cross_session AND cal_primary_heldout_norm_mse < base_primary_heldout_norm_mse.",
+        "passed_falsifier_test": true,
+        "comparison_type": "out_of_condition_natural",
+        "claim_scope": "Held-out natural condition (e.g. locomotion in 2P) \u2014 correlational/state-dependent, NOT a clean causal perturbation | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
+        "pre_specified_threshold": "Survives (passed_falsifier_test=True) iff cal_cross_session_mean_norm_mse < base_cross_session AND cal_primary_heldout_norm_mse < base_primary_heldout_norm_mse."
+      }
+    },
+    {
+      "id": "D4_P6_resource_budget_anatomy_vs_function_decoupling",
+      "title": "Structural synaptogenesis budget buys gross edge addition and functional compensation without exact blueprint restoration",
+      "source_model_lane": "reference_R5_developmental_lesion_lane",
+      "source_mechanism_origin": "mechanistic_teacher_not_emergent",
+      "arm": "A_laminar_lesion_recovery",
+      "mechanism_origin": "mechanistic_teacher",
+      "training_signal": "mechanistic local plasticity plus radius/Gaussian spatial structural birth on fixed soma positions (f_theta frozen)",
+      "input_diet": {
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "edge_latent",
+          "mod_env",
+          "pre_rate",
+          "post_rate",
+          "post_v",
+          "pre_trace",
+          "post_trace",
+          "elig"
+        ],
+        "K_latent": 8
+      },
+      "latent_tau_prior": "log_spaced",
+      "bptt_horizon_ms": 0.0,
+      "comparison_type": "unmatched_prediction",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
+      "test_preregistration_status": "falsifier_rule_fixed_in_D4_generator_before_running_D4; R5 measured values read dynamically from mc_r5_continual_lesions.json",
+      "algorithmic_hypothesis": "After a focal excitatory pathway synapse loss on a fixed soma lattice, homeostatic/spatially local synaptogenesis samples physically nearby candidate pairs rather than reading a stored wiring blueprint; recovery of population readout firing therefore depends on bulk excitation restoration and local reweighting more than on re-creating the exact original lost (src, dst) synapses.",
+      "distinctive_prediction": "Increasing birth budget cap increases gross newly present synapses and net edge count monotonically on average, whereas exact reformation of originally lost (src,dst) pairs remains small and grows far slower than gross birth, and functional recovery gain over a frozen-edge plasticity-off control can occur without corresponding exact reformation (dissociation between exact anatomy restoration and functional compensation).",
+      "alternative_explanation": "Compensation in silico occurs via direct re-formation of exact lesioned projections (blueprint restoration dominates), or additional structural births are inert bulk connections that do not influence readout function while synaptic plasticity alone accounts for all recovery.",
+      "falsifier": "Falsifier fires in model scaling block if measured functional gain vs no-learning does NOT dissociate from exact reformation \u2014 specifically if high birth budget does not exceed low budget in gross added pairs (scaling with budget absent), OR if functional gain vs plasticity-only control is zero/negative everywhere so neither gross nor exact anatomy drove functional recovery (compare functional_recovery_gain of birth arms vs synaptic_plasticity_only arm directly, not only vs no_learning). Biologically: if lesion recovery selectively restores exact pre-lesion synapse identities (clonal/engram-specific reformation disproportionately exceeding random distance-weighted candidate rate) rather than non-specific local compensatory synapses, blueprint-independent sampling is falsified.",
+      "biological_test_sketch": "Biologically testable in longitudinal two-photon spine imaging after focal dendritic spine ablation / pathway lesion (e.g. single-dendrite or local L4/L2/3 spine ablation with tracked dendritic arbors over days): track exact reappearance of individual ablated spines at identical postsynaptic sites (exact reformation) vs new spine formation on nearby dendritic shafts (gross new synapses) vs population/recall functional readout restoration, across conditions manipulating structural turnover budget (e.g. local protein synthesis or trophic support modulation). Compare functional recovery animals matched on gross spine addition but differing in exact-site reformation.",
+      "model_finding_reference": "docs/data/mc_r5_continual_lesions.json (lesions.aggregate.developmental_birth_budget_scaling and recovery_arms); R1 structural_birth single-metric admission caveat also recorded in docs/data/mechanism_admissions.json.",
+      "model_evidence": {
+        "developmental_birth_budget_scaling": {
+          "budget_arm_names": [
+            "plasticity_plus_birth_low_budget",
+            "plasticity_plus_birth_standard_budget",
+            "plasticity_plus_birth_high_budget"
+          ],
+          "max_birth_per_event_budgets": [
+            25.0,
+            100.0,
+            200.0
+          ],
+          "mean_exact_unique_reformation_fraction_by_budget": [
+            0.00034057785420706647,
+            0.0011398312871463052,
+            0.0035302117343467207
+          ],
+          "mean_functional_recovery_gain_vs_no_learning_hz_by_budget": [
+            0.6103515624999997,
+            0.8002387152777777,
+            0.8544921875
+          ],
+          "mean_gross_added_pairs_present_at_end_by_budget": [
+            150.0,
+            600.0,
+            1200.0
+          ],
+          "pearson_r_budget_vs_exact_reformation": 0.9804371789955315,
+          "pearson_r_budget_vs_functional_recovery_gain": 0.9238885148643996,
+          "pearson_r_budget_vs_measured_gross_added_pairs": 1.0,
+          "interpretation_note": "Scaling relationship across 3 birth-budget caps (n=3 budget levels: report correlations descriptively with n=3 caveat, never overclaim power); exact blueprint reformation and functional recovery are distinct outcomes."
+        },
+        "per_arm_reformation_and_function": {
+          "no_learning_fixed_edges": {
+            "unique_exact_reformation_fraction": {
+              "n": 6,
+              "mean": 0.0,
+              "std": 0.0,
+              "sem": 0.0,
+              "values": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "post_minus_no_learning_rate_hz": {
+              "n": 6,
+              "mean": 0.0,
+              "std": 0.0,
+              "sem": 0.0,
+              "values": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "gross_added_pairs_mean": 0.0,
+            "net_edge_change_mean": 0.0
+          },
+          "synaptic_plasticity_only": {
+            "unique_exact_reformation_fraction": {
+              "n": 6,
+              "mean": 0.0,
+              "std": 0.0,
+              "sem": 0.0,
+              "values": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "post_minus_no_learning_rate_hz": {
+              "n": 6,
+              "mean": 0.6917317708333335,
+              "std": 0.7869091636480193,
+              "sem": 0.32125432080965216,
+              "values": [
+                -0.08138020833333393,
+                0.08138020833333393,
+                1.708984375,
+                0.244140625,
+                1.6276041666666679,
+                0.569661458333333
+              ]
+            },
+            "gross_added_pairs_mean": 0.0,
+            "net_edge_change_mean": 0.0
+          },
+          "plasticity_plus_birth_low_budget": {
+            "unique_exact_reformation_fraction": {
+              "n": 6,
+              "mean": 0.00034057785420706647,
+              "std": 0.0005745213277546403,
+              "sem": 0.00023454734989086066,
+              "values": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0006622516556291391,
+                0.0013812154696132596
+              ]
+            },
+            "post_minus_no_learning_rate_hz": {
+              "n": 6,
+              "mean": 0.6103515624999997,
+              "std": 0.5608743795609629,
+              "sem": 0.22897600662074294,
+              "values": [
+                -8.881784197001252e-16,
+                0.08138020833333393,
+                1.057942708333334,
+                0.32552083333333215,
+                1.383463541666666,
+                0.813802083333333
+              ]
+            },
+            "gross_added_pairs_mean": 150.0,
+            "net_edge_change_mean": 150.0
+          },
+          "plasticity_plus_birth_standard_budget": {
+            "unique_exact_reformation_fraction": {
+              "n": 6,
+              "mean": 0.0011398312871463052,
+              "std": 0.0012857077913823003,
+              "sem": 0.0005248880078678931,
+              "values": [
+                0.0,
+                0.001389854065323141,
+                0.000671591672263264,
+                0.0,
+                0.0013245033112582781,
+                0.003453038674033149
+              ]
+            },
+            "post_minus_no_learning_rate_hz": {
+              "n": 6,
+              "mean": 0.8002387152777777,
+              "std": 0.7046166441297307,
+              "sem": 0.2876585403983467,
+              "values": [
+                0.08138020833333215,
+                0.244140625,
+                1.790364583333334,
+                0.6510416666666661,
+                1.546223958333334,
+                0.48828125
+              ]
+            },
+            "gross_added_pairs_mean": 600.0,
+            "net_edge_change_mean": 600.0
+          },
+          "plasticity_plus_birth_high_budget": {
+            "unique_exact_reformation_fraction": {
+              "n": 6,
+              "mean": 0.0035302117343467207,
+              "std": 0.0016801330162270007,
+              "sem": 0.0006859114316265669,
+              "values": [
+                0.002677376171352075,
+                0.004864489228630994,
+                0.0020147750167897917,
+                0.002097902097902098,
+                0.0033112582781456954,
+                0.006215469613259668
+              ]
+            },
+            "post_minus_no_learning_rate_hz": {
+              "n": 6,
+              "mean": 0.8544921875,
+              "std": 0.6484935486047055,
+              "sem": 0.2647463825947151,
+              "values": [
+                0.16276041666666607,
+                0.244140625,
+                1.3834635416666679,
+                0.5696614583333321,
+                1.790364583333334,
+                0.9765625
+              ]
+            },
+            "gross_added_pairs_mean": 1200.0,
+            "net_edge_change_mean": 1200.0
+          }
+        },
+        "measured": true,
+        "birth_vs_plasticity_only_contrasts": {
+          "control_arm": "synaptic_plasticity_only",
+          "by_birth_arm": {
+            "plasticity_plus_birth_low_budget": {
+              "paired_post_minus_plasticity_only_rate_hz": {
+                "n": 6,
+                "mean": -0.08138020833333377,
+                "std": 0.3214260686544838,
+                "sem": 0.13122164303871328,
+                "values": [
+                  0.08138020833333304,
+                  0.0,
+                  -0.6510416666666661,
+                  0.08138020833333215,
+                  -0.24414062500000178,
+                  0.244140625
+                ]
+              },
+              "perm_p_two_sided_vs_plasticity_only": 0.75,
+              "perm_p_one_sided_positive_vs_plasticity_only": 0.6875,
+              "unique_exact_reformation_fraction_mean": 0.00034057785420706647,
+              "gross_added_present_mean": 150.0
+            },
+            "plasticity_plus_birth_standard_budget": {
+              "paired_post_minus_plasticity_only_rate_hz": {
+                "n": 6,
+                "mean": 0.1085069444444442,
+                "std": 0.18318080529659408,
+                "sem": 0.07478325060812828,
+                "values": [
+                  0.16276041666666607,
+                  0.16276041666666607,
+                  0.08138020833333393,
+                  0.4069010416666661,
+                  -0.08138020833333393,
+                  -0.08138020833333304
+                ]
+              },
+              "perm_p_two_sided_vs_plasticity_only": 0.28125,
+              "perm_p_one_sided_positive_vs_plasticity_only": 0.140625,
+              "unique_exact_reformation_fraction_mean": 0.0011398312871463052,
+              "gross_added_present_mean": 600.0
+            },
+            "plasticity_plus_birth_high_budget": {
+              "paired_post_minus_plasticity_only_rate_hz": {
+                "n": 6,
+                "mean": 0.16276041666666652,
+                "std": 0.257346814792348,
+                "sem": 0.10506139719529646,
+                "values": [
+                  0.244140625,
+                  0.16276041666666607,
+                  -0.32552083333333215,
+                  0.32552083333333215,
+                  0.16276041666666607,
+                  0.40690104166666696
+                ]
+              },
+              "perm_p_two_sided_vs_plasticity_only": 0.21875,
+              "perm_p_one_sided_positive_vs_plasticity_only": 0.109375,
+              "unique_exact_reformation_fraction_mean": 0.0035302117343467207,
+              "gross_added_present_mean": 1200.0
+            }
+          },
+          "interpretation_note": "Direct paired contrast against synaptic_plasticity_only (which shares identical post-lesion snapshot and synaptic plasticity lr, with structural birth disabled): structural birth adds gross new edges (150/600/1200 mean) with negligible exact lost-pair reformation (<0.4%) and only marginal post O-rate differences relative to synaptic reweighting alone. Exact reformation per gross added edge stays near random spatial coincidence rather than blueprint-specific restoration."
+        },
+        "model_side_descriptive_components_not_biological_pass": {
+          "low_high_gross_added": [
+            150.0,
+            600.0,
+            1200.0
+          ],
+          "low_high_exact_reformation_fraction": [
+            0.00034057785420706647,
+            0.0011398312871463052,
+            0.0035302117343467207
+          ],
+          "birth_minus_plasticity_only_rate_diffs_hz": {
+            "plasticity_plus_birth_low_budget": -0.08138020833333377,
+            "plasticity_plus_birth_standard_budget": 0.1085069444444442,
+            "plasticity_plus_birth_high_budget": 0.16276041666666652
+          },
+          "birth_minus_plasticity_only_perm_p_two_sided": {
+            "plasticity_plus_birth_low_budget": 0.75,
+            "plasticity_plus_birth_standard_budget": 0.28125,
+            "plasticity_plus_birth_high_budget": 0.21875
+          },
+          "note": "Model-side components are descriptive in-silico measurements reported alongside pre-lesion weak-decoding caveat; biological falsification test remains NOT performed (passed_falsifier_test=None)."
+        }
+      },
+      "real_data_test": {
+        "status": "model_only_untested_on_matched_biology",
+        "passed_falsifier_test": null,
+        "falsifier_rule": "No longitudinal real per-spine re-formation tracking dataset downloaded here; biological comparison type for model-only anatomy vs function data remains model predictions (manifests for lesions in R5 are in_silico_model_reliance_only, biological hypothesis here is unmatched_prediction).",
+        "model_side_measured_available": true,
+        "comparison_type": "unmatched_prediction",
+        "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
+        "pre_specified_threshold": "No longitudinal real per-spine re-formation tracking dataset downloaded here; biological comparison type for model-only anatomy vs function data remains model predictions (manifests for lesions in R5 are in_silico_model_reliance_only, biological hypothesis here is unmatched_prediction)."
+      }
+    }
+  ],
+  "n_predictions": 6,
+  "n_with_quantitative_real_data_tests": 2,
+  "n_surviving_real_data_tests": 2,
+  "n_falsified_on_real_data_tests": 0,
+  "controlled_perturbation_matched_count": 0,
+  "biological_claim_ceiling": "algorithmic_level_only",
+  "AB_canonical_label": "distilled and hard-coded microscopic biophysics, potentially producing emergent collective computation and organization",
+  "manifests": [
+    {
+      "training_signal": "functional_objective_segment_mean_rate_MSE_hz2: 1.0*segment_mean_rate_MSE_hz2(readout_mean_rate_hz, target_rate_hz[3.0|14.0]) on pre-outcome anticipation segments of trials >=1 in window of 3 trials + 0.5*hinge(mean_rate_hz outside [1.0,20.0])^2 + 2.0*mean(s_*^2); BPTT horizon 600.0 ms (detach between multi-trial windows only); no teacher Delta-s or trace targets; f_theta frozen during life",
+      "mechanism_origin": "meta_learned_functional_objective",
+      "arm": "E-strict",
+      "input_diet": {
+        "mode": "E-strict",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "edge_latent",
+          "mod_env"
+        ],
+        "K_latent": 8
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "unmatched_prediction",
+      "convergence_evidence": "see referenced D1/D3 measured convergence fractions in docs/data/",
+      "causal_ablation_evidence": "see referenced D2/R5 intervention outcomes (reported verbatim with pass/fail booleans)",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "41b8e37d44f705527b3f5e0cf385a945d1c6bfa5+dirty",
+      "seed": 900,
+      "created_wall_time": 1798209937.741642,
+      "bptt_horizon_ms": 600.0,
+      "experiment": "D4_P1_trace_tau_delay50_scaling",
+      "source_model_lane": "discovery_emergence_D2",
+      "source_mechanism_origin": "model_channel_tau_intervention_in_silico_only",
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    },
+    {
+      "training_signal": "functional_objective_segment_mean_rate_MSE_hz2: 1.0*segment_mean_rate_MSE_hz2(readout_mean_rate_hz, target_rate_hz[3.0|14.0]) on pre-outcome anticipation segments of trials >=1 in window of 3 trials + 0.5*hinge(mean_rate_hz outside [1.0,20.0])^2 + 2.0*mean(s_*^2); BPTT horizon 600.0 ms (detach between multi-trial windows only); no teacher Delta-s or trace targets; f_theta frozen during life",
+      "mechanism_origin": "meta_learned_functional_objective",
+      "arm": "E-strict",
+      "input_diet": {
+        "mode": "E-strict",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "edge_latent",
+          "mod_env"
+        ],
+        "K_latent": 8
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "unmatched_prediction",
+      "convergence_evidence": "see referenced D1/D3 measured convergence fractions in docs/data/",
+      "causal_ablation_evidence": "see referenced D2/R5 intervention outcomes (reported verbatim with pass/fail booleans)",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "41b8e37d44f705527b3f5e0cf385a945d1c6bfa5+dirty",
+      "seed": 901,
+      "created_wall_time": 1798209937.975847,
+      "bptt_horizon_ms": 600.0,
+      "experiment": "D4_P2_trace_scramble_delayed_selectivity",
+      "source_model_lane": "discovery_emergence_D2",
+      "source_mechanism_origin": "in_silico_model_reliance_only_for_model_scrambles_unmatched_prediction_for_biological_hypothesis",
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    },
+    {
+      "training_signal": "functional_objective_segment_mean_rate_MSE_hz2: 1.0*segment_mean_rate_MSE_hz2(readout_mean_rate_hz, target_rate_hz[3.0|14.0]) on pre-outcome anticipation segments of trials >=1 in window of 3 trials + 0.5*hinge(mean_rate_hz outside [1.0,20.0])^2 + 2.0*mean(s_*^2); BPTT horizon 600.0 ms (detach between multi-trial windows only); no teacher Delta-s or trace targets; f_theta frozen during life",
+      "mechanism_origin": "meta_learned_functional_objective",
+      "arm": "E-strict",
+      "input_diet": {
+        "mode": "E-strict",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "edge_latent",
+          "mod_env"
+        ],
+        "K_latent": 8
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "unmatched_prediction",
+      "convergence_evidence": "see referenced D1/D3 measured convergence fractions in docs/data/",
+      "causal_ablation_evidence": "see referenced D2/R5 intervention outcomes (reported verbatim with pass/fail booleans)",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "41b8e37d44f705527b3f5e0cf385a945d1c6bfa5+dirty",
+      "seed": 902,
+      "created_wall_time": 1798209938.212296,
+      "bptt_horizon_ms": 600.0,
+      "experiment": "D4_P3_phasic_modulator_timing_over_tonic_level",
+      "source_model_lane": "discovery_emergence_D2",
+      "source_mechanism_origin": "in_silico_modulator_timing_manipulation_unmatched_prediction_biologically",
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    },
+    {
+      "training_signal": "CEM summary-statistic fit on cal TF=2.0 Hz and spontaneous windows only (plasticity OFF during sim; GCaMP external)",
+      "mechanism_origin": "mechanistic_teacher",
+      "arm": "A_cem_calibrated",
+      "input_diet": {
+        "mode": "mechanistic",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "pre_rate",
+          "post_rate",
+          "post_v",
+          "edge_latent",
+          "mod_env",
+          "pre_trace",
+          "post_trace",
+          "elig"
+        ],
+        "K_latent": 8
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "unmatched_prediction",
+      "convergence_evidence": "see referenced D1/D3 measured convergence fractions in docs/data/",
+      "causal_ablation_evidence": "see referenced D2/R5 intervention outcomes (reported verbatim with pass/fail booleans)",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "41b8e37d44f705527b3f5e0cf385a945d1c6bfa5+dirty",
+      "seed": 903,
+      "created_wall_time": 1798209938.4409,
+      "bptt_horizon_ms": 0.0,
+      "experiment": "D4_P4_summary_fit_generalizes_heldout_temporal_frequencies",
+      "source_model_lane": "reference_R4_calibration",
+      "source_mechanism_origin": "mechanistic_teacher_calibrated_not_emergent",
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    },
+    {
+      "training_signal": "CEM fit on primary specimen session only; tested zero-refit on 2 held-out specimens/sessions",
+      "mechanism_origin": "mechanistic_teacher",
+      "arm": "A_cem_calibrated",
+      "input_diet": {
+        "mode": "mechanistic",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "pre_rate",
+          "post_rate",
+          "post_v",
+          "edge_latent",
+          "mod_env",
+          "pre_trace",
+          "post_trace",
+          "elig"
+        ],
+        "K_latent": 8
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "out_of_condition_natural",
+      "convergence_evidence": "see referenced D1/D3 measured convergence fractions in docs/data/",
+      "causal_ablation_evidence": "see referenced D2/R5 intervention outcomes (reported verbatim with pass/fail booleans)",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "41b8e37d44f705527b3f5e0cf385a945d1c6bfa5+dirty",
+      "seed": 904,
+      "created_wall_time": 1798209938.674229,
+      "bptt_horizon_ms": 0.0,
+      "experiment": "D4_P5_cross_session_zero_refit_summary_transfer",
+      "source_model_lane": "reference_R4_calibration",
+      "source_mechanism_origin": "mechanistic_teacher_calibrated_not_emergent",
+      "claim_scope": "Held-out natural condition (e.g. locomotion in 2P) \u2014 correlational/state-dependent, NOT a clean causal perturbation | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    },
+    {
+      "training_signal": "mechanistic local plasticity plus radius/Gaussian spatial structural birth on fixed soma positions (f_theta frozen)",
+      "mechanism_origin": "mechanistic_teacher",
+      "arm": "A_laminar_lesion_recovery",
+      "input_diet": {
+        "mode": "mechanistic",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "pre_rate",
+          "post_rate",
+          "post_v",
+          "edge_latent",
+          "mod_env",
+          "pre_trace",
+          "post_trace",
+          "elig"
+        ],
+        "K_latent": 8
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "unmatched_prediction",
+      "convergence_evidence": "see referenced D1/D3 measured convergence fractions in docs/data/",
+      "causal_ablation_evidence": "see referenced D2/R5 intervention outcomes (reported verbatim with pass/fail booleans)",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "41b8e37d44f705527b3f5e0cf385a945d1c6bfa5+dirty",
+      "seed": 905,
+      "created_wall_time": 1798209938.908889,
+      "bptt_horizon_ms": 0.0,
+      "experiment": "D4_P6_resource_budget_anatomy_vs_function_decoupling",
+      "source_model_lane": "reference_R5_developmental_lesion_lane",
+      "source_mechanism_origin": "mechanistic_teacher_not_emergent",
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    }
+  ],
+  "code_version": "41b8e37d44f705527b3f5e0cf385a945d1c6bfa5+dirty",
+  "wall_sec": 1.451239824295044
+}
