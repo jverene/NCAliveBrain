@@ -336,14 +336,25 @@ def part_eval(args: argparse.Namespace, budget_path: Path) -> None:
             ck_obj = load_checkpoint_file(str(p), map_location="cpu")
             cfg_k = MicrocircuitConfig.from_dict(ck_obj["cfg_dict"])
             init_tau = initial_latent_taus_ms(cfg_k)
-            st_tau = ck_obj["life_init_engine_sd"]["state"]["tau_base_ms"].detach().cpu().numpy()
+            st_tau_t = ck_obj["life_init_engine_sd"]["state"]["tau_base_ms"].detach().cpu()
+            log_tau_final_t = ck_obj["life_init_engine_sd"]["rule"]["model"]["log_tau"].detach().cpu()
+            st_tau = st_tau_t.numpy()
             if len(init_tau) and len(st_tau) == len(init_tau):
                 taus_base.append(float(np.mean(init_tau)))
                 taus_final.append(float(np.mean(st_tau)))
+                log_tau_init_t = torch.tensor(np.log(np.asarray(init_tau, dtype=np.float64)), dtype=log_tau_final_t.dtype, device=log_tau_final_t.device)
+                expected_st_tau_t = log_tau_init_t.exp().to(dtype=st_tau_t.dtype, device=st_tau_t.device)
+                max_tau_drift = float(torch.max(torch.abs(st_tau_t - expected_st_tau_t)).item())
+                max_log_tau_drift = float(torch.max(torch.abs(log_tau_final_t - log_tau_init_t)).item())
             elif len(init_tau) == 0:
                 taus_base.append(0.0)
                 taus_final.append(0.0)
-            max_tau_drift = float(np.max(np.abs(st_tau - init_tau))) if len(init_tau) and len(st_tau) == len(init_tau) else 0.0
+                max_tau_drift = 0.0
+                max_log_tau_drift = 0.0
+            else:
+                max_tau_drift = float("inf")
+                max_log_tau_drift = float("inf")
+            r["max_abs_log_tau_drift_from_init"] = max_log_tau_drift
             r["max_abs_tau_drift_from_init_ms"] = max_tau_drift
         max_drift_all = max(float(r["max_abs_tau_drift_from_init_ms"]) for r in rs) if rs else 0.0
         c_gains_777 = []
@@ -402,7 +413,7 @@ def part_eval(args: argparse.Namespace, budget_path: Path) -> None:
         "comparison_type": "unmatched_prediction",
         "biological_claim_ceiling": "algorithmic_level_only",
         "per_seed_records": [
-            {"cond_key": ck, "seed": r["seed"], "f_theta_unchanged_all_life_arms": r["f_theta_unchanged_all_life_arms"], "max_abs_tau_drift_from_init_ms": r["max_abs_tau_drift_from_init_ms"], "life_contingent_gain_777_hz": float(r["life_arms"]["contingent"]["probe_777_o_anticip"]["diff_hz"]) - float(r["life_arms"]["no_learning"]["probe_777_o_anticip"]["diff_hz"]), "manifest": r["manifest"]}
+            {"cond_key": ck, "seed": r["seed"], "f_theta_unchanged_all_life_arms": r["f_theta_unchanged_all_life_arms"], "max_abs_tau_drift_from_init_ms": r["max_abs_tau_drift_from_init_ms"], "max_abs_log_tau_drift_from_init": r["max_abs_log_tau_drift_from_init"], "life_contingent_gain_777_hz": float(r["life_arms"]["contingent"]["probe_777_o_anticip"]["diff_hz"]) - float(r["life_arms"]["no_learning"]["probe_777_o_anticip"]["diff_hz"]), "manifest": r["manifest"]}
             for ck, r in recs
         ],
         "code_version": code_version(),
