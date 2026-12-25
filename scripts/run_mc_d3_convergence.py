@@ -500,8 +500,12 @@ def part_gates(args: argparse.Namespace, budget_path: Path, out_dir: Path) -> No
     agg = json.loads(agg_p.read_text(encoding="utf-8")) if agg_p.exists() else {"gates": {}}
     agg["gates"][gate] = out
     agg["code_version"] = code_version()
+    agg_p.parent.mkdir(parents=True, exist_ok=True)
     agg_p.write_text(json.dumps(agg, indent=2, allow_nan=False) + "\n", encoding="utf-8")
-    print(f"[d3 gates] {gate}: ladder_pass={out['ladder_pass']} l0_pass={out['l0_pass']} l1_pass={out['l1_pass']}", flush=True)
+    per_gate_p = ladder_json_path(out_dir, gate)
+    per_gate_p.parent.mkdir(parents=True, exist_ok=True)
+    per_gate_p.write_text(json.dumps(out, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    print(f"[d3 gates] {gate}: ladder_pass={out['ladder_pass']} l0_pass={out['l0_pass']} l1_pass={out['l1_pass']} per-gate JSON={per_gate_p}", flush=True)
 
 
 # --------------------------------------------------------------------- training

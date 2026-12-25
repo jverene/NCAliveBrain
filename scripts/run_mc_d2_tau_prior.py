@@ -251,24 +251,56 @@ def part_train(args: argparse.Namespace, budget_path: Path, out_dir: Path) -> No
             assert int(eid) == int(bmap[train_pos_cond_key[idx]][str(int(train_jobs[idx]["seed"]))])
 
     if not train_jobs:
+        if ctx_info["case"] == 1 and bmap:
+            bdoc = load_budget(budget_path)
+            by_eid = {int(r["entry_id"]): r for r in bdoc["runs"]}
+            for ckey, smap in bmap.items():
+                for seed_str, eid in smap.items():
+                    entry = by_eid.get(int(eid))
+                    ck_p = out_dir / "rules" / f"{ckey}_seed{int(seed_str)}.pt"
+                    if entry is not None and ck_p.exists() and entry.get("status") not in ("completed_training", "completed"):
+                        ck_obj = load_checkpoint_file(str(ck_p), map_location="cpu")
+                        if int(ck_obj["seed"]) != int(seed_str):
+                            raise RuntimeError(f"checkpoint seed mismatch in tau-prior ledger reconcile: {ck_p}")
+                        fp = ck_obj.get("final_parts", {})
+                        complete_e_strict_run(
+                            budget_path, int(eid), "completed_training",
+                            {
+                                "ckpt_path": str(ck_p), "wall_sec": float(ck_obj.get("wall_sec", 0.0)),
+                                "final_loss_task_hz2": fp.get("loss_task"), "final_mean_rate_hz": fp.get("mean_rate_hz"),
+                                "rule_frozen": bool(ck_obj.get("rule_frozen", True)), "git_prereg": git_ver,
+                                "reconciled_from_existing_checkpoint_no_retraining": True,
+                            },
+                        )
+            print(f"[tau prior] reconciled ledger statuses from {len(bmap)} conditions' saved checkpoints without retraining", flush=True)
         print("[tau prior] all non-baseline checkpoints already present and skipped", flush=True)
         return
 
-    summaries: list[dict[str, Any]] = []
+    summaries_by_pos: dict[int, dict[str, Any]] = {}
     t0 = time.perf_counter()
     ctx = make_spawn_context()
+    jsonl_p = out_dir / "train_summaries.jsonl"
     with ctx.Pool(max(1, int(args.workers))) as pool:
         for i, r in enumerate(pool.imap(em.meta_train_worker, train_jobs, chunksize=1)):
             validate_manifest(r["manifest"])
-            summaries.append(r)
+            summaries_by_pos[i] = r
+            with open(jsonl_p, "a", encoding="utf-8") as fh:
+                fh.write(json.dumps(r, allow_nan=False) + "\n")
             print(f"[tau prior train] {i + 1}/{len(train_jobs)} {train_jobs[i]['label']} wall={r['wall_sec']:.1f}s loss_task={r['final_loss_task']}", flush=True)
 
     if ctx_info["case"] == 1:
         for idx, eid in job_eids.items():
-            s = train_jobs[idx]
+            j = train_jobs[idx]
+            summ = summaries_by_pos.get(idx)
+            if summ is not None:
+                wall_s, loss_t, rate_m, frozen_flag = summ["wall_sec"], summ["final_loss_task"], summ["final_mean_rate_hz"], bool(summ["rule_frozen"])
+            else:
+                ck_obj = load_checkpoint_file(j["ckpt_path"], map_location="cpu")
+                fp = ck_obj.get("final_parts", {})
+                wall_s, loss_t, rate_m, frozen_flag = float(ck_obj.get("wall_sec", 0.0)), fp.get("loss_task"), fp.get("mean_rate_hz"), bool(ck_obj.get("rule_frozen", True))
             complete_e_strict_run(
                 budget_path, eid, "completed_training",
-                {"ckpt_path": s["ckpt_path"], "wall_sec": s["wall_sec"], "final_loss_task_hz2": s["final_loss_task"], "final_mean_rate_hz": s["final_mean_rate_hz"], "rule_frozen": s["rule_frozen"], "git_prereg": git_ver},
+                {"ckpt_path": j["ckpt_path"], "wall_sec": float(wall_s), "final_loss_task_hz2": loss_t, "final_mean_rate_hz": rate_m, "rule_frozen": frozen_flag, "git_prereg": git_ver},
             )
     print(f"[tau prior train] done in {time.perf_counter() - t0:.1f}s", flush=True)
 
