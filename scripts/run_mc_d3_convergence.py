@@ -935,8 +935,10 @@ def _size_transfer_worker(job: dict[str, Any]) -> dict[str, Any]:
 
 def _size_transfer_A_ref_worker(job: dict[str, Any]) -> dict[str, Any]:
     boost_self()
-    ck = load_checkpoint_file(job["ref_ckpt_path"], map_location="cpu")
-    cfg_d = _deep_merge_into(ck["cfg_dict"], {"graph": {"num_cells": int(job["n_target"])}, "seed": int(job["seed"])})
+    torch.set_num_threads(1)
+    cfg_d = copy.deepcopy(job["a_cfg_dict"])
+    cfg_d["graph"]["num_cells"] = int(job["n_target"])
+    cfg_d["seed"] = int(job["seed"])
     return em.eval_arm_A_reference_worker({"seed": int(job["seed"]), "cfg_dict": cfg_d, "life_stream_seed_base": 62000, "life_params": job["life_params"], "num_threads": 1})
 
 
@@ -944,13 +946,15 @@ def part_size_transfer(args: argparse.Namespace, budget_path: Path, out_dir: Pat
     ref = get_reference(budget_path)
     lp = default_life_params()
     jobs, a_jobs = [], []
+    base_cs = get_cond_spec(ref, "baseline")
     for n_t in (1000, 4000):
         for s in SEEDS_5:
             rp = baseline_ckpt_for(ref, int(s))
             if not rp.exists():
                 raise SystemExit(f"baseline checkpoint for size transfer missing: {rp}")
             jobs.append({"ref_ckpt_path": str(rp), "seed": int(s), "n_target": int(n_t), "life_params": lp, "arm_label": f"{ref['ref_arm']}|size_transfer_N{n_t}"})
-            a_jobs.append({"ref_ckpt_path": str(rp), "seed": int(s), "n_target": int(n_t), "life_params": lp})
+            a_cd, _, _ = build_condition_cfg_meta(ref, base_cs, seed=int(s))
+            a_jobs.append({"a_cfg_dict": a_cd, "seed": int(s), "n_target": int(n_t), "life_params": lp})
 
     ctx = make_spawn_context()
     t0 = time.perf_counter()
