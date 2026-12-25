@@ -3106,6 +3106,2226 @@
         },
         "reconciled_from_existing_checkpoint_no_retraining": true
       }
+    },
+    {
+      "entry_id": 37,
+      "label": "d3_edge_hidden_narrow_s21",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.input_diet.edge_hidden",
+        "meta.edge_hidden"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798192681.3808472,
+      "purpose_note": "D3 staged convergence condition edge_hidden_narrow per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.input_diet.edge_hidden": {
+          "baseline": 32,
+          "value": 16
+        },
+        "meta.edge_hidden": {
+          "baseline": 32,
+          "value": 16
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "9ba350464f1c5ded391f7c22d2ac0313a7da4646f17bb74bce7c3e2323b94be9",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 21,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798192681.3808472,
+          "completed_wall_time": 1798199024.549628,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/edge_hidden_narrow_seed21.pt",
+            "wall_sec": 1051.9754608329386,
+            "final_loss_task": 66.11914825439453,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798199024.549628,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/edge_hidden_narrow_seed21.pt",
+        "wall_sec": 1051.9754608329386,
+        "final_loss_task": 66.11914825439453,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 38,
+      "label": "d3_edge_hidden_narrow_s22",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.input_diet.edge_hidden",
+        "meta.edge_hidden"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798192681.381257,
+      "purpose_note": "D3 staged convergence condition edge_hidden_narrow per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.input_diet.edge_hidden": {
+          "baseline": 32,
+          "value": 16
+        },
+        "meta.edge_hidden": {
+          "baseline": 32,
+          "value": 16
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "9ba350464f1c5ded391f7c22d2ac0313a7da4646f17bb74bce7c3e2323b94be9",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 22,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798192681.381257,
+          "completed_wall_time": 1798199024.5555358,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/edge_hidden_narrow_seed22.pt",
+            "wall_sec": 1073.201274375082,
+            "final_loss_task": 47.577796936035156,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798199024.5555358,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/edge_hidden_narrow_seed22.pt",
+        "wall_sec": 1073.201274375082,
+        "final_loss_task": 47.577796936035156,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 39,
+      "label": "d3_edge_hidden_narrow_s23",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.input_diet.edge_hidden",
+        "meta.edge_hidden"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798192681.381505,
+      "purpose_note": "D3 staged convergence condition edge_hidden_narrow per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.input_diet.edge_hidden": {
+          "baseline": 32,
+          "value": 16
+        },
+        "meta.edge_hidden": {
+          "baseline": 32,
+          "value": 16
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "9ba350464f1c5ded391f7c22d2ac0313a7da4646f17bb74bce7c3e2323b94be9",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 23,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798192681.381505,
+          "completed_wall_time": 1798199024.560024,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/edge_hidden_narrow_seed23.pt",
+            "wall_sec": 1051.0827594579896,
+            "final_loss_task": 38.439979553222656,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798199024.560024,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/edge_hidden_narrow_seed23.pt",
+        "wall_sec": 1051.0827594579896,
+        "final_loss_task": 38.439979553222656,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 40,
+      "label": "d3_edge_hidden_narrow_s24",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.input_diet.edge_hidden",
+        "meta.edge_hidden"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798192681.3817248,
+      "purpose_note": "D3 staged convergence condition edge_hidden_narrow per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.input_diet.edge_hidden": {
+          "baseline": 32,
+          "value": 16
+        },
+        "meta.edge_hidden": {
+          "baseline": 32,
+          "value": 16
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "9ba350464f1c5ded391f7c22d2ac0313a7da4646f17bb74bce7c3e2323b94be9",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 24,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798192681.3817248,
+          "completed_wall_time": 1798199024.564619,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/edge_hidden_narrow_seed24.pt",
+            "wall_sec": 1059.8257796249818,
+            "final_loss_task": 41.2360725402832,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798199024.564619,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/edge_hidden_narrow_seed24.pt",
+        "wall_sec": 1059.8257796249818,
+        "final_loss_task": 41.2360725402832,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 41,
+      "label": "d3_edge_hidden_narrow_s25",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.input_diet.edge_hidden",
+        "meta.edge_hidden"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798192681.381938,
+      "purpose_note": "D3 staged convergence condition edge_hidden_narrow per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.input_diet.edge_hidden": {
+          "baseline": 32,
+          "value": 16
+        },
+        "meta.edge_hidden": {
+          "baseline": 32,
+          "value": 16
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "9ba350464f1c5ded391f7c22d2ac0313a7da4646f17bb74bce7c3e2323b94be9",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 25,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798192681.381938,
+          "completed_wall_time": 1798199024.569066,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/edge_hidden_narrow_seed25.pt",
+            "wall_sec": 997.7579181670444,
+            "final_loss_task": 35.49079895019531,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798199024.569066,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/edge_hidden_narrow_seed25.pt",
+        "wall_sec": 997.7579181670444,
+        "final_loss_task": 35.49079895019531,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 42,
+      "label": "d3_edge_hidden_wide_s21",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.input_diet.edge_hidden",
+        "meta.edge_hidden"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798192681.382144,
+      "purpose_note": "D3 staged convergence condition edge_hidden_wide per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.input_diet.edge_hidden": {
+          "baseline": 32,
+          "value": 64
+        },
+        "meta.edge_hidden": {
+          "baseline": 32,
+          "value": 64
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "17aca00072e822a0b23ee03a27fae11353abcf02a9e89dca1d716b66073626ef",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 21,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798192681.382144,
+          "completed_wall_time": 1798199024.573477,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/edge_hidden_wide_seed21.pt",
+            "wall_sec": 1191.7600067500025,
+            "final_loss_task": 67.25592041015625,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798199024.573477,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/edge_hidden_wide_seed21.pt",
+        "wall_sec": 1191.7600067500025,
+        "final_loss_task": 67.25592041015625,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 43,
+      "label": "d3_edge_hidden_wide_s22",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.input_diet.edge_hidden",
+        "meta.edge_hidden"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798192681.382349,
+      "purpose_note": "D3 staged convergence condition edge_hidden_wide per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.input_diet.edge_hidden": {
+          "baseline": 32,
+          "value": 64
+        },
+        "meta.edge_hidden": {
+          "baseline": 32,
+          "value": 64
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "17aca00072e822a0b23ee03a27fae11353abcf02a9e89dca1d716b66073626ef",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 22,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798192681.382349,
+          "completed_wall_time": 1798199024.577903,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/edge_hidden_wide_seed22.pt",
+            "wall_sec": 1224.3636367080035,
+            "final_loss_task": 44.25053405761719,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798199024.577903,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/edge_hidden_wide_seed22.pt",
+        "wall_sec": 1224.3636367080035,
+        "final_loss_task": 44.25053405761719,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 44,
+      "label": "d3_edge_hidden_wide_s23",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.input_diet.edge_hidden",
+        "meta.edge_hidden"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798192681.382551,
+      "purpose_note": "D3 staged convergence condition edge_hidden_wide per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.input_diet.edge_hidden": {
+          "baseline": 32,
+          "value": 64
+        },
+        "meta.edge_hidden": {
+          "baseline": 32,
+          "value": 64
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "17aca00072e822a0b23ee03a27fae11353abcf02a9e89dca1d716b66073626ef",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 23,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798192681.382551,
+          "completed_wall_time": 1798199024.582598,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/edge_hidden_wide_seed23.pt",
+            "wall_sec": 1193.3677092089783,
+            "final_loss_task": 39.169010162353516,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798199024.582598,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/edge_hidden_wide_seed23.pt",
+        "wall_sec": 1193.3677092089783,
+        "final_loss_task": 39.169010162353516,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 45,
+      "label": "d3_edge_hidden_wide_s24",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.input_diet.edge_hidden",
+        "meta.edge_hidden"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798192681.382754,
+      "purpose_note": "D3 staged convergence condition edge_hidden_wide per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.input_diet.edge_hidden": {
+          "baseline": 32,
+          "value": 64
+        },
+        "meta.edge_hidden": {
+          "baseline": 32,
+          "value": 64
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "17aca00072e822a0b23ee03a27fae11353abcf02a9e89dca1d716b66073626ef",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 24,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798192681.382754,
+          "completed_wall_time": 1798199024.5869498,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/edge_hidden_wide_seed24.pt",
+            "wall_sec": 1220.2699591250857,
+            "final_loss_task": 37.60787582397461,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798199024.5869498,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/edge_hidden_wide_seed24.pt",
+        "wall_sec": 1220.2699591250857,
+        "final_loss_task": 37.60787582397461,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 46,
+      "label": "d3_edge_hidden_wide_s25",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.input_diet.edge_hidden",
+        "meta.edge_hidden"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798192681.382957,
+      "purpose_note": "D3 staged convergence condition edge_hidden_wide per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.input_diet.edge_hidden": {
+          "baseline": 32,
+          "value": 64
+        },
+        "meta.edge_hidden": {
+          "baseline": 32,
+          "value": 64
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "17aca00072e822a0b23ee03a27fae11353abcf02a9e89dca1d716b66073626ef",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 25,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798192681.382957,
+          "completed_wall_time": 1798199024.591976,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/edge_hidden_wide_seed25.pt",
+            "wall_sec": 1226.9357528330293,
+            "final_loss_task": 34.16582489013672,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798199024.591976,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/edge_hidden_wide_seed25.pt",
+        "wall_sec": 1226.9357528330293,
+        "final_loss_task": 34.16582489013672,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 47,
+      "label": "d3_edge_layers_contrast_s21",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.input_diet.edge_layers",
+        "meta.edge_layers"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798192681.3831701,
+      "purpose_note": "D3 staged convergence condition edge_layers_contrast per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.input_diet.edge_layers": {
+          "baseline": 2,
+          "value": 1
+        },
+        "meta.edge_layers": {
+          "baseline": 2,
+          "value": 1
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "2e5b9c2a72505bc098a064e5ffe416dc25dc4f09cfbf98e12ad678c32d38c685",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 21,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798192681.3831701,
+          "completed_wall_time": 1798199024.597165,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/edge_layers_contrast_seed21.pt",
+            "wall_sec": 1006.6101881670766,
+            "final_loss_task": 64.853515625,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798199024.597165,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/edge_layers_contrast_seed21.pt",
+        "wall_sec": 1006.6101881670766,
+        "final_loss_task": 64.853515625,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 48,
+      "label": "d3_edge_layers_contrast_s22",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.input_diet.edge_layers",
+        "meta.edge_layers"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798192681.383371,
+      "purpose_note": "D3 staged convergence condition edge_layers_contrast per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.input_diet.edge_layers": {
+          "baseline": 2,
+          "value": 1
+        },
+        "meta.edge_layers": {
+          "baseline": 2,
+          "value": 1
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "2e5b9c2a72505bc098a064e5ffe416dc25dc4f09cfbf98e12ad678c32d38c685",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 22,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798192681.383371,
+          "completed_wall_time": 1798199024.602417,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/edge_layers_contrast_seed22.pt",
+            "wall_sec": 1036.3356552500045,
+            "final_loss_task": 47.577796936035156,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798199024.602417,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/edge_layers_contrast_seed22.pt",
+        "wall_sec": 1036.3356552500045,
+        "final_loss_task": 47.577796936035156,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 49,
+      "label": "d3_edge_layers_contrast_s23",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.input_diet.edge_layers",
+        "meta.edge_layers"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798192681.3835762,
+      "purpose_note": "D3 staged convergence condition edge_layers_contrast per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.input_diet.edge_layers": {
+          "baseline": 2,
+          "value": 1
+        },
+        "meta.edge_layers": {
+          "baseline": 2,
+          "value": 1
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "2e5b9c2a72505bc098a064e5ffe416dc25dc4f09cfbf98e12ad678c32d38c685",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 23,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798192681.3835762,
+          "completed_wall_time": 1798199024.6069179,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/edge_layers_contrast_seed23.pt",
+            "wall_sec": 1031.4582202919992,
+            "final_loss_task": 40.4422721862793,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798199024.6069179,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/edge_layers_contrast_seed23.pt",
+        "wall_sec": 1031.4582202919992,
+        "final_loss_task": 40.4422721862793,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 50,
+      "label": "d3_edge_layers_contrast_s24",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.input_diet.edge_layers",
+        "meta.edge_layers"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798192681.383776,
+      "purpose_note": "D3 staged convergence condition edge_layers_contrast per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.input_diet.edge_layers": {
+          "baseline": 2,
+          "value": 1
+        },
+        "meta.edge_layers": {
+          "baseline": 2,
+          "value": 1
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "2e5b9c2a72505bc098a064e5ffe416dc25dc4f09cfbf98e12ad678c32d38c685",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 24,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798192681.383776,
+          "completed_wall_time": 1798199024.61175,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/edge_layers_contrast_seed24.pt",
+            "wall_sec": 1039.4246750830207,
+            "final_loss_task": 39.857696533203125,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798199024.61175,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/edge_layers_contrast_seed24.pt",
+        "wall_sec": 1039.4246750830207,
+        "final_loss_task": 39.857696533203125,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 51,
+      "label": "d3_edge_layers_contrast_s25",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.input_diet.edge_layers",
+        "meta.edge_layers"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798192681.383976,
+      "purpose_note": "D3 staged convergence condition edge_layers_contrast per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.input_diet.edge_layers": {
+          "baseline": 2,
+          "value": 1
+        },
+        "meta.edge_layers": {
+          "baseline": 2,
+          "value": 1
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "2e5b9c2a72505bc098a064e5ffe416dc25dc4f09cfbf98e12ad678c32d38c685",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 25,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798192681.383976,
+          "completed_wall_time": 1798199024.6164281,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/edge_layers_contrast_seed25.pt",
+            "wall_sec": 1035.327611124958,
+            "final_loss_task": 32.3398551940918,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798199024.6164281,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/edge_layers_contrast_seed25.pt",
+        "wall_sec": 1035.327611124958,
+        "final_loss_task": 32.3398551940918,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 52,
+      "label": "d3_substrate_laminar_slab_s21",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.graph.substrate"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798192681.384174,
+      "purpose_note": "D3 staged convergence condition substrate_laminar_slab per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.graph.substrate": {
+          "baseline": "generic",
+          "value": "v1_laminar"
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "9f4acec1d4f49ef9f691f80433b853545481b9000a3fba8da11d156d7549bb65",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 21,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798192681.384174,
+          "completed_wall_time": 1798199024.620864,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/substrate_laminar_slab_seed21.pt",
+            "wall_sec": 1181.2153875830118,
+            "final_loss_task": 28.920764923095703,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798199024.620864,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/substrate_laminar_slab_seed21.pt",
+        "wall_sec": 1181.2153875830118,
+        "final_loss_task": 28.920764923095703,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 53,
+      "label": "d3_substrate_laminar_slab_s22",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.graph.substrate"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798192681.384373,
+      "purpose_note": "D3 staged convergence condition substrate_laminar_slab per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.graph.substrate": {
+          "baseline": "generic",
+          "value": "v1_laminar"
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "9f4acec1d4f49ef9f691f80433b853545481b9000a3fba8da11d156d7549bb65",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 22,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798192681.384373,
+          "completed_wall_time": 1798199024.6254568,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/substrate_laminar_slab_seed22.pt",
+            "wall_sec": 1145.6290977089666,
+            "final_loss_task": 60.128997802734375,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798199024.6254568,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/substrate_laminar_slab_seed22.pt",
+        "wall_sec": 1145.6290977089666,
+        "final_loss_task": 60.128997802734375,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 54,
+      "label": "d3_substrate_laminar_slab_s23",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.graph.substrate"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798192681.3845708,
+      "purpose_note": "D3 staged convergence condition substrate_laminar_slab per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.graph.substrate": {
+          "baseline": "generic",
+          "value": "v1_laminar"
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "9f4acec1d4f49ef9f691f80433b853545481b9000a3fba8da11d156d7549bb65",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 23,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798192681.3845708,
+          "completed_wall_time": 1798199024.630099,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/substrate_laminar_slab_seed23.pt",
+            "wall_sec": 1110.384896375006,
+            "final_loss_task": 25.35472297668457,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798199024.630099,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/substrate_laminar_slab_seed23.pt",
+        "wall_sec": 1110.384896375006,
+        "final_loss_task": 25.35472297668457,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 55,
+      "label": "d3_substrate_laminar_slab_s24",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.graph.substrate"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798192681.384769,
+      "purpose_note": "D3 staged convergence condition substrate_laminar_slab per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.graph.substrate": {
+          "baseline": "generic",
+          "value": "v1_laminar"
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "9f4acec1d4f49ef9f691f80433b853545481b9000a3fba8da11d156d7549bb65",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 24,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798192681.384769,
+          "completed_wall_time": 1798199024.63467,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/substrate_laminar_slab_seed24.pt",
+            "wall_sec": 1104.5655122499447,
+            "final_loss_task": 42.127864837646484,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798199024.63467,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/substrate_laminar_slab_seed24.pt",
+        "wall_sec": 1104.5655122499447,
+        "final_loss_task": 42.127864837646484,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 56,
+      "label": "d3_substrate_laminar_slab_s25",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.graph.substrate"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798192681.384968,
+      "purpose_note": "D3 staged convergence condition substrate_laminar_slab per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.graph.substrate": {
+          "baseline": "generic",
+          "value": "v1_laminar"
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "9f4acec1d4f49ef9f691f80433b853545481b9000a3fba8da11d156d7549bb65",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 25,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798192681.384968,
+          "completed_wall_time": 1798199024.639227,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/substrate_laminar_slab_seed25.pt",
+            "wall_sec": 1043.2814445410622,
+            "final_loss_task": 49.29491424560547,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798199024.639227,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/substrate_laminar_slab_seed25.pt",
+        "wall_sec": 1043.2814445410622,
+        "final_loss_task": 49.29491424560547,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 57,
+      "label": "d3_graph_sparser_more_local_s21",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.graph.mean_in_degree",
+        "cfg.graph.sigma_um"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798192681.38517,
+      "purpose_note": "D3 staged convergence condition graph_sparser_more_local per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.graph.mean_in_degree": {
+          "baseline": 32.0,
+          "value": 16.0
+        },
+        "cfg.graph.sigma_um": {
+          "baseline": 150.0,
+          "value": 80.0
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "ddfcbb0aada76b8874d7268db79be99012a57980613632cfa777a5bd0b28dc36",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 21,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798192681.38517,
+          "completed_wall_time": 1798199024.6437492,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/graph_sparser_more_local_seed21.pt",
+            "wall_sec": 629.6647671250394,
+            "final_loss_task": 58.0167350769043,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798199024.6437492,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/graph_sparser_more_local_seed21.pt",
+        "wall_sec": 629.6647671250394,
+        "final_loss_task": 58.0167350769043,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 58,
+      "label": "d3_graph_sparser_more_local_s22",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.graph.mean_in_degree",
+        "cfg.graph.sigma_um"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798192681.385371,
+      "purpose_note": "D3 staged convergence condition graph_sparser_more_local per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.graph.mean_in_degree": {
+          "baseline": 32.0,
+          "value": 16.0
+        },
+        "cfg.graph.sigma_um": {
+          "baseline": 150.0,
+          "value": 80.0
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "ddfcbb0aada76b8874d7268db79be99012a57980613632cfa777a5bd0b28dc36",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 22,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798192681.385371,
+          "completed_wall_time": 1798199024.648587,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/graph_sparser_more_local_seed22.pt",
+            "wall_sec": 629.3225362079684,
+            "final_loss_task": 41.07585525512695,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798199024.648587,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/graph_sparser_more_local_seed22.pt",
+        "wall_sec": 629.3225362079684,
+        "final_loss_task": 41.07585525512695,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 59,
+      "label": "d3_graph_sparser_more_local_s23",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.graph.mean_in_degree",
+        "cfg.graph.sigma_um"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798192681.385571,
+      "purpose_note": "D3 staged convergence condition graph_sparser_more_local per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.graph.mean_in_degree": {
+          "baseline": 32.0,
+          "value": 16.0
+        },
+        "cfg.graph.sigma_um": {
+          "baseline": 150.0,
+          "value": 80.0
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "ddfcbb0aada76b8874d7268db79be99012a57980613632cfa777a5bd0b28dc36",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 23,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798192681.385571,
+          "completed_wall_time": 1798199024.653429,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/graph_sparser_more_local_seed23.pt",
+            "wall_sec": 619.1360514160478,
+            "final_loss_task": 37.293025970458984,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798199024.653429,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/graph_sparser_more_local_seed23.pt",
+        "wall_sec": 619.1360514160478,
+        "final_loss_task": 37.293025970458984,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 60,
+      "label": "d3_graph_sparser_more_local_s24",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.graph.mean_in_degree",
+        "cfg.graph.sigma_um"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798192681.385772,
+      "purpose_note": "D3 staged convergence condition graph_sparser_more_local per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.graph.mean_in_degree": {
+          "baseline": 32.0,
+          "value": 16.0
+        },
+        "cfg.graph.sigma_um": {
+          "baseline": 150.0,
+          "value": 80.0
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "ddfcbb0aada76b8874d7268db79be99012a57980613632cfa777a5bd0b28dc36",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 24,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798192681.385772,
+          "completed_wall_time": 1798199024.6580439,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/graph_sparser_more_local_seed24.pt",
+            "wall_sec": 492.03735495801084,
+            "final_loss_task": 33.898292541503906,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798199024.6580439,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/graph_sparser_more_local_seed24.pt",
+        "wall_sec": 492.03735495801084,
+        "final_loss_task": 33.898292541503906,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 61,
+      "label": "d3_graph_sparser_more_local_s25",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.graph.mean_in_degree",
+        "cfg.graph.sigma_um"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798192681.385972,
+      "purpose_note": "D3 staged convergence condition graph_sparser_more_local per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.graph.mean_in_degree": {
+          "baseline": 32.0,
+          "value": 16.0
+        },
+        "cfg.graph.sigma_um": {
+          "baseline": 150.0,
+          "value": 80.0
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "ddfcbb0aada76b8874d7268db79be99012a57980613632cfa777a5bd0b28dc36",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 25,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798192681.385972,
+          "completed_wall_time": 1798199024.6627252,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/graph_sparser_more_local_seed25.pt",
+            "wall_sec": 286.9767428750638,
+            "final_loss_task": 35.04914093017578,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798199024.6627252,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/graph_sparser_more_local_seed25.pt",
+        "wall_sec": 286.9767428750638,
+        "final_loss_task": 35.04914093017578,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 62,
+      "label": "d3_delay_plus30ms_s21",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.task.cue_amplitude",
+        "cfg.task.reward_delay_ms"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798200855.951484,
+      "purpose_note": "D3 staged convergence condition delay_plus30ms per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.task.cue_amplitude": {
+          "baseline": 3.0,
+          "value": 6.0
+        },
+        "cfg.task.reward_delay_ms": {
+          "baseline": 65.0,
+          "value": 95.0
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [
+        "cfg.task.cue_amplitude",
+        "cfg.task.reward_delay_ms"
+      ],
+      "ladder_verified_for_task": true,
+      "snapshot_sha256": "d3c71e0fd0a758264d5d258d57b519add7b693a11ad8e0677db7a71caddf4ab9",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 21,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798200855.951484,
+          "completed_wall_time": 1798205717.80277,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/delay_plus30ms_seed21.pt",
+            "wall_sec": 1085.2341400419828,
+            "final_loss_task": 60.0919303894043,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798205717.80277,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/delay_plus30ms_seed21.pt",
+        "wall_sec": 1085.2341400419828,
+        "final_loss_task": 60.0919303894043,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 63,
+      "label": "d3_delay_plus30ms_s22",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.task.cue_amplitude",
+        "cfg.task.reward_delay_ms"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798200855.951896,
+      "purpose_note": "D3 staged convergence condition delay_plus30ms per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.task.cue_amplitude": {
+          "baseline": 3.0,
+          "value": 6.0
+        },
+        "cfg.task.reward_delay_ms": {
+          "baseline": 65.0,
+          "value": 95.0
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [
+        "cfg.task.cue_amplitude",
+        "cfg.task.reward_delay_ms"
+      ],
+      "ladder_verified_for_task": true,
+      "snapshot_sha256": "d3c71e0fd0a758264d5d258d57b519add7b693a11ad8e0677db7a71caddf4ab9",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 22,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798200855.951896,
+          "completed_wall_time": 1798205717.809393,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/delay_plus30ms_seed22.pt",
+            "wall_sec": 1120.4520214999793,
+            "final_loss_task": 39.608192443847656,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798205717.809393,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/delay_plus30ms_seed22.pt",
+        "wall_sec": 1120.4520214999793,
+        "final_loss_task": 39.608192443847656,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 64,
+      "label": "d3_delay_plus30ms_s23",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.task.cue_amplitude",
+        "cfg.task.reward_delay_ms"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798200855.952159,
+      "purpose_note": "D3 staged convergence condition delay_plus30ms per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.task.cue_amplitude": {
+          "baseline": 3.0,
+          "value": 6.0
+        },
+        "cfg.task.reward_delay_ms": {
+          "baseline": 65.0,
+          "value": 95.0
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [
+        "cfg.task.cue_amplitude",
+        "cfg.task.reward_delay_ms"
+      ],
+      "ladder_verified_for_task": true,
+      "snapshot_sha256": "d3c71e0fd0a758264d5d258d57b519add7b693a11ad8e0677db7a71caddf4ab9",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 23,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798200855.952159,
+          "completed_wall_time": 1798205717.8147311,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/delay_plus30ms_seed23.pt",
+            "wall_sec": 1077.729031041963,
+            "final_loss_task": 34.86509323120117,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798205717.8147311,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/delay_plus30ms_seed23.pt",
+        "wall_sec": 1077.729031041963,
+        "final_loss_task": 34.86509323120117,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 65,
+      "label": "d3_delay_plus30ms_s24",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.task.cue_amplitude",
+        "cfg.task.reward_delay_ms"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798200855.95238,
+      "purpose_note": "D3 staged convergence condition delay_plus30ms per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.task.cue_amplitude": {
+          "baseline": 3.0,
+          "value": 6.0
+        },
+        "cfg.task.reward_delay_ms": {
+          "baseline": 65.0,
+          "value": 95.0
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [
+        "cfg.task.cue_amplitude",
+        "cfg.task.reward_delay_ms"
+      ],
+      "ladder_verified_for_task": true,
+      "snapshot_sha256": "d3c71e0fd0a758264d5d258d57b519add7b693a11ad8e0677db7a71caddf4ab9",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 24,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798200855.95238,
+          "completed_wall_time": 1798205717.8200052,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/delay_plus30ms_seed24.pt",
+            "wall_sec": 1092.0641465829685,
+            "final_loss_task": 42.04695510864258,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798205717.8200052,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/delay_plus30ms_seed24.pt",
+        "wall_sec": 1092.0641465829685,
+        "final_loss_task": 42.04695510864258,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 66,
+      "label": "d3_delay_plus30ms_s25",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.task.cue_amplitude",
+        "cfg.task.reward_delay_ms"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798200855.952592,
+      "purpose_note": "D3 staged convergence condition delay_plus30ms per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.task.cue_amplitude": {
+          "baseline": 3.0,
+          "value": 6.0
+        },
+        "cfg.task.reward_delay_ms": {
+          "baseline": 65.0,
+          "value": 95.0
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [
+        "cfg.task.cue_amplitude",
+        "cfg.task.reward_delay_ms"
+      ],
+      "ladder_verified_for_task": true,
+      "snapshot_sha256": "d3c71e0fd0a758264d5d258d57b519add7b693a11ad8e0677db7a71caddf4ab9",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 25,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798200855.952592,
+          "completed_wall_time": 1798205717.825284,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/delay_plus30ms_seed25.pt",
+            "wall_sec": 1108.5511972090462,
+            "final_loss_task": 24.691436767578125,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798205717.825284,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/delay_plus30ms_seed25.pt",
+        "wall_sec": 1108.5511972090462,
+        "final_loss_task": 24.691436767578125,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 67,
+      "label": "d3_stochastic_release_0p7_s21",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.plasticity.release_prob"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798200855.9528031,
+      "purpose_note": "D3 staged convergence condition stochastic_release_0p7 per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.plasticity.release_prob": {
+          "baseline": 1.0,
+          "value": 0.7
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "2a7ccbec94aac2729f03cf4b54d52f0c6a347f4fe20312f58facc4f560bed70e",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 21,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798200855.9528031,
+          "completed_wall_time": 1798205717.830567,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/stochastic_release_0p7_seed21.pt",
+            "wall_sec": 1090.2753155840328,
+            "final_loss_task": 63.3878288269043,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798205717.830567,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/stochastic_release_0p7_seed21.pt",
+        "wall_sec": 1090.2753155840328,
+        "final_loss_task": 63.3878288269043,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 68,
+      "label": "d3_stochastic_release_0p7_s22",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.plasticity.release_prob"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798200855.953009,
+      "purpose_note": "D3 staged convergence condition stochastic_release_0p7 per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.plasticity.release_prob": {
+          "baseline": 1.0,
+          "value": 0.7
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "2a7ccbec94aac2729f03cf4b54d52f0c6a347f4fe20312f58facc4f560bed70e",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 22,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798200855.953009,
+          "completed_wall_time": 1798205717.836504,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/stochastic_release_0p7_seed22.pt",
+            "wall_sec": 1109.8837359579047,
+            "final_loss_task": 46.876739501953125,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798205717.836504,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/stochastic_release_0p7_seed22.pt",
+        "wall_sec": 1109.8837359579047,
+        "final_loss_task": 46.876739501953125,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 69,
+      "label": "d3_stochastic_release_0p7_s23",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.plasticity.release_prob"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798200855.953213,
+      "purpose_note": "D3 staged convergence condition stochastic_release_0p7 per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.plasticity.release_prob": {
+          "baseline": 1.0,
+          "value": 0.7
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "2a7ccbec94aac2729f03cf4b54d52f0c6a347f4fe20312f58facc4f560bed70e",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 23,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798200855.953213,
+          "completed_wall_time": 1798205717.841772,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/stochastic_release_0p7_seed23.pt",
+            "wall_sec": 1082.750521000009,
+            "final_loss_task": 38.05173110961914,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798205717.841772,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/stochastic_release_0p7_seed23.pt",
+        "wall_sec": 1082.750521000009,
+        "final_loss_task": 38.05173110961914,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 70,
+      "label": "d3_stochastic_release_0p7_s24",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.plasticity.release_prob"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798200855.953414,
+      "purpose_note": "D3 staged convergence condition stochastic_release_0p7 per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.plasticity.release_prob": {
+          "baseline": 1.0,
+          "value": 0.7
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "2a7ccbec94aac2729f03cf4b54d52f0c6a347f4fe20312f58facc4f560bed70e",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 24,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798200855.953414,
+          "completed_wall_time": 1798205717.8470578,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/stochastic_release_0p7_seed24.pt",
+            "wall_sec": 1019.3688221250195,
+            "final_loss_task": 33.773677825927734,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798205717.8470578,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/stochastic_release_0p7_seed24.pt",
+        "wall_sec": 1019.3688221250195,
+        "final_loss_task": 33.773677825927734,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 71,
+      "label": "d3_stochastic_release_0p7_s25",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.plasticity.release_prob"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798200855.9536152,
+      "purpose_note": "D3 staged convergence condition stochastic_release_0p7 per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.plasticity.release_prob": {
+          "baseline": 1.0,
+          "value": 0.7
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "2a7ccbec94aac2729f03cf4b54d52f0c6a347f4fe20312f58facc4f560bed70e",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 25,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798200855.9536152,
+          "completed_wall_time": 1798205717.852407,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/stochastic_release_0p7_seed25.pt",
+            "wall_sec": 1010.1751805419335,
+            "final_loss_task": 35.27886962890625,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798205717.852407,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/stochastic_release_0p7_seed25.pt",
+        "wall_sec": 1010.1751805419335,
+        "final_loss_task": 35.27886962890625,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 72,
+      "label": "d3_background_noise_plus25pct_s21",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.background.ext_e_hz"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798200855.9538171,
+      "purpose_note": "D3 staged convergence condition background_noise_plus25pct per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.background.ext_e_hz": {
+          "baseline": 6200.0,
+          "value": 7750.0
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "2d52b11e35750dd1fcc0b42060f2f58e2c0077ddb6dc39180ab9b4afd40277c9",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 21,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798200855.9538171,
+          "completed_wall_time": 1798205717.858318,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/background_noise_plus25pct_seed21.pt",
+            "wall_sec": 1673.5137482080609,
+            "final_loss_task": 534.82177734375,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798205717.858318,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/background_noise_plus25pct_seed21.pt",
+        "wall_sec": 1673.5137482080609,
+        "final_loss_task": 534.82177734375,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 73,
+      "label": "d3_background_noise_plus25pct_s22",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.background.ext_e_hz"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798200855.954023,
+      "purpose_note": "D3 staged convergence condition background_noise_plus25pct per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.background.ext_e_hz": {
+          "baseline": 6200.0,
+          "value": 7750.0
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "2d52b11e35750dd1fcc0b42060f2f58e2c0077ddb6dc39180ab9b4afd40277c9",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 22,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798200855.954023,
+          "completed_wall_time": 1798205717.8636749,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/background_noise_plus25pct_seed22.pt",
+            "wall_sec": 1724.8187183340779,
+            "final_loss_task": 792.7831420898438,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798205717.8636749,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/background_noise_plus25pct_seed22.pt",
+        "wall_sec": 1724.8187183340779,
+        "final_loss_task": 792.7831420898438,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 74,
+      "label": "d3_background_noise_plus25pct_s23",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.background.ext_e_hz"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798200855.9542289,
+      "purpose_note": "D3 staged convergence condition background_noise_plus25pct per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.background.ext_e_hz": {
+          "baseline": 6200.0,
+          "value": 7750.0
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "2d52b11e35750dd1fcc0b42060f2f58e2c0077ddb6dc39180ab9b4afd40277c9",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 23,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798200855.9542289,
+          "completed_wall_time": 1798205717.8689978,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/background_noise_plus25pct_seed23.pt",
+            "wall_sec": 1402.1144687910564,
+            "final_loss_task": 786.428466796875,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798205717.8689978,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/background_noise_plus25pct_seed23.pt",
+        "wall_sec": 1402.1144687910564,
+        "final_loss_task": 786.428466796875,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 75,
+      "label": "d3_background_noise_plus25pct_s24",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.background.ext_e_hz"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798200855.954431,
+      "purpose_note": "D3 staged convergence condition background_noise_plus25pct per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.background.ext_e_hz": {
+          "baseline": 6200.0,
+          "value": 7750.0
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "2d52b11e35750dd1fcc0b42060f2f58e2c0077ddb6dc39180ab9b4afd40277c9",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 24,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798200855.954431,
+          "completed_wall_time": 1798205717.874343,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/background_noise_plus25pct_seed24.pt",
+            "wall_sec": 1405.6726474170573,
+            "final_loss_task": 712.3575439453125,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798205717.874343,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/background_noise_plus25pct_seed24.pt",
+        "wall_sec": 1405.6726474170573,
+        "final_loss_task": 712.3575439453125,
+        "rule_frozen": true
+      }
+    },
+    {
+      "entry_id": 76,
+      "label": "d3_background_noise_plus25pct_s25",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "docs/D3_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.background.ext_e_hz"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798200855.954632,
+      "purpose_note": "D3 staged convergence condition background_noise_plus25pct per docs/D3_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.background.ext_e_hz": {
+          "baseline": 6200.0,
+          "value": 7750.0
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "2d52b11e35750dd1fcc0b42060f2f58e2c0077ddb6dc39180ab9b4afd40277c9",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 25,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798200855.954632,
+          "completed_wall_time": 1798205717.87987,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/background_noise_plus25pct_seed25.pt",
+            "wall_sec": 983.609319542069,
+            "final_loss_task": 818.0548095703125,
+            "rule_frozen": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798205717.87987,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d3/ckpts/background_noise_plus25pct_seed25.pt",
+        "wall_sec": 983.609319542069,
+        "final_loss_task": 818.0548095703125,
+        "rule_frozen": true
+      }
     }
   ],
   "wave2_amended_effective": [
