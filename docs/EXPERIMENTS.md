@@ -649,3 +649,31 @@ Reported honestly for breadth (`configs/delayed_xor.yaml` base overridden to tas
 - Even when all trace-causal gates pass on a strict `E-strict` arm with positive above-chance learning, the licensed statement is algorithmic-level only: *"Hand-specifying an eligibility equation is not necessary for this mechanism to arise in this class of functionally optimized artificial networks."* With generic log-spaced/learnable `tau_k` filters, credit via latent state is described as *"the network discovered how to use generic multiscale latent state for credit assignment"*.
 - In-silico `scale_latent_decay` and channel scrambles are `comparison_type='in_silico_model_reliance_only'`: they demonstrate what our model's credit assignment relies on, never that a biological pathway or molecule is necessary in vivo without matched biological perturbation data (`controlled_perturbation_matched` never used here). Initial `tau` prior ablation (D2 item 6) is reported in its own `MC_D2_TAU_PRIOR` block and `docs/data/mc_d2_tau_prior_ablation.json`.
 <!-- MC_D2_END -->
+
+<!-- MC_D2_TAU_PRIOR_BEGIN -->
+### D2 item 6 — Initial `tau` prior ablation (pre-registered in `docs/D2_TAU_PRIOR_PREREGISTRATION.md`)
+
+- Reference arm `E-strict` (`strict_E_diet=True`, `case=1`, `K_latent=8`, `bptt_horizon_ms=600.0 ms`, `n_meta_updates=120`, `loss_mode='segment_rate'`, baseline groups `['edge_strength', 'pre_event', 'post_event', 'edge_latent', 'mod_env']`). `f_theta` bitwise unchanged during life across all conditions/arms: `True`. Seeds `[21, 22, 23, 24]` (`n=4` paired).
+- Exact claim wording for latent trace credit when supported: *"the network discovered how to use generic multiscale latent state for credit assignment"* (never claim absence of temporal inductive bias: `tau_k` are exponential filters and offline multi-trial BPTT is used). Strict-arm formulation (only if strict E criteria pass): *"Hand-specifying an eligibility equation is not necessary for this mechanism to arise in this class of functionally optimized artificial networks."*.
+- Permutation floor note: at `n=4` seeds the minimum non-zero one-sided paired sign-flip p is `0.0625` and two-sided p is `0.125`, so no n=4 ablation contrast can reach two-sided p<0.05; interpret effect sizes and directional consistency `k/4` rather than binary p<0.05.
+
+| Prior condition | Prior / learn_log_tau | Tau init mean ms | Tau life-start mean ms | Fixed-tau unchanged verified | O gain vs no_learning 777 Hz (mean) | Above-chance vs no_learning | Per-seed converged k/n | Claim scope |
+|---|---|---:|---:|---|---:|---|---:|---|
+| log_spaced_learn | `log_spaced` / `True` | 434.2 | 425.5 | n/a (learnable) | +0.343 | False | 0/4 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| uniform_tau_learn | `uniform_tau` / `True` | 50.0 | 47.5 | n/a (learnable) | -0.349 | False | 0/4 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| random_loguniform_learn | `random_loguniform` / `True` | 370.5 | 359.9 | n/a (learnable) | -0.167 | False | 0/4 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| log_spaced_fixed | `log_spaced` / `False` | 434.2 | 434.2 | True | -0.119 | False | 0/4 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| uniform_tau_fixed | `uniform_tau` / `False` | 50.0 | 50.0 | True | -0.322 | False | 0/4 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+
+Paired contrasts vs `log_spaced_learn` on the same 4 seeds (per-seed `gain_777` difference minus baseline):
+- `log_spaced_learn`: mean `+0.000` Hz, per-seed `[+0.000, +0.000, +0.000, +0.000]` Hz, exact two-sided perm p `1.0000`, one-sided p `1.0000`.
+- `uniform_tau_learn`: mean `-0.692` Hz, per-seed `[+0.294, -1.256, +0.431, -2.235]` Hz, exact two-sided perm p `0.5000`, one-sided p `0.8125`.
+- `random_loguniform_learn`: mean `-0.510` Hz, per-seed `[-0.290, -3.019, +0.460, +0.809]` Hz, exact two-sided perm p `0.8750`, one-sided p `0.6250`.
+- `log_spaced_fixed`: mean `-0.462` Hz, per-seed `[+0.069, -1.586, +0.255, -0.584]` Hz, exact two-sided perm p `0.5000`, one-sided p `0.8125`.
+- `uniform_tau_fixed`: mean `-0.665` Hz, per-seed `[+0.535, -1.002, -0.176, -2.017]` Hz, exact two-sided perm p `0.3750`, one-sided p `0.8750`.
+- Convergence `log_spaced_learn` (0/4): low-convergence / anecdotal — weak evidence for constraint-driven generality
+- Convergence `uniform_tau_learn` (0/4): low-convergence / anecdotal — weak evidence for constraint-driven generality
+- Convergence `random_loguniform_learn` (0/4): low-convergence / anecdotal — weak evidence for constraint-driven generality
+- Convergence `log_spaced_fixed` (0/4): low-convergence / anecdotal — weak evidence for constraint-driven generality
+- Convergence `uniform_tau_fixed` (0/4): low-convergence / anecdotal — weak evidence for constraint-driven generality
+<!-- MC_D2_TAU_PRIOR_END -->

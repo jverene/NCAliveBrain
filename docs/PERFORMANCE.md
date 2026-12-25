@@ -203,3 +203,11 @@ Per-worker meta-training/CEM/synaptic-tag wall times were roughly **2–3× fast
 | `prereg` baseline delay curve (`mc_d2_prereg_scale_latent_decay.json`) | 8 jobs × 6 delays × 2 branches (`pl`,`nl`) × (`30` life + `20` probe trials), fixed `period_ms=310 ms` | **`323.7 s`** pool wall |
 | `scale_sweep` (`mc_d2_scale_sweep_E-strict.json`) | 16 jobs (`gamma in {0.5, 2.0}` × 8 seeds) × same 6-delay fixed-period curve protocol | **`663.3 s`** pool wall (`point_band_and_direction_all_pass=False`, `all_predictions_pass=False`) |
 | D2 stage-1 total CLI chain wall (`lag`+`tau`+`scramble`+`menv`+`prereg` sequential) | 5 sequential `Pool(4)` invocations (never concurrent pools) | **`1,097.0 s`** total chain wall |
+
+### D2 item 6 `tau` prior ablation walls (Case 1 `E-strict`, seeds `21–24`)
+
+| Stage | Work | Measured wall | Per-job walls |
+|---|---|---:|---|
+| Tau prior `train` (16 new jobs: `uniform_tau_learn`, `random_loguniform_learn`, `log_spaced_fixed`, `uniform_tau_fixed` × 4 seeds; `log_spaced_learn` baseline reused with 0 runs) | `Pool(4)` wrapper, 1 thread/worker, `120` meta updates each, `bptt_horizon_ms=600 ms` | 4 waves × ~`1,090 s` (~`73 min` pool wall; task chain wall `4,364.7 s` including post-pool ledger KeyError abort) | Wave means ~`1,100 s`/job (`uniform_tau_learn` `1,098–1,126 s`; `random_loguniform_learn` `1,070–1,103 s`; fixed waves similar ~`1,060–1,090 s`); ~`9.1–9.4 s` per meta update at 4-way concurrency (faster than D1 wave-1 `~17.5 s` earlier under lower competing desktop load — wall variance dominated by external CPU load, not `tau` prior compute cost) |
+| Tau prior post-pool ledger reconcile (`--part train` idempotent skip-existing) | 0 simulations; reads 16 saved `.pt` metadata and updates ledger `status` | `~3 s` | 0 retrained jobs |
+| Tau prior `eval` (`20` life jobs = 5 conditions × 4 seeds, D1 life protocol) | `Pool(4)` wrapper, 1 thread/worker | **`398.4 s`** stage wall | Per-job worker walls mostly `52–70 s` (`~15` waves? 5 batches of 4 ≈ `5 × 70 s` + tail ≈ `400 s`) |

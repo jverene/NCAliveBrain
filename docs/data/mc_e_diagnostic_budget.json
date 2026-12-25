@@ -1990,6 +1990,1122 @@
           "f_theta_bitwise_unchanged_all_life_arms": true
         }
       }
+    },
+    {
+      "entry_id": 21,
+      "label": "tauprior_uniform_tau_learn_s21",
+      "purpose": "preregistered_tau_prior_ablation",
+      "pre_registration_ref": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.input_diet.latent_tau_prior"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798180604.244998,
+      "purpose_note": "D2 item 6 tau prior ablation per docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.input_diet.latent_tau_prior": {
+          "baseline": "log_spaced",
+          "value": "uniform_tau"
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "8ba40f10489513235295b2564f9804c289f2dc9b0203628d19a74724d032ea84",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 21,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798180604.244998,
+          "completed_wall_time": 1798188927.5883882,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d2_tau_prior/rules/uniform_tau_learn_seed21.pt",
+            "wall_sec": 1097.6715939579299,
+            "final_loss_task_hz2": 65.71902465820312,
+            "final_mean_rate_hz": 9.402668952941895,
+            "rule_frozen": true,
+            "git_prereg": {
+              "path": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+              "blob_sha1": "9392975086a7050a4671d635eb68066ba14e7fdb",
+              "matches_HEAD_and_origin": true
+            },
+            "reconciled_from_existing_checkpoint_no_retraining": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798188927.5883882,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d2_tau_prior/rules/uniform_tau_learn_seed21.pt",
+        "wall_sec": 1097.6715939579299,
+        "final_loss_task_hz2": 65.71902465820312,
+        "final_mean_rate_hz": 9.402668952941895,
+        "rule_frozen": true,
+        "git_prereg": {
+          "path": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+          "blob_sha1": "9392975086a7050a4671d635eb68066ba14e7fdb",
+          "matches_HEAD_and_origin": true
+        },
+        "reconciled_from_existing_checkpoint_no_retraining": true
+      }
+    },
+    {
+      "entry_id": 22,
+      "label": "tauprior_uniform_tau_learn_s22",
+      "purpose": "preregistered_tau_prior_ablation",
+      "pre_registration_ref": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.input_diet.latent_tau_prior"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798180604.245415,
+      "purpose_note": "D2 item 6 tau prior ablation per docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.input_diet.latent_tau_prior": {
+          "baseline": "log_spaced",
+          "value": "uniform_tau"
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "8ba40f10489513235295b2564f9804c289f2dc9b0203628d19a74724d032ea84",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 22,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798180604.245415,
+          "completed_wall_time": 1798188927.59521,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d2_tau_prior/rules/uniform_tau_learn_seed22.pt",
+            "wall_sec": 1125.5640106659848,
+            "final_loss_task_hz2": 45.56364059448242,
+            "final_mean_rate_hz": 9.557291984558105,
+            "rule_frozen": true,
+            "git_prereg": {
+              "path": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+              "blob_sha1": "9392975086a7050a4671d635eb68066ba14e7fdb",
+              "matches_HEAD_and_origin": true
+            },
+            "reconciled_from_existing_checkpoint_no_retraining": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798188927.59521,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d2_tau_prior/rules/uniform_tau_learn_seed22.pt",
+        "wall_sec": 1125.5640106659848,
+        "final_loss_task_hz2": 45.56364059448242,
+        "final_mean_rate_hz": 9.557291984558105,
+        "rule_frozen": true,
+        "git_prereg": {
+          "path": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+          "blob_sha1": "9392975086a7050a4671d635eb68066ba14e7fdb",
+          "matches_HEAD_and_origin": true
+        },
+        "reconciled_from_existing_checkpoint_no_retraining": true
+      }
+    },
+    {
+      "entry_id": 23,
+      "label": "tauprior_uniform_tau_learn_s23",
+      "purpose": "preregistered_tau_prior_ablation",
+      "pre_registration_ref": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.input_diet.latent_tau_prior"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798180604.2456572,
+      "purpose_note": "D2 item 6 tau prior ablation per docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.input_diet.latent_tau_prior": {
+          "baseline": "log_spaced",
+          "value": "uniform_tau"
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "8ba40f10489513235295b2564f9804c289f2dc9b0203628d19a74724d032ea84",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 23,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798180604.2456572,
+          "completed_wall_time": 1798188927.6024451,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d2_tau_prior/rules/uniform_tau_learn_seed23.pt",
+            "wall_sec": 1099.1426423339872,
+            "final_loss_task_hz2": 41.355255126953125,
+            "final_mean_rate_hz": 9.815266609191895,
+            "rule_frozen": true,
+            "git_prereg": {
+              "path": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+              "blob_sha1": "9392975086a7050a4671d635eb68066ba14e7fdb",
+              "matches_HEAD_and_origin": true
+            },
+            "reconciled_from_existing_checkpoint_no_retraining": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798188927.6024451,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d2_tau_prior/rules/uniform_tau_learn_seed23.pt",
+        "wall_sec": 1099.1426423339872,
+        "final_loss_task_hz2": 41.355255126953125,
+        "final_mean_rate_hz": 9.815266609191895,
+        "rule_frozen": true,
+        "git_prereg": {
+          "path": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+          "blob_sha1": "9392975086a7050a4671d635eb68066ba14e7fdb",
+          "matches_HEAD_and_origin": true
+        },
+        "reconciled_from_existing_checkpoint_no_retraining": true
+      }
+    },
+    {
+      "entry_id": 24,
+      "label": "tauprior_uniform_tau_learn_s24",
+      "purpose": "preregistered_tau_prior_ablation",
+      "pre_registration_ref": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.input_diet.latent_tau_prior"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798180604.245878,
+      "purpose_note": "D2 item 6 tau prior ablation per docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.input_diet.latent_tau_prior": {
+          "baseline": "log_spaced",
+          "value": "uniform_tau"
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "8ba40f10489513235295b2564f9804c289f2dc9b0203628d19a74724d032ea84",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 24,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798180604.245878,
+          "completed_wall_time": 1798188927.609268,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d2_tau_prior/rules/uniform_tau_learn_seed24.pt",
+            "wall_sec": 1106.6756791250082,
+            "final_loss_task_hz2": 39.021854400634766,
+            "final_mean_rate_hz": 9.435221672058105,
+            "rule_frozen": true,
+            "git_prereg": {
+              "path": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+              "blob_sha1": "9392975086a7050a4671d635eb68066ba14e7fdb",
+              "matches_HEAD_and_origin": true
+            },
+            "reconciled_from_existing_checkpoint_no_retraining": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798188927.609268,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d2_tau_prior/rules/uniform_tau_learn_seed24.pt",
+        "wall_sec": 1106.6756791250082,
+        "final_loss_task_hz2": 39.021854400634766,
+        "final_mean_rate_hz": 9.435221672058105,
+        "rule_frozen": true,
+        "git_prereg": {
+          "path": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+          "blob_sha1": "9392975086a7050a4671d635eb68066ba14e7fdb",
+          "matches_HEAD_and_origin": true
+        },
+        "reconciled_from_existing_checkpoint_no_retraining": true
+      }
+    },
+    {
+      "entry_id": 25,
+      "label": "tauprior_random_loguniform_learn_s21",
+      "purpose": "preregistered_tau_prior_ablation",
+      "pre_registration_ref": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.input_diet.latent_tau_prior"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798180604.246088,
+      "purpose_note": "D2 item 6 tau prior ablation per docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.input_diet.latent_tau_prior": {
+          "baseline": "log_spaced",
+          "value": "random_loguniform"
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "b8fa3c51ccd75547e13d8d64558cdd3e093190bd719412237d8acc19febf7c42",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 21,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798180604.246088,
+          "completed_wall_time": 1798188927.5397692,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d2_tau_prior/rules/random_loguniform_learn_seed21.pt",
+            "wall_sec": 1069.589688166976,
+            "final_loss_task_hz2": 67.47972106933594,
+            "final_mean_rate_hz": 9.093424797058105,
+            "rule_frozen": true,
+            "git_prereg": {
+              "path": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+              "blob_sha1": "9392975086a7050a4671d635eb68066ba14e7fdb",
+              "matches_HEAD_and_origin": true
+            },
+            "reconciled_from_existing_checkpoint_no_retraining": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798188927.5397692,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d2_tau_prior/rules/random_loguniform_learn_seed21.pt",
+        "wall_sec": 1069.589688166976,
+        "final_loss_task_hz2": 67.47972106933594,
+        "final_mean_rate_hz": 9.093424797058105,
+        "rule_frozen": true,
+        "git_prereg": {
+          "path": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+          "blob_sha1": "9392975086a7050a4671d635eb68066ba14e7fdb",
+          "matches_HEAD_and_origin": true
+        },
+        "reconciled_from_existing_checkpoint_no_retraining": true
+      }
+    },
+    {
+      "entry_id": 26,
+      "label": "tauprior_random_loguniform_learn_s22",
+      "purpose": "preregistered_tau_prior_ablation",
+      "pre_registration_ref": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.input_diet.latent_tau_prior"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798180604.246295,
+      "purpose_note": "D2 item 6 tau prior ablation per docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.input_diet.latent_tau_prior": {
+          "baseline": "log_spaced",
+          "value": "random_loguniform"
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "b8fa3c51ccd75547e13d8d64558cdd3e093190bd719412237d8acc19febf7c42",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 22,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798180604.246295,
+          "completed_wall_time": 1798188927.546035,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d2_tau_prior/rules/random_loguniform_learn_seed22.pt",
+            "wall_sec": 1103.4424906249624,
+            "final_loss_task_hz2": 48.47891616821289,
+            "final_mean_rate_hz": 9.562174797058105,
+            "rule_frozen": true,
+            "git_prereg": {
+              "path": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+              "blob_sha1": "9392975086a7050a4671d635eb68066ba14e7fdb",
+              "matches_HEAD_and_origin": true
+            },
+            "reconciled_from_existing_checkpoint_no_retraining": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798188927.546035,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d2_tau_prior/rules/random_loguniform_learn_seed22.pt",
+        "wall_sec": 1103.4424906249624,
+        "final_loss_task_hz2": 48.47891616821289,
+        "final_mean_rate_hz": 9.562174797058105,
+        "rule_frozen": true,
+        "git_prereg": {
+          "path": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+          "blob_sha1": "9392975086a7050a4671d635eb68066ba14e7fdb",
+          "matches_HEAD_and_origin": true
+        },
+        "reconciled_from_existing_checkpoint_no_retraining": true
+      }
+    },
+    {
+      "entry_id": 27,
+      "label": "tauprior_random_loguniform_learn_s23",
+      "purpose": "preregistered_tau_prior_ablation",
+      "pre_registration_ref": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.input_diet.latent_tau_prior"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798180604.2465,
+      "purpose_note": "D2 item 6 tau prior ablation per docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.input_diet.latent_tau_prior": {
+          "baseline": "log_spaced",
+          "value": "random_loguniform"
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "b8fa3c51ccd75547e13d8d64558cdd3e093190bd719412237d8acc19febf7c42",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 23,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798180604.2465,
+          "completed_wall_time": 1798188927.552263,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d2_tau_prior/rules/random_loguniform_learn_seed23.pt",
+            "wall_sec": 1087.3273073750315,
+            "final_loss_task_hz2": 41.5434455871582,
+            "final_mean_rate_hz": 9.86328125,
+            "rule_frozen": true,
+            "git_prereg": {
+              "path": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+              "blob_sha1": "9392975086a7050a4671d635eb68066ba14e7fdb",
+              "matches_HEAD_and_origin": true
+            },
+            "reconciled_from_existing_checkpoint_no_retraining": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798188927.552263,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d2_tau_prior/rules/random_loguniform_learn_seed23.pt",
+        "wall_sec": 1087.3273073750315,
+        "final_loss_task_hz2": 41.5434455871582,
+        "final_mean_rate_hz": 9.86328125,
+        "rule_frozen": true,
+        "git_prereg": {
+          "path": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+          "blob_sha1": "9392975086a7050a4671d635eb68066ba14e7fdb",
+          "matches_HEAD_and_origin": true
+        },
+        "reconciled_from_existing_checkpoint_no_retraining": true
+      }
+    },
+    {
+      "entry_id": 28,
+      "label": "tauprior_random_loguniform_learn_s24",
+      "purpose": "preregistered_tau_prior_ablation",
+      "pre_registration_ref": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.input_diet.latent_tau_prior"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798180604.2467048,
+      "purpose_note": "D2 item 6 tau prior ablation per docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.input_diet.latent_tau_prior": {
+          "baseline": "log_spaced",
+          "value": "random_loguniform"
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "b8fa3c51ccd75547e13d8d64558cdd3e093190bd719412237d8acc19febf7c42",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 24,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798180604.2467048,
+          "completed_wall_time": 1798188927.559081,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d2_tau_prior/rules/random_loguniform_learn_seed24.pt",
+            "wall_sec": 1086.621729125036,
+            "final_loss_task_hz2": 37.184017181396484,
+            "final_mean_rate_hz": 9.425456047058105,
+            "rule_frozen": true,
+            "git_prereg": {
+              "path": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+              "blob_sha1": "9392975086a7050a4671d635eb68066ba14e7fdb",
+              "matches_HEAD_and_origin": true
+            },
+            "reconciled_from_existing_checkpoint_no_retraining": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798188927.559081,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d2_tau_prior/rules/random_loguniform_learn_seed24.pt",
+        "wall_sec": 1086.621729125036,
+        "final_loss_task_hz2": 37.184017181396484,
+        "final_mean_rate_hz": 9.425456047058105,
+        "rule_frozen": true,
+        "git_prereg": {
+          "path": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+          "blob_sha1": "9392975086a7050a4671d635eb68066ba14e7fdb",
+          "matches_HEAD_and_origin": true
+        },
+        "reconciled_from_existing_checkpoint_no_retraining": true
+      }
+    },
+    {
+      "entry_id": 29,
+      "label": "tauprior_log_spaced_fixed_s21",
+      "purpose": "preregistered_tau_prior_ablation",
+      "pre_registration_ref": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.input_diet.learn_log_tau",
+        "meta.learn_log_tau"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798180604.246911,
+      "purpose_note": "D2 item 6 tau prior ablation per docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.input_diet.learn_log_tau": {
+          "baseline": true,
+          "value": false
+        },
+        "meta.learn_log_tau": {
+          "baseline": true,
+          "value": false
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "413a51fdad2e6149bc246af6209c1c375afdd06bd7b50f75f215c0bb4da3f562",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 21,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798180604.246911,
+          "completed_wall_time": 1798188927.513293,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d2_tau_prior/rules/log_spaced_fixed_seed21.pt",
+            "wall_sec": 1078.9662815420888,
+            "final_loss_task_hz2": 67.63824462890625,
+            "final_mean_rate_hz": 9.1455078125,
+            "rule_frozen": true,
+            "git_prereg": {
+              "path": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+              "blob_sha1": "9392975086a7050a4671d635eb68066ba14e7fdb",
+              "matches_HEAD_and_origin": true
+            },
+            "reconciled_from_existing_checkpoint_no_retraining": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798188927.513293,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d2_tau_prior/rules/log_spaced_fixed_seed21.pt",
+        "wall_sec": 1078.9662815420888,
+        "final_loss_task_hz2": 67.63824462890625,
+        "final_mean_rate_hz": 9.1455078125,
+        "rule_frozen": true,
+        "git_prereg": {
+          "path": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+          "blob_sha1": "9392975086a7050a4671d635eb68066ba14e7fdb",
+          "matches_HEAD_and_origin": true
+        },
+        "reconciled_from_existing_checkpoint_no_retraining": true
+      }
+    },
+    {
+      "entry_id": 30,
+      "label": "tauprior_log_spaced_fixed_s22",
+      "purpose": "preregistered_tau_prior_ablation",
+      "pre_registration_ref": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.input_diet.learn_log_tau",
+        "meta.learn_log_tau"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798180604.247116,
+      "purpose_note": "D2 item 6 tau prior ablation per docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.input_diet.learn_log_tau": {
+          "baseline": true,
+          "value": false
+        },
+        "meta.learn_log_tau": {
+          "baseline": true,
+          "value": false
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "413a51fdad2e6149bc246af6209c1c375afdd06bd7b50f75f215c0bb4da3f562",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 22,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798180604.247116,
+          "completed_wall_time": 1798188927.5201879,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d2_tau_prior/rules/log_spaced_fixed_seed22.pt",
+            "wall_sec": 1111.4099682079395,
+            "final_loss_task_hz2": 48.47891616821289,
+            "final_mean_rate_hz": 9.57763671875,
+            "rule_frozen": true,
+            "git_prereg": {
+              "path": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+              "blob_sha1": "9392975086a7050a4671d635eb68066ba14e7fdb",
+              "matches_HEAD_and_origin": true
+            },
+            "reconciled_from_existing_checkpoint_no_retraining": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798188927.5201879,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d2_tau_prior/rules/log_spaced_fixed_seed22.pt",
+        "wall_sec": 1111.4099682079395,
+        "final_loss_task_hz2": 48.47891616821289,
+        "final_mean_rate_hz": 9.57763671875,
+        "rule_frozen": true,
+        "git_prereg": {
+          "path": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+          "blob_sha1": "9392975086a7050a4671d635eb68066ba14e7fdb",
+          "matches_HEAD_and_origin": true
+        },
+        "reconciled_from_existing_checkpoint_no_retraining": true
+      }
+    },
+    {
+      "entry_id": 31,
+      "label": "tauprior_log_spaced_fixed_s23",
+      "purpose": "preregistered_tau_prior_ablation",
+      "pre_registration_ref": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.input_diet.learn_log_tau",
+        "meta.learn_log_tau"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798180604.247319,
+      "purpose_note": "D2 item 6 tau prior ablation per docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.input_diet.learn_log_tau": {
+          "baseline": true,
+          "value": false
+        },
+        "meta.learn_log_tau": {
+          "baseline": true,
+          "value": false
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "413a51fdad2e6149bc246af6209c1c375afdd06bd7b50f75f215c0bb4da3f562",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 23,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798180604.247319,
+          "completed_wall_time": 1798188927.5267909,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d2_tau_prior/rules/log_spaced_fixed_seed23.pt",
+            "wall_sec": 1082.0801230409415,
+            "final_loss_task_hz2": 42.68022918701172,
+            "final_mean_rate_hz": 9.795735359191895,
+            "rule_frozen": true,
+            "git_prereg": {
+              "path": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+              "blob_sha1": "9392975086a7050a4671d635eb68066ba14e7fdb",
+              "matches_HEAD_and_origin": true
+            },
+            "reconciled_from_existing_checkpoint_no_retraining": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798188927.5267909,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d2_tau_prior/rules/log_spaced_fixed_seed23.pt",
+        "wall_sec": 1082.0801230409415,
+        "final_loss_task_hz2": 42.68022918701172,
+        "final_mean_rate_hz": 9.795735359191895,
+        "rule_frozen": true,
+        "git_prereg": {
+          "path": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+          "blob_sha1": "9392975086a7050a4671d635eb68066ba14e7fdb",
+          "matches_HEAD_and_origin": true
+        },
+        "reconciled_from_existing_checkpoint_no_retraining": true
+      }
+    },
+    {
+      "entry_id": 32,
+      "label": "tauprior_log_spaced_fixed_s24",
+      "purpose": "preregistered_tau_prior_ablation",
+      "pre_registration_ref": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.input_diet.learn_log_tau",
+        "meta.learn_log_tau"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798180604.247521,
+      "purpose_note": "D2 item 6 tau prior ablation per docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.input_diet.learn_log_tau": {
+          "baseline": true,
+          "value": false
+        },
+        "meta.learn_log_tau": {
+          "baseline": true,
+          "value": false
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "413a51fdad2e6149bc246af6209c1c375afdd06bd7b50f75f215c0bb4da3f562",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 24,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798180604.247521,
+          "completed_wall_time": 1798188927.53341,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d2_tau_prior/rules/log_spaced_fixed_seed24.pt",
+            "wall_sec": 1088.8435182080138,
+            "final_loss_task_hz2": 40.334957122802734,
+            "final_mean_rate_hz": 9.450684547424316,
+            "rule_frozen": true,
+            "git_prereg": {
+              "path": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+              "blob_sha1": "9392975086a7050a4671d635eb68066ba14e7fdb",
+              "matches_HEAD_and_origin": true
+            },
+            "reconciled_from_existing_checkpoint_no_retraining": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798188927.53341,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d2_tau_prior/rules/log_spaced_fixed_seed24.pt",
+        "wall_sec": 1088.8435182080138,
+        "final_loss_task_hz2": 40.334957122802734,
+        "final_mean_rate_hz": 9.450684547424316,
+        "rule_frozen": true,
+        "git_prereg": {
+          "path": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+          "blob_sha1": "9392975086a7050a4671d635eb68066ba14e7fdb",
+          "matches_HEAD_and_origin": true
+        },
+        "reconciled_from_existing_checkpoint_no_retraining": true
+      }
+    },
+    {
+      "entry_id": 33,
+      "label": "tauprior_uniform_tau_fixed_s21",
+      "purpose": "preregistered_tau_prior_ablation",
+      "pre_registration_ref": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.input_diet.latent_tau_prior",
+        "cfg.input_diet.learn_log_tau",
+        "meta.learn_log_tau"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798180604.247726,
+      "purpose_note": "D2 item 6 tau prior ablation per docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.input_diet.latent_tau_prior": {
+          "baseline": "log_spaced",
+          "value": "uniform_tau"
+        },
+        "cfg.input_diet.learn_log_tau": {
+          "baseline": true,
+          "value": false
+        },
+        "meta.learn_log_tau": {
+          "baseline": true,
+          "value": false
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "e28a0b00b5d0d6589c951bbe510d0bc8aa8a3c7d7c0e57c005788c9666644511",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 21,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798180604.247726,
+          "completed_wall_time": 1798188927.564331,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d2_tau_prior/rules/uniform_tau_fixed_seed21.pt",
+            "wall_sec": 1059.2815376250073,
+            "final_loss_task_hz2": 65.71902465820312,
+            "final_mean_rate_hz": 9.413249015808105,
+            "rule_frozen": true,
+            "git_prereg": {
+              "path": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+              "blob_sha1": "9392975086a7050a4671d635eb68066ba14e7fdb",
+              "matches_HEAD_and_origin": true
+            },
+            "reconciled_from_existing_checkpoint_no_retraining": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798188927.564331,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d2_tau_prior/rules/uniform_tau_fixed_seed21.pt",
+        "wall_sec": 1059.2815376250073,
+        "final_loss_task_hz2": 65.71902465820312,
+        "final_mean_rate_hz": 9.413249015808105,
+        "rule_frozen": true,
+        "git_prereg": {
+          "path": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+          "blob_sha1": "9392975086a7050a4671d635eb68066ba14e7fdb",
+          "matches_HEAD_and_origin": true
+        },
+        "reconciled_from_existing_checkpoint_no_retraining": true
+      }
+    },
+    {
+      "entry_id": 34,
+      "label": "tauprior_uniform_tau_fixed_s22",
+      "purpose": "preregistered_tau_prior_ablation",
+      "pre_registration_ref": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.input_diet.latent_tau_prior",
+        "cfg.input_diet.learn_log_tau",
+        "meta.learn_log_tau"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798180604.2479281,
+      "purpose_note": "D2 item 6 tau prior ablation per docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.input_diet.latent_tau_prior": {
+          "baseline": "log_spaced",
+          "value": "uniform_tau"
+        },
+        "cfg.input_diet.learn_log_tau": {
+          "baseline": true,
+          "value": false
+        },
+        "meta.learn_log_tau": {
+          "baseline": true,
+          "value": false
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "e28a0b00b5d0d6589c951bbe510d0bc8aa8a3c7d7c0e57c005788c9666644511",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 22,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798180604.2479281,
+          "completed_wall_time": 1798188927.569525,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d2_tau_prior/rules/uniform_tau_fixed_seed22.pt",
+            "wall_sec": 1074.281654083985,
+            "final_loss_task_hz2": 46.464752197265625,
+            "final_mean_rate_hz": 9.730631828308105,
+            "rule_frozen": true,
+            "git_prereg": {
+              "path": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+              "blob_sha1": "9392975086a7050a4671d635eb68066ba14e7fdb",
+              "matches_HEAD_and_origin": true
+            },
+            "reconciled_from_existing_checkpoint_no_retraining": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798188927.569525,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d2_tau_prior/rules/uniform_tau_fixed_seed22.pt",
+        "wall_sec": 1074.281654083985,
+        "final_loss_task_hz2": 46.464752197265625,
+        "final_mean_rate_hz": 9.730631828308105,
+        "rule_frozen": true,
+        "git_prereg": {
+          "path": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+          "blob_sha1": "9392975086a7050a4671d635eb68066ba14e7fdb",
+          "matches_HEAD_and_origin": true
+        },
+        "reconciled_from_existing_checkpoint_no_retraining": true
+      }
+    },
+    {
+      "entry_id": 35,
+      "label": "tauprior_uniform_tau_fixed_s23",
+      "purpose": "preregistered_tau_prior_ablation",
+      "pre_registration_ref": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.input_diet.latent_tau_prior",
+        "cfg.input_diet.learn_log_tau",
+        "meta.learn_log_tau"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798180604.248131,
+      "purpose_note": "D2 item 6 tau prior ablation per docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.input_diet.latent_tau_prior": {
+          "baseline": "log_spaced",
+          "value": "uniform_tau"
+        },
+        "cfg.input_diet.learn_log_tau": {
+          "baseline": true,
+          "value": false
+        },
+        "meta.learn_log_tau": {
+          "baseline": true,
+          "value": false
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "e28a0b00b5d0d6589c951bbe510d0bc8aa8a3c7d7c0e57c005788c9666644511",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 23,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798180604.248131,
+          "completed_wall_time": 1798188927.576394,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d2_tau_prior/rules/uniform_tau_fixed_seed23.pt",
+            "wall_sec": 1052.2193480830174,
+            "final_loss_task_hz2": 42.892154693603516,
+            "final_mean_rate_hz": 9.742837905883789,
+            "rule_frozen": true,
+            "git_prereg": {
+              "path": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+              "blob_sha1": "9392975086a7050a4671d635eb68066ba14e7fdb",
+              "matches_HEAD_and_origin": true
+            },
+            "reconciled_from_existing_checkpoint_no_retraining": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798188927.576394,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d2_tau_prior/rules/uniform_tau_fixed_seed23.pt",
+        "wall_sec": 1052.2193480830174,
+        "final_loss_task_hz2": 42.892154693603516,
+        "final_mean_rate_hz": 9.742837905883789,
+        "rule_frozen": true,
+        "git_prereg": {
+          "path": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+          "blob_sha1": "9392975086a7050a4671d635eb68066ba14e7fdb",
+          "matches_HEAD_and_origin": true
+        },
+        "reconciled_from_existing_checkpoint_no_retraining": true
+      }
+    },
+    {
+      "entry_id": 36,
+      "label": "tauprior_uniform_tau_fixed_s24",
+      "purpose": "preregistered_tau_prior_ablation",
+      "pre_registration_ref": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+      "allowed_axis_overrides": [
+        "cfg.input_diet.latent_tau_prior",
+        "cfg.input_diet.learn_log_tau",
+        "meta.learn_log_tau"
+      ],
+      "origin": "logged_run",
+      "status": "completed_training",
+      "created_wall_time": 1798180604.248333,
+      "purpose_note": "D2 item 6 tau prior ablation per docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+      "knobs_changed": {
+        "cfg.input_diet.latent_tau_prior": {
+          "baseline": "log_spaced",
+          "value": "uniform_tau"
+        },
+        "cfg.input_diet.learn_log_tau": {
+          "baseline": true,
+          "value": false
+        },
+        "meta.learn_log_tau": {
+          "baseline": true,
+          "value": false
+        }
+      },
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "e28a0b00b5d0d6589c951bbe510d0bc8aa8a3c7d7c0e57c005788c9666644511",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 24,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed_training",
+          "started_wall_time": 1798180604.248333,
+          "completed_wall_time": 1798188927.581696,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d2_tau_prior/rules/uniform_tau_fixed_seed24.pt",
+            "wall_sec": 1054.7937057910021,
+            "final_loss_task_hz2": 38.1207389831543,
+            "final_mean_rate_hz": 9.423013687133789,
+            "rule_frozen": true,
+            "git_prereg": {
+              "path": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+              "blob_sha1": "9392975086a7050a4671d635eb68066ba14e7fdb",
+              "matches_HEAD_and_origin": true
+            },
+            "reconciled_from_existing_checkpoint_no_retraining": true
+          }
+        }
+      ],
+      "completed_wall_time": 1798188927.581696,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/d2_tau_prior/rules/uniform_tau_fixed_seed24.pt",
+        "wall_sec": 1054.7937057910021,
+        "final_loss_task_hz2": 38.1207389831543,
+        "final_mean_rate_hz": 9.423013687133789,
+        "rule_frozen": true,
+        "git_prereg": {
+          "path": "docs/D2_TAU_PRIOR_PREREGISTRATION.md",
+          "blob_sha1": "9392975086a7050a4671d635eb68066ba14e7fdb",
+          "matches_HEAD_and_origin": true
+        },
+        "reconciled_from_existing_checkpoint_no_retraining": true
+      }
     }
   ],
   "wave2_amended_effective": [
