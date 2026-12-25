@@ -370,7 +370,7 @@ def part_train(args: argparse.Namespace, budget_path: Path, work_dir: Path) -> N
         return
 
     bdoc_now = load_budget(budget_path)
-    e_seed_by_eid = {int(r["entry_id"]): int(r["seed"]) for r in bdoc_now["runs"]}
+    e_seed_by_eid = {int(r["entry_id"]): int(r["seed"]) for r in bdoc_now["runs"] if r.get("seed") is not None}
     job_eid_by_pos: dict[int, int] = {}
     for idx, j in enumerate(train_jobs):
         if j["arm"] == "E-strict":

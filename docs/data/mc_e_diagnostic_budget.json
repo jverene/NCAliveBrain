@@ -1294,6 +1294,254 @@
         },
         "screen_summary_json": "docs/data/mc_d1_wave2_screen.json"
       }
+    },
+    {
+      "entry_id": 13,
+      "label": "primary_E-strict_s21",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "D37/D41",
+      "allowed_axis_overrides": [],
+      "origin": "logged_run",
+      "status": "started",
+      "created_wall_time": 1798166079.284543,
+      "purpose_note": "D41 frozen S1_seg_base_wE2 primary fresh meta seed; exact frozen snapshot, allowed_axis_overrides=[]",
+      "knobs_changed": {},
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "235c0104e20e9c4b8606fca29cb498af8bd57e65cdc3106ebc85a66583b65c31",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 21,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "started",
+          "started_wall_time": 1798166079.284543
+        }
+      ]
+    },
+    {
+      "entry_id": 14,
+      "label": "primary_E-strict_s22",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "D37/D41",
+      "allowed_axis_overrides": [],
+      "origin": "logged_run",
+      "status": "started",
+      "created_wall_time": 1798166079.284957,
+      "purpose_note": "D41 frozen S1_seg_base_wE2 primary fresh meta seed; exact frozen snapshot, allowed_axis_overrides=[]",
+      "knobs_changed": {},
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "235c0104e20e9c4b8606fca29cb498af8bd57e65cdc3106ebc85a66583b65c31",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 22,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "started",
+          "started_wall_time": 1798166079.284957
+        }
+      ]
+    },
+    {
+      "entry_id": 15,
+      "label": "primary_E-strict_s23",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "D37/D41",
+      "allowed_axis_overrides": [],
+      "origin": "logged_run",
+      "status": "started",
+      "created_wall_time": 1798166079.2852852,
+      "purpose_note": "D41 frozen S1_seg_base_wE2 primary fresh meta seed; exact frozen snapshot, allowed_axis_overrides=[]",
+      "knobs_changed": {},
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "235c0104e20e9c4b8606fca29cb498af8bd57e65cdc3106ebc85a66583b65c31",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 23,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "started",
+          "started_wall_time": 1798166079.2852852
+        }
+      ]
+    },
+    {
+      "entry_id": 16,
+      "label": "primary_E-strict_s24",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "D37/D41",
+      "allowed_axis_overrides": [],
+      "origin": "logged_run",
+      "status": "started",
+      "created_wall_time": 1798166079.28555,
+      "purpose_note": "D41 frozen S1_seg_base_wE2 primary fresh meta seed; exact frozen snapshot, allowed_axis_overrides=[]",
+      "knobs_changed": {},
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "235c0104e20e9c4b8606fca29cb498af8bd57e65cdc3106ebc85a66583b65c31",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 24,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "started",
+          "started_wall_time": 1798166079.28555
+        }
+      ]
+    },
+    {
+      "entry_id": 17,
+      "label": "primary_E-strict_s25",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "D37/D41",
+      "allowed_axis_overrides": [],
+      "origin": "logged_run",
+      "status": "started",
+      "created_wall_time": 1798166079.285779,
+      "purpose_note": "D41 frozen S1_seg_base_wE2 primary fresh meta seed; exact frozen snapshot, allowed_axis_overrides=[]",
+      "knobs_changed": {},
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "235c0104e20e9c4b8606fca29cb498af8bd57e65cdc3106ebc85a66583b65c31",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 25,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "started",
+          "started_wall_time": 1798166079.285779
+        }
+      ]
+    },
+    {
+      "entry_id": 18,
+      "label": "primary_E-strict_s26",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "D37/D41",
+      "allowed_axis_overrides": [],
+      "origin": "logged_run",
+      "status": "started",
+      "created_wall_time": 1798166079.285992,
+      "purpose_note": "D41 frozen S1_seg_base_wE2 primary fresh meta seed; exact frozen snapshot, allowed_axis_overrides=[]",
+      "knobs_changed": {},
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "235c0104e20e9c4b8606fca29cb498af8bd57e65cdc3106ebc85a66583b65c31",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 26,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "started",
+          "started_wall_time": 1798166079.285992
+        }
+      ]
+    },
+    {
+      "entry_id": 19,
+      "label": "primary_E-strict_s27",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "D37/D41",
+      "allowed_axis_overrides": [],
+      "origin": "logged_run",
+      "status": "started",
+      "created_wall_time": 1798166079.2862458,
+      "purpose_note": "D41 frozen S1_seg_base_wE2 primary fresh meta seed; exact frozen snapshot, allowed_axis_overrides=[]",
+      "knobs_changed": {},
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "235c0104e20e9c4b8606fca29cb498af8bd57e65cdc3106ebc85a66583b65c31",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 27,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "started",
+          "started_wall_time": 1798166079.2862458
+        }
+      ]
+    },
+    {
+      "entry_id": 20,
+      "label": "primary_E-strict_s28",
+      "purpose": "preregistered_convergence",
+      "pre_registration_ref": "D37/D41",
+      "allowed_axis_overrides": [],
+      "origin": "logged_run",
+      "status": "started",
+      "created_wall_time": 1798166079.286499,
+      "purpose_note": "D41 frozen S1_seg_base_wE2 primary fresh meta seed; exact frozen snapshot, allowed_axis_overrides=[]",
+      "knobs_changed": {},
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": false,
+      "snapshot_sha256": "235c0104e20e9c4b8606fca29cb498af8bd57e65cdc3106ebc85a66583b65c31",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 28,
+      "bptt_horizon_ms": 600.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "started",
+          "started_wall_time": 1798166079.286499
+        }
+      ]
     }
   ],
   "wave2_amended_effective": [
