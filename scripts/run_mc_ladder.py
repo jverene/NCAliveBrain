@@ -59,6 +59,7 @@ from ncalive_brain.microcircuit.ladder_budget import (
 from ncalive_brain.microcircuit.ladder_run import (
     LIFE_DEFAULTS,
     distill_rep_a_worker,
+    eval_ladder_A_worker,
     eval_ladder_any_life_job,
     level0_ladder_worker,
     meta_train_ladder_worker,
@@ -692,12 +693,12 @@ def part_rung_e(args: argparse.Namespace) -> None:
             "N": int(topo.N), "E_synapses": int(topo.E),
         }
         _refresh_summary_and_write(summary)
-        print(f"[ladder rung_e] {r} skipped due to ladder_pass=False; wrote summary", flush=True)
+        print(f"[ladder rung_e] {rung} skipped due to ladder_pass=False; wrote summary", flush=True)
         return
 
     rb_existing = summary["rungs"].get(rung)
     if rb_existing and rb_existing.get("status") == "completed" and not args.force:
-        print(f"[ladder rung_e] {r} already completed in summary; skipping (pass --force to recompute summary from existing life records is not enabled)", flush=True)
+        print(f"[ladder rung_e] {rung} already completed in summary; skipping (pass --force to recompute summary from existing life records is not enabled)", flush=True)
         return
 
     fp = bdoc["frozen_rung_primaries"][rung]
@@ -752,7 +753,7 @@ def part_rung_e(args: argparse.Namespace) -> None:
     ctx = make_spawn_context()
     with ctx.Pool(max(1, int(args.workers))) as pool:
         if todo_train:
-            print(f"[ladder rung_e {r}] training {len(todo_train)} E-strict jobs (120 updates each) on Pool({args.workers})...", flush=True)
+            print(f"[ladder rung_e {rung}] training {len(todo_train)} E-strict jobs (120 updates each) on Pool({args.workers})...", flush=True)
             try:
                 for summ in pool.imap_unordered(meta_train_ladder_worker, todo_train, chunksize=1):
                     validate_manifest(summ["manifest"])
@@ -763,7 +764,7 @@ def part_rung_e(args: argparse.Namespace) -> None:
                         "final_mean_rate_hz": summ["final_mean_rate_hz"], "rule_frozen": summ["rule_frozen"],
                         "nonfinite_losses": summ["nonfinite_losses"], "nonfinite_grad_skips": summ["nonfinite_grad_skips"],
                     })
-                    print(f"[ladder rung_e {r}] trained {len(train_summaries)}/{len(todo_train)} seed={summ['seed']} wall={summ['wall_sec']:.1f}s final_loss_task={summ['final_loss_task']}", flush=True)
+                    print(f"[ladder rung_e {rung}] trained {len(train_summaries)}/{len(todo_train)} seed={summ['seed']} wall={summ['wall_sec']:.1f}s final_loss_task={summ['final_loss_task']}", flush=True)
             except BaseException as exc:
                 for j in todo_train:
                     eid = int(j["budget_entry_id"])
@@ -772,9 +773,9 @@ def part_rung_e(args: argparse.Namespace) -> None:
                         complete_ladder_run(bp, eid, "failed_or_aborted", {"error": str(exc)[:500], "still_counted_forever": True})
                 raise
         else:
-            print(f"[ladder rung_e {r}] all E checkpoints already exist; skipping training, running life eval", flush=True)
+            print(f"[ladder rung_e {rung}] all E checkpoints already exist; skipping training, running life eval", flush=True)
 
-        print(f"[ladder rung_e {r}] evaluating {len(life_jobs)} life jobs (E and paired A) on Pool({args.workers})...", flush=True)
+        print(f"[ladder rung_e {rung}] evaluating {len(life_jobs)} life jobs (E and paired A) on Pool({args.workers})...", flush=True)
         recs_jsonl = WORK_ROOT / rung / "life_records.jsonl"
         recs_jsonl.parent.mkdir(parents=True, exist_ok=True)
         life_done = 0
@@ -785,7 +786,7 @@ def part_rung_e(args: argparse.Namespace) -> None:
                 life_done += 1
                 with open(recs_jsonl, "a", encoding="utf-8") as fh:
                     fh.write(json.dumps(rec, allow_nan=False) + "\n")
-                print(f"[ladder rung_e {r}] life {life_done}/{len(life_jobs)} arm={rec['arm']} seed={rec['seed']} cont777={rec['life_arms']['contingent']['probe_777_q_ro']['diff_hz']:.2f} nl777={rec['life_arms']['no_learning']['probe_777_q_ro']['diff_hz']:.2f} s_end={rec['life_arms']['contingent']['s_ampa_end_mean']:.3f}", flush=True)
+                print(f"[ladder rung_e {rung}] life {life_done}/{len(life_jobs)} arm={rec['arm']} seed={rec['seed']} cont777={rec['life_arms']['contingent']['probe_777_q_ro']['diff_hz']:.2f} nl777={rec['life_arms']['no_learning']['probe_777_q_ro']['diff_hz']:.2f} s_end={rec['life_arms']['contingent']['s_ampa_end_mean']:.3f}", flush=True)
         except BaseException:
             raise
 
@@ -854,7 +855,7 @@ def part_rung_e(args: argparse.Namespace) -> None:
 
     _refresh_summary_and_write(summary)
     print(
-        f"[ladder rung_e {r}] DONE: E conv {e_blk['n_seeds_converged']}/{e_blk['n_seeds']} above_chance={e_blk['above_chance_vs_no_learning_preregistered']} "
+        f"[ladder rung_e {rung}] DONE: E conv {e_blk['n_seeds_converged']}/{e_blk['n_seeds']} above_chance={e_blk['above_chance_vs_no_learning_preregistered']} "
         f"existence_supported={e_blk['emergent_reward_gated_credit_assignment_supported']} "
         f"cont-nl 777={e_blk['paired_vs_no_learning']['777']['contingent']['diff_summary']['mean']:+.3f}Hz | "
         f"A conv {a_blk['n_seeds_converged']}/{a_blk['n_seeds']} cont-nl 777={a_blk['paired_vs_no_learning']['777']['contingent']['diff_summary']['mean']:+.3f}Hz; "
@@ -916,7 +917,7 @@ def part_run_repa(args: argparse.Namespace) -> None:
     ctx = make_spawn_context()
     with ctx.Pool(max(1, int(args.workers))) as pool:
         if todo_train:
-            print(f"[ladder REP-A {r}] distilling {len(todo_train)} REP-A supervised jobs (diagnostic, NOT emergence) on Pool({args.workers})...", flush=True)
+            print(f"[ladder REP-A {rung}] distilling {len(todo_train)} REP-A supervised jobs (diagnostic, NOT emergence) on Pool({args.workers})...", flush=True)
             try:
                 for summ in pool.imap_unordered(distill_rep_a_worker, todo_train, chunksize=1):
                     validate_manifest(summ["manifest"])
@@ -931,7 +932,7 @@ def part_run_repa(args: argparse.Namespace) -> None:
                         "val_s_ampa_corr_mean_per_seed": summ["val_s_ampa_corr_mean_per_seed"],
                         "note": "REP-A supervised distillation diagnostic, distilled_from_teacher, never emergence",
                     })
-                    print(f"[ladder REP-A {r}] distilled {len(train_summaries)}/{len(todo_train)} seed={summ['seed']} val_nrmse={summ['val_s_ampa_nrmse_mean_per_seed']:.4f} wall={summ['wall_sec']:.1f}s", flush=True)
+                    print(f"[ladder REP-A {rung}] distilled {len(train_summaries)}/{len(todo_train)} seed={summ['seed']} val_nrmse={summ['val_s_ampa_nrmse_mean_per_seed']:.4f} wall={summ['wall_sec']:.1f}s", flush=True)
             except BaseException as exc:
                 for j in todo_train:
                     eid = int(j["budget_entry_id"])
@@ -940,19 +941,19 @@ def part_run_repa(args: argparse.Namespace) -> None:
                         complete_ladder_run(bp, eid, "failed_or_aborted", {"error": str(exc)[:500], "still_counted_forever": True})
                 raise
         else:
-            print(f"[ladder REP-A {r}] all REP-A checkpoints already exist; running life eval only", flush=True)
+            print(f"[ladder REP-A {rung}] all REP-A checkpoints already exist; running life eval only", flush=True)
 
         life_jobs = [
             {"kind": "REPA", "payload": {"ckpt_path": str(WORK_ROOT / rung / "repa_rules" / f"REP-A_seed{s}.pt"), "arm_label_override": "REP-A", "life_params": dict(LIFE_DEFAULTS), "num_threads": 1}}
             for s in REPA_SEEDS
         ]
-        print(f"[ladder REP-A {r}] evaluating {len(life_jobs)} REP-A life jobs (A and E reused on identical seeds/streams)...", flush=True)
+        print(f"[ladder REP-A {rung}] evaluating {len(life_jobs)} REP-A life jobs (A and E reused on identical seeds/streams)...", flush=True)
         for rec in pool.imap_unordered(eval_ladder_any_life_job, life_jobs, chunksize=1):
             if rec["arm"] != "REP-A" or rec["manifest"]["mechanism_origin"] != "distilled_from_teacher":
                 raise RuntimeError(f"REP-A life record mislabeled: {rec['arm']} / {rec['manifest']['mechanism_origin']}")
             validate_manifest(rec["manifest"])
             repa_life_recs.append(rec)
-            print(f"[ladder REP-A {r}] life done {len(repa_life_recs)}/{len(life_jobs)} seed={rec['seed']} cont777={rec['life_arms']['contingent']['probe_777_q_ro']['diff_hz']:.2f} nl777={rec['life_arms']['no_learning']['probe_777_q_ro']['diff_hz']:.2f}", flush=True)
+            print(f"[ladder REP-A {rung}] life done {len(repa_life_recs)}/{len(life_jobs)} seed={rec['seed']} cont777={rec['life_arms']['contingent']['probe_777_q_ro']['diff_hz']:.2f} nl777={rec['life_arms']['no_learning']['probe_777_q_ro']['diff_hz']:.2f}", flush=True)
 
     repa_life_recs.sort(key=lambda x: int(x["seed"]))
     if [int(r["seed"]) for r in repa_life_recs] != list(REPA_SEEDS):
@@ -1046,7 +1047,7 @@ def part_run_repa(args: argparse.Namespace) -> None:
 
     _refresh_summary_and_write(summary)
     print(
-        f"[ladder REP-A {r}] DONE: offline fit good={rep_blk['rep_a_offline_closed_loop_fit_good']} "
+        f"[ladder REP-A {rung}] DONE: offline fit good={rep_blk['rep_a_offline_closed_loop_fit_good']} "
         f"(val nRMSE={nrmse_mean:.4f}, corr={corr_mean:.4f}) "
         f"REP-A closed-loop life cont-nl 777={np.mean(rc777):+.3f}Hz existence-flag(distilled)={rep_blk['rep_a_closed_loop_functional_learning_supported']} "
         f"bottleneck_class={rb['bottleneck_class']}; COMMIT AND PUSH budget+summary+EXPERIMENTS",

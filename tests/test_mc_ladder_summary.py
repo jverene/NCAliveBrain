@@ -186,3 +186,28 @@ def test_render_ladder_markdown_tables_and_labels_clean():
         assert len({t.count("|") for t in tbl}) == 1
         assert "Claim scope" in tbl[0]
     assert n_tables >= 4
+
+
+def test_driver_script_has_no_undefined_global_refs_and_helper_functions_exist():
+    import importlib.util
+    import symtable
+
+    script_path = ROOT / "scripts/run_mc_ladder.py"
+    spec = importlib.util.spec_from_file_location("run_mc_ladder_for_symcheck", script_path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    st = symtable.symtable(script_path.read_text(encoding="utf-8"), str(script_path), "exec")
+    import builtins
+    builtin_names = set(dir(builtins))
+    module_globals = set(vars(mod).keys())
+
+    def walk(tbl, fpath):
+        for child in tbl.get_children():
+            walk(child, fpath + "." + child.get_name())
+        for sym in tbl.get_symbols():
+            if sym.is_referenced() and sym.is_global():
+                name = sym.get_name()
+                assert name in module_globals or name in builtin_names, f"undefined global name {name!r} in {fpath}"
+
+    walk(st, "run_mc_ladder")
