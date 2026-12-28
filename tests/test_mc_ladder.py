@@ -224,3 +224,24 @@ def test_life_controls_no_learning_exact_and_canonical_probe_immutability(tmp_pa
         assert torch.equal(s1, s2)
 
 
+
+
+def test_p0_p1_cue1_pre_sensory_drive_is_exactly_zero():
+    for rung in ("P0", "P1"):
+        cd = _small_cfg(rung, "E-strict")
+        eng = make_ladder_engine(cd, rung, B=1)
+        task = eng.task
+        period = task.period_ticks
+        n_cue1_checked = 0
+        for k in range(40):
+            if task.cue_at_trial(k) != 1:
+                continue
+            for tr in range(task.cue_start_ticks, task.cue_end_ticks):
+                eng.state.tick = k * period + tr
+                sens = task.prepare_tick(eng)
+                # Only constant readout_tonic_conductance on Q allowed on cue 1; pre neuron 0 must be exact 0
+                assert float(sens[0, 0].item()) == 0.0
+                expected_q = float(task.readout_tonic_conductance)
+                assert abs(float(sens[0, 1].item()) - expected_q) < 1e-7
+                n_cue1_checked += 1
+        assert n_cue1_checked > 50

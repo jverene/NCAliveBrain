@@ -124,7 +124,7 @@ def ladder_cell_roles(rung: str) -> dict[str, Any]:
     r = str(rung)
     if r in ("P0", "P1"):
         return {
-            "pre_ids": [0], "cue_pre_ids": [[0], [0]], "cue0_pre_ids": [0], "uncorr_pre_ids": [],
+            "pre_ids": [0], "cue_pre_ids": [[0], []], "cue0_pre_ids": [0], "uncorr_pre_ids": [],
             "hidden_ids": [], "readout_ids": [1], "readout_mask_idx": 1, "inh_ids": [],
             "edge_role_by_pair": {(0, 1): "synapse_0"},
         }
@@ -256,9 +256,10 @@ class LadderTask:
         self.readout_mask = torch.zeros(self.N, dtype=torch.bool)
         self.readout_mask[self.readout_tensor] = True
         sids = self.roles["cue_pre_ids"]
-        self.sensory_ids = np.asarray(sids, dtype=np.int64)
-        self.sensory_cue_idx = torch.tensor([0, 1], dtype=torch.long)
-        self.sensory_tensor = torch.tensor([sids[0][0], sids[1][0]], dtype=torch.long)
+        flat_sids = [int(i) for sub in sids for i in sub]
+        self.sensory_ids = np.asarray(flat_sids, dtype=np.int64)
+        self.sensory_cue_idx = torch.tensor([0] * len(sids[0]) + [1] * len(sids[1]), dtype=torch.long)
+        self.sensory_tensor = torch.tensor(flat_sids, dtype=torch.long)
         self.sensory_mask = torch.zeros(self.N, dtype=torch.bool)
         self.sensory_mask[self.sensory_tensor] = True
         self.cue_drive_pre_ids = [
@@ -275,7 +276,8 @@ class LadderTask:
         for cue in (0, 1):
             if ce > cs:
                 ids = np.asarray(self.roles["cue_pre_ids"][cue], dtype=np.int64)
-                arr[cue, cs:ce][:, ids] = ca
+                if ids.size > 0:
+                    arr[cue, cs:ce][:, ids] = ca
         for cid in self.roles["uncorr_pre_ids"]:
             arr[:, :, int(cid)] += self.u_tonic_amp
         if self.g_tonic_amp != 0.0 and self.inh_index is not None:

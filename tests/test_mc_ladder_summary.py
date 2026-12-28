@@ -1,0 +1,188 @@
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+from ncalive_brain.microcircuit.config import STRICT_E_GROUPS
+from ncalive_brain.microcircuit.diagnostic_budget import diff_flat, full_flat_paths
+from ncalive_brain.microcircuit.ladder import LOW_CONV_LABEL
+from ncalive_brain.microcircuit.ladder_run import make_ladder_engine
+from ncalive_brain.microcircuit.ladder_spec import (
+    E_DIET_EXTRA_FIXED,
+    FIXED_META_LADDER,
+    L0_GRID,
+    MECH_LR_GRID,
+    REPA_DISTILL_DEFAULTS,
+    RUNGS,
+    TGT_HIGH_HZ_BY_RUNG,
+    build_selected_configs,
+    ladder_spec_sha256,
+)
+from ncalive_brain.microcircuit.ladder_summary import (
+    compute_bottleneck_class,
+    compute_first_point_of_failure,
+    render_ladder_markdown,
+)
+from ncalive_brain.microcircuit.provenance import FORBIDDEN_PHRASES, claim_scope_label
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def test_spec_hash_locked_in_preregistration_and_meta_diet_consistent():
+    sha = ladder_spec_sha256()
+    txt = (ROOT / "docs/LADDER_PREREGISTRATION.md").read_text(encoding="utf-8")
+    m = re.search(r"<!-- LADDER_SPEC_SHA256: ([0-9a-f]{64}) -->", txt)
+    assert m is not None and m.group(1) == sha
+
+    assert set(L0_GRID) == set(RUNGS) and set(MECH_LR_GRID) == set(RUNGS)
+    assert FIXED_META_LADDER["K_latent"] == E_DIET_EXTRA_FIXED["K_latent"] == 8
+    assert FIXED_META_LADDER["edge_hidden"] == E_DIET_EXTRA_FIXED["edge_hidden"] == 32
+    assert FIXED_META_LADDER["edge_layers"] == E_DIET_EXTRA_FIXED["edge_layers"] == 2
+    assert FIXED_META_LADDER["learn_log_tau"] is True and E_DIET_EXTRA_FIXED["learn_log_tau"] is True
+    assert REPA_DISTILL_DEFAULTS["n_distill_updates"] == FIXED_META_LADDER["n_meta_updates"] == 120
+    assert REPA_DISTILL_DEFAULTS["lr"] == FIXED_META_LADDER["lr"]
+
+    for r in RUNGS:
+        assert len(L0_GRID[r]) >= 1 and len(MECH_LR_GRID[r]) >= 2
+        for bundle in L0_GRID[r]:
+            for mlr in (MECH_LR_GRID[r][0],):
+                a0, e0, meta0 = build_selected_configs(r, bundle, mlr, 0)
+                a41, e41, _ = build_selected_configs(r, bundle, mlr, 41)
+                assert diff_flat(full_flat_paths(meta0, e0), full_flat_paths(meta0, e41)) == {}
+                assert list(e0["input_diet"]["allowed_groups"]) == list(STRICT_E_GROUPS)
+                assert e0["input_diet"]["mode"] == "E-strict"
+                assert e0["channels"]["mech_edge_traces"] is False
+                assert e0["plasticity"]["learn_ds_gain"] == 0.05 and e0["plasticity"]["learn_lat_gain"] == 0.2
+                assert e0["mechanisms"] == {k: False for k in e0["mechanisms"]}
+                eng = make_ladder_engine(e0, r, B=1)
+                assert eng.task.reversible is False
+                assert eng.task.ro_end_ticks <= eng.task.out_start_ticks
+                period_ms = float(e0["task"]["period_ms"])
+                bptt_ms = float(meta0["K_trials_in_win"]) * period_ms
+                assert period_ms + float(bundle["task_params"]["ro_end_ms"]) < bptt_ms
+                if r in ("P2", "P3"):
+                    assert bundle["task_params"]["fixed_c_plus"] is None
+                else:
+                    assert bundle["task_params"]["fixed_c_plus"] == 0
+                if r == "P2":
+                    assert float(bundle["task_params"]["u_tonic_amp"]) >= 0.15
+            if r == "P3":
+                b0 = L0_GRID[r][0]
+                cue_end_ms = float(b0["task_base"]["sensory_delay_ms"]) + float(b0["task_base"]["cue_duration_ms"])
+                assert float(b0["task_params"]["ro_start_ms"]) >= cue_end_ms
+
+
+def _fake_arm_summary(arm: str, mech_origin: str, conv: int, n: int, supported: bool, above: bool = False):
+    low = LOW_CONV_LABEL if (conv / max(1, n) < 0.5) else None
+    return {
+        "arm": arm, "mechanism_origin": mech_origin, "n_seeds": n, "n_seeds_converged": conv,
+        "bptt_horizon_ms": 320.0, "low_convergence_label": low,
+        "above_chance_vs_no_learning_preregistered": above,
+        "emergent_reward_gated_credit_assignment_supported": supported,
+        "per_life_arm_probes": {
+            m: {
+                "q_ro_diff_777_hz": {"mean": 1.0, "std": 0.5}, "probe_mean_e_rate_hz": {"mean": 12.0},
+                "s_ampa_end_mean": {"mean": 1.1},
+                "target_cue_ds_ampa": {"mean": 0.1}, "other_cue_ds_ampa": {"mean": -0.05},
+                "uncorr_ds_ampa_signed_mean": {"mean": -0.01}, "uncorr_ds_ampa_abs_mean": {"mean": 0.02},
+                "target_minus_other_cue_ds": {"mean": 0.15}, "abs_target_minus_abs_uncorr_ds": {"mean": 0.08},
+            }
+            for m in ("contingent", "no_learning", "shuffled_M_env", "zero_modulator")
+        },
+        "paired_vs_no_learning": {
+            tag: {"contingent": {"diff_summary": {"mean": 1.0}, "permutation_p_one_sided": 0.2}} for tag in ("777", "ind")
+        },
+        "contingent_contrasts": {
+            "777": {
+                "contingent_minus_shuffled_M_env": {"diff_summary": {"mean": 0.5}, "permutation_p_one_sided": 0.3},
+                "contingent_minus_zero_modulator": {"diff_summary": {"mean": 0.5}, "permutation_p_one_sided": 0.3},
+            }
+        },
+    }
+
+
+def test_bottleneck_tree_and_first_failure_logic():
+    es_pos = _fake_arm_summary("E-strict", "meta_learned_functional_objective", 6, 8, True, True)
+    es_neg = _fake_arm_summary("E-strict", "meta_learned_functional_objective", 0, 8, False, False)
+
+    assert compute_bottleneck_class(False, None, None) == "plant_or_A_ladder_gate_failure_uninterpretable_for_E"
+    assert compute_bottleneck_class(True, es_pos, None) == "E_positive_functional_local_learning_demonstrated_on_rung"
+    assert compute_bottleneck_class(True, es_neg, None) == "E_not_yet_measured_or_REP_A_pending"
+
+    rep_ok = {"rep_a_closed_loop_functional_learning_supported": True, "rep_a_offline_closed_loop_fit_good": True, "final_10ep_mean_loss_sa_nmse_across_seeds": 0.01}
+    assert compute_bottleneck_class(True, es_neg, rep_ok) == "meta_optimization_or_objective_or_horizon_bottleneck_REP_A_represents_closed_loop_learning"
+    rep_fit_only = {"rep_a_closed_loop_functional_learning_supported": False, "rep_a_offline_closed_loop_fit_good": True, "final_10ep_mean_loss_sa_nmse_across_seeds": 0.1}
+    assert compute_bottleneck_class(True, es_neg, rep_fit_only) == "REP_A_tracks_A_weights_but_life_functional_gate_failed_check_readout_and_partial_gain"
+    rep_shift = {"rep_a_closed_loop_functional_learning_supported": False, "rep_a_offline_closed_loop_fit_good": False, "final_10ep_mean_loss_sa_nmse_across_seeds": 0.20}
+    assert compute_bottleneck_class(True, es_neg, rep_shift).startswith("closed_loop_rollout_distribution_shift")
+    rep_poor = dict(rep_shift, final_10ep_mean_loss_sa_nmse_across_seeds=0.8)
+    assert compute_bottleneck_class(True, es_neg, rep_poor).startswith("representability_not_demonstrated")
+
+    # First-failure contiguous logic
+    assert compute_first_point_of_failure({})["first_failure_found"] is False
+    r1 = {"P0": {"status": "completed", "ladder_pass": True, "e_strict": es_pos, "bottleneck_class": "E_positive"}}
+    assert compute_first_point_of_failure(r1)["first_failure_found"] is False
+    r2 = dict(r1, P1={"status": "completed", "ladder_pass": True, "e_strict": es_neg, "bottleneck_class": "X"})
+    fp2 = compute_first_point_of_failure(r2)
+    assert fp2["first_failure_found"] and fp2["rung"] == "P1" and fp2["kind"] == "E_strict_functional_existence_failure"
+    rg = {"P0": {"status": "skipped_ladder_gate_failure", "ladder_pass": False, "bottleneck_class": "plant_or_A_ladder_gate_failure_uninterpretable_for_E"}, "P1": {"status": "completed", "ladder_pass": True, "e_strict": es_neg}}
+    assert compute_first_point_of_failure(rg)["rung"] == "P0"
+    r_noncontig = {"P1": {"status": "completed", "ladder_pass": True, "e_strict": es_neg}}
+    assert compute_first_point_of_failure(r_noncontig)["first_failure_found"] is False
+    r_all = {r: {"status": "completed", "ladder_pass": True, "e_strict": es_pos, "bottleneck_class": "E_positive"} for r in RUNGS}
+    assert compute_first_point_of_failure(r_all)["all_four_rungs_E_positive"] is True
+
+
+def test_render_ladder_markdown_tables_and_labels_clean():
+    cs = claim_scope_label("unmatched_prediction", "algorithmic_level_only")
+    es_neg = _fake_arm_summary("E-strict", "meta_learned_functional_objective", 0, 8, False)
+    a_sum = _fake_arm_summary("A", "mechanistic_teacher", 6, 8, True, True)
+    rep_sum = dict(
+        _fake_arm_summary("REP-A", "distilled_from_teacher", 1, 6, False),
+        val_s_ampa_nrmse_mean=0.7, val_s_ampa_corr_mean=0.2, delta_s_sign_agreement_mean=0.5,
+        rep_a_offline_closed_loop_fit_good=False,
+        repa_paired_vs_nl_777={"diff_summary": {"mean": 0.1}, "permutation_p_one_sided": 0.5},
+        a_paired_vs_nl_777_same_seeds={"diff_summary": {"mean": 4.0}, "permutation_p_one_sided": 0.02},
+        e_paired_vs_nl_777_same_seeds={"diff_summary": {"mean": 0.1}, "permutation_p_one_sided": 0.5},
+    )
+    l0 = {"mean_target_acc_ro_bins_all": 0.9, "min_ci95_low_ro_bins_all": 0.8, "mean_target_acc_ro_bins_q": 0.7, "l0_pass": True,
+          "feedforward_cut_context": {"mean_target_acc_ro_bins_all_ff": 0.6}}
+    l1s = _fake_arm_summary("A", "mechanistic_teacher", 6, 6, True, True)
+    doc = {
+        "budget_accounting": {"ladder_preregistered_primary": 8, "ladder_representability": 6, "ladder_diagnostic_search": 0, "caps": {"ladder_preregistered_primary": 32, "ladder_representability": 24, "ladder_diagnostic_search": 20}},
+        "official_gates": {
+            "P0": {"N": 2, "E_synapses": 1, "l0": l0, "l1_summary": l1s, "l1_pass": True, "ladder_pass": True},
+            "P2": {"N": 5, "E_synapses": 4, "l0": dict(l0, feedforward_cut_context=None), "l1_summary": l1s, "l1_pass": True, "ladder_pass": True},
+        },
+        "rungs": {
+            "P0": {"status": "completed", "ladder_pass": True, "a_ref": a_sum, "e_strict": es_neg, "rep_a": rep_sum, "bottleneck_class": "test_bottleneck"},
+            "P2": {"status": "completed", "ladder_pass": True, "a_ref": a_sum, "e_strict": es_neg, "bottleneck_class": "test_p2"},
+            "P3": {"status": "skipped_ladder_gate_failure", "ladder_pass": False},
+        },
+        "first_point_of_failure": compute_first_point_of_failure({
+            "P0": {"status": "completed", "ladder_pass": True, "e_strict": es_neg, "bottleneck_class": "test_bottleneck"},
+            "P2": {"status": "completed", "ladder_pass": True, "e_strict": es_neg},
+            "P3": {"status": "skipped_ladder_gate_failure", "ladder_pass": False},
+        }),
+    }
+    md = render_ladder_markdown(doc)
+    assert LOW_CONV_LABEL in md and "distilled_from_teacher" in md and "test_bottleneck" in md
+    low = md.lower()
+    for ph in FORBIDDEN_PHRASES:
+        assert ph not in low
+    lines = md.splitlines()
+    i = 0
+    n_tables = 0
+    while i < len(lines):
+        if not lines[i].lstrip().startswith("|"):
+            i += 1
+            continue
+        tbl = []
+        while i < len(lines) and lines[i].lstrip().startswith("|"):
+            tbl.append(lines[i].strip())
+            i += 1
+        n_tables += 1
+        assert len(tbl) >= 2
+        assert len({t.count("|") for t in tbl}) == 1
+        assert "Claim scope" in tbl[0]
+    assert n_tables >= 4

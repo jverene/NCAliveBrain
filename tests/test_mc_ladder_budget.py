@@ -128,3 +128,38 @@ def test_repa_requires_arm_and_same_network_flat_snapshot(bpath: Path):
     meta2 = dict(meta, lr=0.01)
     with pytest.raises(ValueError):
         retry_ladder_entries(bpath, [rid], [_spec("P0", 41, PURPOSE_REPA, meta2, cd, "repa_ok")])
+
+
+def test_repa_frozen_distill_params_enforced_and_micro_budget_tamper_blocked(tmp_path: Path):
+    import json
+    micro = tmp_path / "micro.json"
+    micro.write_text('{"runs": []}', encoding="utf-8")
+    bp = tmp_path / "lb.json"
+    init_ladder_budget(bp, micro, "docs/LADDER_PREREGISTRATION.md")
+    meta, cd = _meta_cfg(41)
+    dp = {"n_distill_updates": 120, "lr": 0.003}
+    freeze_rung_primary(
+        bp, "P0", meta, cd, {"ladder_pass": True, "l0_pass": True, "l1_pass": True},
+        "docs/LADDER_PREREGISTRATION.md", distill_params=dp,
+    )
+    s_ok = _spec("P0", 41, PURPOSE_REPA, meta, cd, "repa_dp_ok")
+    s_ok["distill_params"] = dict(dp)
+    register_ladder_runs_batch(bp, [s_ok])
+
+    s_bad_dp = _spec("P0", 42, PURPOSE_REPA, meta, cd, "repa_dp_bad")
+    s_bad_dp["distill_params"] = {"n_distill_updates": 121, "lr": 0.003}
+    with pytest.raises(ValueError, match="distill_params differ"):
+        register_ladder_runs_batch(bp, [s_bad_dp])
+
+    s_bad_seed = _spec("P0", 999, PURPOSE_REPA, meta, cd, "repa_seed_bad")
+    s_bad_seed["distill_params"] = dict(dp)
+    with pytest.raises(ValueError, match="rep_a_seeds"):
+        register_ladder_runs_batch(bp, [s_bad_seed])
+
+    # tamper frozen microcircuit budget on disk -> refuse registration
+    micro.write_text('{"runs": [1]}', encoding="utf-8")
+    meta2 = dict(meta)
+    meta2["w_rate"] = 0.06
+    s_search = _spec("P0", 501, PURPOSE_SEARCH, meta2, cd, "search_tamper")
+    with pytest.raises(RuntimeError, match="frozen microcircuit E budget file changed"):
+        register_ladder_runs_batch(bp, [s_search])

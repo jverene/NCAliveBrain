@@ -73,7 +73,7 @@ Per organism seed, ONE life-start snapshot (`B=1` engine state + task state + ru
   - `777` (common fixed probe stream, `n_test = 40` trials);
   - `ind` (`life_stream_seed + 90001`, per-organism independent held-out stream, `n_test = 40` trials);
   - `778` (ridge fit stream, `n_fit = 24` trials).
-- Life-start contingency seed: for every arm (A, E, `REP-A`) on seed `s`, `contingency_seed` set to `seed_for_c_plus(s % 2, s*503 + 7000)` (so `c_plus = s % 2` for P2/P3 and balanced `4` zeros / `4` ones across seeds `41–48`; P0/P1 `fixed_c_plus=0` so `c_plus=0` for all seeds). Life stream seed `= s*1009 + 50000` for E/`REP-A` life and A life on common comparison? **Explicit pairing rule:** to make A vs E comparisons strictly paired on the exact same life and probe streams, all three arms (`A`, `E-strict`, `REP-A`) on organism seed `s` use **identical life stream seed `s*1009 + 50000` and identical contingency seed `seed_for_c_plus(s%2, s*503+7000)`** and identical initial `s_ampa` values (`1.0` everywhere) and identical topology. A's life-start engine uses its own A `cfg_dict` (with `mech_edge_traces=True`, `rule_origin="A"`, `input_diet.mode="mechanistic"`) and `A` life `build_A_life_init` is set to use the **same** `life_stream_seed = s*1009 + 50000` and `contingency_seed = seed_for_c_plus(s%2, s*503+7000)` as E/`REP-A` `build_life_init_snapshot` (we will align `build_A_life_init` to `s*1009 + 50000` before any official gate run — noted here explicitly as pre-registered design so all arms see identical stimulus/reward streams on each seed). Initial `s_ampa` is `1.0` in all three arms (E/A share `graph.init_s_ampa_mean=1.0, std=0.0`), and `v_init_spread_mv=0.0` with same `RngBundle(seed*31337+999)` state construction -> initial cell/plant state identical up to mechanistic trace channels (`pre_trace, post_trace, elig` start `0` on A, absent on E).
+- Life-start contingency seed: for every arm (A, E, `REP-A`) on seed `s`, `contingency_seed` set to `seed_for_c_plus(s % 2, s*503 + 7000)` (so `c_plus = s % 2` for P2/P3 and balanced `4` zeros / `4` ones across seeds `41–48`; P0/P1 `fixed_c_plus=0` so `c_plus=0` for all seeds). Life stream seed `= s*1009 + 50000` for E/`REP-A` life and A life on common comparison? **Explicit pairing rule:** to make A vs E comparisons strictly paired on the exact same life and probe streams, all three arms (`A`, `E-strict`, `REP-A`) on organism seed `s` use **identical life stream seed `s*1009 + 50000` and identical contingency seed `seed_for_c_plus(s%2, s*503+7000)`** and identical initial `s_ampa` values (`1.0` everywhere) and identical topology. A's life-start engine uses its own A `cfg_dict` (with `mech_edge_traces=True`, `rule_origin="A"`, `input_diet.mode="mechanistic"`) and `A` life `build_A_life_init` is set to use the **same** `life_stream_seed = s*1009 + 50000` and `contingency_seed = seed_for_c_plus(s%2, s*503+7000)` as E/`REP-A` `build_life_init_snapshot` (we will align `build_A_life_init` to `s*1009 + 50000` before any official gate run — noted here explicitly as pre-registered design so all arms see identical stimulus/reward streams on each seed; `build_A_life_init` calls the shared `build_life_init_snapshot` and is verified by unit test to use the exact same `life_stream_seed` and `contingency_seed` as E/`REP-A` life snapshots). Initial `s_ampa` is `1.0` in all three arms (E/A share `graph.init_s_ampa_mean=1.0, std=0.0`), and `v_init_spread_mv=0.0` with same `RngBundle(seed*31337+999)` state construction -> initial cell/plant state identical up to mechanistic trace channels (`pre_trace, post_trace, elig` start `0` on A, absent on E).
 
 ## 3. Level 0 and Level 1 gates (AGENTS.md rule 8 — strict order before E interpretation)
 
@@ -96,17 +96,24 @@ Official gate seeds: **`[61, 62, 63, 64, 65, 66]`** (`n = 6`, disjoint from cali
   4. **P2 only (selectivity of A on rung):** mean `target_cue_ds_ampa` on `contingent` `> 0` and mean `target_minus_other_cue_ds` on `contingent` `> 0` (so A demonstrably potentiates rewarded-cue synapses more than other-cue synapses on this rung).
 - `ladder_pass[rung] = l0_pass[rung] and l1_pass[rung]`. Only rungs with `ladder_pass=True` can freeze a primary in `mc_ladder_budget.json` (`freeze_rung_primary` enforces this in code) or register any `E-strict` / `REP-A` run.
 
-### Candidate calibration on calib seeds `[201, 202, 203]` ONLY (`--part calib`)
+### Candidate calibration on calib seeds `[201, 202, 203]` ONLY (`--part calib`, two-stage like G1)
 
-- Candidate grid per rung is an **ordered list** of `(task_base, task_params, plant_extra, plast_extra)` parameter bundles fully specified in Appendix A (committed before calib runs). `mech_lr` for A and E `cfg_dict` is the candidate `mech_lr` (A uses `mech_lr` for `MechanisticRule`; E `LearnedRule` ignores `mech_*` except `s_min/s_max`/`learn_ds_gain` which stay default).
-- Calib screen per candidate on seeds `201–203`:
-  - L0 calib check: mean `ro_bins_all` target accuracy `>= 0.55`, each seed `ci95_low > 0.5`, ridge sanity pass;
-  - L1 directional calib check (`n=3` cannot reach exact sign-flip `p<0.05` since minimum `p=0.125`, so calib uses strict directional + magnitude criteria and official `n=6` gate applies `p<0.05`):
-    - `contingent − no_learning` `q_ro` gain `> 0` on `777` AND `> 0` on `ind` for **all `3/3` seeds**;
-    - mean gain on `777` `>= 5.0 Hz` AND mean gain on `ind` `>= 5.0 Hz` (minimum meaningful effect margin);
-    - mean `contingent` probe `777` `mean_e_rate_hz < 45.0 Hz` and all nonfinite OK;
-    - **P2 only:** mean `target_cue_ds_ampa > 0`, mean `target_minus_other_cue_ds > 0`, and mean `abs_target_minus_abs_uncorr_ds > 0` on `contingent`.
-- Selection rule: **lowest `grid_index` in Appendix A passing the calib screen** is selected mechanically (`0` human discretion). If no candidate in Appendix A passes calib screen on a rung, that rung is recorded `calib_screen_pass=False` (no candidate selected), and it cannot freeze a primary or run E/`REP-A` (`ladder_pass=False`). We never expand the candidate grid after seeing calib outcomes without a committed pre-amendment before any new calib run.
+Calibration uses **two sequential small ordered grids** (avoiding a combinatorial cross-product of A life runs), all grids fully specified in Appendix A and committed before `--part calib` runs:
+
+**Stage A — L0 plant/drive grid (`L0_GRID[rung]`, ordered list of bundles):** each bundle `i` specifies `task_base` overrides (including `period_ms`, `cue_amplitude`, `reward_delay_ms` etc.), `task_params` (`ro_start_ms`, `ro_end_ms`, `u_tonic_amp` or `g_tonic_amp`, `fixed_c_plus`), and `plant_extra` (`q_ampa` with `q_nmda = q_ampa/3.0` automatically set by driver when `q_ampa` given and `q_nmda` absent). Run L0 (`level0_ladder_worker`, `n_fit=40`, `n_test=60`) on calib seeds `201–203` for each `L0_GRID` bundle. An L0 bundle passes **calib L0 screen** iff:
+  - mean `ro_bins_all` target accuracy across the 3 calib seeds `>= 0.55`, **every** calib seed's `ci95_low > 0.5`, and `ridge_sanity_check()` passes.
+  - Select the **lowest `grid_index`** `L0_GRID` bundle passing calib L0 screen (`mech_lr` for A in this stage set to `MECH_LR_GRID[rung][0]` for config construction; L0 has plasticity disabled so `mech_lr` does not affect L0). If no `L0_GRID` bundle passes, rung calibration stops with `l0_calib_pass=False` (`ladder_pass=False`).
+
+**Stage B — L1 `mech_lr` grid (`MECH_LR_GRID[rung]`, ordered list of `mech_lr` values) on the L0-selected plant/task:** run full arm A life protocol (`eval_ladder_A_worker` with all 4 life arms and all probe/ridge suites, `n_life=40, n_fit=24, n_test=40`) on calib seeds `201–203` for each `mech_lr` in `MECH_LR_GRID[rung]`. A `mech_lr` passes **calib L1 directional screen** iff:
+  - `contingent − no_learning` `q_ro` gain `> 0` on `777` AND `> 0` on `ind` for **all `3/3` seeds** (`n=3` cannot reach exact sign-flip `p<0.05` since minimum `p=0.125`; official `n=6` gate below applies `p<0.05` on fresh seeds);
+  - mean gain on `777` `>= 5.0 Hz` AND mean gain on `ind` `>= 5.0 Hz` (minimum meaningful effect margin);
+  - mean `contingent` probe `777` `mean_e_rate_hz < 45.0 Hz` and all seeds `life_nonfinite_ok=True`;
+  - **P2 only:** mean `target_cue_ds_ampa > 0`, mean `target_minus_other_cue_ds > 0`, and mean `abs_target_minus_abs_uncorr_ds > 0` on `contingent`.
+  - Select the **lowest `grid_index`** `mech_lr` in `MECH_LR_GRID[rung]` passing calib L1 directional screen (`0` human discretion). If no `mech_lr` passes, rung calibration records `l1_calib_pass=False` (`ladder_pass=False`).
+
+Selected rung bundle is recorded as `selected_candidate = {l0_grid_index, mech_lr_grid_index, task_base, task_params, plant_extra, plast_extra (with selected mech_lr)}` in `docs/data/mc_ladder_calib.json` (with all calib measurements and manifests retained). We never expand or reorder grids after seeing calib outcomes without a committed pre-amendment before any new calib run, and gate seeds `61–66` are never used for selection.
+
+After calib selection, official L0 and L1 gates run on fresh seeds `61–66` using the selected `E-strict`/`A` `cfg_dict` pair; official `ladder_summary` (`l0_pass`, `l1_pass`, `ladder_pass`) is committed in `docs/data/mc_ladder_official_gates.json` before any rung primary is frozen in `mc_ladder_budget.json`.
 
 ## 4. E-strict frozen primary meta-training (function-only emergence arm)
 
@@ -207,7 +214,7 @@ Classification per rung (`bottleneck_class` in summary JSON, exact mechanical de
 3. `ladder_pass[r] == True` and `E_strict` group existence `False`:
    - If `REP-A` `rep_a_closed_loop_functional_learning_supported == True`: `bottleneck_class = "meta_optimization_or_objective_or_horizon_bottleneck_REP_A_represents_closed_loop_learning"` (E's rule class can implement reward-gated closed-loop learning when trained on A's trajectories, but functional objective did not find it on this rung).
    - Else if `REP-A` `rep_a_offline_closed_loop_fit_good == True` (good runtime closed-loop `s_*` tracking of A) yet `REP-A` functional life gate failed: `bottleneck_class = "REP_A_tracks_A_weights_but_life_functional_gate_failed_check_readout_and_partial_gain"` (report quantitative `REP-A` vs `A` life gains and `q_ro` tracking — partial credit: rule class tracks A's weight trajectory, functional readout gain or control contrast insufficient).
-   - Else if `REP-A` training `loss_sa_nmse` final mean `<= 0.25` (low teacher-window trajectory regression loss) but runtime validation `rep_a_offline_closed_loop_fit_good == False`: `bottleneck_class = "closed_loop_rollout_distribution_shift_in_REP_A_rule_class_can_fit_teacher_transitions_but_drifts_in_its_own_rollout"` (fits A trajectories on training rollouts but fails its own closed-loop hard-spike rollout — analogous to R3 B closed-loop drift).
+   - Else if `final_10ep_mean_loss_sa_nmse` (defined exactly as: mean of `loss_sa_nmse` over the last 10 training updates `curve[-10:]` per seed, then mean across seeds `41–46`) `<= 0.25` but runtime validation `rep_a_offline_closed_loop_fit_good == False`: `bottleneck_class = "closed_loop_rollout_distribution_shift_in_REP_A_rule_class_can_fit_teacher_transitions_but_drifts_in_its_own_rollout"` (fits A trajectories on training rollouts but fails its own closed-loop hard-spike rollout — analogous to R3 B closed-loop drift).
    - Else (`REP-A` offline fit poor AND closed-loop functional learning not supported): `bottleneck_class = "representability_not_demonstrated_within_preregistered_distillation_budget_or_interface_constraint"` (cannot distinguish fundamental information/impulse bound from insufficient supervised distillation within budget without further work; report residual `learn_ds_gain` saturation statistics — fraction of teacher `|ds_ampa|` touches where magnitude would exceed E's per-touch `s_ampa` impulse cap `learn_ds_gain * tanh(...)` max `0.05`? Compute exact diagnostic in `REP-A` validation: `teacher_max_abs_ds_ampa_per_stride`, and E `out_gains` `s_ampa` gain `0.05`, and `max_e_lat_abs_impulse` `learn_lat_gain=0.2` — report these structural bounds descriptively alongside so impossibility vs optimization is bounded honestly).
 
 Global `first_point_of_failure` (computed after each rung stage so partial ladder results already state current first failure point):
@@ -224,10 +231,56 @@ Global `first_point_of_failure` (computed after each rung stage so partial ladde
 
 ## Appendix A — Candidate calibration grids (fixed before `--part calib`)
 
-Each entry specifies `task_base` overrides, `task_params` dict, `plant_extra` overrides, and `plast_extra` overrides applied by `build_ladder_cfg_dict`. Selection is lowest `grid_index` passing the calib screen in section 3 on seeds `201–203`. (Exact ordered entries appended in the pre-run commit of this document, before any `--part calib` run.)
+Two ordered grids per rung used by two-stage selection in section 3:
+- `L0_GRID[rung]`: ordered list of bundles `{"task_base": {...}, "task_params": {...}, "plant_extra": {"q_ampa": q}}` (`q_nmda` set to `q/3.0` by driver). Placed in order from mildest/cleanest drive to stronger drive.
+- `MECH_LR_GRID[rung]`: ordered list of `mech_lr` floats for arm A calibration on the L0-selected plant/task.
+
+Exact machine-readable grids live in `ncalive_brain/microcircuit/ladder_spec.py` (`L0_GRID`, `MECH_LR_GRID`, `FIXED_META_LADDER`, `TGT_HIGH_HZ_BY_RUNG`, `REPA_DISTILL_DEFAULTS`), whose canonical JSON SHA-256 is locked into `docs/data/mc_ladder_calib.json` and `mc_ladder_budget.json` and checked against the SHA-256 comment recorded in the pre-run commit of this document (`<!-- LADDER_GRIDS_TABLES_BEGIN -->
+- `P0` `MECH_LR_GRID` (ordered): `[0.001, 0.002, 0.004, 0.007]`
+
+  `P0` `L0_GRID` (ordered):
+
+  | grid_index | period_ms | cue [start,end) ms | reward_delay_ms | out window ms | q_ampa | cue_amplitude | u_tonic_amp | ro window ms |
+  |---|---:|---|---:|---|---:|---:|---:|---|
+  | 0 | 90.0 | [10.0,40.0) | 0.0 | [40.0,55.0) | 0.6 | 0.7 | n/a | [15.0,40.0) |
+  | 1 | 90.0 | [10.0,40.0) | 0.0 | [40.0,55.0) | 0.7 | 0.7 | n/a | [15.0,40.0) |
+
+- `P1` `MECH_LR_GRID` (ordered): `[0.004, 0.007, 0.012, 0.002]`
+
+  `P1` `L0_GRID` (ordered):
+
+  | grid_index | period_ms | cue [start,end) ms | reward_delay_ms | out window ms | q_ampa | cue_amplitude | u_tonic_amp | ro window ms |
+  |---|---:|---|---:|---|---:|---:|---:|---|
+  | 0 | 160.0 | [10.0,40.0) | 45.0 | [85.0,100.0) | 0.6 | 0.7 | n/a | [15.0,40.0) |
+  | 1 | 160.0 | [10.0,40.0) | 45.0 | [85.0,100.0) | 0.7 | 0.7 | n/a | [15.0,40.0) |
+
+- `P2` `MECH_LR_GRID` (ordered): `[0.001, 0.002, 0.003, 0.005]`
+
+  `P2` `L0_GRID` (ordered):
+
+  | grid_index | period_ms | cue [start,end) ms | reward_delay_ms | out window ms | q_ampa | cue_amplitude | u_tonic_amp | ro window ms |
+  |---|---:|---|---:|---|---:|---:|---:|---|
+  | 0 | 140.0 | [10.0,30.0) | 35.0 | [65.0,80.0) | 0.5 | 0.8 | 0.18 | [15.0,30.0) |
+  | 1 | 140.0 | [10.0,30.0) | 35.0 | [65.0,80.0) | 0.5 | 0.8 | 0.16 | [15.0,30.0) |
+
+- `P3` `MECH_LR_GRID` (ordered): `[0.0005, 0.001, 0.002, 0.004]`
+
+  `P3` `L0_GRID` (ordered):
+
+  | grid_index | period_ms | cue [start,end) ms | reward_delay_ms | out window ms | q_ampa | cue_amplitude | u_tonic_amp | ro window ms |
+  |---|---:|---|---:|---|---:|---:|---:|---|
+  | 0 | 180.0 | [10.0,35.0) | 50.0 | [85.0,105.0) | 1.3 | 1.5 | n/a | [35.0,65.0) |
+  | 1 | 180.0 | [10.0,35.0) | 50.0 | [85.0,105.0) | 1.3 | 1.0 | n/a | [35.0,65.0) |
+  | 2 | 180.0 | [10.0,35.0) | 50.0 | [85.0,105.0) | 1.3 | 1.5 | n/a | [15.0,35.0) |
+<!-- LADDER_GRIDS_TABLES_END -->
+
+<!-- LADDER_SPEC_SHA256: ... -->` below). That prevents any drift between pre-registered spec code and grids used by runs.
 
 ## Appendix B — Fixed `tgt_high_hz` / `tgt_low_hz` and fixed plant fields
 
 - `tgt_high_hz`: P0 `25.0`, P1 `25.0`, P2 `25.0`, P3 `20.0` Hz (`tgt_low_hz = 0.0` Hz all rungs). `tgt_low_hz = 0.0` on non-`c_plus` trials.
 - Fixed `plasticity` fields all rungs: `mech_tau_pre_ms = 20.0`, `mech_tau_post_ms = 20.0`, `mech_tau_elig_ms = 200.0`, `mech_mult_soft = False`, `mech_mod_source = "m_env"`, `plasticity_interval_ticks = 5`, `s_min = 0.0`, `s_max_ampa = 4.0`, `s_max_nmda = 4.0`, `s_max_gaba = 4.0`.
 - Fixed `E-strict` `input_diet` fields: `K_latent = 8`, `edge_hidden = 32`, `edge_layers = 2`, `edge_activation = "tanh"`, `learn_log_tau = True`, `latent_tau_prior = "log_spaced"`, `tau_min_ms = 5.0`, `tau_max_ms = 2000.0`, `mod_env_scale = 1.0`, `strength_scale = 1.0`, `learn_ds_gain = 0.05` (plasticity field), `learn_lat_gain = 0.2` (plasticity field).
+- Fixed `P3_ff` contextual L0 override: for `P3_ff` L0 runs (`topo_kind="P3_ff"`), `task.params["g_tonic_amp"]` is set to `0.4` (`P3_FF_G_TONIC_AMP = 0.4`) so `G` receives constant external tonic drive in place of its removed `H->G` inputs; all other `task`/`plant` fields equal the rung's selected `cfg_dict`; `P3_ff` contextual L0 is measured on official gate seeds `61–66` and reported alongside full `P3` L0.
+
+<!-- LADDER_SPEC_SHA256: 18e5780fa04d557387fcaf2a458f80a95b19a0efcc6d4245bd605d3a119a93e4 -->

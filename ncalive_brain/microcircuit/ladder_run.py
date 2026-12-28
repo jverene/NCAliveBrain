@@ -1071,7 +1071,9 @@ def distill_rep_a_worker(job: dict[str, Any]) -> dict[str, Any]:
         t_ds = (t_sa[-1] - t_sa[0]).cpu().numpy()
         e_ds = (e_sa[-1] - e_sa[0]).cpu().numpy()
         dir_agree = float(np.mean(np.sign(t_ds.reshape(-1)) == np.sign(e_ds.reshape(-1)))) if t_ds.size else 0.0
-        val_metrics.append({"rmse": rmse, "teacher_s_ampa_std": t_std, "val_s_ampa_nrmse": float(rmse / max(t_std, 1e-6)), "s_ampa_corr": corr, "delta_s_sign_agreement": dir_agree})
+        t_ds_mean_abs = float(abs(t_ds).mean())
+        e_ds_mean_abs = float(abs(e_ds).mean())
+        val_metrics.append({"rmse": rmse, "teacher_s_ampa_std": t_std, "val_s_ampa_nrmse": float(rmse / max(t_std, 1e-6)), "s_ampa_corr": corr, "delta_s_sign_agreement": dir_agree, "teacher_s_ampa_mean_abs_delta_window": t_ds_mean_abs, "e_s_ampa_mean_abs_delta_window": e_ds_mean_abs})
 
     training_signal = (
         "REP-A supervised distillation diagnostic ONLY (distilled_from_teacher, NOT emergence): "
@@ -1139,8 +1141,24 @@ def distill_rep_a_worker(job: dict[str, Any]) -> dict[str, Any]:
     tmp_path = out_path.with_suffix(".pt.tmp")
     save_checkpoint_file(ckpt, str(tmp_path))
     tmp_path.replace(out_path)
+    last10 = [r["loss_sa_nmse"] for r in curve[-10:]] if curve else [999.0]
+    final_10 = float(np.mean(last10))
     return {
         "rung": rung, "arm": "REP-A", "seed": seed, "ckpt_path": str(out_path),
         "wall_sec": ckpt["wall_sec"], "final_loss_sa_nmse": ckpt["final_parts"].get("loss_sa_nmse"),
+        "final_10ep_mean_loss_sa_nmse": final_10,
+        "val_s_ampa_nrmse_mean_per_seed": float(np.mean([v["val_s_ampa_nrmse"] for v in val_metrics])),
+        "val_s_ampa_corr_mean_per_seed": float(np.mean([v["s_ampa_corr"] for v in val_metrics])),
+        "delta_s_sign_agreement_mean_per_seed": float(np.mean([v["delta_s_sign_agreement"] for v in val_metrics])),
         "val_closed_loop_fidelity": val_metrics, "rule_frozen": ckpt["rule_frozen"], "manifest": manifest,
     }
+
+
+def paired_diff_stats(a_vals: list[float], b_vals: list[float]) -> dict[str, Any]:
+    return _paired_diff(a_vals, b_vals)
+
+
+def eval_ladder_any_life_job(job: dict[str, Any]) -> dict[str, Any]:
+    if job.get("kind") == "A":
+        return eval_ladder_A_worker(job["payload"])
+    return eval_ladder_trained_seed_worker(job["payload"])
