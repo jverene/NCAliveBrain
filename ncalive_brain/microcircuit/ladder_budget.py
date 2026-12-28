@@ -44,16 +44,16 @@ PURPOSES = frozenset({PURPOSE_SEARCH, PURPOSE_PRIMARY, PURPOSE_REPA})
 DEFAULT_CAPS = {
     PURPOSE_SEARCH: 20,
     PURPOSE_PRIMARY: 32,
-    PURPOSE_REPA: 16,
+    PURPOSE_REPA: 24,
 }
 DEFAULT_PER_RUNG_CAPS = {
     PURPOSE_SEARCH: 20,
     PURPOSE_PRIMARY: 8,
-    PURPOSE_REPA: 4,
+    PURPOSE_REPA: 6,
 }
 
 DEFAULT_PRIMARY_SEEDS = [41, 42, 43, 44, 45, 46, 47, 48]
-DEFAULT_REPA_SEEDS = [41, 42, 43, 44]
+DEFAULT_REPA_SEEDS = [41, 42, 43, 44, 45, 46]
 
 ALLOWED_SEARCH_META_KEYS = frozenset(
     {
@@ -354,6 +354,8 @@ def register_ladder_runs_batch(path: str | Path, specs: list[dict[str, Any]]) ->
             _validate_fixed_diff(changes, allowed_axes)
             if not isinstance(distill_params, dict) or not distill_params:
                 raise ValueError("ladder_representability requires non-empty distill_params")
+            if fp.get("distill_params") and distill_params != fp["distill_params"]:
+                raise ValueError("distill_params differ from frozen rung distill_params")
             lv = True
             snap_sha = fp["sha256"]
 
