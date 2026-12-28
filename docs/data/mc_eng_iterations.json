@@ -1950,6 +1950,19 @@
       "code_version": "04af21685830e2d6acd70bd9ae731dd60ede3ee6+dirty",
       "is_scientific_result": false,
       "engineering_mode": true
+    },
+    {
+      "kind": "EG2_v4_closed_loop_eval",
+      "n_ticks": 20000,
+      "eg2_n_models_pass": 0,
+      "EG2_group_pass": false,
+      "both_groups_pass": false,
+      "selected_eng_sup_label": "eng_sup_v4_r3121",
+      "iteration_index": 27,
+      "logged_unix": 1798494460.515696,
+      "code_version": "2fff65455d6d200d88c2b911ca3bd0f4060b85af",
+      "is_scientific_result": false,
+      "engineering_mode": true
     }
   ]
 }
