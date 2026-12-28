@@ -1112,3 +1112,320 @@ def train_eng_dagger_lineage(job: dict[str, Any]) -> dict[str, Any]:
         "best_sd": best_sd, "cfg_e_dict": cfg_e_dict, "cfg_a_dict": cfg_a_dict,
         "train_pack0_arrays": train_pack0_arrays,
     }
+
+
+SUP_V3_JSON_REL = "docs/data/mc_eng_sup_v3_eval.json"
+SUP_V3_LOSS_SPEC = (
+    "ENG-SUP v3 shared-local-event loss on dev seeds: "
+    "L = [mean_{m!=0}(ds_E-ds_A)^2 + w_leak*mean_{m==0}(ds_E)^2 + w_cf*mean_{m!=0}(ds_cf0)^2 "
+    "+ w_bias*((bias_{m>0})^2 + (bias_{m<0})^2 + (bias_{m==0})^2)] / D, "
+    "D = mean_{m!=0}(ds_A)^2 + 1e-8 (detached per pack), w_leak=4, w_cf=4, w_bias=50; "
+    "bias_{m>0}=mean(ds_E-ds_A | m>0), bias_{m<0}=mean(ds_E-ds_A | m<0), bias_{m==0}=mean(ds_E | m==0); "
+    "s_init independent U(lo,hi) decoupled from slice stage; exact counterfactual target 0; "
+    "E head inputs strict E-strict 5 groups; supervised engineering diagnostic only, not emergence"
+)
+
+
+def supervised_event_loss_v3(
+    run_e: dict[str, Any],
+    ds_a_vec: torch.Tensor,
+    w_leak: float = 4.0,
+    w_cf: float = 4.0,
+    w_bias: float = 50.0,
+) -> tuple[torch.Tensor, dict[str, float]]:
+    ds_a = ds_a_vec.detach()
+    ds_e = run_e["ds_vec"]
+    ds_cf = run_e["ds_cf_vec"]
+    m_t = run_e["m_vec"].detach()
+    m_pos = m_t > 1e-6
+    m_neg = m_t < -1e-6
+    mnz = m_pos | m_neg
+    mz = m_t.abs() <= 1e-6
+    if int(m_pos.sum().item()) == 0 or int(m_neg.sum().item()) == 0 or int(mz.sum().item()) == 0:
+        raise RuntimeError("v3 loss requires non-empty m>0, m<0, and m==0 touch sets")
+    denom = (ds_a[mnz] ** 2).mean().clamp(min=1e-8).detach()
+    fit_mse = ((ds_e[mnz] - ds_a[mnz]) ** 2).mean()
+    leak_mse = (ds_e[mz] ** 2).mean()
+    cf_mse = (ds_cf[mnz] ** 2).mean()
+    b_pos = (ds_e[m_pos] - ds_a[m_pos]).mean()
+    b_neg = (ds_e[m_neg] - ds_a[m_neg]).mean()
+    b_mz = ds_e[mz].mean()
+    bias_sq = b_pos ** 2 + b_neg ** 2 + b_mz ** 2
+    loss = (fit_mse + float(w_leak) * leak_mse + float(w_cf) * cf_mse + float(w_bias) * bias_sq) / denom
+    parts = {
+        "loss_total": float(loss.detach().item()),
+        "nmse_fit_mnz": float((fit_mse / denom).detach().item()),
+        "nmse_leak_mz": float((leak_mse / denom).detach().item()),
+        "nmse_cf_mnz": float((cf_mse / denom).detach().item()),
+        "bias_pos": float(b_pos.detach().item()),
+        "bias_neg": float(b_neg.detach().item()),
+        "bias_mzero": float(b_mz.detach().item()),
+        "ds_rmse_total_touched": float(((ds_e - ds_a) ** 2).mean().sqrt().detach().item()),
+        "teacher_ds_rms_mnz": float(denom.sqrt().detach().item()),
+        "n_touch_mnz": int(mnz.sum().item()),
+        "n_touch_mz": int(mz.sum().item()),
+    }
+    return loss, parts
+
+
+def _pack_numpy_loss_v3(out: dict[str, Any], w_leak: float, w_cf: float, w_bias: float) -> dict[str, float]:
+    p, t, cf, m = out["ds_pred"], out["ds_teacher"], out["ds_cf0"], out["m_val"]
+    pos = m > 1e-6
+    neg = m < -1e-6
+    mnz = pos | neg
+    mz = np.abs(m) <= 1e-6
+    denom = max(float(np.mean(t[mnz] ** 2)), 1e-8)
+    fit = float(np.mean((p[mnz] - t[mnz]) ** 2))
+    leak = float(np.mean(p[mz] ** 2))
+    cfv = float(np.mean(cf[mnz] ** 2))
+    bp = float(np.mean(p[pos] - t[pos]))
+    bn = float(np.mean(p[neg] - t[neg]))
+    bmz = float(np.mean(p[mz]))
+    bias_sq = bp ** 2 + bn ** 2 + bmz ** 2
+    return {
+        "loss": float((fit + w_leak * leak + w_cf * cfv + w_bias * bias_sq) / denom),
+        "nmse_fit_mnz": fit / denom,
+        "bias_pos": bp, "bias_neg": bn, "bias_mzero": bmz,
+    }
+
+
+def train_eng_supervised_v3(job: dict[str, Any]) -> dict[str, Any]:
+    """Train fresh random-init ENG-SUP on decoupled-s_init packs with class-bias-augmented ds loss (E-N6)."""
+    boost_self()
+    t0 = time.perf_counter()
+    eng.assert_scientific_budgets_untouched()
+    hp = dict(job["hp"])
+    label = str(job["label"])
+    torch.set_num_threads(int(hp.get("num_threads_per_worker", 1)))
+
+    group_reps = int(hp.get("group_reps", 4))
+    mech_lr = float(hp.get("teacher_mech_lr", 0.004))
+    slice_n_trials = int(hp.get("slice_n_trials", 12))
+    s_lo, s_hi = float(hp.get("s_init_lo", 0.7)), float(hp.get("s_init_hi", 1.3))
+    cl_total = int(hp.get("cl_total_trials", 180))
+    cl_starts = [int(x) for x in hp.get("cl_start_trials", [0, 45, 90, 140])]
+    cl_hi_start = int(hp.get("cl_hi_start_trial", 160))
+    n_open_packs = int(hp.get("n_open_packs", 3))
+    open_n_trials = int(hp.get("open_n_trials", slice_n_trials))
+
+    train_streams = [
+        int(s) * 1009 + gi * 31337 + int(hp["train_run_seed"]) * 13 + 101
+        for gi in range(group_reps) for s in hp["train_seeds"]
+    ]
+    cl_full = build_shared_event_dataset(
+        int(hp["train_run_seed"]), train_streams, n_trials=cl_total, mech_lr=mech_lr,
+        plasticity_on=True, record_s_ampa=True, rule_kind="A",
+    )
+    period_ticks = int(cl_full["period_ticks"])
+    B_pack = int(cl_full["B"])
+
+    train_packs: list[dict[str, Any]] = []
+
+    def _add_pack(ev: dict[str, Any], lo: float, hi: float, kind: str, pidx: int, base_streams: list[int]) -> None:
+        r_s = np.random.default_rng(int(hp["train_run_seed"]) * 1009 + pidx * 7919 + 4242)
+        s_vec = torch.tensor(r_s.uniform(lo, hi, size=B_pack), dtype=torch.float32)
+        ev["s_init_vec"] = s_vec
+        ev["pack_kind"] = kind
+        ev["pack_stream_seeds"] = list(base_streams)
+        train_packs.append(ev)
+
+    pidx = 0
+    for st_tr in cl_starts:
+        ev = slice_event_dataset(cl_full, st_tr * period_ticks, slice_n_trials * period_ticks)
+        _add_pack(ev, 0.3, 3.9, "A_closed_loop_decoupled_s", pidx, train_streams)
+        pidx += 1
+    ev_hi = slice_event_dataset(cl_full, cl_hi_start * period_ticks, slice_n_trials * period_ticks)
+    _add_pack(ev_hi, 2.5, 4.0, "A_closed_loop_high_s_clamp", pidx, train_streams)
+    pidx += 1
+
+    open_pack_first: dict[str, Any] | None = None
+    open_streams_first: list[int] | None = None
+    for pi in range(n_open_packs):
+        ostreams = [
+            int(s) * 1009 + (pi + 10) * 65536 + gi * 31337 + int(hp["train_run_seed"]) * 13 + 101
+            for gi in range(group_reps) for s in hp["train_seeds"]
+        ]
+        oev = build_shared_event_dataset(int(hp["train_run_seed"]), ostreams, n_trials=open_n_trials, mech_lr=mech_lr)
+        _add_pack(oev, 0.3, 3.9, "open_loop_decoupled_s", pidx, ostreams)
+        if open_pack_first is None:
+            open_pack_first = train_packs[-1]
+            open_streams_first = list(ostreams)
+        pidx += 1
+
+    val_packs: list[dict[str, Any]] = []
+    n_val_open = 2
+    for bi in range(n_val_open):
+        vss = [int(s) * 3571 + bi * 5003 + 77 for s in hp["val_seeds"]]
+        vev = build_shared_event_dataset(int(hp["val_seeds"][0]), vss, n_trials=int(hp.get("val_open_n_trials", 12)), mech_lr=mech_lr)
+        vev["s_init_vec"] = torch.ones(int(vev["B"]), dtype=torch.float32)
+        val_packs.append(vev)
+
+    val_cl_streams = [int(s) * 3571 + gi * 31337 + 77 for gi in range(group_reps) for s in hp["val_seeds"]]
+    val_cl_total = int(hp.get("val_cl_total_trials", 180))
+    val_cl_full = build_shared_event_dataset(
+        int(hp["val_seeds"][0]), val_cl_streams, n_trials=val_cl_total, mech_lr=mech_lr,
+        plasticity_on=True, record_s_ampa=True, rule_kind="A",
+    )
+    val_cl_starts = [int(x) for x in hp.get("val_cl_start_trials", [30, 120])]
+    val_slice_n = int(hp.get("val_slice_n_trials", slice_n_trials))
+    for vi, st_tr in enumerate(val_cl_starts):
+        vev = slice_event_dataset(val_cl_full, st_tr * int(val_cl_full["period_ticks"]), val_slice_n * int(val_cl_full["period_ticks"]))
+        rv = np.random.default_rng(777000 + vi * 131)
+        vev["s_init_vec"] = torch.tensor(rv.uniform(0.3, 3.9, size=int(vev["B"])), dtype=torch.float32)
+        val_packs.append(vev)
+
+    cfg_e_dict = eng.build_eng_imm_cfg_dict("E-strict", int(hp["train_run_seed"]), mech_lr=mech_lr)
+    cfg_e_dict["params"]["edge_init_out_std"] = float(hp.get("edge_init_out_std", 0.02))
+    cfg_e_dict["params"]["rule_init_seed"] = int(hp["train_run_seed"]) * 1000003 + 55001
+    assert cfg_e_dict["input_diet"]["mode"] == "E-strict"
+    cfg_a_dict = eng.build_eng_imm_cfg_dict("A", int(hp["train_run_seed"]), mech_lr=mech_lr)
+
+    cfg_e = MicrocircuitConfig.from_dict(cfg_e_dict)
+    cfg_a = MicrocircuitConfig.from_dict(cfg_a_dict)
+    topo = build_ladder_topology("P0")
+    eng_e = MicrocircuitEngine(cfg_e, B=B_pack, device="cpu", dtype=torch.float32, topology=topo)
+    eng_a = MicrocircuitEngine(cfg_a, B=B_pack, device="cpu", dtype=torch.float32, topology=topo)
+    eng_e.rule.set_frozen(False)
+    eng_a.rule.set_frozen(True)
+    opt = torch.optim.Adam(eng_e.rule.parameters(), lr=float(hp["lr"]))
+
+    pack_a_vecs = [
+        run_rule_on_shared_events(eng_a, ev, s_ampa_init=ev["s_init_vec"], train_grad=False, compute_cf=False)["ds_vec"].detach().clone()
+        for ev in train_packs
+    ]
+    t_build_done = time.perf_counter()
+
+    w_leak = float(hp.get("w_leak", 4.0))
+    w_cf = float(hp.get("w_cf", 4.0))
+    w_bias = float(hp.get("w_bias", 50.0))
+
+    def eval_val_all() -> dict[str, float]:
+        vals = []
+        for vi, vp in enumerate(val_packs):
+            out = eval_rule_on_events(eng_e.rule.state_dict(), cfg_e_dict, cfg_a_dict, [vp], [vp["s_init_vec"]])
+            d = _pack_numpy_loss_v3(out, w_leak, w_cf, w_bias)
+            d["is_open"] = 1.0 if vi < n_val_open else 0.0
+            vals.append(d)
+        open_l = [x["loss"] for x in vals if x["is_open"] > 0.5]
+        cl_l = [x["loss"] for x in vals if x["is_open"] < 0.5]
+        return {
+            "val_loss": float(np.mean([x["loss"] for x in vals])),
+            "val_open_loss": float(np.mean(open_l)),
+            "val_cl_loss": float(np.mean(cl_l)) if cl_l else 0.0,
+            "val_mean_nmse_fit_mnz": float(np.mean([x["nmse_fit_mnz"] for x in vals])),
+        }
+
+    base_val = eval_val_all()
+    best_val = float("inf")
+    best_sd = None
+    best_update = 0
+    val_hist = [base_val["val_loss"]]
+    val_curve = [{"update": 0, **base_val}]
+    curve = []
+    nonfinite_steps = 0
+    converged_stop = False
+    n_done = 0
+
+    lr_min = float(hp.get("lr_min_frac", 0.1))
+    max_updates = int(hp["max_updates"])
+    min_updates = int(hp["min_updates"])
+    eval_every = int(hp["eval_every"])
+    patience_evals = int(hp["patience_evals"])
+    plateau_rel_tol = float(hp["plateau_rel_tol"])
+    mg = float(hp["max_grad_norm"])
+    pack_rng = np.random.default_rng(int(hp["train_run_seed"]) * 7919 + 777)
+
+    for ep in range(max_updates):
+        frac = ep / max(1, max_updates - 1)
+        lr_ep = float(hp["lr"]) * (lr_min + (1.0 - lr_min) * 0.5 * (1.0 + math.cos(math.pi * frac)))
+        for g in opt.param_groups:
+            g["lr"] = lr_ep
+
+        pi = int(pack_rng.integers(0, len(train_packs)))
+        ev = train_packs[pi]
+        opt.zero_grad(set_to_none=True)
+        run_e = run_rule_on_shared_events(eng_e, ev, s_ampa_init=ev["s_init_vec"], train_grad=True, compute_cf=True)
+        loss, parts = supervised_event_loss_v3(run_e, pack_a_vecs[pi], w_leak=w_leak, w_cf=w_cf, w_bias=w_bias)
+        if torch.isfinite(loss.detach()):
+            loss.backward()
+            gn = float(torch.nn.utils.clip_grad_norm_(eng_e.rule.parameters(), mg).item())
+            if math.isfinite(gn):
+                opt.step()
+            else:
+                nonfinite_steps += 1
+                opt.zero_grad(set_to_none=True)
+        else:
+            nonfinite_steps += 1
+            gn = -1.0
+        parts["epoch"] = ep
+        parts["pack_idx"] = pi
+        parts["pack_kind"] = ev["pack_kind"]
+        parts["gn"] = gn
+        parts["lr"] = lr_ep
+        curve.append(parts)
+        n_done = ep + 1
+
+        if (ep + 1) % eval_every == 0 or ep == 0:
+            vp = eval_val_all()
+            vloss = vp["val_loss"]
+            val_hist.append(vloss)
+            val_curve.append({"update": ep + 1, **vp})
+            if vloss < best_val - 1e-7:
+                best_val = vloss
+                best_sd = cpu_clone_tree(eng_e.rule.state_dict())
+                best_update = ep + 1
+            if (ep + 1) % max(eval_every * 5, 100) == 0 or ep == 0:
+                print(
+                    f"[ENG-SUP-V3 {label}] ep {ep+1}/{max_updates} train={parts['loss_total']:.4f} ({ev['pack_kind']}) "
+                    f"val={vloss:.4f} (open={vp['val_open_loss']:.4f} cl={vp['val_cl_loss']:.4f}) best={best_val:.4f}@{best_update} "
+                    f"wall={time.perf_counter()-t0:.1f}s",
+                    flush=True,
+                )
+            if len(val_hist) > patience_evals + 1 and (ep + 1) >= min_updates:
+                prev = val_hist[-(patience_evals + 1)]
+                cur = val_hist[-1]
+                rel_imp = (prev - cur) / max(abs(prev), 1e-8)
+                if rel_imp < plateau_rel_tol:
+                    converged_stop = True
+                    break
+
+    if best_sd is None:
+        best_sd = cpu_clone_tree(eng_e.rule.state_dict())
+    assert open_pack_first is not None and open_streams_first is not None
+    b_tr = min(4, int(open_pack_first["B"]))
+    train_eval_ds = build_shared_event_dataset(
+        int(hp["train_run_seed"]), list(open_streams_first[:b_tr]), n_trials=open_n_trials, mech_lr=mech_lr,
+    )
+    pack0_out = eval_rule_on_events(
+        best_sd, cfg_e_dict, cfg_a_dict, [train_eval_ds], [open_pack_first["s_init_vec"][:b_tr].clone()]
+    )
+    train_pack0_arrays = {
+        "ds_pred": pack0_out["ds_pred"], "ds_teacher": pack0_out["ds_teacher"],
+        "ds_cf0": pack0_out["ds_cf0"], "m_val": pack0_out["m_val"],
+    }
+    out_dir = eng.ENG_DIR / "sup_v3"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    ck_path = out_dir / f"{label}.pt"
+    ckpt = {
+        "kind": "eng_sup_v3_gate_checkpoint",
+        "is_scientific_result": False, "engineering_mode": True,
+        "label": label, "arm": "ENG-SUP", "mechanism_origin": "distilled_from_teacher",
+        "training_signal": SUP_V3_LOSS_SPEC,
+        "cfg_e_dict": cfg_e_dict, "cfg_a_dict": cfg_a_dict, "hp": dict(hp),
+        "best_sd": best_sd, "best_update": best_update, "best_val_loss": best_val,
+        "baseline_untrained_val_loss": base_val["val_loss"], "final_val_loss": val_hist[-1],
+        "curve": curve, "val_curve": val_curve,
+        "converged_stop": bool(converged_stop), "n_updates_executed": n_done, "nonfinite_steps": nonfinite_steps,
+        "dataset_build_wall_sec": t_build_done - t0, "wall_sec": time.perf_counter() - t0,
+    }
+    save_checkpoint_file(ckpt, str(ck_path))
+    eng.assert_scientific_budgets_untouched()
+    return {
+        "label": label, "ckpt_path": str(ck_path),
+        "best_update": best_update, "best_val_loss": best_val, "baseline_untrained_val_loss": base_val["val_loss"],
+        "final_val_loss": val_hist[-1], "converged_stop": bool(converged_stop), "n_updates_executed": n_done,
+        "nonfinite_steps": nonfinite_steps, "dataset_build_wall_sec": ckpt["dataset_build_wall_sec"],
+        "wall_sec": ckpt["wall_sec"],
+        "best_sd": best_sd, "cfg_e_dict": cfg_e_dict, "cfg_a_dict": cfg_a_dict,
+        "train_pack0_arrays": train_pack0_arrays,
+    }

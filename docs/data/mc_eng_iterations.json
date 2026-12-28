@@ -1443,6 +1443,21 @@
       "code_version": "587354f4ccb5d97785c164a521f92b5a8915e7e4+dirty",
       "is_scientific_result": false,
       "engineering_mode": true
+    },
+    {
+      "kind": "EG2_dagger_round_closed_loop_eval",
+      "round": 1,
+      "n_ticks": 20000,
+      "eg2_n_models_pass": 0,
+      "EG2_group_pass": false,
+      "both_groups_pass": false,
+      "n_models_passing_both_eg1_and_eg2": 0,
+      "selected_eng_sup_label": "eng_dag_r1_r3122",
+      "iteration_index": 20,
+      "logged_unix": 1798493164.7328541,
+      "code_version": "e7c57b28273607f69111b62146b972ce4f7d0c71",
+      "is_scientific_result": false,
+      "engineering_mode": true
     }
   ]
 }
