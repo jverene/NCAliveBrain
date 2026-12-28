@@ -819,22 +819,6 @@ def part_rung_e(args: argparse.Namespace) -> None:
 
     t0 = time.perf_counter()
     lp = dict(LIFE_DEFAULTS)
-    life_jobs = []
-    for s in PRIMARY_SEEDS:
-        ck = WORK_ROOT / rung / "e_rules" / f"E-strict_seed{s}.pt"
-        if ck.exists():
-            life_jobs.append({
-                "kind": "E", "key": ("E", int(s)),
-                "payload": {"ckpt_path": str(ck), "arm_label_override": "E-strict", "life_params": lp, "num_threads": 1},
-            })
-        else:
-            raise SystemExit(f"E checkpoint missing after registration/training for {rung} seed {s}: {ck}")
-        a_cd, _, _ = _bsc(rung, sel_l0, sel_mlr, int(s))
-        life_jobs.append({
-            "kind": "A", "key": ("A", int(s)),
-            "payload": {"rung": rung, "cfg_dict": a_cd, "seed": int(s), "life_params": lp, "num_threads": 1},
-        })
-
     train_summaries: list[dict[str, Any]] = []
     life_records: list[dict[str, Any]] = []
     bdoc_now = load_ladder_budget(bp)
@@ -866,6 +850,20 @@ def part_rung_e(args: argparse.Namespace) -> None:
         else:
             print(f"[ladder rung_e {rung}] all E checkpoints already exist; skipping training, running life eval", flush=True)
 
+        life_jobs = []
+        for s in PRIMARY_SEEDS:
+            ck = WORK_ROOT / rung / "e_rules" / f"E-strict_seed{s}.pt"
+            if not ck.exists():
+                raise SystemExit(f"E checkpoint missing after training for {rung} seed {s}: {ck}")
+            life_jobs.append({
+                "kind": "E", "key": ("E", int(s)),
+                "payload": {"ckpt_path": str(ck), "arm_label_override": "E-strict", "life_params": lp, "num_threads": 1},
+            })
+            a_cd, _, _ = _bsc(rung, sel_l0, sel_mlr, int(s))
+            life_jobs.append({
+                "kind": "A", "key": ("A", int(s)),
+                "payload": {"rung": rung, "cfg_dict": a_cd, "seed": int(s), "life_params": lp, "num_threads": 1},
+            })
         print(f"[ladder rung_e {rung}] evaluating {len(life_jobs)} life jobs (E and paired A) on Pool({args.workers})...", flush=True)
         recs_jsonl = WORK_ROOT / rung / "life_records.jsonl"
         recs_jsonl.parent.mkdir(parents=True, exist_ok=True)

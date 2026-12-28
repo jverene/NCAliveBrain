@@ -1523,5 +1523,374 @@
       "pre_registration_ref": "docs/LADDER_PREREGISTRATION.md"
     }
   },
-  "runs": []
+  "runs": [
+    {
+      "entry_id": 1,
+      "label": "P0_E-strict_primary_s41",
+      "rung": "P0",
+      "arm": "E-strict",
+      "purpose": "ladder_preregistered_primary",
+      "pre_registration_ref": "docs/LADDER_PREREGISTRATION.md",
+      "allowed_axis_overrides": [],
+      "status": "failed_or_aborted",
+      "created_wall_time": 1798479536.410248,
+      "purpose_note": "Pre-registered ladder ladder_preregistered_primary on P0 seed 41",
+      "distill_params": null,
+      "knobs_changed": {},
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": true,
+      "ladder_evidence_ref": null,
+      "snapshot_sha256": "2b5b929bf073bea1fa39747b8c5cc76b3476de33a34260e54013b99b3535b2e8",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 41,
+      "bptt_horizon_ms": 180.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "failed_or_aborted",
+          "started_wall_time": 1798479536.410248,
+          "completed_wall_time": 1798479741.860915,
+          "outcome": {
+            "error": "Driver pre-pool ordering bug built life_jobs and raised missing checkpoint before training pool started; zero E meta-training jobs launched and zero checkpoints written.",
+            "still_counted_forever": true,
+            "training_attempts_executed_before_abort": 0
+          }
+        }
+      ],
+      "completed_wall_time": 1798479741.860915,
+      "outcome": {
+        "error": "Driver pre-pool ordering bug built life_jobs and raised missing checkpoint before training pool started; zero E meta-training jobs launched and zero checkpoints written.",
+        "still_counted_forever": true,
+        "training_attempts_executed_before_abort": 0
+      }
+    },
+    {
+      "entry_id": 2,
+      "label": "P0_E-strict_primary_s42",
+      "rung": "P0",
+      "arm": "E-strict",
+      "purpose": "ladder_preregistered_primary",
+      "pre_registration_ref": "docs/LADDER_PREREGISTRATION.md",
+      "allowed_axis_overrides": [],
+      "status": "failed_or_aborted",
+      "created_wall_time": 1798479536.4104152,
+      "purpose_note": "Pre-registered ladder ladder_preregistered_primary on P0 seed 42",
+      "distill_params": null,
+      "knobs_changed": {},
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": true,
+      "ladder_evidence_ref": null,
+      "snapshot_sha256": "2b5b929bf073bea1fa39747b8c5cc76b3476de33a34260e54013b99b3535b2e8",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 42,
+      "bptt_horizon_ms": 180.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "failed_or_aborted",
+          "started_wall_time": 1798479536.4104152,
+          "completed_wall_time": 1798479741.8639581,
+          "outcome": {
+            "error": "Driver pre-pool ordering bug built life_jobs and raised missing checkpoint before training pool started; zero E meta-training jobs launched and zero checkpoints written.",
+            "still_counted_forever": true,
+            "training_attempts_executed_before_abort": 0
+          }
+        }
+      ],
+      "completed_wall_time": 1798479741.8639581,
+      "outcome": {
+        "error": "Driver pre-pool ordering bug built life_jobs and raised missing checkpoint before training pool started; zero E meta-training jobs launched and zero checkpoints written.",
+        "still_counted_forever": true,
+        "training_attempts_executed_before_abort": 0
+      }
+    },
+    {
+      "entry_id": 3,
+      "label": "P0_E-strict_primary_s43",
+      "rung": "P0",
+      "arm": "E-strict",
+      "purpose": "ladder_preregistered_primary",
+      "pre_registration_ref": "docs/LADDER_PREREGISTRATION.md",
+      "allowed_axis_overrides": [],
+      "status": "failed_or_aborted",
+      "created_wall_time": 1798479536.4105642,
+      "purpose_note": "Pre-registered ladder ladder_preregistered_primary on P0 seed 43",
+      "distill_params": null,
+      "knobs_changed": {},
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": true,
+      "ladder_evidence_ref": null,
+      "snapshot_sha256": "2b5b929bf073bea1fa39747b8c5cc76b3476de33a34260e54013b99b3535b2e8",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 43,
+      "bptt_horizon_ms": 180.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "failed_or_aborted",
+          "started_wall_time": 1798479536.4105642,
+          "completed_wall_time": 1798479741.866418,
+          "outcome": {
+            "error": "Driver pre-pool ordering bug built life_jobs and raised missing checkpoint before training pool started; zero E meta-training jobs launched and zero checkpoints written.",
+            "still_counted_forever": true,
+            "training_attempts_executed_before_abort": 0
+          }
+        }
+      ],
+      "completed_wall_time": 1798479741.866418,
+      "outcome": {
+        "error": "Driver pre-pool ordering bug built life_jobs and raised missing checkpoint before training pool started; zero E meta-training jobs launched and zero checkpoints written.",
+        "still_counted_forever": true,
+        "training_attempts_executed_before_abort": 0
+      }
+    },
+    {
+      "entry_id": 4,
+      "label": "P0_E-strict_primary_s44",
+      "rung": "P0",
+      "arm": "E-strict",
+      "purpose": "ladder_preregistered_primary",
+      "pre_registration_ref": "docs/LADDER_PREREGISTRATION.md",
+      "allowed_axis_overrides": [],
+      "status": "failed_or_aborted",
+      "created_wall_time": 1798479536.4107049,
+      "purpose_note": "Pre-registered ladder ladder_preregistered_primary on P0 seed 44",
+      "distill_params": null,
+      "knobs_changed": {},
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": true,
+      "ladder_evidence_ref": null,
+      "snapshot_sha256": "2b5b929bf073bea1fa39747b8c5cc76b3476de33a34260e54013b99b3535b2e8",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 44,
+      "bptt_horizon_ms": 180.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "failed_or_aborted",
+          "started_wall_time": 1798479536.4107049,
+          "completed_wall_time": 1798479741.8685818,
+          "outcome": {
+            "error": "Driver pre-pool ordering bug built life_jobs and raised missing checkpoint before training pool started; zero E meta-training jobs launched and zero checkpoints written.",
+            "still_counted_forever": true,
+            "training_attempts_executed_before_abort": 0
+          }
+        }
+      ],
+      "completed_wall_time": 1798479741.8685818,
+      "outcome": {
+        "error": "Driver pre-pool ordering bug built life_jobs and raised missing checkpoint before training pool started; zero E meta-training jobs launched and zero checkpoints written.",
+        "still_counted_forever": true,
+        "training_attempts_executed_before_abort": 0
+      }
+    },
+    {
+      "entry_id": 5,
+      "label": "P0_E-strict_primary_s45",
+      "rung": "P0",
+      "arm": "E-strict",
+      "purpose": "ladder_preregistered_primary",
+      "pre_registration_ref": "docs/LADDER_PREREGISTRATION.md",
+      "allowed_axis_overrides": [],
+      "status": "failed_or_aborted",
+      "created_wall_time": 1798479536.410845,
+      "purpose_note": "Pre-registered ladder ladder_preregistered_primary on P0 seed 45",
+      "distill_params": null,
+      "knobs_changed": {},
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": true,
+      "ladder_evidence_ref": null,
+      "snapshot_sha256": "2b5b929bf073bea1fa39747b8c5cc76b3476de33a34260e54013b99b3535b2e8",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 45,
+      "bptt_horizon_ms": 180.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "failed_or_aborted",
+          "started_wall_time": 1798479536.410845,
+          "completed_wall_time": 1798479741.870653,
+          "outcome": {
+            "error": "Driver pre-pool ordering bug built life_jobs and raised missing checkpoint before training pool started; zero E meta-training jobs launched and zero checkpoints written.",
+            "still_counted_forever": true,
+            "training_attempts_executed_before_abort": 0
+          }
+        }
+      ],
+      "completed_wall_time": 1798479741.870653,
+      "outcome": {
+        "error": "Driver pre-pool ordering bug built life_jobs and raised missing checkpoint before training pool started; zero E meta-training jobs launched and zero checkpoints written.",
+        "still_counted_forever": true,
+        "training_attempts_executed_before_abort": 0
+      }
+    },
+    {
+      "entry_id": 6,
+      "label": "P0_E-strict_primary_s46",
+      "rung": "P0",
+      "arm": "E-strict",
+      "purpose": "ladder_preregistered_primary",
+      "pre_registration_ref": "docs/LADDER_PREREGISTRATION.md",
+      "allowed_axis_overrides": [],
+      "status": "failed_or_aborted",
+      "created_wall_time": 1798479536.410982,
+      "purpose_note": "Pre-registered ladder ladder_preregistered_primary on P0 seed 46",
+      "distill_params": null,
+      "knobs_changed": {},
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": true,
+      "ladder_evidence_ref": null,
+      "snapshot_sha256": "2b5b929bf073bea1fa39747b8c5cc76b3476de33a34260e54013b99b3535b2e8",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 46,
+      "bptt_horizon_ms": 180.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "failed_or_aborted",
+          "started_wall_time": 1798479536.410982,
+          "completed_wall_time": 1798479741.8729322,
+          "outcome": {
+            "error": "Driver pre-pool ordering bug built life_jobs and raised missing checkpoint before training pool started; zero E meta-training jobs launched and zero checkpoints written.",
+            "still_counted_forever": true,
+            "training_attempts_executed_before_abort": 0
+          }
+        }
+      ],
+      "completed_wall_time": 1798479741.8729322,
+      "outcome": {
+        "error": "Driver pre-pool ordering bug built life_jobs and raised missing checkpoint before training pool started; zero E meta-training jobs launched and zero checkpoints written.",
+        "still_counted_forever": true,
+        "training_attempts_executed_before_abort": 0
+      }
+    },
+    {
+      "entry_id": 7,
+      "label": "P0_E-strict_primary_s47",
+      "rung": "P0",
+      "arm": "E-strict",
+      "purpose": "ladder_preregistered_primary",
+      "pre_registration_ref": "docs/LADDER_PREREGISTRATION.md",
+      "allowed_axis_overrides": [],
+      "status": "failed_or_aborted",
+      "created_wall_time": 1798479536.411118,
+      "purpose_note": "Pre-registered ladder ladder_preregistered_primary on P0 seed 47",
+      "distill_params": null,
+      "knobs_changed": {},
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": true,
+      "ladder_evidence_ref": null,
+      "snapshot_sha256": "2b5b929bf073bea1fa39747b8c5cc76b3476de33a34260e54013b99b3535b2e8",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 47,
+      "bptt_horizon_ms": 180.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "failed_or_aborted",
+          "started_wall_time": 1798479536.411118,
+          "completed_wall_time": 1798479741.8750908,
+          "outcome": {
+            "error": "Driver pre-pool ordering bug built life_jobs and raised missing checkpoint before training pool started; zero E meta-training jobs launched and zero checkpoints written.",
+            "still_counted_forever": true,
+            "training_attempts_executed_before_abort": 0
+          }
+        }
+      ],
+      "completed_wall_time": 1798479741.8750908,
+      "outcome": {
+        "error": "Driver pre-pool ordering bug built life_jobs and raised missing checkpoint before training pool started; zero E meta-training jobs launched and zero checkpoints written.",
+        "still_counted_forever": true,
+        "training_attempts_executed_before_abort": 0
+      }
+    },
+    {
+      "entry_id": 8,
+      "label": "P0_E-strict_primary_s48",
+      "rung": "P0",
+      "arm": "E-strict",
+      "purpose": "ladder_preregistered_primary",
+      "pre_registration_ref": "docs/LADDER_PREREGISTRATION.md",
+      "allowed_axis_overrides": [],
+      "status": "failed_or_aborted",
+      "created_wall_time": 1798479536.411254,
+      "purpose_note": "Pre-registered ladder ladder_preregistered_primary on P0 seed 48",
+      "distill_params": null,
+      "knobs_changed": {},
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": true,
+      "ladder_evidence_ref": null,
+      "snapshot_sha256": "2b5b929bf073bea1fa39747b8c5cc76b3476de33a34260e54013b99b3535b2e8",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 48,
+      "bptt_horizon_ms": 180.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "failed_or_aborted",
+          "started_wall_time": 1798479536.411254,
+          "completed_wall_time": 1798479741.877184,
+          "outcome": {
+            "error": "Driver pre-pool ordering bug built life_jobs and raised missing checkpoint before training pool started; zero E meta-training jobs launched and zero checkpoints written.",
+            "still_counted_forever": true,
+            "training_attempts_executed_before_abort": 0
+          }
+        }
+      ],
+      "completed_wall_time": 1798479741.877184,
+      "outcome": {
+        "error": "Driver pre-pool ordering bug built life_jobs and raised missing checkpoint before training pool started; zero E meta-training jobs launched and zero checkpoints written.",
+        "still_counted_forever": true,
+        "training_attempts_executed_before_abort": 0
+      }
+    }
+  ]
 }

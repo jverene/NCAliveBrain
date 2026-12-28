@@ -268,3 +268,16 @@ def test_amendment_A1_helper_locks_p0_p1_p2_and_enforces_mechanical_p3_mlr():
     bad_amend2["locked_base_selections"]["P0"] = {"mech_lr": 0.007}
     with pytest.raises(RuntimeError, match="locked P0/P1/P2"):
         mod._selected_configs_from_calib_and_amend(base, bad_amend2)
+
+
+def test_rung_e_builds_life_jobs_only_after_training_pool_call():
+    import importlib.util, inspect
+    script_path = ROOT / "scripts/run_mc_ladder.py"
+    spec = importlib.util.spec_from_file_location("rl_order_test", script_path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    src = inspect.getsource(mod.part_rung_e)
+    train_pos = src.index("pool.imap_unordered(meta_train_ladder_worker")
+    life_jobs_pos = src.index("life_jobs = [")
+    eval_pos = src.index("pool.imap_unordered(eval_ladder_any_life_job, life_jobs")
+    assert train_pos < life_jobs_pos < eval_pos
