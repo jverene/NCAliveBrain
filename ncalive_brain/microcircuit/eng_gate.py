@@ -59,9 +59,18 @@ def build_shared_event_dataset(
     stream_seeds: list[int],
     n_trials: int,
     mech_lr: float = 0.004,
+    plasticity_on: bool = False,
+    record_s_ampa: bool = False,
+    rule_kind: str = "E-strict",
 ) -> dict[str, Any]:
-    """Record real plant local event arrays on dev streams and exact shared touch mask."""
-    cfg_e_d = eng.build_eng_imm_cfg_dict("E-strict", seed=int(cfg_seed), mech_lr=mech_lr)
+    """Record real plant local event arrays on dev streams and exact shared touch mask.
+
+    When plasticity_on=True the recording plant runs with plasticity enabled (teacher closed-loop
+    trajectory; use rule_kind='A' so the recording plant itself uses MechanisticRule teacher physics).
+    Events recorded are the exact local inputs seen by apply_plasticity_at_tick inside step_one at tick t.
+    """
+    rule_for_plant = str(rule_kind)
+    cfg_e_d = eng.build_eng_imm_cfg_dict(rule_for_plant if rule_for_plant in ("A", "E-strict") else "E-strict", seed=int(cfg_seed), mech_lr=mech_lr)
     cfg_e = MicrocircuitConfig.from_dict(cfg_e_d)
     B = len(stream_seeds)
     period_ticks = int(round(float(cfg_e.task.period_ms) / float(cfg_e.plant.dt_ms)))
@@ -77,19 +86,22 @@ def build_shared_event_dataset(
     )
     eng.reset_engine_state_fresh(e, B, int(cfg_seed))
     e.set_task(task)
-    e.plasticity_enabled = False
+    e.plasticity_enabled = bool(plasticity_on)
     e.rule.set_frozen(True)
 
     pre_arr_np = np.zeros((n_ticks, B, int(topo.E)), dtype=np.float32)
     post_np = np.zeros((n_ticks, B, int(topo.N)), dtype=np.float32)
     m_np = np.zeros((n_ticks, B), dtype=np.float32)
     ring_np = np.zeros((n_ticks, B, int(e.state.spike_ring.shape[1]), int(topo.N)), dtype=np.float32)
+    s_before_np = np.zeros((n_ticks, B, int(topo.E)), dtype=np.float32) if record_s_ampa else None
 
     with torch.no_grad():
         for t in range(n_ticks):
             b_a, e_a = compute_arriving_pairs(e.state, tick=t)
             if b_a.numel():
                 pre_arr_np[t, b_a.cpu().numpy(), e_a.cpu().numpy()] = 1.0
+            if record_s_ampa:
+                s_before_np[t] = e.state.edge_ch[:, :, e.reg.e_idx("s_ampa")].detach().cpu().numpy()
             spk = e.step_one(surrogate=False)
             post_np[t] = spk.detach().cpu().numpy()
             m_np[t] = e.state.m_env.detach().cpu().numpy()
@@ -126,12 +138,16 @@ def build_shared_event_dataset(
     active_ticks = torch.nonzero(touch_t.any(dim=2).any(dim=1), as_tuple=False).squeeze(-1).to(dtype=torch.long)
     assert int(active_ticks.numel()) > 0, "no active plasticity ticks recorded"
 
-    return {
+    out = {
         "pre_arr": pre_t, "post_now": post_t, "m_env": m_t, "ring_snap": ring_t,
         "touch_mask": touch_t, "active_ticks": active_ticks,
         "arr_b": arr_b_list, "arr_e": arr_e_list,
         "B": int(B), "E": int(topo.E), "T": int(n_ticks), "cfg_e_dict": cfg_e_d,
+        "period_ticks": int(period_ticks), "stream_seeds_list": [int(s) for s in stream_seeds],
     }
+    if record_s_ampa and s_before_np is not None:
+        out["s_ampa_before_step"] = torch.tensor(s_before_np, dtype=torch.float32)
+    return out
 
 
 def _assert_replay_exact_for_rule(rule: Any, state: MicrocircuitState, s_idx: int) -> None:
@@ -545,6 +561,281 @@ def train_eng_event_gate(job: dict[str, Any]) -> dict[str, Any]:
         "best_update": best_update, "best_val_loss": best_val, "baseline_untrained_val_loss": base_val["val_loss"],
         "final_val_loss": val_hist[-1], "converged_stop": bool(converged_stop), "n_updates_executed": n_done,
         "nonfinite_steps": nonfinite_steps, "wall_sec": ckpt["wall_sec"],
+        "best_sd": best_sd, "cfg_e_dict": cfg_e_dict, "cfg_a_dict": cfg_a_dict,
+        "train_pack0_arrays": train_pack0_arrays,
+    }
+
+
+CLOSED_LOOP_SUP_JSON_REL = "docs/data/mc_eng_gate_closed_sup_eval.json"
+
+
+def slice_event_dataset(ds_full: dict[str, Any], start_tick: int, n_ticks: int) -> dict[str, Any]:
+    """Slice [start_tick, start_tick+n_ticks) of a recorded shared-event trajectory into local indices."""
+    t0 = int(start_tick)
+    t1 = t0 + int(n_ticks)
+    assert 0 <= t0 < t1 <= int(ds_full["T"]), f"slice [{t0},{t1}) out of range T={ds_full['T']}"
+    touch_sl = ds_full["touch_mask"][t0:t1].clone()
+    active_local = torch.nonzero(touch_sl.any(dim=2).any(dim=1), as_tuple=False).squeeze(-1).to(dtype=torch.long)
+    assert int(active_local.numel()) > 0, f"slice [{t0},{t1}) has zero active ticks"
+    out = {
+        "pre_arr": ds_full["pre_arr"][t0:t1].clone(),
+        "post_now": ds_full["post_now"][t0:t1].clone(),
+        "m_env": ds_full["m_env"][t0:t1].clone(),
+        "ring_snap": ds_full["ring_snap"][t0:t1].clone(),
+        "touch_mask": touch_sl,
+        "active_ticks": active_local,
+        "arr_b": list(ds_full["arr_b"][t0:t1]),
+        "arr_e": list(ds_full["arr_e"][t0:t1]),
+        "B": int(ds_full["B"]), "E": int(ds_full["E"]), "T": int(t1 - t0),
+        "period_ticks": int(ds_full.get("period_ticks", 90)),
+    }
+    if "s_ampa_before_step" in ds_full:
+        out["s_init_teacher"] = ds_full["s_ampa_before_step"][t0].clone()
+    return out
+
+
+def _pack_numpy_loss(out: dict[str, Any], w_leak: float, w_cf: float) -> dict[str, float]:
+    p, t, cf, m = out["ds_pred"], out["ds_teacher"], out["ds_cf0"], out["m_val"]
+    mnz = np.abs(m) > 1e-6
+    mz = ~mnz
+    denom = max(float(np.mean(t[mnz] ** 2)), 1e-8)
+    return {
+        "loss": float(
+            np.mean((p[mnz] - t[mnz]) ** 2) / denom
+            + w_leak * np.mean(p[mz] ** 2) / denom
+            + w_cf * np.mean(cf[mnz] ** 2) / denom
+        ),
+        "nmse_fit_mnz": float(np.mean((p[mnz] - t[mnz]) ** 2) / denom),
+        "nmse_leak_mz": float(np.mean(p[mz] ** 2) / denom),
+        "nmse_cf_mnz": float(np.mean(cf[mnz] ** 2) / denom),
+    }
+
+
+def train_eng_closed_loop_gate(job: dict[str, Any]) -> dict[str, Any]:
+    """Train ENG-SUP LearnedRule from random init on mixed teacher closed-loop-stage slices and open-loop pack.
+
+    Fixed pre-declared protocol (E-N3): 6 closed-loop slices from one 180-trial A closed-loop
+    trajectory per train_run_seed at start trials [0,30,60,95,135,165], each 12 trials with
+    s_init = A's exact s_ampa at slice start per organism; plus 1 open-loop retention pack (12 trials,
+    B=16) with s_init linspace(0.7, 1.3, 16). Validation checkpoint selection uses mean loss over 4
+    fixed val packs: 2 open-loop val batches (same formula as v2, s_init=1.0) and 2 closed-loop val
+    slices (start trials [30, 120]) from an independent A closed-loop run on val_seeds. All datasets
+    are built once per worker before training (deterministic); A replay labels precomputed once.
+    """
+    boost_self()
+    t0 = time.perf_counter()
+    eng.assert_scientific_budgets_untouched()
+    hp = dict(job["hp"])
+    label = str(job["label"])
+    torch.set_num_threads(int(hp.get("num_threads_per_worker", 1)))
+
+    group_reps = int(hp.get("group_reps", 4))
+    mech_lr = float(hp.get("teacher_mech_lr", 0.004))
+    slice_n_trials = int(hp.get("slice_n_trials", 12))
+    s_lo, s_hi = float(hp.get("s_init_lo", 0.7)), float(hp.get("s_init_hi", 1.3))
+    cl_total = int(hp.get("closed_loop_total_trials", 180))
+    cl_starts = [int(x) for x in hp.get("closed_loop_start_trials", [0, 30, 60, 95, 135, 165])]
+    val_cl_total = int(hp.get("val_closed_total_trials", 135))
+    val_cl_starts = [int(x) for x in hp.get("val_closed_start_trials", [30, 120])]
+    open_n_trials = int(hp.get("open_retention_n_trials", 12))
+
+    period_ticks = 90
+    train_cl_streams = [
+        int(s) * 1009 + gi * 31337 + int(hp["train_run_seed"]) * 13 + 101
+        for gi in range(group_reps) for s in hp["train_seeds"]
+    ]
+    cl_full = build_shared_event_dataset(
+        int(hp["train_run_seed"]), train_cl_streams, n_trials=cl_total, mech_lr=mech_lr,
+        plasticity_on=True, record_s_ampa=True, rule_kind="A",
+    )
+    period_ticks = int(cl_full["period_ticks"])
+    assert int(cl_full["active_ticks"].numel()) > 0
+
+    train_packs: list[dict[str, Any]] = []
+    for st_tr in cl_starts:
+        ev = slice_event_dataset(cl_full, st_tr * period_ticks, slice_n_trials * period_ticks)
+        ev["s_init_vec"] = ev["s_init_teacher"]
+        ev["pack_kind"] = "closed_loop_teacher_slice"
+        train_packs.append(ev)
+
+    open_streams = [
+        int(s) * 1009 + gi * 31337 + 777777 + int(hp["train_run_seed"]) * 13 + 101
+        for gi in range(group_reps) for s in hp["train_seeds"]
+    ]
+    open_pack = build_shared_event_dataset(int(hp["train_run_seed"]), open_streams, n_trials=open_n_trials, mech_lr=mech_lr)
+    open_pack["s_init_vec"] = torch.linspace(s_lo, s_hi, int(open_pack["B"]), dtype=torch.float32)
+    open_pack["pack_kind"] = "open_loop_retention"
+    train_packs.append(open_pack)
+
+    val_open_packs: list[dict[str, Any]] = []
+    for bi in range(2):
+        vss = [int(s) * 3571 + bi * 5003 + 77 for s in hp["val_seeds"]]
+        vev = build_shared_event_dataset(int(hp["val_seeds"][0]), vss, n_trials=open_n_trials, mech_lr=mech_lr)
+        vev["s_init_vec"] = torch.ones(int(vev["B"]), dtype=torch.float32)
+        val_open_packs.append(vev)
+
+    val_cl_streams = [int(s) * 3571 + gi * 31337 + 77 for gi in range(group_reps) for s in hp["val_seeds"]]
+    val_cl_full = build_shared_event_dataset(
+        int(hp["val_seeds"][0]), val_cl_streams, n_trials=val_cl_total, mech_lr=mech_lr,
+        plasticity_on=True, record_s_ampa=True, rule_kind="A",
+    )
+    val_cl_packs: list[dict[str, Any]] = []
+    for st_tr in val_cl_starts:
+        vev = slice_event_dataset(val_cl_full, st_tr * int(val_cl_full["period_ticks"]), slice_n_trials * int(val_cl_full["period_ticks"]))
+        vev["s_init_vec"] = vev["s_init_teacher"]
+        val_cl_packs.append(vev)
+
+    cfg_e_dict = eng.build_eng_imm_cfg_dict("E-strict", int(hp["train_run_seed"]), mech_lr=mech_lr)
+    cfg_e_dict["params"]["edge_init_out_std"] = float(hp.get("edge_init_out_std", 0.02))
+    cfg_e_dict["params"]["rule_init_seed"] = int(hp["train_run_seed"]) * 1000003 + 55001
+    assert cfg_e_dict["input_diet"]["mode"] == "E-strict"
+    cfg_a_dict = eng.build_eng_imm_cfg_dict("A", int(hp["train_run_seed"]), mech_lr=mech_lr)
+
+    cfg_e = MicrocircuitConfig.from_dict(cfg_e_dict)
+    cfg_a = MicrocircuitConfig.from_dict(cfg_a_dict)
+    topo = build_ladder_topology("P0")
+    eng_e = MicrocircuitEngine(cfg_e, B=int(train_packs[0]["B"]), device="cpu", dtype=torch.float32, topology=topo)
+    eng_a = MicrocircuitEngine(cfg_a, B=int(train_packs[0]["B"]), device="cpu", dtype=torch.float32, topology=topo)
+    eng_e.rule.set_frozen(False)
+    eng_a.rule.set_frozen(True)
+    opt = torch.optim.Adam(eng_e.rule.parameters(), lr=float(hp["lr"]))
+
+    pack_a_vecs = [
+        run_rule_on_shared_events(eng_a, ev, s_ampa_init=ev["s_init_vec"], train_grad=False, compute_cf=False)["ds_vec"].detach().clone()
+        for ev in train_packs
+    ]
+    t_build_done = time.perf_counter()
+
+    w_leak = float(hp.get("w_leak", 4.0))
+    w_cf = float(hp.get("w_cf", 4.0))
+
+    def eval_val_all() -> dict[str, float]:
+        open_ls, cl_ls = [], []
+        for vp in val_open_packs:
+            out = eval_rule_on_events(eng_e.rule.state_dict(), cfg_e_dict, cfg_a_dict, [vp], [vp["s_init_vec"]])
+            open_ls.append(_pack_numpy_loss(out, w_leak, w_cf))
+        for vp in val_cl_packs:
+            out = eval_rule_on_events(eng_e.rule.state_dict(), cfg_e_dict, cfg_a_dict, [vp], [vp["s_init_vec"]])
+            cl_ls.append(_pack_numpy_loss(out, w_leak, w_cf))
+        val_open = float(np.mean([x["loss"] for x in open_ls]))
+        val_cl = float(np.mean([x["loss"] for x in cl_ls]))
+        return {
+            "val_loss": 0.5 * (val_open + val_cl),
+            "val_open_loss": val_open,
+            "val_cl_loss": val_cl,
+            "val_open_nmse_fit_mnz": float(np.mean([x["nmse_fit_mnz"] for x in open_ls])),
+            "val_cl_nmse_fit_mnz": float(np.mean([x["nmse_fit_mnz"] for x in cl_ls])),
+        }
+
+    base_val = eval_val_all()
+    best_val = float("inf")
+    best_sd = None
+    best_update = 0
+    val_hist = [base_val["val_loss"]]
+    val_curve = [{"update": 0, **base_val}]
+    curve = []
+    nonfinite_steps = 0
+    converged_stop = False
+    n_done = 0
+
+    lr_min = float(hp.get("lr_min_frac", 0.2))
+    max_updates = int(hp["max_updates"])
+    min_updates = int(hp["min_updates"])
+    eval_every = int(hp["eval_every"])
+    patience_evals = int(hp["patience_evals"])
+    plateau_rel_tol = float(hp["plateau_rel_tol"])
+    mg = float(hp["max_grad_norm"])
+
+    for ep in range(max_updates):
+        frac = ep / max(1, max_updates - 1)
+        lr_ep = float(hp["lr"]) * (lr_min + (1.0 - lr_min) * 0.5 * (1.0 + math.cos(math.pi * frac)))
+        for g in opt.param_groups:
+            g["lr"] = lr_ep
+
+        pi = ep % len(train_packs)
+        ev = train_packs[pi]
+        opt.zero_grad(set_to_none=True)
+        run_e = run_rule_on_shared_events(eng_e, ev, s_ampa_init=ev["s_init_vec"], train_grad=True, compute_cf=True)
+        loss, parts = supervised_event_loss(run_e, pack_a_vecs[pi], w_leak=w_leak, w_cf=w_cf)
+        if torch.isfinite(loss.detach()):
+            loss.backward()
+            gn = float(torch.nn.utils.clip_grad_norm_(eng_e.rule.parameters(), mg).item())
+            if math.isfinite(gn):
+                opt.step()
+            else:
+                nonfinite_steps += 1
+                opt.zero_grad(set_to_none=True)
+        else:
+            nonfinite_steps += 1
+            gn = -1.0
+        parts["epoch"] = ep
+        parts["pack_idx"] = pi
+        parts["pack_kind"] = ev["pack_kind"]
+        parts["gn"] = gn
+        parts["lr"] = lr_ep
+        curve.append(parts)
+        n_done = ep + 1
+
+        if (ep + 1) % eval_every == 0 or ep == 0:
+            vp = eval_val_all()
+            vloss = vp["val_loss"]
+            val_hist.append(vloss)
+            val_curve.append({"update": ep + 1, **vp})
+            if vloss < best_val - 1e-7:
+                best_val = vloss
+                best_sd = cpu_clone_tree(eng_e.rule.state_dict())
+                best_update = ep + 1
+            if (ep + 1) % max(eval_every * 5, 100) == 0 or ep == 0:
+                print(
+                    f"[ENG-CL-GATE {label}] ep {ep+1}/{max_updates} train={parts['loss_total']:.4f} ({ev['pack_kind']}) "
+                    f"val={vloss:.4f} (open={vp['val_open_loss']:.4f} cl={vp['val_cl_loss']:.4f}) best={best_val:.4f}@{best_update} "
+                    f"wall={time.perf_counter()-t0:.1f}s",
+                    flush=True,
+                )
+            if len(val_hist) > patience_evals + 1 and (ep + 1) >= min_updates:
+                prev = val_hist[-(patience_evals + 1)]
+                cur = val_hist[-1]
+                rel_imp = (prev - cur) / max(abs(prev), 1e-8)
+                if rel_imp < plateau_rel_tol:
+                    converged_stop = True
+                    break
+
+    if best_sd is None:
+        best_sd = cpu_clone_tree(eng_e.rule.state_dict())
+    b_tr = min(4, int(open_pack["B"]))
+    train_eval_ds = build_shared_event_dataset(
+        int(hp["train_run_seed"]), list(open_streams[:b_tr]), n_trials=open_n_trials, mech_lr=mech_lr,
+    )
+    pack0_out = eval_rule_on_events(
+        best_sd, cfg_e_dict, cfg_a_dict, [train_eval_ds], [open_pack["s_init_vec"][:b_tr].clone()]
+    )
+    train_pack0_arrays = {
+        "ds_pred": pack0_out["ds_pred"], "ds_teacher": pack0_out["ds_teacher"],
+        "ds_cf0": pack0_out["ds_cf0"], "m_val": pack0_out["m_val"],
+    }
+    out_dir = eng.ENG_DIR / "sup_cl"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    ck_path = out_dir / f"{label}.pt"
+    ckpt = {
+        "kind": "eng_closed_loop_sup_gate_checkpoint",
+        "is_scientific_result": False, "engineering_mode": True,
+        "label": label, "arm": "ENG-SUP", "mechanism_origin": "distilled_from_teacher",
+        "training_signal": EVENT_GATE_LOSS_SPEC + "; mixed teacher closed-loop-stage slices + open-loop retention pack (ENG-SUP supervised engineering diagnostic)",
+        "cfg_e_dict": cfg_e_dict, "cfg_a_dict": cfg_a_dict, "hp": dict(hp),
+        "best_sd": best_sd, "best_update": best_update, "best_val_loss": best_val,
+        "baseline_untrained_val_loss": base_val["val_loss"], "final_val_loss": val_hist[-1],
+        "curve": curve, "val_curve": val_curve,
+        "converged_stop": bool(converged_stop), "n_updates_executed": n_done, "nonfinite_steps": nonfinite_steps,
+        "dataset_build_wall_sec": t_build_done - t0, "wall_sec": time.perf_counter() - t0,
+    }
+    save_checkpoint_file(ckpt, str(ck_path))
+    eng.assert_scientific_budgets_untouched()
+    return {
+        "label": label, "ckpt_path": str(ck_path),
+        "best_update": best_update, "best_val_loss": best_val, "baseline_untrained_val_loss": base_val["val_loss"],
+        "final_val_loss": val_hist[-1], "converged_stop": bool(converged_stop), "n_updates_executed": n_done,
+        "nonfinite_steps": nonfinite_steps, "dataset_build_wall_sec": ckpt["dataset_build_wall_sec"],
+        "wall_sec": ckpt["wall_sec"],
         "best_sd": best_sd, "cfg_e_dict": cfg_e_dict, "cfg_a_dict": cfg_a_dict,
         "train_pack0_arrays": train_pack0_arrays,
     }
