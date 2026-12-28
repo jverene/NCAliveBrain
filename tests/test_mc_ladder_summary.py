@@ -211,3 +211,60 @@ def test_driver_script_has_no_undefined_global_refs_and_helper_functions_exist()
                 assert name in module_globals or name in builtin_names, f"undefined global name {name!r} in {fpath}"
 
     walk(st, "run_mc_ladder")
+
+
+def test_amendment_A1_helper_locks_p0_p1_p2_and_enforces_mechanical_p3_mlr():
+    import importlib.util
+    import copy as _copy
+    script_path = ROOT / "scripts/run_mc_ladder.py"
+    spec = importlib.util.spec_from_file_location("rl_am_test", script_path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    def fake_l1(g777, gind, er, mlr, gi):
+        return {
+            "grid_index": gi, "mech_lr": mlr,
+            "summary": {
+                "paired_vs_no_learning": {
+                    "777": {"contingent": {"diff_summary": {"mean": g777}}},
+                    "ind": {"contingent": {"diff_summary": {"mean": gind}}},
+                },
+                "per_life_arm_probes": {"contingent": {"probe_mean_e_rate_hz": {"mean": er}}},
+            },
+        }
+
+    base = {
+        "per_rung": {
+            "P0": {"selected": {"mech_lr": 0.004, "tag": "p0"}},
+            "P1": {"selected": {"mech_lr": 0.007, "tag": "p1"}},
+            "P2": {"selected": {"mech_lr": 0.001, "tag": "p2"}},
+            "P3": {
+                "l0_selected_index": 0, "selected": None,
+                "l1_candidates": [
+                    fake_l1(27.04, 22.73, 34.48, 0.0005, 0),
+                    fake_l1(72.38, 71.38, 27.66, 0.001, 1),
+                    fake_l1(68.03, 65.15, 88.32, 0.002, 2),
+                ],
+            },
+        }
+    }
+    assert mod._expected_p3_amended_mech_lr(base) == 0.0005
+    p3_sel = {"mech_lr": 0.0005, "l0_grid_index": 0, "tag": "p3_amended"}
+    amend = {
+        "amendment_id": "A1_P3_calib_to_gate_advancement",
+        "locked_base_selections": {r: base["per_rung"][r]["selected"] for r in ("P0", "P1", "P2")},
+        "selected_overrides": {"P3": p3_sel},
+    }
+    out = mod._selected_configs_from_calib_and_amend(base, amend)
+    assert out["P0"]["mech_lr"] == 0.004 and out["P1"]["mech_lr"] == 0.007 and out["P2"]["mech_lr"] == 0.001
+    assert out["P3"]["mech_lr"] == 0.0005
+
+    bad_amend = _copy.deepcopy(amend)
+    bad_amend["selected_overrides"]["P3"]["mech_lr"] = 0.001
+    import pytest
+    with pytest.raises(RuntimeError, match="mechanical expected"):
+        mod._selected_configs_from_calib_and_amend(base, bad_amend)
+    bad_amend2 = _copy.deepcopy(amend)
+    bad_amend2["locked_base_selections"]["P0"] = {"mech_lr": 0.007}
+    with pytest.raises(RuntimeError, match="locked P0/P1/P2"):
+        mod._selected_configs_from_calib_and_amend(base, bad_amend2)

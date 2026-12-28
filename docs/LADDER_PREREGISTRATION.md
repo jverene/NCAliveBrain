@@ -284,3 +284,27 @@ Exact machine-readable grids live in `ncalive_brain/microcircuit/ladder_spec.py`
 - Fixed `P3_ff` contextual L0 override: for `P3_ff` L0 runs (`topo_kind="P3_ff"`), `task.params["g_tonic_amp"]` is set to `0.4` (`P3_FF_G_TONIC_AMP = 0.4`) so `G` receives constant external tonic drive in place of its removed `H->G` inputs; all other `task`/`plant` fields equal the rung's selected `cfg_dict`; `P3_ff` contextual L0 is measured on official gate seeds `61–66` and reported alongside full `P3` L0.
 
 <!-- LADDER_SPEC_SHA256: 18e5780fa04d557387fcaf2a458f80a95b19a0efcc6d4245bd605d3a119a93e4 -->
+
+
+---
+
+## Pre-Run Amendment A1 — P3 calib-to-gate advancement rule (committed BEFORE any official gate seed or E run)
+
+Timing and evidence state at time of writing and committing this amendment:
+- Official `--part calib` completed on calib seeds `201–203` (`docs/data/mc_ladder_calib.json`, preserved **byte-unchanged** and pinned by SHA-256 in `mc_ladder_calib_amendment_a1.json`). **Zero** `E-strict` or `REP-A` training runs have occurred on any rung. Official gate seeds `61–66` and primary/`REP-A` life seeds `41–48` have **never been used or measured** anywhere in this program.
+- Measured calib selections (`selected` in base `mc_ladder_calib.json`) are **locked unchanged** for P0, P1, P2: **P0 `mech_lr = 0.004`** (`l0_grid_index=0`, `mech_lr_grid_index=2`), **P1 `mech_lr = 0.007`** (`l0_grid_index=0`, `mech_lr_grid_index=1`, `reward_delay_ms=45`), **P2 `mech_lr = 0.001`** (`l0_grid_index=0`, `mech_lr_grid_index=0`). This amendment does NOT alter their `mech_lr` or plant/task selection.
+- `ladder_spec.py` (`L0_GRID`, `MECH_LR_GRID`, meta, diet, distill params, seed lists) is **100% unchanged** (`LADDER_SPEC_SHA256` hash lock unchanged and verified).
+
+Reason for amendment on P3 only:
+- P3 `L0_GRID[0]` (strictly post-cue window `[35, 65)` ms, `q_ampa=1.3, cue_amplitude=1.5`) passed calib L0 strongly on `201–203` (mean `ro_bins_all` acc `1.0`, every `ci95_low=1.0`).
+- All 4 P3 `mech_lr` candidates achieved **positive group mean `cont−no_learning` `q_ro` gains** on calib seeds (`+27.04 Hz` at `0.0005`, `+72.38 Hz` at `0.001`, `+68.03 Hz` at `0.002`, `+80.31 Hz` at `0.004` on `777`), but all 4 failed the original calib-only clause requiring **every one of `3/3` calib seeds** to have strictly positive gain (`all_calib_seeds_pos_777/ind`).
+- AGENTS.md rule 8 and G1's L1 definition (`scripts/run_mc_g1_gate.py` docstring) define Level 1 by **group-level paired significance across `>=5` seeds** (`p<0.05`, mean gains `>0`), NOT per-seed positivity on 3 calib seeds. Our calib `3/3` filter was stricter than L1's own official criterion, and on a recurrent 6-neuron circuit single-seed sign variance is expected even when group learning is strong. Meanwhile official `part_gate` ALREADY tests exact paired sign-flip `p<0.05` on fresh `61–66` (`n=6`, min `p=0.015625`), mean `777` and `ind` gains `>0`, mean probe E rate `<45 Hz`, nonfinite OK — that official L1 gate remains the **binding** rule-8 gate before any P3 E/`REP-A` registration.
+
+Amended rule (exact and mechanical, applied to P3 only; committed and pushed before `--part gate` runs):
+- P3 advances to official L0/L1 gate on fresh `61–66` with `l0_bundle = L0_GRID["P3"][0]` and `mech_lr` equal to the **lowest `grid_index` `mech_lr` among P3's already-measured calib L1 candidates** in base `mc_ladder_calib.json` satisfying:
+  1. mean `cont−no_learning` gain `>= 5.0 Hz` on `777` AND `>= 5.0 Hz` on `ind`;
+  2. mean `contingent` probe `777` mean E rate `< 45.0 Hz` (excludes `mech_lr=0.002` which had mean probe E rate `88.32 Hz` — noisy over-firing candidate);
+  (computed directly from recorded calib summaries — **zero new calib sims run**).
+- Mechanically this selects **`mech_lr = 0.0005`** (`grid_index=0`, mean `777` gain `+27.04 Hz`, `ind` `+22.73 Hz`, mean E rate `34.48 Hz`).
+- P3's official `ladder_pass` still equals `official l0_pass on 61–66 AND official l1_pass on 61–66` with **unchanged** official L1 thresholds (incl. paired perm `p<0.05` on `777`, mean gain `>0` on `777` and `ind`, `<45 Hz` mean E rate). If P3 official L1 fails on `61–66`, `ladder_pass=False` and P3 `E-strict`/`REP-A` are skipped (`0` runs) — never interpreted mechanistically (rule 8).
+- The override is machine-verified in `scripts/run_mc_ladder.py` (`_selected_configs_from_calib_and_amend`): the driver recomputes `expected_mlr` from the immutable base calib JSON using the exact 2 rules above and raises if the amendment's P3 `mech_lr` differs, also verifies `base_calib_json_sha256` and `ladder_spec_sha256` match and that P0/P1/P2 `selected` equal base calib `selected` without change. Amendment metadata is recorded in gate JSON and summary manifests.

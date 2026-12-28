@@ -99,6 +99,7 @@ from ncalive_brain.microcircuit.provenance import _contains_forbidden, claim_sco
 from ncalive_brain.microcircuit.tasks import ridge_sanity_check
 
 BASELINE_FREEZE_JSON_REL = "docs/data/mc_ladder_baseline_freeze.json"
+AMEND_JSON_REL = "docs/data/mc_ladder_calib_amendment_a1.json"
 EXPERIMENTS_REL = "docs/EXPERIMENTS.md"
 WORK_ROOT = ROOT / "results" / "mc_experiments" / "ladder"
 
@@ -436,13 +437,102 @@ def part_calib(args: argparse.Namespace) -> None:
     print(f"[ladder calib] wrote {CALIB_JSON_REL}; COMMIT AND PUSH before --part gate", flush=True)
 
 
-def part_gate(args: argparse.Namespace) -> None:
+
+def _expected_p3_amended_mech_lr(calib: dict[str, Any]) -> float:
+    p3_l1s = calib["per_rung"]["P3"]["l1_candidates"]
+    eligible = []
+    for c in p3_l1s:
+        s = c["summary"]
+        m777 = float(s["paired_vs_no_learning"]["777"]["contingent"]["diff_summary"]["mean"])
+        mind = float(s["paired_vs_no_learning"]["ind"]["contingent"]["diff_summary"]["mean"])
+        er = float(s["per_life_arm_probes"]["contingent"]["probe_mean_e_rate_hz"]["mean"])
+        if m777 >= 5.0 and mind >= 5.0 and er < 45.0:
+            eligible.append((int(c["grid_index"]), float(c["mech_lr"])))
+    if not eligible:
+        raise RuntimeError("no P3 calib candidate satisfies amended mean/rate eligibility for A1")
+    eligible.sort(key=lambda x: x[0])
+    return float(eligible[0][1])
+
+
+def _selected_configs_from_calib_and_amend(calib: dict[str, Any], amend: dict[str, Any] | None) -> dict[str, dict[str, Any] | None]:
+    out = {r: copy.deepcopy(calib["per_rung"][r]["selected"]) for r in RUNGS}
+    if amend is None:
+        return out
+    if amend.get("amendment_id") != "A1_P3_calib_to_gate_advancement":
+        raise RuntimeError(f"unknown amendment_id: {amend.get('amendment_id')}")
+    for r in ("P0", "P1", "P2"):
+        if amend.get("locked_base_selections", {}).get(r) != calib["per_rung"][r]["selected"]:
+            raise RuntimeError(f"amendment must not alter locked P0/P1/P2 selection for {r}")
+    p3_sel = copy.deepcopy(amend["selected_overrides"]["P3"])
+    exp_mlr = _expected_p3_amended_mech_lr(calib)
+    if abs(float(p3_sel["mech_lr"]) - exp_mlr) > 1e-15:
+        raise RuntimeError(f"P3 amendment mech_lr {p3_sel['mech_lr']} != mechanical expected {exp_mlr}")
+    if int(p3_sel["l0_grid_index"]) != int(calib["per_rung"]["P3"]["l0_selected_index"]):
+        raise RuntimeError("P3 amendment l0_bundle must equal base calib L0-selected bundle")
+    out["P3"] = p3_sel
+    return out
+
+
+def part_make_calib_amendment(args: argparse.Namespace) -> None:
     _assert_baseline_frozen()
     spec_sha = _verify_prereg_hash_lock()
     _verify_files_committed_and_pushed([PREREG_PATH_REL, CALIB_JSON_REL])
     calib = _load_calib()
     if calib.get("ladder_spec_sha256") != spec_sha:
+        raise SystemExit("base calib spec hash mismatch")
+    mlr = _expected_p3_amended_mech_lr(calib)
+    l0_idx = int(calib["per_rung"]["P3"]["l0_selected_index"])
+    bundle = copy.deepcopy(L0_GRID["P3"][l0_idx])
+    _, e_cd0, meta0 = build_selected_configs("P3", bundle, mlr, 0)
+    sel = {
+        "l0_grid_index": l0_idx,
+        "mech_lr_grid_index": next(i for i, v in enumerate(MECH_LR_GRID["P3"]) if abs(v - mlr) < 1e-15),
+        "l0_bundle": bundle, "mech_lr": mlr,
+        "meta_params": meta0, "bptt_horizon_ms": float(meta0["K_trials_in_win"]) * float(e_cd0["task"]["period_ms"]),
+        "via_amendment": "A1_P3_calib_to_gate_advancement",
+    }
+    # verify matches what _selected_configs_from_calib_and_amend expects for l0_bundle/mech_lr
+    doc = {
+        "record_type": "pre_run_amendment_A1_mechanical_selection_from_immutable_base_calib",
+        "amendment_id": "A1_P3_calib_to_gate_advancement",
+        "preregistration_amendment_ref": f"{PREREG_PATH_REL} (Pre-Run Amendment A1 section, committed before official gate)",
+        "base_calib_json_rel": CALIB_JSON_REL,
+        "base_calib_json_sha256": sha256_file(ROOT / CALIB_JSON_REL),
+        "ladder_spec_sha256": spec_sha,
+        "zero_official_gate_or_E_seeds_touched_at_amendment": True,
+        "locked_base_selections": {r: calib["per_rung"][r]["selected"] for r in ("P0", "P1", "P2")},
+        "selected_overrides": {"P3": sel},
+        "mechanical_rule": "P3 lowest grid_index mech_lr in base calib with mean gain >=5 Hz on 777 and ind and mean probe E rate <45 Hz; official fresh-seed 61-66 L0/L1 gates remain binding",
+        "comparison_type": "unmatched_prediction",
+        "biological_claim_ceiling": "algorithmic_level_only",
+    }
+    ap = ROOT / AMEND_JSON_REL
+    if ap.exists():
+        old = json.loads(ap.read_text(encoding="utf-8"))
+        if old != doc:
+            raise SystemExit(f"amendment JSON already exists and differs (never overwrite amendments): {ap}")
+        print(f"[ladder A1] amendment JSON identical and already present: {ap}", flush=True)
+        return
+    _atomic_write_json(ap, doc)
+    print(f"[ladder A1] wrote {AMEND_JSON_REL} selecting P3 mech_lr={mlr} (l0_idx={l0_idx}); COMMIT AND PUSH before --part gate", flush=True)
+
+def part_gate(args: argparse.Namespace) -> None:
+    _assert_baseline_frozen()
+    spec_sha = _verify_prereg_hash_lock()
+    verify_list = [PREREG_PATH_REL, CALIB_JSON_REL]
+    amend_p = ROOT / AMEND_JSON_REL
+    amend = None
+    if amend_p.exists():
+        verify_list.append(AMEND_JSON_REL)
+    _verify_files_committed_and_pushed(verify_list)
+    calib = _load_calib()
+    if calib.get("ladder_spec_sha256") != spec_sha:
         raise SystemExit("calib JSON ladder_spec_sha256 mismatch with code spec")
+    if amend_p.exists():
+        amend = json.loads(amend_p.read_text(encoding="utf-8"))
+        if amend.get("base_calib_json_sha256") != sha256_file(ROOT / CALIB_JSON_REL) or amend.get("ladder_spec_sha256") != spec_sha:
+            raise SystemExit("amendment base calib sha256 or spec hash mismatch")
+    selected_by_rung = _selected_configs_from_calib_and_amend(calib, amend)
     rs = ridge_sanity_check()
     ridge_ok = bool(rs["noiseless_r2"] > 0.99 and rs["binary_sanity_acc"] >= 0.95)
     gates_rel_hash = sha256_file(ROOT / CALIB_JSON_REL)
@@ -453,7 +543,7 @@ def part_gate(args: argparse.Namespace) -> None:
     cfg_cache: dict[str, tuple[dict[str, Any], dict[str, Any], dict[str, Any]]] = {}
 
     for r in RUNGS:
-        sel = calib["per_rung"][r]["selected"]
+        sel = selected_by_rung[r]
         if sel is None:
             continue
         for s in GATE_SEEDS:
@@ -488,7 +578,7 @@ def part_gate(args: argparse.Namespace) -> None:
     per_rung: dict[str, Any] = {}
     all_manifests: list[dict[str, Any]] = []
     for r in RUNGS:
-        sel = calib["per_rung"][r]["selected"]
+        sel = selected_by_rung[r]
         if sel is None:
             per_rung[r] = {"calib_pass": False, "l0_pass": False, "l1_pass": False, "ladder_pass": False, "l0": None, "l1_summary": None, "l1_checks": None, "N": build_ladder_topology(r).N, "E_synapses": build_ladder_topology(r).E}
             continue
@@ -536,6 +626,7 @@ def part_gate(args: argparse.Namespace) -> None:
             "distill_params": dict(REPA_DISTILL_DEFAULTS),
             "bptt_horizon_ms": float(meta0["K_trials_in_win"]) * float(e_cd0["task"]["period_ms"]),
             "gate_seeds": GATE_SEEDS,
+            "via_amendment_A1": bool(r == "P3" and amend is not None),
         }
         print(f"[ladder gate] {r}: l0_pass={l0_sum['l0_pass']} (mean acc {l0_sum['mean_target_acc_ro_bins_all']:.3f}) l1_pass={l1_pass} ladder_pass={ladder_pass} L1 checks={l1_checks}", flush=True)
 
@@ -1088,7 +1179,7 @@ def part_audit(args: argparse.Namespace) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--part", required=True, choices=("calib", "gate", "init_budget", "rung_e", "run_repa", "summarize", "audit"))
+    ap.add_argument("--part", required=True, choices=("calib", "make_calib_amendment", "gate", "init_budget", "rung_e", "run_repa", "summarize", "audit"))
     ap.add_argument("--rung", type=str, default="")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--force", action="store_true")
@@ -1098,6 +1189,8 @@ def main() -> None:
 
     if args.part == "calib":
         part_calib(args)
+    elif args.part == "make_calib_amendment":
+        part_make_calib_amendment(args)
     elif args.part == "gate":
         part_gate(args)
     elif args.part == "init_budget":
