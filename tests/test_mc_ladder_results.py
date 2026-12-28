@@ -112,7 +112,9 @@ def test_ladder_summary_e_a_repa_labels_invariants_and_first_failure():
         for blk in (es, aref, rep):
             for rec in blk["life_records"]:
                 assert all(d == 0.0 for d in rec["life_arms"]["no_learning"]["s_ampa_delta_vec"])
-                assert rec["f_theta_unchanged_during_life"] is True
+                assert rec["f_theta_unchanged_all_life_arms"] is True
+                for m in ("contingent", "no_learning", "shuffled_M_env", "zero_modulator"):
+                    assert rec["life_arms"][m]["f_theta_unchanged_during_life"] is True
 
     assert s["rungs"]["P0"]["rep_a"]["rep_a_potentiates_s_ampa_over_life_descriptive"] is True
     assert s["rungs"]["P0"]["rep_a"]["rep_a_above_chance_vs_nl_descriptive"] is True
