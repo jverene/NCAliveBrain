@@ -1162,3 +1162,52 @@ def eval_ladder_any_life_job(job: dict[str, Any]) -> dict[str, Any]:
     if job.get("kind") == "A":
         return eval_ladder_A_worker(job["payload"])
     return eval_ladder_trained_seed_worker(job["payload"])
+
+
+
+def build_e_train_jobs(rung: str, seeds: list[int], meta: dict[str, Any], e_cfg_base: dict[str, Any], work_dir: str | Path) -> list[dict[str, Any]]:
+    import copy as _copy
+    out = []
+    for s in seeds:
+        e_cd = _copy.deepcopy(e_cfg_base)
+        e_cd["seed"] = int(s)
+        e_cd["params"]["rule_init_seed"] = int(s) * 1000003 + 55001
+        out.append({
+            "rung": str(rung), "arm": "E-strict", "seed": int(s), "label": f"{rung}_E-strict_primary_s{int(s)}",
+            "meta": _copy.deepcopy(meta), "meta_params": _copy.deepcopy(meta),
+            "cfg_dict": e_cd, "ckpt_path": str(Path(work_dir) / "e_rules" / f"E-strict_seed{int(s)}.pt"),
+        })
+    return out
+
+
+def build_repa_train_jobs(
+    rung: str, seeds: list[int], meta: dict[str, Any], e_cfg_base: dict[str, Any],
+    distill_params: dict[str, Any], a_cfg_by_seed: dict[int, dict[str, Any]], work_dir: str | Path,
+) -> list[dict[str, Any]]:
+    import copy as _copy
+    out = []
+    for s in seeds:
+        e_cd = _copy.deepcopy(e_cfg_base)
+        e_cd["seed"] = int(s)
+        e_cd["params"]["rule_init_seed"] = int(s) * 1000003 + 55001
+        out.append({
+            "rung": str(rung), "arm": "REP-A", "seed": int(s), "label": f"{rung}_REP-A_s{int(s)}",
+            "meta": _copy.deepcopy(meta), "meta_params": _copy.deepcopy(meta),
+            "cfg_dict": e_cd, "a_cfg_dict": _copy.deepcopy(a_cfg_by_seed[int(s)]),
+            "distill_params": _copy.deepcopy(distill_params),
+            "ckpt_path": str(Path(work_dir) / "repa_rules" / f"REP-A_seed{int(s)}.pt"),
+        })
+    return out
+
+
+def build_e_life_job_for_ckpt(ckpt_path: str, arm_label: str, lp: dict[str, Any]) -> dict[str, Any]:
+    return {"kind": "E", "payload": {"ckpt_path": str(ckpt_path), "arm_label_override": str(arm_label), "life_params": dict(lp), "num_threads": 1}}
+
+
+def build_a_life_job(rung: str, a_cd: dict[str, Any], seed: int, lp: dict[str, Any]) -> dict[str, Any]:
+    return {"kind": "A", "payload": {"rung": str(rung), "cfg_dict": _copy_deep(a_cd), "seed": int(seed), "life_params": dict(lp), "num_threads": 1}}
+
+
+def _copy_deep(x):
+    import copy as _copy
+    return _copy.deepcopy(x)

@@ -1561,13 +1561,24 @@
             "still_counted_forever": true,
             "training_attempts_executed_before_abort": 0
           }
+        },
+        {
+          "attempt_index": 2,
+          "status": "failed_or_aborted",
+          "started_wall_time": 1798479762.637711,
+          "reason": "infrastructure_restart_or_recovery_identical_frozen_snapshot",
+          "previous_entry_status": "failed_or_aborted",
+          "completed_wall_time": 1798479766.144557,
+          "outcome": {
+            "error": "'meta_params'",
+            "still_counted_forever": true
+          }
         }
       ],
-      "completed_wall_time": 1798479741.860915,
+      "completed_wall_time": 1798479766.144557,
       "outcome": {
-        "error": "Driver pre-pool ordering bug built life_jobs and raised missing checkpoint before training pool started; zero E meta-training jobs launched and zero checkpoints written.",
-        "still_counted_forever": true,
-        "training_attempts_executed_before_abort": 0
+        "error": "'meta_params'",
+        "still_counted_forever": true
       }
     },
     {
@@ -1607,13 +1618,24 @@
             "still_counted_forever": true,
             "training_attempts_executed_before_abort": 0
           }
+        },
+        {
+          "attempt_index": 2,
+          "status": "failed_or_aborted",
+          "started_wall_time": 1798479762.6377192,
+          "reason": "infrastructure_restart_or_recovery_identical_frozen_snapshot",
+          "previous_entry_status": "failed_or_aborted",
+          "completed_wall_time": 1798479766.150133,
+          "outcome": {
+            "error": "'meta_params'",
+            "still_counted_forever": true
+          }
         }
       ],
-      "completed_wall_time": 1798479741.8639581,
+      "completed_wall_time": 1798479766.150133,
       "outcome": {
-        "error": "Driver pre-pool ordering bug built life_jobs and raised missing checkpoint before training pool started; zero E meta-training jobs launched and zero checkpoints written.",
-        "still_counted_forever": true,
-        "training_attempts_executed_before_abort": 0
+        "error": "'meta_params'",
+        "still_counted_forever": true
       }
     },
     {
@@ -1653,13 +1675,24 @@
             "still_counted_forever": true,
             "training_attempts_executed_before_abort": 0
           }
+        },
+        {
+          "attempt_index": 2,
+          "status": "failed_or_aborted",
+          "started_wall_time": 1798479762.637721,
+          "reason": "infrastructure_restart_or_recovery_identical_frozen_snapshot",
+          "previous_entry_status": "failed_or_aborted",
+          "completed_wall_time": 1798479766.155521,
+          "outcome": {
+            "error": "'meta_params'",
+            "still_counted_forever": true
+          }
         }
       ],
-      "completed_wall_time": 1798479741.866418,
+      "completed_wall_time": 1798479766.155521,
       "outcome": {
-        "error": "Driver pre-pool ordering bug built life_jobs and raised missing checkpoint before training pool started; zero E meta-training jobs launched and zero checkpoints written.",
-        "still_counted_forever": true,
-        "training_attempts_executed_before_abort": 0
+        "error": "'meta_params'",
+        "still_counted_forever": true
       }
     },
     {
@@ -1699,13 +1732,24 @@
             "still_counted_forever": true,
             "training_attempts_executed_before_abort": 0
           }
+        },
+        {
+          "attempt_index": 2,
+          "status": "failed_or_aborted",
+          "started_wall_time": 1798479762.637722,
+          "reason": "infrastructure_restart_or_recovery_identical_frozen_snapshot",
+          "previous_entry_status": "failed_or_aborted",
+          "completed_wall_time": 1798479766.161066,
+          "outcome": {
+            "error": "'meta_params'",
+            "still_counted_forever": true
+          }
         }
       ],
-      "completed_wall_time": 1798479741.8685818,
+      "completed_wall_time": 1798479766.161066,
       "outcome": {
-        "error": "Driver pre-pool ordering bug built life_jobs and raised missing checkpoint before training pool started; zero E meta-training jobs launched and zero checkpoints written.",
-        "still_counted_forever": true,
-        "training_attempts_executed_before_abort": 0
+        "error": "'meta_params'",
+        "still_counted_forever": true
       }
     },
     {
@@ -1745,13 +1789,24 @@
             "still_counted_forever": true,
             "training_attempts_executed_before_abort": 0
           }
+        },
+        {
+          "attempt_index": 2,
+          "status": "failed_or_aborted",
+          "started_wall_time": 1798479762.637722,
+          "reason": "infrastructure_restart_or_recovery_identical_frozen_snapshot",
+          "previous_entry_status": "failed_or_aborted",
+          "completed_wall_time": 1798479766.178298,
+          "outcome": {
+            "error": "'meta_params'",
+            "still_counted_forever": true
+          }
         }
       ],
-      "completed_wall_time": 1798479741.870653,
+      "completed_wall_time": 1798479766.178298,
       "outcome": {
-        "error": "Driver pre-pool ordering bug built life_jobs and raised missing checkpoint before training pool started; zero E meta-training jobs launched and zero checkpoints written.",
-        "still_counted_forever": true,
-        "training_attempts_executed_before_abort": 0
+        "error": "'meta_params'",
+        "still_counted_forever": true
       }
     },
     {
@@ -1791,13 +1846,24 @@
             "still_counted_forever": true,
             "training_attempts_executed_before_abort": 0
           }
+        },
+        {
+          "attempt_index": 2,
+          "status": "failed_or_aborted",
+          "started_wall_time": 1798479762.637723,
+          "reason": "infrastructure_restart_or_recovery_identical_frozen_snapshot",
+          "previous_entry_status": "failed_or_aborted",
+          "completed_wall_time": 1798479766.1833441,
+          "outcome": {
+            "error": "'meta_params'",
+            "still_counted_forever": true
+          }
         }
       ],
-      "completed_wall_time": 1798479741.8729322,
+      "completed_wall_time": 1798479766.1833441,
       "outcome": {
-        "error": "Driver pre-pool ordering bug built life_jobs and raised missing checkpoint before training pool started; zero E meta-training jobs launched and zero checkpoints written.",
-        "still_counted_forever": true,
-        "training_attempts_executed_before_abort": 0
+        "error": "'meta_params'",
+        "still_counted_forever": true
       }
     },
     {
@@ -1837,13 +1903,24 @@
             "still_counted_forever": true,
             "training_attempts_executed_before_abort": 0
           }
+        },
+        {
+          "attempt_index": 2,
+          "status": "failed_or_aborted",
+          "started_wall_time": 1798479762.637723,
+          "reason": "infrastructure_restart_or_recovery_identical_frozen_snapshot",
+          "previous_entry_status": "failed_or_aborted",
+          "completed_wall_time": 1798479766.188682,
+          "outcome": {
+            "error": "'meta_params'",
+            "still_counted_forever": true
+          }
         }
       ],
-      "completed_wall_time": 1798479741.8750908,
+      "completed_wall_time": 1798479766.188682,
       "outcome": {
-        "error": "Driver pre-pool ordering bug built life_jobs and raised missing checkpoint before training pool started; zero E meta-training jobs launched and zero checkpoints written.",
-        "still_counted_forever": true,
-        "training_attempts_executed_before_abort": 0
+        "error": "'meta_params'",
+        "still_counted_forever": true
       }
     },
     {
@@ -1883,13 +1960,24 @@
             "still_counted_forever": true,
             "training_attempts_executed_before_abort": 0
           }
+        },
+        {
+          "attempt_index": 2,
+          "status": "failed_or_aborted",
+          "started_wall_time": 1798479762.637724,
+          "reason": "infrastructure_restart_or_recovery_identical_frozen_snapshot",
+          "previous_entry_status": "failed_or_aborted",
+          "completed_wall_time": 1798479766.194009,
+          "outcome": {
+            "error": "'meta_params'",
+            "still_counted_forever": true
+          }
         }
       ],
-      "completed_wall_time": 1798479741.877184,
+      "completed_wall_time": 1798479766.194009,
       "outcome": {
-        "error": "Driver pre-pool ordering bug built life_jobs and raised missing checkpoint before training pool started; zero E meta-training jobs launched and zero checkpoints written.",
-        "still_counted_forever": true,
-        "training_attempts_executed_before_abort": 0
+        "error": "'meta_params'",
+        "still_counted_forever": true
       }
     }
   ]

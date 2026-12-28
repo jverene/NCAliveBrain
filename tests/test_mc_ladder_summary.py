@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from ncalive_brain.microcircuit.ladder_run import LIFE_DEFAULTS as LIFE_DEFAULTS_TEST
+
 import re
 from pathlib import Path
 
@@ -281,3 +283,37 @@ def test_rung_e_builds_life_jobs_only_after_training_pool_call():
     life_jobs_pos = src.index("life_jobs = [")
     eval_pos = src.index("pool.imap_unordered(eval_ladder_any_life_job, life_jobs")
     assert train_pos < life_jobs_pos < eval_pos
+
+
+def test_every_worker_required_job_key_is_present_in_shared_job_builders():
+    import ast, inspect
+    from ncalive_brain.microcircuit import ladder_run as lr
+    from ncalive_brain.microcircuit.ladder_run import build_a_life_job, build_e_life_job_for_ckpt, build_e_train_jobs, build_repa_train_jobs
+
+    def required_job_keys(fn):
+        tree = ast.parse(inspect.getsource(fn))
+        req = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Subscript) and isinstance(node.value, ast.Name) and node.value.id == "job":
+                sl = node.slice
+                if isinstance(sl, ast.Constant) and isinstance(sl.value, str):
+                    req.add(sl.value)
+        return req
+
+    a_cd, e_cd, meta = build_selected_configs("P0", L0_GRID["P0"][0], 0.004, 41)
+    e_train = build_e_train_jobs("P0", [41], meta, e_cd, "/tmp/x")[0]
+    repa_train = build_repa_train_jobs("P0", [41], meta, e_cd, REPA_DISTILL_DEFAULTS, {41: a_cd}, "/tmp/x")[0]
+    e_life_outer = build_e_life_job_for_ckpt("/tmp/x.pt", "E-strict", LIFE_DEFAULTS_TEST)
+    a_life_outer = build_a_life_job("P0", a_cd, 41, LIFE_DEFAULTS_TEST)
+
+    # meta_train_ladder_worker and distill_rep_a_worker take flat job dicts
+    assert required_job_keys(lr.meta_train_ladder_worker) <= set(e_train.keys()), required_job_keys(lr.meta_train_ladder_worker) - set(e_train.keys())
+    assert required_job_keys(lr.distill_rep_a_worker) <= set(repa_train.keys()), required_job_keys(lr.distill_rep_a_worker) - set(repa_train.keys())
+
+    # life jobs go through eval_ladder_any_life_job -> payload passed to inner workers
+    assert required_job_keys(lr.eval_ladder_A_worker) <= set(a_life_outer["payload"].keys()), required_job_keys(lr.eval_ladder_A_worker) - set(a_life_outer["payload"].keys())
+    assert required_job_keys(lr.eval_ladder_trained_seed_worker) <= set(e_life_outer["payload"].keys()), required_job_keys(lr.eval_ladder_trained_seed_worker) - set(e_life_outer["payload"].keys())
+
+    # level0 worker required keys checked against level0 job dict shape used in calib/gate
+    l0_job = {"rung": "P0", "topo_kind": "P0", "cfg_dict": e_cd, "seed": 41, "num_threads": 1}
+    assert required_job_keys(lr.level0_ladder_worker) <= set(l0_job.keys()), required_job_keys(lr.level0_ladder_worker) - set(l0_job.keys())

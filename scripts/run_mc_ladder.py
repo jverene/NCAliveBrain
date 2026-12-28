@@ -58,6 +58,10 @@ from ncalive_brain.microcircuit.ladder_budget import (
 )
 from ncalive_brain.microcircuit.ladder_run import (
     LIFE_DEFAULTS,
+    build_a_life_job,
+    build_e_life_job_for_ckpt,
+    build_e_train_jobs,
+    build_repa_train_jobs,
     distill_rep_a_worker,
     eval_ladder_A_worker,
     eval_ladder_any_life_job,
@@ -802,16 +806,7 @@ def part_rung_e(args: argparse.Namespace) -> None:
     sel_l0 = g["l0_bundle"]
     sel_mlr = g["mech_lr"]
 
-    jobs = []
-    for s in PRIMARY_SEEDS:
-        e_cd = copy.deepcopy(e_cfg_base)
-        e_cd["seed"] = int(s)
-        e_cd["params"]["rule_init_seed"] = int(s) * 1000003 + 55001
-        jobs.append({
-            "rung": rung, "seed": int(s), "meta": copy.deepcopy(meta), "cfg_dict": e_cd,
-            "ckpt_path": str(WORK_ROOT / rung / "e_rules" / f"E-strict_seed{s}.pt"),
-            "label": f"{rung}_E-strict_primary_s{s}",
-        })
+    jobs = build_e_train_jobs(rung, list(PRIMARY_SEEDS), meta, e_cfg_base, WORK_ROOT / rung)
 
     _, seed_to_eid = _reconcile_budget_and_jobs(
         bp, PURPOSE_PRIMARY, rung, "E-strict", jobs, fp["flat"], fp["sha256"]
@@ -855,15 +850,9 @@ def part_rung_e(args: argparse.Namespace) -> None:
             ck = WORK_ROOT / rung / "e_rules" / f"E-strict_seed{s}.pt"
             if not ck.exists():
                 raise SystemExit(f"E checkpoint missing after training for {rung} seed {s}: {ck}")
-            life_jobs.append({
-                "kind": "E", "key": ("E", int(s)),
-                "payload": {"ckpt_path": str(ck), "arm_label_override": "E-strict", "life_params": lp, "num_threads": 1},
-            })
+            life_jobs.append(build_e_life_job_for_ckpt(str(ck), "E-strict", lp))
             a_cd, _, _ = _bsc(rung, sel_l0, sel_mlr, int(s))
-            life_jobs.append({
-                "kind": "A", "key": ("A", int(s)),
-                "payload": {"rung": rung, "cfg_dict": a_cd, "seed": int(s), "life_params": lp, "num_threads": 1},
-            })
+            life_jobs.append(build_a_life_job(rung, a_cd, int(s), lp))
         print(f"[ladder rung_e {rung}] evaluating {len(life_jobs)} life jobs (E and paired A) on Pool({args.workers})...", flush=True)
         recs_jsonl = WORK_ROOT / rung / "life_records.jsonl"
         recs_jsonl.parent.mkdir(parents=True, exist_ok=True)
@@ -979,18 +968,8 @@ def part_run_repa(args: argparse.Namespace) -> None:
     sel_l0 = gates["rungs"][rung]["l0_bundle"]
     sel_mlr = gates["rungs"][rung]["mech_lr"]
 
-    jobs = []
-    for s in REPA_SEEDS:
-        e_cd = copy.deepcopy(e_cfg_base)
-        e_cd["seed"] = int(s)
-        e_cd["params"]["rule_init_seed"] = int(s) * 1000003 + 55001
-        a_cd, _, _ = _bsc(rung, sel_l0, sel_mlr, int(s))
-        jobs.append({
-            "rung": rung, "seed": int(s), "meta": copy.deepcopy(meta), "cfg_dict": e_cd, "a_cfg_dict": a_cd,
-            "distill_params": copy.deepcopy(distill_params), "meta_params": copy.deepcopy(meta),
-            "ckpt_path": str(WORK_ROOT / rung / "repa_rules" / f"REP-A_seed{s}.pt"),
-            "label": f"{rung}_REP-A_s{s}",
-        })
+    a_cfg_by_seed = {int(s): _bsc(rung, sel_l0, sel_mlr, int(s))[0] for s in REPA_SEEDS}
+    jobs = build_repa_train_jobs(rung, list(REPA_SEEDS), meta, e_cfg_base, distill_params, a_cfg_by_seed, WORK_ROOT / rung)
 
     _, seed_to_eid = _reconcile_budget_and_jobs(
         bp, PURPOSE_REPA, rung, "REP-A", jobs, fp["flat"], fp["sha256"]
@@ -1033,7 +1012,7 @@ def part_run_repa(args: argparse.Namespace) -> None:
             print(f"[ladder REP-A {rung}] all REP-A checkpoints already exist; running life eval only", flush=True)
 
         life_jobs = [
-            {"kind": "REPA", "payload": {"ckpt_path": str(WORK_ROOT / rung / "repa_rules" / f"REP-A_seed{s}.pt"), "arm_label_override": "REP-A", "life_params": dict(LIFE_DEFAULTS), "num_threads": 1}}
+            build_e_life_job_for_ckpt(str(WORK_ROOT / rung / "repa_rules" / f"REP-A_seed{s}.pt"), "REP-A", LIFE_DEFAULTS)
             for s in REPA_SEEDS
         ]
         print(f"[ladder REP-A {rung}] evaluating {len(life_jobs)} REP-A life jobs (A and E reused on identical seeds/streams)...", flush=True)
