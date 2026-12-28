@@ -738,13 +738,14 @@ def train_eng_closed_loop_gate(job: dict[str, Any]) -> dict[str, Any]:
     converged_stop = False
     n_done = 0
 
-    lr_min = float(hp.get("lr_min_frac", 0.2))
+    lr_min = float(hp.get("lr_min_frac", 0.1))
     max_updates = int(hp["max_updates"])
     min_updates = int(hp["min_updates"])
     eval_every = int(hp["eval_every"])
     patience_evals = int(hp["patience_evals"])
     plateau_rel_tol = float(hp["plateau_rel_tol"])
     mg = float(hp["max_grad_norm"])
+    pack_rng = np.random.default_rng(int(hp["train_run_seed"]) * 7919 + 104729)
 
     for ep in range(max_updates):
         frac = ep / max(1, max_updates - 1)
@@ -752,7 +753,7 @@ def train_eng_closed_loop_gate(job: dict[str, Any]) -> dict[str, Any]:
         for g in opt.param_groups:
             g["lr"] = lr_ep
 
-        pi = ep % len(train_packs)
+        pi = int(pack_rng.integers(0, len(train_packs)))
         ev = train_packs[pi]
         opt.zero_grad(set_to_none=True)
         run_e = run_rule_on_shared_events(eng_e, ev, s_ampa_init=ev["s_init_vec"], train_grad=True, compute_cf=True)

@@ -2,10 +2,12 @@
 """EG-1 closed-loop-aware supervised training + EG-2 long closed-loop validation v2 (dev seeds only).
 
 Engineering mode: is_scientific_result=False, consumes zero experimental-search budget (SHA-256 of
-both scientific budgets verified before/after). Never overwrites prior EG-1/EG-2 files:
-- --part sup writes docs/data/mc_eng_gate_closed_sup_eval.json (unchanged EG1_THRESHOLDS on unchanged
-  open-loop held-out protocol on dev_ho 3110-3113, plus reported closed-loop window diagnostic).
-- --part closed_loop reads that JSON and writes docs/data/mc_eng_closed_loop_v2_eval.json using
+both scientific budgets verified before/after). Never overwrites prior EG-1/EG-2 files (use distinct --sup-json / --cl-json paths per version):
+- --part sup writes --sup-json (default docs/data/mc_eng_gate_closed_sup_v2_eval.json; unchanged
+  EG1_THRESHOLDS on unchanged open-loop held-out protocol on dev_ho 3110-3113, plus reported
+  closed-loop window diagnostic).
+- --part closed_loop reads --sup-json and writes --cl-json (default
+  docs/data/mc_eng_closed_loop_v2_eval.json) using
   EG2_V2_STABILITY_BOUNDS (pre-amended in E-N3 before any run so paired A itself satisfies them on 4/4
   seeds; A-tracking checks end_s_diff<=0.25, s_bins corr>=0.85, gain ratio>=0.5 UNCHANGED).
 """
@@ -41,6 +43,11 @@ from run_mc_eng_gate import (
 )
 
 ENG_CLOSED_LOOP_V2_JSON_REL = "docs/data/mc_eng_closed_loop_v2_eval.json"
+
+
+def _resolve_path(p_str: str) -> Path:
+    p = Path(p_str)
+    return p if p.is_absolute() else (ROOT / p)
 
 EG2_V2_STABILITY_BOUNDS = {
     "mean_e_rate_hz_min": 1.0,
@@ -139,9 +146,9 @@ def part_sup(args: argparse.Namespace) -> None:
         "open_retention_n_trials": 12,
         "s_init_lo": 0.7, "s_init_hi": 1.3,
         "w_leak": 4.0, "w_cf": 4.0,
-        "lr": 6e-3, "lr_min_frac": 0.2, "max_grad_norm": 10.0,
+        "lr": 3e-3, "lr_min_frac": 0.1, "max_grad_norm": 10.0,
         "min_updates": 100, "max_updates": 2000, "eval_every": 20,
-        "plateau_rel_tol": 0.02, "patience_evals": 10,
+        "plateau_rel_tol": 0.005, "patience_evals": 20,
         "teacher_mech_lr": 0.004, "edge_init_out_std": 0.02,
         "num_threads_per_worker": 1,
     }
@@ -224,15 +231,16 @@ def part_sup(args: argparse.Namespace) -> None:
         "wall_sec": time.perf_counter() - t0,
     }
     assert _contains_forbidden(out_doc) is None
-    (ROOT / CLOSED_LOOP_SUP_JSON_REL).write_text(json.dumps(out_doc, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    sup_out_path = _resolve_path(args.sup_json)
+    sup_out_path.write_text(json.dumps(out_doc, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     eng.assert_scientific_budgets_untouched()
-    print(f"[EG1-cl] group pass={sup_group_pass} ({n_pass}/{len(models)}); wrote {CLOSED_LOOP_SUP_JSON_REL}; commit before closed_loop part", flush=True)
+    print(f"[EG1-cl] group pass={sup_group_pass} ({n_pass}/{len(models)}); wrote {sup_out_path}; commit before closed_loop part", flush=True)
 
 
 def part_closed_loop(args: argparse.Namespace) -> None:
     t0 = time.perf_counter()
     eng.assert_scientific_budgets_untouched()
-    doc = json.loads((ROOT / CLOSED_LOOP_SUP_JSON_REL).read_text(encoding="utf-8"))
+    doc = json.loads(_resolve_path(args.sup_json).read_text(encoding="utf-8"))
     ho_seeds = list(eng.eng_seeds()["dev_ho"])
 
     jobs = []
@@ -285,7 +293,8 @@ def part_closed_loop(args: argparse.Namespace) -> None:
         "record_type": "engineering_validation_EG2_closed_loop_v2",
         "is_scientific_result": False, "engineering_mode": True, "consumes_experimental_search_budget": False,
         "code_version": code_version(),
-        "source_sup_json": CLOSED_LOOP_SUP_JSON_REL,
+        "source_sup_json": str(args.sup_json),
+        "prior_v1_sup_json_reference": CLOSED_LOOP_SUP_JSON_REL,
         "amendment_ref": "E-N3 (pre-amended before any v2 run: stability bounds made consistent with paired A; A-tracking checks unchanged)",
         "eg2_v2_stability_bounds": EG2_V2_STABILITY_BOUNDS,
         "eg2_unchanged_thresholds": EG2_THRESHOLDS,
@@ -304,9 +313,10 @@ def part_closed_loop(args: argparse.Namespace) -> None:
         "eg2_n_models_pass": n_eg2_pass, "EG2_group_pass": eg2_group_pass, "both_groups_pass": both_groups_pass,
         "selected_eng_sup_label": selected,
     })
-    (ROOT / ENG_CLOSED_LOOP_V2_JSON_REL).write_text(json.dumps(out_doc, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    cl_out_path = _resolve_path(args.cl_json)
+    cl_out_path.write_text(json.dumps(out_doc, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     eng.assert_scientific_budgets_untouched()
-    print(f"[EG2v2] group pass={eg2_group_pass} ({n_eg2_pass}/{n_models}), both EG1+EG2 pass={both_groups_pass}; wrote {ENG_CLOSED_LOOP_V2_JSON_REL}", flush=True)
+    print(f"[EG2v2] group pass={eg2_group_pass} ({n_eg2_pass}/{n_models}), both EG1+EG2 pass={both_groups_pass}; wrote {cl_out_path}", flush=True)
 
 
 def main() -> None:
@@ -315,7 +325,9 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--eval-trials", type=int, default=24)
     ap.add_argument("--n-ticks", type=int, default=20000)
-    ap.add_argument("--label-prefix", type=str, default="eng_cls_v1")
+    ap.add_argument("--sup-json", type=str, default="docs/data/mc_eng_gate_closed_sup_v2_eval.json")
+    ap.add_argument("--cl-json", type=str, default="docs/data/mc_eng_closed_loop_v2_eval.json")
+    ap.add_argument("--label-prefix", type=str, default="eng_cls_v2")
     args = ap.parse_args()
     if args.part == "sup":
         part_sup(args)
