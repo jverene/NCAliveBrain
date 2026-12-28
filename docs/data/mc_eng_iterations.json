@@ -1154,6 +1154,19 @@
       "code_version": "8cde295859862558d45eb2c13800c96c09ca3d4d+dirty",
       "is_scientific_result": false,
       "engineering_mode": true
+    },
+    {
+      "kind": "EG2_long_closed_loop_eval_v2",
+      "n_ticks": 20000,
+      "eg2_n_models_pass": 0,
+      "EG2_group_pass": false,
+      "both_groups_pass": false,
+      "selected_eng_sup_label": "eng_cls_v2_r3121",
+      "iteration_index": 16,
+      "logged_unix": 1798492342.664299,
+      "code_version": "175d05cae71aeb8a1768fd20a89cf6dcb12f8189",
+      "is_scientific_result": false,
+      "engineering_mode": true
     }
   ]
 }
