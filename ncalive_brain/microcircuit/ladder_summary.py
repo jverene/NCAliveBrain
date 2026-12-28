@@ -24,7 +24,7 @@ RUNG_TRANSITION_DESC = {
 
 def _table(headers: list[str], rows: list[list[Any]]) -> list[str]:
     assert "Claim scope" in headers, f"table missing Claim scope header: {headers}"
-    out = ["| " + " | ".join(str(h) for h in headers) + " |"]
+    out = ["| " + " | ".join(str(h).replace("|", "/") for h in headers) + " |"]
     out.append("|" + "|".join("---" for _ in headers) + "|")
     for r in rows:
         assert len(r) == len(headers), f"row length {len(r)} != header length {len(headers)}: {r}"
@@ -298,6 +298,35 @@ def render_ladder_markdown(doc: dict[str, Any]) -> str:
             ["Rung", "REP-A val s_ampa nRMSE mean", "val s_ampa corr mean", "Δs sign agreement", "Offline closed-loop fit good", "REP-A cont−nl 777 Hz (p)", "Paired A cont−nl 777 (p)", "Paired E cont−nl 777 (p)", "bottleneck_class", "Claim scope"],
             rep_rows,
         )
+
+    td = doc.get("update_timing_diagnostic")
+    if td and td.get("per_rung_summary"):
+        lines += ["", "### `M_env`-tick `Δs_ampa` timing attribution on frozen rules (zero training updates, zero budget entries; 40 contingent life trials on seeds `41–46`; plasticity ON, `f_theta` frozen)", ""]
+        trows = []
+        prs = td["per_rung_summary"]
+        for r in ("P0", "P1", "P2"):
+            if r not in prs:
+                continue
+            for kind in ("A", "E-strict", "REP-A"):
+                if kind not in prs[r]:
+                    continue
+                b = prs[r][kind]
+                trows.append([
+                    r, kind, b.get("mechanism_origin", ""),
+                    f"{b['m_env_active_tick_fraction_mean']:.3f}",
+                    f"{b['total_signed_ds_per_edge_mean']:+.4f}",
+                    f"{b['signed_ds_per_edge_on_menv_nonzero_ticks']:+.4f}",
+                    f"{b['signed_ds_per_edge_on_menv_zero_ticks']:+.4f}",
+                    f"{b['gross_abs_ds_fraction_on_menv_zero_ticks_mean']:.3f}",
+                    f"{b['rows_touched_fraction_on_menv_zero_ticks_mean']:.3f}",
+                    f"{b['s_end_mean']:.4f}", cs_scope,
+                ])
+        lines += _table(
+            ["Rung", "Rule", "mechanism_origin", "Fraction of ticks with M_env≠0", "Total mean Δs_ampa per edge", "Signed Δs on M_env≠0 ticks", "Signed Δs on M_env==0 ticks", "Gross abs(Δs) fraction on M_env==0 ticks", "Row touches on M_env==0 fraction", "End s_ampa mean", "Claim scope"],
+            trows,
+        )
+        lines.append("")
+        lines.append("- How to read timing table: `s_ampa` has zero decay rate between touches, so `ds = s_after(tick) − s_before(tick)` is the exact impulse committed at that tick. Signed `Δs` on `M_env==0` plus `M_env≠0` equals total `Δs` (conservation check `<1e-3` on every run). Mechanistic `A` has exact `0` `Δs_ampa` on `M_env==0` ticks (verified positive control). `REP-A` here is distilled (`distilled_from_teacher`), never emergent.")
 
     fp = doc.get("first_point_of_failure") or {}
     lines += [

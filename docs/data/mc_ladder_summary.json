@@ -46075,9 +46075,9 @@
     }
   ],
   "budget_accounting": {
-    "ladder_preregistered_primary": 24,
     "ladder_representability": 18,
     "ladder_diagnostic_search": 0,
+    "ladder_preregistered_primary": 24,
     "caps": {
       "ladder_diagnostic_search": 20,
       "ladder_preregistered_primary": 32,
@@ -46107,6 +46107,225 @@
   },
   "all_f_theta_bitwise_unchanged_during_life": true,
   "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
-  "code_version_at_last_summary_write": "293b6753446e8f797bb37f08ca2459a4be73e7b9+dirty",
-  "wall_updated_unix": 1798482810.6212978
+  "code_version_at_last_summary_write": "1695cfc73ca377fa27915a014534fc3b6e8cf33d+dirty",
+  "wall_updated_unix": 1798483359.05668,
+  "update_timing_diagnostic": {
+    "summary_json": "docs/data/mc_ladder_update_timing.json",
+    "definition_short": "Exact per-tick s_ampa impulse ds during 40 contingent life trials on frozen rules (plasticity ON), split by M_env(t) != 0 vs M_env(t) == 0 at tick t. A has exact 0 ds on M_env==0 ticks (control passed). Zero training updates, zero budget entries.",
+    "per_rung_summary": {
+      "P0": {
+        "A": {
+          "n_seeds": 6,
+          "seeds": [
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "mechanism_origin": "mechanistic_teacher",
+          "s_init_mean": 1.0,
+          "s_end_mean": 1.274098773797353,
+          "total_signed_ds_per_edge_mean": 0.2740987737973531,
+          "signed_ds_per_edge_on_menv_nonzero_ticks": 0.2740987737973531,
+          "signed_ds_per_edge_on_menv_zero_ticks": 0.0,
+          "gross_abs_ds_fraction_on_menv_zero_ticks_mean": 0.0,
+          "m_env_active_tick_fraction_mean": 0.16666666666666666,
+          "rows_touched_fraction_on_menv_zero_ticks_mean": 0.7730555240451978,
+          "max_conservation_abs_error": 0.0,
+          "all_f_theta_frozen_in_life": true
+        },
+        "E-strict": {
+          "n_seeds": 6,
+          "seeds": [
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "mechanism_origin": "meta_learned_functional_objective",
+          "s_init_mean": 1.0,
+          "s_end_mean": 0.052879012965907655,
+          "total_signed_ds_per_edge_mean": -0.9471209870340923,
+          "signed_ds_per_edge_on_menv_nonzero_ticks": -0.20194033641989032,
+          "signed_ds_per_edge_on_menv_zero_ticks": -0.745180650614202,
+          "gross_abs_ds_fraction_on_menv_zero_ticks_mean": 0.5079633694801603,
+          "m_env_active_tick_fraction_mean": 0.16666666666666666,
+          "rows_touched_fraction_on_menv_zero_ticks_mean": 0.7667355756835325,
+          "max_conservation_abs_error": 0.0,
+          "all_f_theta_frozen_in_life": true
+        },
+        "REP-A": {
+          "n_seeds": 6,
+          "seeds": [
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "mechanism_origin": "distilled_from_teacher",
+          "s_init_mean": 1.0,
+          "s_end_mean": 1.2148365875085194,
+          "total_signed_ds_per_edge_mean": 0.2148365875085195,
+          "signed_ds_per_edge_on_menv_nonzero_ticks": -0.05601010719935099,
+          "signed_ds_per_edge_on_menv_zero_ticks": 0.2708466947078705,
+          "gross_abs_ds_fraction_on_menv_zero_ticks_mean": 0.8101147095317272,
+          "m_env_active_tick_fraction_mean": 0.16666666666666666,
+          "rows_touched_fraction_on_menv_zero_ticks_mean": 0.7750366738459212,
+          "max_conservation_abs_error": 0.0,
+          "all_f_theta_frozen_in_life": true
+        }
+      },
+      "P1": {
+        "A": {
+          "n_seeds": 6,
+          "seeds": [
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "mechanism_origin": "mechanistic_teacher",
+          "s_init_mean": 1.0,
+          "s_end_mean": 1.3789190649986267,
+          "total_signed_ds_per_edge_mean": 0.3789190649986267,
+          "signed_ds_per_edge_on_menv_nonzero_ticks": 0.3789190649986267,
+          "signed_ds_per_edge_on_menv_zero_ticks": 0.0,
+          "gross_abs_ds_fraction_on_menv_zero_ticks_mean": 0.0,
+          "m_env_active_tick_fraction_mean": 0.09375,
+          "rows_touched_fraction_on_menv_zero_ticks_mean": 0.7788890650939257,
+          "max_conservation_abs_error": 0.0,
+          "all_f_theta_frozen_in_life": true
+        },
+        "E-strict": {
+          "n_seeds": 6,
+          "seeds": [
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "mechanism_origin": "meta_learned_functional_objective",
+          "s_init_mean": 1.0,
+          "s_end_mean": 0.1278770345573624,
+          "total_signed_ds_per_edge_mean": -0.8721229654426376,
+          "signed_ds_per_edge_on_menv_nonzero_ticks": -0.24182148122539124,
+          "signed_ds_per_edge_on_menv_zero_ticks": -0.6303014840232208,
+          "gross_abs_ds_fraction_on_menv_zero_ticks_mean": 0.36570919778857963,
+          "m_env_active_tick_fraction_mean": 0.09375,
+          "rows_touched_fraction_on_menv_zero_ticks_mean": 0.76699763019087,
+          "max_conservation_abs_error": 9.313225746154785e-10,
+          "all_f_theta_frozen_in_life": true
+        },
+        "REP-A": {
+          "n_seeds": 6,
+          "seeds": [
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "mechanism_origin": "distilled_from_teacher",
+          "s_init_mean": 1.0,
+          "s_end_mean": 1.2718292276064556,
+          "total_signed_ds_per_edge_mean": 0.2718292276064555,
+          "signed_ds_per_edge_on_menv_nonzero_ticks": -0.03643508752187093,
+          "signed_ds_per_edge_on_menv_zero_ticks": 0.3082643151283264,
+          "gross_abs_ds_fraction_on_menv_zero_ticks_mean": 0.8396967882222266,
+          "m_env_active_tick_fraction_mean": 0.09375,
+          "rows_touched_fraction_on_menv_zero_ticks_mean": 0.7766772807001248,
+          "max_conservation_abs_error": 0.0,
+          "all_f_theta_frozen_in_life": true
+        }
+      },
+      "P2": {
+        "A": {
+          "n_seeds": 6,
+          "seeds": [
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "mechanism_origin": "mechanistic_teacher",
+          "s_init_mean": 1.0,
+          "s_end_mean": 0.9940853317578634,
+          "total_signed_ds_per_edge_mean": -0.005914668242136638,
+          "signed_ds_per_edge_on_menv_nonzero_ticks": -0.005914645890394847,
+          "signed_ds_per_edge_on_menv_zero_ticks": 0.0,
+          "gross_abs_ds_fraction_on_menv_zero_ticks_mean": 0.0,
+          "m_env_active_tick_fraction_mean": 0.10714285714285714,
+          "rows_touched_fraction_on_menv_zero_ticks_mean": 0.8339201431545712,
+          "max_conservation_abs_error": 3.5762786865234375e-07,
+          "all_f_theta_frozen_in_life": true
+        },
+        "E-strict": {
+          "n_seeds": 6,
+          "seeds": [
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "mechanism_origin": "meta_learned_functional_objective",
+          "s_init_mean": 1.0,
+          "s_end_mean": 1.061768079797427,
+          "total_signed_ds_per_edge_mean": 0.06176807979742686,
+          "signed_ds_per_edge_on_menv_nonzero_ticks": -0.1251136486409147,
+          "signed_ds_per_edge_on_menv_zero_ticks": 0.18688172155104135,
+          "gross_abs_ds_fraction_on_menv_zero_ticks_mean": 0.6927216253314948,
+          "m_env_active_tick_fraction_mean": 0.10714285714285714,
+          "rows_touched_fraction_on_menv_zero_ticks_mean": 0.8042779323379161,
+          "max_conservation_abs_error": 2.4028122425079346e-07,
+          "all_f_theta_frozen_in_life": true
+        },
+        "REP-A": {
+          "n_seeds": 6,
+          "seeds": [
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ],
+          "mechanism_origin": "distilled_from_teacher",
+          "s_init_mean": 1.0,
+          "s_end_mean": 0.9877260824044546,
+          "total_signed_ds_per_edge_mean": -0.01227391759554545,
+          "signed_ds_per_edge_on_menv_nonzero_ticks": -0.007666637500127156,
+          "signed_ds_per_edge_on_menv_zero_ticks": -0.004607292513052623,
+          "gross_abs_ds_fraction_on_menv_zero_ticks_mean": 0.30880409301591333,
+          "m_env_active_tick_fraction_mean": 0.10714285714285714,
+          "rows_touched_fraction_on_menv_zero_ticks_mean": 0.8355653956499655,
+          "max_conservation_abs_error": 2.384185791015625e-07,
+          "all_f_theta_frozen_in_life": true
+        }
+      }
+    },
+    "a_positive_control_exact_zero_ds_on_menv_zero_ticks": true
+  },
+  "measured_e_rungs_completed": [
+    "P0",
+    "P1",
+    "P2"
+  ],
+  "skipped_e_rungs": [
+    "P3"
+  ]
 }

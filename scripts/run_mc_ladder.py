@@ -293,6 +293,8 @@ def _refresh_summary_and_write(summary: dict[str, Any]) -> None:
             "microcircuit_budget_unchanged": True,
         }
 
+    summary["measured_e_rungs_completed"] = [r for r in RUNGS if summary["rungs"].get(r, {}).get("status") == "completed"]
+    summary["skipped_e_rungs"] = [r for r in RUNGS if summary["rungs"].get(r, {}).get("status") == "skipped_ladder_gate_failure"]
     summary["first_point_of_failure"] = compute_first_point_of_failure(summary["rungs"])
     summary["all_f_theta_bitwise_unchanged_during_life"] = bool(
         all(

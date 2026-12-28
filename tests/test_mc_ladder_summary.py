@@ -167,6 +167,14 @@ def test_render_ladder_markdown_tables_and_labels_clean():
             "P3": {"status": "skipped_ladder_gate_failure", "ladder_pass": False},
         }),
     }
+    doc["update_timing_diagnostic"] = {
+        "per_rung_summary": {
+            "P0": {
+                "A": {"mechanism_origin": "mechanistic_teacher", "m_env_active_tick_fraction_mean": 0.17, "total_signed_ds_per_edge_mean": 0.2, "signed_ds_per_edge_on_menv_nonzero_ticks": 0.2, "signed_ds_per_edge_on_menv_zero_ticks": 0.0, "gross_abs_ds_fraction_on_menv_zero_ticks_mean": 0.0, "rows_touched_fraction_on_menv_zero_ticks_mean": 0.9, "s_end_mean": 1.2},
+                "REP-A": {"mechanism_origin": "distilled_from_teacher", "m_env_active_tick_fraction_mean": 0.17, "total_signed_ds_per_edge_mean": 0.2, "signed_ds_per_edge_on_menv_nonzero_ticks": 0.02, "signed_ds_per_edge_on_menv_zero_ticks": 0.18, "gross_abs_ds_fraction_on_menv_zero_ticks_mean": 0.8, "rows_touched_fraction_on_menv_zero_ticks_mean": 0.9, "s_end_mean": 1.2},
+            }
+        }
+    }
     md = render_ladder_markdown(doc)
     assert LOW_CONV_LABEL in md and "distilled_from_teacher" in md and "test_bottleneck" in md
     low = md.lower()
