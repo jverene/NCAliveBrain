@@ -4851,6 +4851,474 @@
           "f_theta_unchanged_all_life_arms": true
         }
       }
+    },
+    {
+      "entry_id": 37,
+      "label": "P2_REP-A_s41",
+      "rung": "P2",
+      "arm": "REP-A",
+      "purpose": "ladder_representability",
+      "pre_registration_ref": "docs/LADDER_PREREGISTRATION.md",
+      "allowed_axis_overrides": [],
+      "status": "completed",
+      "created_wall_time": 1798482486.0657432,
+      "purpose_note": "Pre-registered ladder ladder_representability on P2 seed 41",
+      "distill_params": {
+        "B": 8,
+        "n_distill_updates": 120,
+        "lr": 0.003,
+        "stride_ticks": 5,
+        "max_grad_norm": 5.0,
+        "n_val_episodes": 3,
+        "num_threads_per_worker": 1,
+        "w_sampa": 1.0,
+        "w_snmda": 0.25
+      },
+      "knobs_changed": {},
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": true,
+      "ladder_evidence_ref": null,
+      "snapshot_sha256": "79e065bc9ca0b0fa5a87b4191ac4f8c491a7330c13716dd0fa242ccca8ee0750",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 41,
+      "bptt_horizon_ms": 280.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed",
+          "started_wall_time": 1798482486.0657432,
+          "completed_wall_time": 1798482810.443464,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/ladder/P2/repa_rules/REP-A_seed41.pt",
+            "wall_sec": 111.93333754106425,
+            "final_loss_sa_nmse": 0.11965573579072952,
+            "final_10ep_mean_loss_sa_nmse": 0.13717490509152414,
+            "val_s_ampa_nrmse_mean_per_seed": 0.7539198599942242,
+            "val_s_ampa_corr_mean_per_seed": 0.6983600297288648,
+            "note": "REP-A supervised distillation diagnostic, distilled_from_teacher, never emergence",
+            "life_eval": {
+              "summary_json": "docs/data/mc_ladder_summary.json",
+              "rep_a_closed_loop_functional_learning_supported": false,
+              "rep_a_above_chance": false,
+              "n_seeds_converged_repa_only_not_E_convergence": 0,
+              "f_theta_unchanged_all_life_arms": true
+            }
+          }
+        }
+      ],
+      "completed_wall_time": 1798482810.443464,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/ladder/P2/repa_rules/REP-A_seed41.pt",
+        "wall_sec": 111.93333754106425,
+        "final_loss_sa_nmse": 0.11965573579072952,
+        "final_10ep_mean_loss_sa_nmse": 0.13717490509152414,
+        "val_s_ampa_nrmse_mean_per_seed": 0.7539198599942242,
+        "val_s_ampa_corr_mean_per_seed": 0.6983600297288648,
+        "note": "REP-A supervised distillation diagnostic, distilled_from_teacher, never emergence",
+        "life_eval": {
+          "summary_json": "docs/data/mc_ladder_summary.json",
+          "rep_a_closed_loop_functional_learning_supported": false,
+          "rep_a_above_chance": false,
+          "n_seeds_converged_repa_only_not_E_convergence": 0,
+          "f_theta_unchanged_all_life_arms": true
+        }
+      }
+    },
+    {
+      "entry_id": 38,
+      "label": "P2_REP-A_s42",
+      "rung": "P2",
+      "arm": "REP-A",
+      "purpose": "ladder_representability",
+      "pre_registration_ref": "docs/LADDER_PREREGISTRATION.md",
+      "allowed_axis_overrides": [],
+      "status": "completed",
+      "created_wall_time": 1798482486.065912,
+      "purpose_note": "Pre-registered ladder ladder_representability on P2 seed 42",
+      "distill_params": {
+        "B": 8,
+        "n_distill_updates": 120,
+        "lr": 0.003,
+        "stride_ticks": 5,
+        "max_grad_norm": 5.0,
+        "n_val_episodes": 3,
+        "num_threads_per_worker": 1,
+        "w_sampa": 1.0,
+        "w_snmda": 0.25
+      },
+      "knobs_changed": {},
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": true,
+      "ladder_evidence_ref": null,
+      "snapshot_sha256": "79e065bc9ca0b0fa5a87b4191ac4f8c491a7330c13716dd0fa242ccca8ee0750",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 42,
+      "bptt_horizon_ms": 280.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed",
+          "started_wall_time": 1798482486.065912,
+          "completed_wall_time": 1798482810.456971,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/ladder/P2/repa_rules/REP-A_seed42.pt",
+            "wall_sec": 111.08249191707,
+            "final_loss_sa_nmse": 0.1270456314086914,
+            "final_10ep_mean_loss_sa_nmse": 0.12864209562540055,
+            "val_s_ampa_nrmse_mean_per_seed": 0.7093583154293016,
+            "val_s_ampa_corr_mean_per_seed": 0.7462364665389195,
+            "note": "REP-A supervised distillation diagnostic, distilled_from_teacher, never emergence",
+            "life_eval": {
+              "summary_json": "docs/data/mc_ladder_summary.json",
+              "rep_a_closed_loop_functional_learning_supported": false,
+              "rep_a_above_chance": false,
+              "n_seeds_converged_repa_only_not_E_convergence": 0,
+              "f_theta_unchanged_all_life_arms": true
+            }
+          }
+        }
+      ],
+      "completed_wall_time": 1798482810.456971,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/ladder/P2/repa_rules/REP-A_seed42.pt",
+        "wall_sec": 111.08249191707,
+        "final_loss_sa_nmse": 0.1270456314086914,
+        "final_10ep_mean_loss_sa_nmse": 0.12864209562540055,
+        "val_s_ampa_nrmse_mean_per_seed": 0.7093583154293016,
+        "val_s_ampa_corr_mean_per_seed": 0.7462364665389195,
+        "note": "REP-A supervised distillation diagnostic, distilled_from_teacher, never emergence",
+        "life_eval": {
+          "summary_json": "docs/data/mc_ladder_summary.json",
+          "rep_a_closed_loop_functional_learning_supported": false,
+          "rep_a_above_chance": false,
+          "n_seeds_converged_repa_only_not_E_convergence": 0,
+          "f_theta_unchanged_all_life_arms": true
+        }
+      }
+    },
+    {
+      "entry_id": 39,
+      "label": "P2_REP-A_s43",
+      "rung": "P2",
+      "arm": "REP-A",
+      "purpose": "ladder_representability",
+      "pre_registration_ref": "docs/LADDER_PREREGISTRATION.md",
+      "allowed_axis_overrides": [],
+      "status": "completed",
+      "created_wall_time": 1798482486.066062,
+      "purpose_note": "Pre-registered ladder ladder_representability on P2 seed 43",
+      "distill_params": {
+        "B": 8,
+        "n_distill_updates": 120,
+        "lr": 0.003,
+        "stride_ticks": 5,
+        "max_grad_norm": 5.0,
+        "n_val_episodes": 3,
+        "num_threads_per_worker": 1,
+        "w_sampa": 1.0,
+        "w_snmda": 0.25
+      },
+      "knobs_changed": {},
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": true,
+      "ladder_evidence_ref": null,
+      "snapshot_sha256": "79e065bc9ca0b0fa5a87b4191ac4f8c491a7330c13716dd0fa242ccca8ee0750",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 43,
+      "bptt_horizon_ms": 280.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed",
+          "started_wall_time": 1798482486.066062,
+          "completed_wall_time": 1798482810.47167,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/ladder/P2/repa_rules/REP-A_seed43.pt",
+            "wall_sec": 112.03933970804792,
+            "final_loss_sa_nmse": 0.11231814324855804,
+            "final_10ep_mean_loss_sa_nmse": 0.12884690761566162,
+            "val_s_ampa_nrmse_mean_per_seed": 0.817277212373718,
+            "val_s_ampa_corr_mean_per_seed": 0.729656204248879,
+            "note": "REP-A supervised distillation diagnostic, distilled_from_teacher, never emergence",
+            "life_eval": {
+              "summary_json": "docs/data/mc_ladder_summary.json",
+              "rep_a_closed_loop_functional_learning_supported": false,
+              "rep_a_above_chance": false,
+              "n_seeds_converged_repa_only_not_E_convergence": 0,
+              "f_theta_unchanged_all_life_arms": true
+            }
+          }
+        }
+      ],
+      "completed_wall_time": 1798482810.47167,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/ladder/P2/repa_rules/REP-A_seed43.pt",
+        "wall_sec": 112.03933970804792,
+        "final_loss_sa_nmse": 0.11231814324855804,
+        "final_10ep_mean_loss_sa_nmse": 0.12884690761566162,
+        "val_s_ampa_nrmse_mean_per_seed": 0.817277212373718,
+        "val_s_ampa_corr_mean_per_seed": 0.729656204248879,
+        "note": "REP-A supervised distillation diagnostic, distilled_from_teacher, never emergence",
+        "life_eval": {
+          "summary_json": "docs/data/mc_ladder_summary.json",
+          "rep_a_closed_loop_functional_learning_supported": false,
+          "rep_a_above_chance": false,
+          "n_seeds_converged_repa_only_not_E_convergence": 0,
+          "f_theta_unchanged_all_life_arms": true
+        }
+      }
+    },
+    {
+      "entry_id": 40,
+      "label": "P2_REP-A_s44",
+      "rung": "P2",
+      "arm": "REP-A",
+      "purpose": "ladder_representability",
+      "pre_registration_ref": "docs/LADDER_PREREGISTRATION.md",
+      "allowed_axis_overrides": [],
+      "status": "completed",
+      "created_wall_time": 1798482486.0662029,
+      "purpose_note": "Pre-registered ladder ladder_representability on P2 seed 44",
+      "distill_params": {
+        "B": 8,
+        "n_distill_updates": 120,
+        "lr": 0.003,
+        "stride_ticks": 5,
+        "max_grad_norm": 5.0,
+        "n_val_episodes": 3,
+        "num_threads_per_worker": 1,
+        "w_sampa": 1.0,
+        "w_snmda": 0.25
+      },
+      "knobs_changed": {},
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": true,
+      "ladder_evidence_ref": null,
+      "snapshot_sha256": "79e065bc9ca0b0fa5a87b4191ac4f8c491a7330c13716dd0fa242ccca8ee0750",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 44,
+      "bptt_horizon_ms": 280.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed",
+          "started_wall_time": 1798482486.0662029,
+          "completed_wall_time": 1798482810.493248,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/ladder/P2/repa_rules/REP-A_seed44.pt",
+            "wall_sec": 110.17046520789154,
+            "final_loss_sa_nmse": 0.12552383542060852,
+            "final_10ep_mean_loss_sa_nmse": 0.1489568054676056,
+            "val_s_ampa_nrmse_mean_per_seed": 0.7457371361799684,
+            "val_s_ampa_corr_mean_per_seed": 0.7642074827643904,
+            "note": "REP-A supervised distillation diagnostic, distilled_from_teacher, never emergence",
+            "life_eval": {
+              "summary_json": "docs/data/mc_ladder_summary.json",
+              "rep_a_closed_loop_functional_learning_supported": false,
+              "rep_a_above_chance": false,
+              "n_seeds_converged_repa_only_not_E_convergence": 0,
+              "f_theta_unchanged_all_life_arms": true
+            }
+          }
+        }
+      ],
+      "completed_wall_time": 1798482810.493248,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/ladder/P2/repa_rules/REP-A_seed44.pt",
+        "wall_sec": 110.17046520789154,
+        "final_loss_sa_nmse": 0.12552383542060852,
+        "final_10ep_mean_loss_sa_nmse": 0.1489568054676056,
+        "val_s_ampa_nrmse_mean_per_seed": 0.7457371361799684,
+        "val_s_ampa_corr_mean_per_seed": 0.7642074827643904,
+        "note": "REP-A supervised distillation diagnostic, distilled_from_teacher, never emergence",
+        "life_eval": {
+          "summary_json": "docs/data/mc_ladder_summary.json",
+          "rep_a_closed_loop_functional_learning_supported": false,
+          "rep_a_above_chance": false,
+          "n_seeds_converged_repa_only_not_E_convergence": 0,
+          "f_theta_unchanged_all_life_arms": true
+        }
+      }
+    },
+    {
+      "entry_id": 41,
+      "label": "P2_REP-A_s45",
+      "rung": "P2",
+      "arm": "REP-A",
+      "purpose": "ladder_representability",
+      "pre_registration_ref": "docs/LADDER_PREREGISTRATION.md",
+      "allowed_axis_overrides": [],
+      "status": "completed",
+      "created_wall_time": 1798482486.0663419,
+      "purpose_note": "Pre-registered ladder ladder_representability on P2 seed 45",
+      "distill_params": {
+        "B": 8,
+        "n_distill_updates": 120,
+        "lr": 0.003,
+        "stride_ticks": 5,
+        "max_grad_norm": 5.0,
+        "n_val_episodes": 3,
+        "num_threads_per_worker": 1,
+        "w_sampa": 1.0,
+        "w_snmda": 0.25
+      },
+      "knobs_changed": {},
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": true,
+      "ladder_evidence_ref": null,
+      "snapshot_sha256": "79e065bc9ca0b0fa5a87b4191ac4f8c491a7330c13716dd0fa242ccca8ee0750",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 45,
+      "bptt_horizon_ms": 280.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed",
+          "started_wall_time": 1798482486.0663419,
+          "completed_wall_time": 1798482810.515836,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/ladder/P2/repa_rules/REP-A_seed45.pt",
+            "wall_sec": 84.38543562497944,
+            "final_loss_sa_nmse": 0.11027508229017258,
+            "final_10ep_mean_loss_sa_nmse": 0.12238512337207794,
+            "val_s_ampa_nrmse_mean_per_seed": 0.7178074144216852,
+            "val_s_ampa_corr_mean_per_seed": 0.7414720803199916,
+            "note": "REP-A supervised distillation diagnostic, distilled_from_teacher, never emergence",
+            "life_eval": {
+              "summary_json": "docs/data/mc_ladder_summary.json",
+              "rep_a_closed_loop_functional_learning_supported": false,
+              "rep_a_above_chance": false,
+              "n_seeds_converged_repa_only_not_E_convergence": 0,
+              "f_theta_unchanged_all_life_arms": true
+            }
+          }
+        }
+      ],
+      "completed_wall_time": 1798482810.515836,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/ladder/P2/repa_rules/REP-A_seed45.pt",
+        "wall_sec": 84.38543562497944,
+        "final_loss_sa_nmse": 0.11027508229017258,
+        "final_10ep_mean_loss_sa_nmse": 0.12238512337207794,
+        "val_s_ampa_nrmse_mean_per_seed": 0.7178074144216852,
+        "val_s_ampa_corr_mean_per_seed": 0.7414720803199916,
+        "note": "REP-A supervised distillation diagnostic, distilled_from_teacher, never emergence",
+        "life_eval": {
+          "summary_json": "docs/data/mc_ladder_summary.json",
+          "rep_a_closed_loop_functional_learning_supported": false,
+          "rep_a_above_chance": false,
+          "n_seeds_converged_repa_only_not_E_convergence": 0,
+          "f_theta_unchanged_all_life_arms": true
+        }
+      }
+    },
+    {
+      "entry_id": 42,
+      "label": "P2_REP-A_s46",
+      "rung": "P2",
+      "arm": "REP-A",
+      "purpose": "ladder_representability",
+      "pre_registration_ref": "docs/LADDER_PREREGISTRATION.md",
+      "allowed_axis_overrides": [],
+      "status": "completed",
+      "created_wall_time": 1798482486.066478,
+      "purpose_note": "Pre-registered ladder ladder_representability on P2 seed 46",
+      "distill_params": {
+        "B": 8,
+        "n_distill_updates": 120,
+        "lr": 0.003,
+        "stride_ticks": 5,
+        "max_grad_norm": 5.0,
+        "n_val_episodes": 3,
+        "num_threads_per_worker": 1,
+        "w_sampa": 1.0,
+        "w_snmda": 0.25
+      },
+      "knobs_changed": {},
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": true,
+      "ladder_evidence_ref": null,
+      "snapshot_sha256": "79e065bc9ca0b0fa5a87b4191ac4f8c491a7330c13716dd0fa242ccca8ee0750",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 46,
+      "bptt_horizon_ms": 280.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed",
+          "started_wall_time": 1798482486.066478,
+          "completed_wall_time": 1798482810.532299,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/ladder/P2/repa_rules/REP-A_seed46.pt",
+            "wall_sec": 84.62890166707803,
+            "final_loss_sa_nmse": 0.13332082331180573,
+            "final_10ep_mean_loss_sa_nmse": 0.12391703724861144,
+            "val_s_ampa_nrmse_mean_per_seed": 0.6579641700407346,
+            "val_s_ampa_corr_mean_per_seed": 0.781561123475301,
+            "note": "REP-A supervised distillation diagnostic, distilled_from_teacher, never emergence",
+            "life_eval": {
+              "summary_json": "docs/data/mc_ladder_summary.json",
+              "rep_a_closed_loop_functional_learning_supported": false,
+              "rep_a_above_chance": false,
+              "n_seeds_converged_repa_only_not_E_convergence": 0,
+              "f_theta_unchanged_all_life_arms": true
+            }
+          }
+        }
+      ],
+      "completed_wall_time": 1798482810.532299,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/ladder/P2/repa_rules/REP-A_seed46.pt",
+        "wall_sec": 84.62890166707803,
+        "final_loss_sa_nmse": 0.13332082331180573,
+        "final_10ep_mean_loss_sa_nmse": 0.12391703724861144,
+        "val_s_ampa_nrmse_mean_per_seed": 0.6579641700407346,
+        "val_s_ampa_corr_mean_per_seed": 0.781561123475301,
+        "note": "REP-A supervised distillation diagnostic, distilled_from_teacher, never emergence",
+        "life_eval": {
+          "summary_json": "docs/data/mc_ladder_summary.json",
+          "rep_a_closed_loop_functional_learning_supported": false,
+          "rep_a_above_chance": false,
+          "n_seeds_converged_repa_only_not_E_convergence": 0,
+          "f_theta_unchanged_all_life_arms": true
+        }
+      }
     }
   ]
 }
