@@ -24,6 +24,21 @@ def test_run_mc_eng_closed_loop_symtable() -> None:
             walk(ch)
 
     walk(st)
+    assert "ENG_GATE_EVENTS_JSON_REL" in ns
+    assert ns["ENG_GATE_EVENTS_JSON_REL"] == "docs/data/mc_eng_gate_events_eval.json"
+
+
+def test_eg1_checkpoints_loadable_for_eg2() -> None:
+    import json
+
+    from ncalive_brain.checkpoint import load_checkpoint_file
+
+    doc = json.loads(Path("docs/data/mc_eng_gate_events_eval.json").read_text(encoding="utf-8"))
+    assert len(doc["models"]) == 3 and doc["EG1_group_pass"] is True
+    for m in doc["models"]:
+        ck = load_checkpoint_file(m["ckpt_path"], map_location="cpu")
+        assert isinstance(ck["best_sd"], dict) and "model" in ck["best_sd"]
+        assert isinstance(ck["training_signal"], str) and len(ck["training_signal"]) > 10
 
 
 def _mk_rec(seed: int, kind: str, s_end: float, gain_diff: float, collapse: bool = False) -> dict:

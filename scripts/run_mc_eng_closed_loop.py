@@ -24,6 +24,7 @@ for _p in (str(ROOT), str(ROOT / "scripts")):
 
 from ncalive_brain.checkpoint import code_version, load_checkpoint_file
 from ncalive_brain.microcircuit import eng
+from ncalive_brain.microcircuit.eng_gate import ENG_GATE_EVENTS_JSON_REL
 from ncalive_brain.microcircuit.pool_context import make_spawn_context
 from ncalive_brain.microcircuit.provenance import _contains_forbidden, claim_scope_label
 from run_mc_eng_gate import (
@@ -82,7 +83,7 @@ def aggregate_eg2_for_model(label: str, ho_seeds: list[int], by_key: dict[tuple[
 def part_closed_loop(args: argparse.Namespace) -> None:
     t0 = time.perf_counter()
     eng.assert_scientific_budgets_untouched()
-    doc = json.loads((ROOT / eng.ENG_GATE_EVENTS_JSON_REL).read_text(encoding="utf-8"))
+    doc = json.loads((ROOT / ENG_GATE_EVENTS_JSON_REL).read_text(encoding="utf-8"))
     ho_seeds = list(eng.eng_seeds()["dev_ho"])
 
     jobs = []
@@ -135,7 +136,7 @@ def part_closed_loop(args: argparse.Namespace) -> None:
         "record_type": "engineering_validation_EG2_closed_loop",
         "is_scientific_result": False, "engineering_mode": True, "consumes_experimental_search_budget": False,
         "code_version": code_version(),
-        "source_eg1_json": eng.ENG_GATE_EVENTS_JSON_REL,
+        "source_eg1_json": ENG_GATE_EVENTS_JSON_REL,
         "source_eg1_labels": [m["label"] for m in doc["models"]],
         "n_ticks": int(args.n_ticks), "sim_ms_per_life": float(args.n_ticks),
         "ho_seeds": ho_seeds, "eg2_thresholds": EG2_THRESHOLDS,
