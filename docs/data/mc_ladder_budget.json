@@ -2411,6 +2411,694 @@
           "f_theta_unchanged_all_life_arms": true
         }
       }
+    },
+    {
+      "entry_id": 9,
+      "label": "P1_E-strict_primary_s41",
+      "rung": "P1",
+      "arm": "E-strict",
+      "purpose": "ladder_preregistered_primary",
+      "pre_registration_ref": "docs/LADDER_PREREGISTRATION.md",
+      "allowed_axis_overrides": [],
+      "status": "completed",
+      "created_wall_time": 1798480467.591897,
+      "purpose_note": "Pre-registered ladder ladder_preregistered_primary on P1 seed 41",
+      "distill_params": null,
+      "knobs_changed": {},
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": true,
+      "ladder_evidence_ref": null,
+      "snapshot_sha256": "f93766bbbdd927bc1cb57cb7e4c6b9b440a2fe24a0eb9cee4cc8a21e1457dee9",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 41,
+      "bptt_horizon_ms": 320.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed",
+          "started_wall_time": 1798480467.591897,
+          "completed_wall_time": 1798480890.0613928,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/ladder/P1/e_rules/E-strict_seed41.pt",
+            "wall_sec": 84.09170354192611,
+            "final_loss_task": 234.375,
+            "final_mean_rate_hz": 7.8125,
+            "rule_frozen": true,
+            "nonfinite_losses": 0,
+            "nonfinite_grad_skips": 0,
+            "life_eval": {
+              "summary_json": "docs/data/mc_ladder_summary.json",
+              "per_seed_convergence_record": {
+                "seed": 41,
+                "converged_functional_5part": false,
+                "gain_vs_no_learning_777_hz": -40.0,
+                "gain_vs_no_learning_ind_hz": -40.0,
+                "contingent_minus_shuffled_777_hz": 0.0,
+                "contingent_minus_zero_modulator_777_hz": 0.0,
+                "contingent_probe_e_rate_hz": 10.390625,
+                "stability_rate_ok_lt_45hz": true,
+                "converged": false
+              },
+              "group_emergent_supported": false,
+              "f_theta_unchanged_all_life_arms": true
+            }
+          }
+        }
+      ],
+      "completed_wall_time": 1798480890.0613928,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/ladder/P1/e_rules/E-strict_seed41.pt",
+        "wall_sec": 84.09170354192611,
+        "final_loss_task": 234.375,
+        "final_mean_rate_hz": 7.8125,
+        "rule_frozen": true,
+        "nonfinite_losses": 0,
+        "nonfinite_grad_skips": 0,
+        "life_eval": {
+          "summary_json": "docs/data/mc_ladder_summary.json",
+          "per_seed_convergence_record": {
+            "seed": 41,
+            "converged_functional_5part": false,
+            "gain_vs_no_learning_777_hz": -40.0,
+            "gain_vs_no_learning_ind_hz": -40.0,
+            "contingent_minus_shuffled_777_hz": 0.0,
+            "contingent_minus_zero_modulator_777_hz": 0.0,
+            "contingent_probe_e_rate_hz": 10.390625,
+            "stability_rate_ok_lt_45hz": true,
+            "converged": false
+          },
+          "group_emergent_supported": false,
+          "f_theta_unchanged_all_life_arms": true
+        }
+      }
+    },
+    {
+      "entry_id": 10,
+      "label": "P1_E-strict_primary_s42",
+      "rung": "P1",
+      "arm": "E-strict",
+      "purpose": "ladder_preregistered_primary",
+      "pre_registration_ref": "docs/LADDER_PREREGISTRATION.md",
+      "allowed_axis_overrides": [],
+      "status": "completed",
+      "created_wall_time": 1798480467.592252,
+      "purpose_note": "Pre-registered ladder ladder_preregistered_primary on P1 seed 42",
+      "distill_params": null,
+      "knobs_changed": {},
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": true,
+      "ladder_evidence_ref": null,
+      "snapshot_sha256": "f93766bbbdd927bc1cb57cb7e4c6b9b440a2fe24a0eb9cee4cc8a21e1457dee9",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 42,
+      "bptt_horizon_ms": 320.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed",
+          "started_wall_time": 1798480467.592252,
+          "completed_wall_time": 1798480890.066933,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/ladder/P1/e_rules/E-strict_seed42.pt",
+            "wall_sec": 83.2206780409906,
+            "final_loss_task": 168.75,
+            "final_mean_rate_hz": 15.625,
+            "rule_frozen": true,
+            "nonfinite_losses": 0,
+            "nonfinite_grad_skips": 0,
+            "life_eval": {
+              "summary_json": "docs/data/mc_ladder_summary.json",
+              "per_seed_convergence_record": {
+                "seed": 42,
+                "converged_functional_5part": false,
+                "gain_vs_no_learning_777_hz": -40.0,
+                "gain_vs_no_learning_ind_hz": -40.0,
+                "contingent_minus_shuffled_777_hz": 0.0,
+                "contingent_minus_zero_modulator_777_hz": 0.0,
+                "contingent_probe_e_rate_hz": 10.390625,
+                "stability_rate_ok_lt_45hz": true,
+                "converged": false
+              },
+              "group_emergent_supported": false,
+              "f_theta_unchanged_all_life_arms": true
+            }
+          }
+        }
+      ],
+      "completed_wall_time": 1798480890.066933,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/ladder/P1/e_rules/E-strict_seed42.pt",
+        "wall_sec": 83.2206780409906,
+        "final_loss_task": 168.75,
+        "final_mean_rate_hz": 15.625,
+        "rule_frozen": true,
+        "nonfinite_losses": 0,
+        "nonfinite_grad_skips": 0,
+        "life_eval": {
+          "summary_json": "docs/data/mc_ladder_summary.json",
+          "per_seed_convergence_record": {
+            "seed": 42,
+            "converged_functional_5part": false,
+            "gain_vs_no_learning_777_hz": -40.0,
+            "gain_vs_no_learning_ind_hz": -40.0,
+            "contingent_minus_shuffled_777_hz": 0.0,
+            "contingent_minus_zero_modulator_777_hz": 0.0,
+            "contingent_probe_e_rate_hz": 10.390625,
+            "stability_rate_ok_lt_45hz": true,
+            "converged": false
+          },
+          "group_emergent_supported": false,
+          "f_theta_unchanged_all_life_arms": true
+        }
+      }
+    },
+    {
+      "entry_id": 11,
+      "label": "P1_E-strict_primary_s43",
+      "rung": "P1",
+      "arm": "E-strict",
+      "purpose": "ladder_preregistered_primary",
+      "pre_registration_ref": "docs/LADDER_PREREGISTRATION.md",
+      "allowed_axis_overrides": [],
+      "status": "completed",
+      "created_wall_time": 1798480467.592556,
+      "purpose_note": "Pre-registered ladder ladder_preregistered_primary on P1 seed 43",
+      "distill_params": null,
+      "knobs_changed": {},
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": true,
+      "ladder_evidence_ref": null,
+      "snapshot_sha256": "f93766bbbdd927bc1cb57cb7e4c6b9b440a2fe24a0eb9cee4cc8a21e1457dee9",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 43,
+      "bptt_horizon_ms": 320.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed",
+          "started_wall_time": 1798480467.592556,
+          "completed_wall_time": 1798480890.0738711,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/ladder/P1/e_rules/E-strict_seed43.pt",
+            "wall_sec": 84.49591683305334,
+            "final_loss_task": 262.5,
+            "final_mean_rate_hz": 15.625,
+            "rule_frozen": true,
+            "nonfinite_losses": 0,
+            "nonfinite_grad_skips": 0,
+            "life_eval": {
+              "summary_json": "docs/data/mc_ladder_summary.json",
+              "per_seed_convergence_record": {
+                "seed": 43,
+                "converged_functional_5part": false,
+                "gain_vs_no_learning_777_hz": -40.0,
+                "gain_vs_no_learning_ind_hz": -40.0,
+                "contingent_minus_shuffled_777_hz": 0.0,
+                "contingent_minus_zero_modulator_777_hz": 0.0,
+                "contingent_probe_e_rate_hz": 10.390625,
+                "stability_rate_ok_lt_45hz": true,
+                "converged": false
+              },
+              "group_emergent_supported": false,
+              "f_theta_unchanged_all_life_arms": true
+            }
+          }
+        }
+      ],
+      "completed_wall_time": 1798480890.0738711,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/ladder/P1/e_rules/E-strict_seed43.pt",
+        "wall_sec": 84.49591683305334,
+        "final_loss_task": 262.5,
+        "final_mean_rate_hz": 15.625,
+        "rule_frozen": true,
+        "nonfinite_losses": 0,
+        "nonfinite_grad_skips": 0,
+        "life_eval": {
+          "summary_json": "docs/data/mc_ladder_summary.json",
+          "per_seed_convergence_record": {
+            "seed": 43,
+            "converged_functional_5part": false,
+            "gain_vs_no_learning_777_hz": -40.0,
+            "gain_vs_no_learning_ind_hz": -40.0,
+            "contingent_minus_shuffled_777_hz": 0.0,
+            "contingent_minus_zero_modulator_777_hz": 0.0,
+            "contingent_probe_e_rate_hz": 10.390625,
+            "stability_rate_ok_lt_45hz": true,
+            "converged": false
+          },
+          "group_emergent_supported": false,
+          "f_theta_unchanged_all_life_arms": true
+        }
+      }
+    },
+    {
+      "entry_id": 12,
+      "label": "P1_E-strict_primary_s44",
+      "rung": "P1",
+      "arm": "E-strict",
+      "purpose": "ladder_preregistered_primary",
+      "pre_registration_ref": "docs/LADDER_PREREGISTRATION.md",
+      "allowed_axis_overrides": [],
+      "status": "completed",
+      "created_wall_time": 1798480467.592812,
+      "purpose_note": "Pre-registered ladder ladder_preregistered_primary on P1 seed 44",
+      "distill_params": null,
+      "knobs_changed": {},
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": true,
+      "ladder_evidence_ref": null,
+      "snapshot_sha256": "f93766bbbdd927bc1cb57cb7e4c6b9b440a2fe24a0eb9cee4cc8a21e1457dee9",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 44,
+      "bptt_horizon_ms": 320.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed",
+          "started_wall_time": 1798480467.592812,
+          "completed_wall_time": 1798480890.078351,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/ladder/P1/e_rules/E-strict_seed44.pt",
+            "wall_sec": 83.45417204196565,
+            "final_loss_task": 134.375,
+            "final_mean_rate_hz": 9.375,
+            "rule_frozen": true,
+            "nonfinite_losses": 0,
+            "nonfinite_grad_skips": 0,
+            "life_eval": {
+              "summary_json": "docs/data/mc_ladder_summary.json",
+              "per_seed_convergence_record": {
+                "seed": 44,
+                "converged_functional_5part": false,
+                "gain_vs_no_learning_777_hz": -40.0,
+                "gain_vs_no_learning_ind_hz": -40.0,
+                "contingent_minus_shuffled_777_hz": 0.0,
+                "contingent_minus_zero_modulator_777_hz": 0.0,
+                "contingent_probe_e_rate_hz": 10.390625,
+                "stability_rate_ok_lt_45hz": true,
+                "converged": false
+              },
+              "group_emergent_supported": false,
+              "f_theta_unchanged_all_life_arms": true
+            }
+          }
+        }
+      ],
+      "completed_wall_time": 1798480890.078351,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/ladder/P1/e_rules/E-strict_seed44.pt",
+        "wall_sec": 83.45417204196565,
+        "final_loss_task": 134.375,
+        "final_mean_rate_hz": 9.375,
+        "rule_frozen": true,
+        "nonfinite_losses": 0,
+        "nonfinite_grad_skips": 0,
+        "life_eval": {
+          "summary_json": "docs/data/mc_ladder_summary.json",
+          "per_seed_convergence_record": {
+            "seed": 44,
+            "converged_functional_5part": false,
+            "gain_vs_no_learning_777_hz": -40.0,
+            "gain_vs_no_learning_ind_hz": -40.0,
+            "contingent_minus_shuffled_777_hz": 0.0,
+            "contingent_minus_zero_modulator_777_hz": 0.0,
+            "contingent_probe_e_rate_hz": 10.390625,
+            "stability_rate_ok_lt_45hz": true,
+            "converged": false
+          },
+          "group_emergent_supported": false,
+          "f_theta_unchanged_all_life_arms": true
+        }
+      }
+    },
+    {
+      "entry_id": 13,
+      "label": "P1_E-strict_primary_s45",
+      "rung": "P1",
+      "arm": "E-strict",
+      "purpose": "ladder_preregistered_primary",
+      "pre_registration_ref": "docs/LADDER_PREREGISTRATION.md",
+      "allowed_axis_overrides": [],
+      "status": "completed",
+      "created_wall_time": 1798480467.593065,
+      "purpose_note": "Pre-registered ladder ladder_preregistered_primary on P1 seed 45",
+      "distill_params": null,
+      "knobs_changed": {},
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": true,
+      "ladder_evidence_ref": null,
+      "snapshot_sha256": "f93766bbbdd927bc1cb57cb7e4c6b9b440a2fe24a0eb9cee4cc8a21e1457dee9",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 45,
+      "bptt_horizon_ms": 320.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed",
+          "started_wall_time": 1798480467.593065,
+          "completed_wall_time": 1798480890.0828412,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/ladder/P1/e_rules/E-strict_seed45.pt",
+            "wall_sec": 80.27946154191159,
+            "final_loss_task": 390.625,
+            "final_mean_rate_hz": 7.8125,
+            "rule_frozen": true,
+            "nonfinite_losses": 0,
+            "nonfinite_grad_skips": 0,
+            "life_eval": {
+              "summary_json": "docs/data/mc_ladder_summary.json",
+              "per_seed_convergence_record": {
+                "seed": 45,
+                "converged_functional_5part": false,
+                "gain_vs_no_learning_777_hz": -40.0,
+                "gain_vs_no_learning_ind_hz": -40.0,
+                "contingent_minus_shuffled_777_hz": 0.0,
+                "contingent_minus_zero_modulator_777_hz": 0.0,
+                "contingent_probe_e_rate_hz": 10.390625,
+                "stability_rate_ok_lt_45hz": true,
+                "converged": false
+              },
+              "group_emergent_supported": false,
+              "f_theta_unchanged_all_life_arms": true
+            }
+          }
+        }
+      ],
+      "completed_wall_time": 1798480890.0828412,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/ladder/P1/e_rules/E-strict_seed45.pt",
+        "wall_sec": 80.27946154191159,
+        "final_loss_task": 390.625,
+        "final_mean_rate_hz": 7.8125,
+        "rule_frozen": true,
+        "nonfinite_losses": 0,
+        "nonfinite_grad_skips": 0,
+        "life_eval": {
+          "summary_json": "docs/data/mc_ladder_summary.json",
+          "per_seed_convergence_record": {
+            "seed": 45,
+            "converged_functional_5part": false,
+            "gain_vs_no_learning_777_hz": -40.0,
+            "gain_vs_no_learning_ind_hz": -40.0,
+            "contingent_minus_shuffled_777_hz": 0.0,
+            "contingent_minus_zero_modulator_777_hz": 0.0,
+            "contingent_probe_e_rate_hz": 10.390625,
+            "stability_rate_ok_lt_45hz": true,
+            "converged": false
+          },
+          "group_emergent_supported": false,
+          "f_theta_unchanged_all_life_arms": true
+        }
+      }
+    },
+    {
+      "entry_id": 14,
+      "label": "P1_E-strict_primary_s46",
+      "rung": "P1",
+      "arm": "E-strict",
+      "purpose": "ladder_preregistered_primary",
+      "pre_registration_ref": "docs/LADDER_PREREGISTRATION.md",
+      "allowed_axis_overrides": [],
+      "status": "completed",
+      "created_wall_time": 1798480467.593318,
+      "purpose_note": "Pre-registered ladder ladder_preregistered_primary on P1 seed 46",
+      "distill_params": null,
+      "knobs_changed": {},
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": true,
+      "ladder_evidence_ref": null,
+      "snapshot_sha256": "f93766bbbdd927bc1cb57cb7e4c6b9b440a2fe24a0eb9cee4cc8a21e1457dee9",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 46,
+      "bptt_horizon_ms": 320.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed",
+          "started_wall_time": 1798480467.593318,
+          "completed_wall_time": 1798480890.087042,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/ladder/P1/e_rules/E-strict_seed46.pt",
+            "wall_sec": 81.59590629208833,
+            "final_loss_task": 168.75,
+            "final_mean_rate_hz": 17.1875,
+            "rule_frozen": true,
+            "nonfinite_losses": 0,
+            "nonfinite_grad_skips": 0,
+            "life_eval": {
+              "summary_json": "docs/data/mc_ladder_summary.json",
+              "per_seed_convergence_record": {
+                "seed": 46,
+                "converged_functional_5part": false,
+                "gain_vs_no_learning_777_hz": -40.0,
+                "gain_vs_no_learning_ind_hz": -40.0,
+                "contingent_minus_shuffled_777_hz": 0.0,
+                "contingent_minus_zero_modulator_777_hz": 0.0,
+                "contingent_probe_e_rate_hz": 10.390625,
+                "stability_rate_ok_lt_45hz": true,
+                "converged": false
+              },
+              "group_emergent_supported": false,
+              "f_theta_unchanged_all_life_arms": true
+            }
+          }
+        }
+      ],
+      "completed_wall_time": 1798480890.087042,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/ladder/P1/e_rules/E-strict_seed46.pt",
+        "wall_sec": 81.59590629208833,
+        "final_loss_task": 168.75,
+        "final_mean_rate_hz": 17.1875,
+        "rule_frozen": true,
+        "nonfinite_losses": 0,
+        "nonfinite_grad_skips": 0,
+        "life_eval": {
+          "summary_json": "docs/data/mc_ladder_summary.json",
+          "per_seed_convergence_record": {
+            "seed": 46,
+            "converged_functional_5part": false,
+            "gain_vs_no_learning_777_hz": -40.0,
+            "gain_vs_no_learning_ind_hz": -40.0,
+            "contingent_minus_shuffled_777_hz": 0.0,
+            "contingent_minus_zero_modulator_777_hz": 0.0,
+            "contingent_probe_e_rate_hz": 10.390625,
+            "stability_rate_ok_lt_45hz": true,
+            "converged": false
+          },
+          "group_emergent_supported": false,
+          "f_theta_unchanged_all_life_arms": true
+        }
+      }
+    },
+    {
+      "entry_id": 15,
+      "label": "P1_E-strict_primary_s47",
+      "rung": "P1",
+      "arm": "E-strict",
+      "purpose": "ladder_preregistered_primary",
+      "pre_registration_ref": "docs/LADDER_PREREGISTRATION.md",
+      "allowed_axis_overrides": [],
+      "status": "completed",
+      "created_wall_time": 1798480467.593693,
+      "purpose_note": "Pre-registered ladder ladder_preregistered_primary on P1 seed 47",
+      "distill_params": null,
+      "knobs_changed": {},
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": true,
+      "ladder_evidence_ref": null,
+      "snapshot_sha256": "f93766bbbdd927bc1cb57cb7e4c6b9b440a2fe24a0eb9cee4cc8a21e1457dee9",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 47,
+      "bptt_horizon_ms": 320.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed",
+          "started_wall_time": 1798480467.593693,
+          "completed_wall_time": 1798480890.091435,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/ladder/P1/e_rules/E-strict_seed47.pt",
+            "wall_sec": 81.345550750033,
+            "final_loss_task": 390.625,
+            "final_mean_rate_hz": 18.75,
+            "rule_frozen": true,
+            "nonfinite_losses": 0,
+            "nonfinite_grad_skips": 0,
+            "life_eval": {
+              "summary_json": "docs/data/mc_ladder_summary.json",
+              "per_seed_convergence_record": {
+                "seed": 47,
+                "converged_functional_5part": false,
+                "gain_vs_no_learning_777_hz": -40.0,
+                "gain_vs_no_learning_ind_hz": -40.0,
+                "contingent_minus_shuffled_777_hz": 0.0,
+                "contingent_minus_zero_modulator_777_hz": 0.0,
+                "contingent_probe_e_rate_hz": 10.390625,
+                "stability_rate_ok_lt_45hz": true,
+                "converged": false
+              },
+              "group_emergent_supported": false,
+              "f_theta_unchanged_all_life_arms": true
+            }
+          }
+        }
+      ],
+      "completed_wall_time": 1798480890.091435,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/ladder/P1/e_rules/E-strict_seed47.pt",
+        "wall_sec": 81.345550750033,
+        "final_loss_task": 390.625,
+        "final_mean_rate_hz": 18.75,
+        "rule_frozen": true,
+        "nonfinite_losses": 0,
+        "nonfinite_grad_skips": 0,
+        "life_eval": {
+          "summary_json": "docs/data/mc_ladder_summary.json",
+          "per_seed_convergence_record": {
+            "seed": 47,
+            "converged_functional_5part": false,
+            "gain_vs_no_learning_777_hz": -40.0,
+            "gain_vs_no_learning_ind_hz": -40.0,
+            "contingent_minus_shuffled_777_hz": 0.0,
+            "contingent_minus_zero_modulator_777_hz": 0.0,
+            "contingent_probe_e_rate_hz": 10.390625,
+            "stability_rate_ok_lt_45hz": true,
+            "converged": false
+          },
+          "group_emergent_supported": false,
+          "f_theta_unchanged_all_life_arms": true
+        }
+      }
+    },
+    {
+      "entry_id": 16,
+      "label": "P1_E-strict_primary_s48",
+      "rung": "P1",
+      "arm": "E-strict",
+      "purpose": "ladder_preregistered_primary",
+      "pre_registration_ref": "docs/LADDER_PREREGISTRATION.md",
+      "allowed_axis_overrides": [],
+      "status": "completed",
+      "created_wall_time": 1798480467.594012,
+      "purpose_note": "Pre-registered ladder ladder_preregistered_primary on P1 seed 48",
+      "distill_params": null,
+      "knobs_changed": {},
+      "task_knobs_changed_requiring_ladder": [],
+      "ladder_verified_for_task": true,
+      "ladder_evidence_ref": null,
+      "snapshot_sha256": "f93766bbbdd927bc1cb57cb7e4c6b9b440a2fe24a0eb9cee4cc8a21e1457dee9",
+      "input_diet_groups": [
+        "edge_strength",
+        "pre_event",
+        "post_event",
+        "edge_latent",
+        "mod_env"
+      ],
+      "seed": 48,
+      "bptt_horizon_ms": 320.0,
+      "attempts": [
+        {
+          "attempt_index": 1,
+          "status": "completed",
+          "started_wall_time": 1798480467.594012,
+          "completed_wall_time": 1798480890.096246,
+          "outcome": {
+            "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/ladder/P1/e_rules/E-strict_seed48.pt",
+            "wall_sec": 81.24130116705783,
+            "final_loss_task": 156.25,
+            "final_mean_rate_hz": 9.375,
+            "rule_frozen": true,
+            "nonfinite_losses": 0,
+            "nonfinite_grad_skips": 0,
+            "life_eval": {
+              "summary_json": "docs/data/mc_ladder_summary.json",
+              "per_seed_convergence_record": {
+                "seed": 48,
+                "converged_functional_5part": false,
+                "gain_vs_no_learning_777_hz": -40.0,
+                "gain_vs_no_learning_ind_hz": -40.0,
+                "contingent_minus_shuffled_777_hz": 0.0,
+                "contingent_minus_zero_modulator_777_hz": 0.0,
+                "contingent_probe_e_rate_hz": 10.390625,
+                "stability_rate_ok_lt_45hz": true,
+                "converged": false
+              },
+              "group_emergent_supported": false,
+              "f_theta_unchanged_all_life_arms": true
+            }
+          }
+        }
+      ],
+      "completed_wall_time": 1798480890.096246,
+      "outcome": {
+        "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_experiments/ladder/P1/e_rules/E-strict_seed48.pt",
+        "wall_sec": 81.24130116705783,
+        "final_loss_task": 156.25,
+        "final_mean_rate_hz": 9.375,
+        "rule_frozen": true,
+        "nonfinite_losses": 0,
+        "nonfinite_grad_skips": 0,
+        "life_eval": {
+          "summary_json": "docs/data/mc_ladder_summary.json",
+          "per_seed_convergence_record": {
+            "seed": 48,
+            "converged_functional_5part": false,
+            "gain_vs_no_learning_777_hz": -40.0,
+            "gain_vs_no_learning_ind_hz": -40.0,
+            "contingent_minus_shuffled_777_hz": 0.0,
+            "contingent_minus_zero_modulator_777_hz": 0.0,
+            "contingent_probe_e_rate_hz": 10.390625,
+            "stability_rate_ok_lt_45hz": true,
+            "converged": false
+          },
+          "group_emergent_supported": false,
+          "f_theta_unchanged_all_life_arms": true
+        }
+      }
     }
   ]
 }
