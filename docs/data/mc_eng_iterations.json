@@ -435,6 +435,245 @@
       "code_version": "29a81640e228a7f18b2ce876435a74d7244ceb31+dirty",
       "is_scientific_result": false,
       "engineering_mode": true
+    },
+    {
+      "kind": "EG2_long_closed_loop_eval",
+      "n_ticks": 20000,
+      "eg2_n_models_pass": 0,
+      "EG2_group_pass": false,
+      "selected_eg2_label": "eng_evg_v1_r3120",
+      "per_model_summary": {
+        "eng_evg_v1_r3120": {
+          "n_seeds": 4,
+          "n_stable_seeds": 4,
+          "s_bins_corr_with_A_mean": 0.9682286701472667,
+          "s_bins_corr_per_seed": [
+            0.9626662236265692,
+            0.981680686800926,
+            0.9669712768229584,
+            0.961596493338613
+          ],
+          "mean_e_s_end": 1.8852426707744598,
+          "mean_a_s_end": 3.802339196205139,
+          "abs_end_s_diff_vs_A": 1.9170965254306793,
+          "mean_gain_over_nl_hz": 70.0,
+          "gain_per_seed_hz": [
+            80.0,
+            80.0,
+            40.0,
+            80.0
+          ],
+          "n_positive_gain_seeds": 4,
+          "A_mean_gain_over_nl_hz": 226.8671679197995,
+          "A_gain_per_seed_hz": [
+            240.0,
+            230.47619047619048,
+            208.42105263157896,
+            228.57142857142856
+          ],
+          "mean_e_probe_q_ro_diff_hz": 110.0,
+          "mean_a_probe_q_ro_diff_hz": 266.8671679197995,
+          "mean_nl_probe_q_ro_diff_hz": 40.0,
+          "per_seed_records_nl_summary": [
+            {
+              "seed": 3110,
+              "s_ampa_end_mean": 1.0,
+              "mean_e_rate_hz": 20.400000000000002,
+              "probe_777_q_ro_diff_hz": 40.0,
+              "f_theta_unchanged": true,
+              "life_nonfinite_ok": true
+            },
+            {
+              "seed": 3111,
+              "s_ampa_end_mean": 1.0,
+              "mean_e_rate_hz": 23.4,
+              "probe_777_q_ro_diff_hz": 40.0,
+              "f_theta_unchanged": true,
+              "life_nonfinite_ok": true
+            },
+            {
+              "seed": 3112,
+              "s_ampa_end_mean": 1.0,
+              "mean_e_rate_hz": 20.049999999999997,
+              "probe_777_q_ro_diff_hz": 40.0,
+              "f_theta_unchanged": true,
+              "life_nonfinite_ok": true
+            },
+            {
+              "seed": 3113,
+              "s_ampa_end_mean": 1.0,
+              "mean_e_rate_hz": 25.25,
+              "probe_777_q_ro_diff_hz": 40.0,
+              "f_theta_unchanged": true,
+              "life_nonfinite_ok": true
+            }
+          ],
+          "eg2_checks": {
+            "all_4_rate_and_weight_stable": true,
+            "s_bins_corr_mean_ge_0p85": true,
+            "end_s_diff_le_0p25": false,
+            "positive_gain_seeds_ge_3": true,
+            "mean_gain_gt_0": true,
+            "gain_ratio_vs_A_ge_0p5": false
+          },
+          "eg2_pass": false
+        },
+        "eng_evg_v1_r3121": {
+          "n_seeds": 4,
+          "n_stable_seeds": 4,
+          "s_bins_corr_with_A_mean": 0.965809010785167,
+          "s_bins_corr_per_seed": [
+            0.9762864978885921,
+            0.9737925803018924,
+            0.9776358031412771,
+            0.9355211618089067
+          ],
+          "mean_e_s_end": 2.0678504407405853,
+          "mean_a_s_end": 3.802339196205139,
+          "abs_end_s_diff_vs_A": 1.7344887554645538,
+          "mean_gain_over_nl_hz": 90.0,
+          "gain_per_seed_hz": [
+            80.0,
+            80.0,
+            80.0,
+            120.0
+          ],
+          "n_positive_gain_seeds": 4,
+          "A_mean_gain_over_nl_hz": 226.8671679197995,
+          "A_gain_per_seed_hz": [
+            240.0,
+            230.47619047619048,
+            208.42105263157896,
+            228.57142857142856
+          ],
+          "mean_e_probe_q_ro_diff_hz": 130.0,
+          "mean_a_probe_q_ro_diff_hz": 266.8671679197995,
+          "mean_nl_probe_q_ro_diff_hz": 40.0,
+          "per_seed_records_nl_summary": [
+            {
+              "seed": 3110,
+              "s_ampa_end_mean": 1.0,
+              "mean_e_rate_hz": 20.400000000000002,
+              "probe_777_q_ro_diff_hz": 40.0,
+              "f_theta_unchanged": true,
+              "life_nonfinite_ok": true
+            },
+            {
+              "seed": 3111,
+              "s_ampa_end_mean": 1.0,
+              "mean_e_rate_hz": 23.4,
+              "probe_777_q_ro_diff_hz": 40.0,
+              "f_theta_unchanged": true,
+              "life_nonfinite_ok": true
+            },
+            {
+              "seed": 3112,
+              "s_ampa_end_mean": 1.0,
+              "mean_e_rate_hz": 20.049999999999997,
+              "probe_777_q_ro_diff_hz": 40.0,
+              "f_theta_unchanged": true,
+              "life_nonfinite_ok": true
+            },
+            {
+              "seed": 3113,
+              "s_ampa_end_mean": 1.0,
+              "mean_e_rate_hz": 25.25,
+              "probe_777_q_ro_diff_hz": 40.0,
+              "f_theta_unchanged": true,
+              "life_nonfinite_ok": true
+            }
+          ],
+          "eg2_checks": {
+            "all_4_rate_and_weight_stable": true,
+            "s_bins_corr_mean_ge_0p85": true,
+            "end_s_diff_le_0p25": false,
+            "positive_gain_seeds_ge_3": true,
+            "mean_gain_gt_0": true,
+            "gain_ratio_vs_A_ge_0p5": false
+          },
+          "eg2_pass": false
+        },
+        "eng_evg_v1_r3122": {
+          "n_seeds": 4,
+          "n_stable_seeds": 4,
+          "s_bins_corr_with_A_mean": 0.9665090958252515,
+          "s_bins_corr_per_seed": [
+            0.9786895237472237,
+            0.9736683550597228,
+            0.9768828751749952,
+            0.936795629319064
+          ],
+          "mean_e_s_end": 2.138962358236313,
+          "mean_a_s_end": 3.802339196205139,
+          "abs_end_s_diff_vs_A": 1.6633768379688263,
+          "mean_gain_over_nl_hz": 90.0,
+          "gain_per_seed_hz": [
+            80.0,
+            80.0,
+            80.0,
+            120.0
+          ],
+          "n_positive_gain_seeds": 4,
+          "A_mean_gain_over_nl_hz": 226.8671679197995,
+          "A_gain_per_seed_hz": [
+            240.0,
+            230.47619047619048,
+            208.42105263157896,
+            228.57142857142856
+          ],
+          "mean_e_probe_q_ro_diff_hz": 130.0,
+          "mean_a_probe_q_ro_diff_hz": 266.8671679197995,
+          "mean_nl_probe_q_ro_diff_hz": 40.0,
+          "per_seed_records_nl_summary": [
+            {
+              "seed": 3110,
+              "s_ampa_end_mean": 1.0,
+              "mean_e_rate_hz": 20.400000000000002,
+              "probe_777_q_ro_diff_hz": 40.0,
+              "f_theta_unchanged": true,
+              "life_nonfinite_ok": true
+            },
+            {
+              "seed": 3111,
+              "s_ampa_end_mean": 1.0,
+              "mean_e_rate_hz": 23.4,
+              "probe_777_q_ro_diff_hz": 40.0,
+              "f_theta_unchanged": true,
+              "life_nonfinite_ok": true
+            },
+            {
+              "seed": 3112,
+              "s_ampa_end_mean": 1.0,
+              "mean_e_rate_hz": 20.049999999999997,
+              "probe_777_q_ro_diff_hz": 40.0,
+              "f_theta_unchanged": true,
+              "life_nonfinite_ok": true
+            },
+            {
+              "seed": 3113,
+              "s_ampa_end_mean": 1.0,
+              "mean_e_rate_hz": 25.25,
+              "probe_777_q_ro_diff_hz": 40.0,
+              "f_theta_unchanged": true,
+              "life_nonfinite_ok": true
+            }
+          ],
+          "eg2_checks": {
+            "all_4_rate_and_weight_stable": true,
+            "s_bins_corr_mean_ge_0p85": true,
+            "end_s_diff_le_0p25": false,
+            "positive_gain_seeds_ge_3": true,
+            "mean_gain_gt_0": true,
+            "gain_ratio_vs_A_ge_0p5": false
+          },
+          "eg2_pass": false
+        }
+      },
+      "iteration_index": 9,
+      "logged_unix": 1798490962.721001,
+      "code_version": "829a2fbc651a533c706b512ae05f7a6b8e1b0a2d",
+      "is_scientific_result": false,
+      "engineering_mode": true
     }
   ]
 }
