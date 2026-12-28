@@ -1,0 +1,50 @@
+{
+  "record_type": "engineering_validation_iteration_log_NOT_scientific_results",
+  "is_scientific_result": false,
+  "engineering_mode": true,
+  "consumes_experimental_search_budget": false,
+  "development_seeds_only": true,
+  "note": "Append-only engineering debugging/training log; scientific budget ledgers SHA-256 verified unchanged on every append.",
+  "iterations": [
+    {
+      "kind": "engineering_causal_and_objective_audit",
+      "audit_json": "docs/data/mc_eng_audit.json",
+      "forward_equiv_pass": true,
+      "gradient_audit_pass": true,
+      "objective_alignment_precondition_pass": true,
+      "task_grad_share": 0.9999083647819094,
+      "untrained_c_plus_hz": 40.0,
+      "A_c_plus_hz": 92.89473684210526,
+      "chosen_target": {
+        "tgt_high_hz": 70.0,
+        "tgt_low_hz": 0.0,
+        "formula": "tgt_high = round5(untrained_dev_c_plus_q_ro + 30 Hz) (fallback lowest aligned row <=0.75 ratio); tgt_low = round5(untrained_dev_c_minus)"
+      },
+      "iteration_index": 1,
+      "logged_unix": 1798487573.909577,
+      "code_version": "77f2a103e6f48b5ae0908614d53153fdd884afc2+dirty",
+      "is_scientific_result": false,
+      "engineering_mode": true
+    },
+    {
+      "kind": "engineering_causal_and_objective_audit",
+      "audit_json": "docs/data/mc_eng_audit.json",
+      "forward_equiv_pass": true,
+      "gradient_audit_pass": true,
+      "objective_alignment_precondition_pass": true,
+      "task_grad_share": 0.9999083647819094,
+      "untrained_c_plus_hz": 40.0,
+      "A_c_plus_hz": 92.89473684210526,
+      "chosen_target": {
+        "tgt_high_hz": 70.0,
+        "tgt_low_hz": 0.0,
+        "formula": "tgt_high = round5(untrained_dev_c_plus_q_ro + 30 Hz) (fallback lowest aligned row <=0.75 ratio); tgt_low = round5(untrained_dev_c_minus)"
+      },
+      "iteration_index": 2,
+      "logged_unix": 1798487774.880217,
+      "code_version": "77f2a103e6f48b5ae0908614d53153fdd884afc2+dirty",
+      "is_scientific_result": false,
+      "engineering_mode": true
+    }
+  ]
+}

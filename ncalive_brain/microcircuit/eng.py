@@ -756,3 +756,9 @@ def _model_sd_equal(sd1: dict[str, Any], sd2: dict[str, Any]) -> bool:
         elif m1[k] != m2[k]:
             return False
     return True
+
+
+
+def long_closed_loop_tagged(job: dict[str, Any]) -> dict[str, Any]:
+    rec = long_closed_loop_one(job["payload"])
+    return {"tag": list(job["tag"]), "rec": rec}
