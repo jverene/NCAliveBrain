@@ -1,0 +1,73 @@
+{
+  "record_type": "baseline_and_negative_results_freeze_before_minimal_plasticity_ladder",
+  "baseline_commit": "4bf85753bf9cfb1d558ce0e7ed949e83a9607d32",
+  "baseline_tree": "e2470999f56f71552e8959527411387940ce3263",
+  "head_at_freeze": "4bf85753bf9cfb1d558ce0e7ed949e83a9607d32",
+  "origin_main_at_freeze": "4bf85753bf9cfb1d558ce0e7ed949e83a9607d32",
+  "tag_name": "baseline/pre-ladder-freeze",
+  "frozen_rules": [
+    "No biological features added or enabled by default; all MechanismsConfig flags remain False by default.",
+    "No full-benchmark (N=256 D1 S1 primary) E-strict tuning; docs/data/mc_e_diagnostic_budget.json byte-frozen at diagnostic_search=12/20 and frozen_primary_sha256=235c0104...",
+    "Protected plant physics, lazy edge state, E/A plasticity rule classes, config schema, meta objectives, D1 budget rules, provenance/manifest rules, evaluation probes, tasks, and interventions must remain byte-identical to baseline_commit (enforced by tests/test_mc_ladder_freeze.py).",
+    "E-strict anti-rescue rule and strict 5 input groups unchanged everywhere.",
+    "Full microcircuit E-strict return is NOT part of this ladder and remains gated behind positive ladder evidence plus separate explicit pre-registration.",
+    "All prior D1-D4 negative results and low-convergence labels remain unchanged and reported verbatim."
+  ],
+  "microcircuit_budget_frozen_state": {
+    "diagnostic_search_count": 12,
+    "cap": 20,
+    "frozen_primary_sha256": "235c0104e20e9c4b8606fca29cb498af8bd57e65cdc3106ebc85a66583b65c31",
+    "total_runs_entries": 76
+  },
+  "protected_runtime_sha256": {
+    "ncalive_brain/microcircuit/engine.py": "68952966242b0ee270da28bae61ab36c11571a946a57d0a0462ec551970a46db",
+    "ncalive_brain/microcircuit/plant.py": "de5fda7a7c853dc28be810db1e7137480f2374bc36fd72ae7250adf48a8be1ab",
+    "ncalive_brain/microcircuit/plasticity.py": "41a64ae46fa33e5604da94016e1e280f7732768e4f280ae96d22c904371249d3",
+    "ncalive_brain/microcircuit/state.py": "3031cdb7f98cfe115061b5bf189f54e93f9679d8469da7bb135fea84af818099",
+    "ncalive_brain/microcircuit/delivery.py": "a58084c8dfafed0d6ddcc5bdb62797e9ee85389e21902735fac478e938370d47",
+    "ncalive_brain/microcircuit/channels.py": "523dc2eb75344b84c57b378005901aeb865ac2091a1a09f2a90f711bac9c2c3e",
+    "ncalive_brain/microcircuit/config.py": "1e723677187e869af1fd51b87be30e0c60be2cf425c8318980330fe7b3f879dc",
+    "ncalive_brain/microcircuit/meta.py": "09def7c2e59768bc91f9139aae7392a0d8b4eb416925d2ebb3cd275aa3c9bd14",
+    "ncalive_brain/microcircuit/diagnostic_budget.py": "3a82aa506ed052332ba9c06a7655546c8693dc7f600ee64f8ab54f9b1529ab0e",
+    "ncalive_brain/microcircuit/provenance.py": "36e84ed9e062414718a2c224c48dd978ceef3a781e387cfbe7fd5f84e65a8f82",
+    "ncalive_brain/microcircuit/evaluation.py": "e01075cd892e6d57db53732d171f0ad842e2ac790a2c1e1e92527b4b2331d29c",
+    "ncalive_brain/microcircuit/tasks.py": "0fec87c56b34e8d3a7f5b454988be12250344a906a2ac7858022d881bcea7101",
+    "ncalive_brain/microcircuit/interventions.py": "31ba183c84c780adce264b50cf28586c89cf81d5ebf2a39b693926f3a7e98433"
+  },
+  "immutable_baseline_doc_result_sha256": {
+    "docs/data/mc_e_diagnostic_budget.json": "4b0d6a75203b05edcffdbcae8821d6cd6ac2169394f047ad7598ec103b7221e0",
+    "docs/data/mc_d1_summary.json": "0e11b1df2cf3db1145396570b15a097e2264bef87dea5bc4b286997d14c3c562",
+    "docs/data/mc_d1_ladder.json": "42e3b782e06630c336329b38d9791e10d24351530a340bd2e4285ee2e473fc90",
+    "docs/data/mc_d2_summary.json": "3c9b1097131dad310eec06e585988227a71203d86307455e5364ea3414376e0c",
+    "docs/data/mc_d2_tau_prior_ablation.json": "6c0471147f507089ff15df7f3b58b88b537f464706a657f2975a58cd4049a88e",
+    "docs/data/mc_d2_prereg_scale_latent_decay.json": "220de48654bbcf4f29c9bf6f114fe282a7c728d30c6ab538654f0a713467fe82",
+    "docs/data/mc_d3_convergence.json": "6aa2009aa735c1db8512c870878d879bc6b094127ae902fb26bd6ba10cc4975c",
+    "docs/data/mc_d4_predictions.json": "15bf3629961c5e569727eaed4860bf37a57a9fc5dea5a954af3839ba79522282",
+    "docs/data/mc_r3_summary.json": "2e3bb39b13cea5d518eb1acfd406db97102a9476639daba427d3fa9b90bce65b",
+    "docs/data/mc_r4_calibration.json": "15ad9798bac67dae2a9f9ec4423d26a0cc2467c788aba96eb6e16d9f0da72093",
+    "docs/data/mc_r5_continual_lesions.json": "07d2d4519c1933a86b84af7c172b0bd14599b413813a1d9711f9f4946a4529b4",
+    "docs/data/mechanism_admissions.json": "1d3e96fd6bab5ae5a707e3b86da00433a89b68796525daf03cf31c2f26783ec4",
+    "docs/data/parameter_provenance.json": "568ce8aeb26bd5b9089d34847ddee9b5eb71ba1d010d2199f9f9d78f708daeae",
+    "docs/D2_TAU_PRIOR_PREREGISTRATION.md": "5ef65b81f6b9f8dcccd3c7f2ff2b6d31cc1d14ede3ed161dc02f7d52ef6102d9",
+    "docs/D3_PREREGISTRATION.md": "f52497b2ab5e4083b05cb21ee9acdbed76b22876ea2f059d0b1d49857d79637b",
+    "docs/R5_PREREGISTRATION.md": "54c721759fefa28441b84fc021a2e66204c70b03c135568ed8f6cb8f665386e4",
+    "docs/D4_PROTOCOL.md": "136a5e08792e883ad3e6a30c6df5b56fb0bd4a08650ab190bcb1d8c9baa85b72",
+    "AGENTS.md": "c17c0deff439dd5b020ca0829443817f34dead68fd9e163b3e6292752fcc134f"
+  },
+  "append_only_doc_prefix_at_freeze": {
+    "docs/UNIFIED_MICROCIRCUIT.md": {
+      "byte_len": 65945,
+      "sha256": "48156b45aff9881ca2a13eeab13bff83b75815bcc29d4d668aa41a444e888b36"
+    },
+    "docs/DESIGN_DECISIONS.md": {
+      "byte_len": 315478,
+      "sha256": "8f943ddc128a3c0f28a6d4a358e13965b0fb1480c9c8c0e6dcb0020e77011d1d"
+    },
+    "docs/IMPLEMENTATION_LOG.md": {
+      "byte_len": 118902,
+      "sha256": "1533a6fd7910e395ba83aedd1754b4385013f363400d3f98e21e836eea00bff3"
+    }
+  },
+  "comparison_type": "unmatched_prediction",
+  "biological_claim_ceiling": "algorithmic_level_only"
+}
