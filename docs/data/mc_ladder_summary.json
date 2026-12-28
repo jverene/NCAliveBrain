@@ -12358,7 +12358,3322 @@
         "mechanism_origin": "mechanistic_teacher",
         "training_signal": "none_mechanistic_local_equations"
       },
-      "rep_a": null,
+      "rep_a": {
+        "arm": "REP-A",
+        "rung": "P0",
+        "n_seeds": 6,
+        "seeds": [
+          41,
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "f_theta_unchanged_all": true,
+        "life_init_bitwise_equal_all": true,
+        "bptt_horizon_ms": 180.0,
+        "per_life_arm_probes": {
+          "contingent": {
+            "q_ro_diff_777_hz": {
+              "n": 6,
+              "mean": 71.22807017543859,
+              "std": 16.111339296417427,
+              "sem": 6.577426724845672,
+              "values": [
+                67.36842105263158,
+                80.0,
+                40.0,
+                80.0,
+                80.0,
+                80.0
+              ]
+            },
+            "q_ro_diff_ind_hz": {
+              "n": 6,
+              "mean": 72.77777777777779,
+              "std": 16.113026706042213,
+              "sem": 6.578115606940304,
+              "values": [
+                76.66666666666667,
+                80.0,
+                40.0,
+                80.0,
+                80.0,
+                80.0
+              ]
+            },
+            "q_anticip_diff_777_hz": {
+              "n": 6,
+              "mean": 71.22807017543859,
+              "std": 16.111339296417427,
+              "sem": 6.577426724845672,
+              "values": [
+                67.36842105263158,
+                80.0,
+                40.0,
+                80.0,
+                80.0,
+                80.0
+              ]
+            },
+            "q_ro_diff_life_first_quarter_hz": {
+              "n": 6,
+              "mean": 40.0,
+              "std": 0.0,
+              "sem": 0.0,
+              "values": [
+                40.0,
+                40.0,
+                40.0,
+                40.0,
+                40.0,
+                40.0
+              ]
+            },
+            "q_ro_diff_life_last_quarter_hz": {
+              "n": 6,
+              "mean": 65.0,
+              "std": 17.60681686165901,
+              "sem": 7.187952884282609,
+              "values": [
+                60.0,
+                80.0,
+                40.0,
+                50.0,
+                80.0,
+                80.0
+              ]
+            },
+            "probe_mean_e_rate_hz": {
+              "n": 6,
+              "mean": 23.310185185185187,
+              "std": 1.077321877612972,
+              "sem": 0.43981481481481494,
+              "values": [
+                23.75,
+                23.75,
+                21.11111111111111,
+                23.75,
+                23.75,
+                23.75
+              ]
+            },
+            "s_ampa_end_mean": {
+              "n": 6,
+              "mean": 1.2148365875085194,
+              "std": 0.11525201429193553,
+              "sem": 0.04705143780719939,
+              "values": [
+                1.1994967460632324,
+                1.2881935834884644,
+                0.9978196024894714,
+                1.2091940641403198,
+                1.3048001527786255,
+                1.2895153760910034
+              ]
+            },
+            "s_ampa_delta_mean": {
+              "n": 6,
+              "mean": 0.2148365875085195,
+              "std": 0.11525201429193553,
+              "sem": 0.04705143780719939,
+              "values": [
+                0.19949674606323242,
+                0.28819358348846436,
+                -0.0021803975105285645,
+                0.20919406414031982,
+                0.3048001527786255,
+                0.2895153760910034
+              ]
+            },
+            "ridge_target_acc_777_ro_bins_all": {
+              "n": 6,
+              "mean": 1.0,
+              "std": 0.0,
+              "sem": 0.0,
+              "values": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            "ridge_target_acc_777_ro_bins_q": {
+              "n": 6,
+              "mean": 1.0,
+              "std": 0.0,
+              "sem": 0.0,
+              "values": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "no_learning": {
+            "q_ro_diff_777_hz": {
+              "n": 6,
+              "mean": 40.0,
+              "std": 0.0,
+              "sem": 0.0,
+              "values": [
+                40.0,
+                40.0,
+                40.0,
+                40.0,
+                40.0,
+                40.0
+              ]
+            },
+            "q_ro_diff_ind_hz": {
+              "n": 6,
+              "mean": 40.0,
+              "std": 0.0,
+              "sem": 0.0,
+              "values": [
+                40.0,
+                40.0,
+                40.0,
+                40.0,
+                40.0,
+                40.0
+              ]
+            },
+            "q_anticip_diff_777_hz": {
+              "n": 6,
+              "mean": 40.0,
+              "std": 0.0,
+              "sem": 0.0,
+              "values": [
+                40.0,
+                40.0,
+                40.0,
+                40.0,
+                40.0,
+                40.0
+              ]
+            },
+            "q_ro_diff_life_first_quarter_hz": {
+              "n": 6,
+              "mean": 40.0,
+              "std": 0.0,
+              "sem": 0.0,
+              "values": [
+                40.0,
+                40.0,
+                40.0,
+                40.0,
+                40.0,
+                40.0
+              ]
+            },
+            "q_ro_diff_life_last_quarter_hz": {
+              "n": 6,
+              "mean": 40.0,
+              "std": 0.0,
+              "sem": 0.0,
+              "values": [
+                40.0,
+                40.0,
+                40.0,
+                40.0,
+                40.0,
+                40.0
+              ]
+            },
+            "probe_mean_e_rate_hz": {
+              "n": 6,
+              "mean": 21.11111111111111,
+              "std": 0.0,
+              "sem": 0.0,
+              "values": [
+                21.11111111111111,
+                21.11111111111111,
+                21.11111111111111,
+                21.11111111111111,
+                21.11111111111111,
+                21.11111111111111
+              ]
+            },
+            "s_ampa_end_mean": {
+              "n": 6,
+              "mean": 1.0,
+              "std": 0.0,
+              "sem": 0.0,
+              "values": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            "s_ampa_delta_mean": {
+              "n": 6,
+              "mean": 0.0,
+              "std": 0.0,
+              "sem": 0.0,
+              "values": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ridge_target_acc_777_ro_bins_all": {
+              "n": 6,
+              "mean": 1.0,
+              "std": 0.0,
+              "sem": 0.0,
+              "values": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            "ridge_target_acc_777_ro_bins_q": {
+              "n": 6,
+              "mean": 1.0,
+              "std": 0.0,
+              "sem": 0.0,
+              "values": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "shuffled_M_env": {
+            "q_ro_diff_777_hz": {
+              "n": 6,
+              "mean": 69.82456140350877,
+              "std": 15.721491075121197,
+              "sem": 6.418271854961109,
+              "values": [
+                65.26315789473684,
+                80.0,
+                40.0,
+                73.6842105263158,
+                80.0,
+                80.0
+              ]
+            },
+            "q_ro_diff_ind_hz": {
+              "n": 6,
+              "mean": 72.51111111111112,
+              "std": 15.982305030066035,
+              "sem": 6.524748706196458,
+              "values": [
+                76.66666666666667,
+                80.0,
+                40.0,
+                78.4,
+                80.0,
+                80.0
+              ]
+            },
+            "q_anticip_diff_777_hz": {
+              "n": 6,
+              "mean": 69.82456140350877,
+              "std": 15.721491075121197,
+              "sem": 6.418271854961109,
+              "values": [
+                65.26315789473684,
+                80.0,
+                40.0,
+                73.6842105263158,
+                80.0,
+                80.0
+              ]
+            },
+            "q_ro_diff_life_first_quarter_hz": {
+              "n": 6,
+              "mean": 40.0,
+              "std": 0.0,
+              "sem": 0.0,
+              "values": [
+                40.0,
+                40.0,
+                40.0,
+                40.0,
+                40.0,
+                40.0
+              ]
+            },
+            "q_ro_diff_life_last_quarter_hz": {
+              "n": 6,
+              "mean": 65.0,
+              "std": 17.60681686165901,
+              "sem": 7.187952884282609,
+              "values": [
+                60.0,
+                80.0,
+                40.0,
+                50.0,
+                80.0,
+                80.0
+              ]
+            },
+            "probe_mean_e_rate_hz": {
+              "n": 6,
+              "mean": 23.310185185185187,
+              "std": 1.077321877612972,
+              "sem": 0.43981481481481494,
+              "values": [
+                23.75,
+                23.75,
+                21.11111111111111,
+                23.75,
+                23.75,
+                23.75
+              ]
+            },
+            "s_ampa_end_mean": {
+              "n": 6,
+              "mean": 1.2121385236581166,
+              "std": 0.1158232706730702,
+              "sem": 0.047284652248214196,
+              "values": [
+                1.1967171430587769,
+                1.2825803756713867,
+                0.9960162043571472,
+                1.2009292840957642,
+                1.3081737756729126,
+                1.2884143590927124
+              ]
+            },
+            "s_ampa_delta_mean": {
+              "n": 6,
+              "mean": 0.21213852365811667,
+              "std": 0.1158232706730702,
+              "sem": 0.047284652248214196,
+              "values": [
+                0.19671714305877686,
+                0.2825803756713867,
+                -0.003983795642852783,
+                0.20092928409576416,
+                0.3081737756729126,
+                0.2884143590927124
+              ]
+            },
+            "ridge_target_acc_777_ro_bins_all": {
+              "n": 6,
+              "mean": 1.0,
+              "std": 0.0,
+              "sem": 0.0,
+              "values": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            "ridge_target_acc_777_ro_bins_q": {
+              "n": 6,
+              "mean": 1.0,
+              "std": 0.0,
+              "sem": 0.0,
+              "values": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "zero_modulator": {
+            "q_ro_diff_777_hz": {
+              "n": 6,
+              "mean": 72.28070175438596,
+              "std": 16.014766962072603,
+              "sem": 6.538001234443294,
+              "values": [
+                73.6842105263158,
+                80.0,
+                40.0,
+                80.0,
+                80.0,
+                80.0
+              ]
+            },
+            "q_ro_diff_ind_hz": {
+              "n": 6,
+              "mean": 73.05555555555556,
+              "std": 16.207565677336778,
+              "sem": 6.616710980353522,
+              "values": [
+                78.33333333333333,
+                80.0,
+                40.0,
+                80.0,
+                80.0,
+                80.0
+              ]
+            },
+            "q_anticip_diff_777_hz": {
+              "n": 6,
+              "mean": 72.28070175438596,
+              "std": 16.014766962072603,
+              "sem": 6.538001234443294,
+              "values": [
+                73.6842105263158,
+                80.0,
+                40.0,
+                80.0,
+                80.0,
+                80.0
+              ]
+            },
+            "q_ro_diff_life_first_quarter_hz": {
+              "n": 6,
+              "mean": 40.0,
+              "std": 0.0,
+              "sem": 0.0,
+              "values": [
+                40.0,
+                40.0,
+                40.0,
+                40.0,
+                40.0,
+                40.0
+              ]
+            },
+            "q_ro_diff_life_last_quarter_hz": {
+              "n": 6,
+              "mean": 66.66666666666667,
+              "std": 16.329931618554518,
+              "sem": 6.666666666666666,
+              "values": [
+                60.0,
+                80.0,
+                40.0,
+                60.0,
+                80.0,
+                80.0
+              ]
+            },
+            "probe_mean_e_rate_hz": {
+              "n": 6,
+              "mean": 23.310185185185187,
+              "std": 1.077321877612972,
+              "sem": 0.43981481481481494,
+              "values": [
+                23.75,
+                23.75,
+                21.11111111111111,
+                23.75,
+                23.75,
+                23.75
+              ]
+            },
+            "s_ampa_end_mean": {
+              "n": 6,
+              "mean": 1.229439377784729,
+              "std": 0.10165977478368428,
+              "sem": 0.04150242926438044,
+              "values": [
+                1.1988428831100464,
+                1.300193190574646,
+                1.044349193572998,
+                1.2264862060546875,
+                1.2871179580688477,
+                1.3196468353271484
+              ]
+            },
+            "s_ampa_delta_mean": {
+              "n": 6,
+              "mean": 0.229439377784729,
+              "std": 0.10165977478368428,
+              "sem": 0.04150242926438044,
+              "values": [
+                0.1988428831100464,
+                0.300193190574646,
+                0.04434919357299805,
+                0.2264862060546875,
+                0.28711795806884766,
+                0.31964683532714844
+              ]
+            },
+            "ridge_target_acc_777_ro_bins_all": {
+              "n": 6,
+              "mean": 1.0,
+              "std": 0.0,
+              "sem": 0.0,
+              "values": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            "ridge_target_acc_777_ro_bins_q": {
+              "n": 6,
+              "mean": 1.0,
+              "std": 0.0,
+              "sem": 0.0,
+              "values": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0
+              ]
+            }
+          }
+        },
+        "paired_vs_no_learning": {
+          "777": {
+            "contingent": {
+              "diff_summary": {
+                "n": 6,
+                "mean": 31.228070175438592,
+                "std": 16.111339296417427,
+                "sem": 6.577426724845672,
+                "values": [
+                  27.368421052631575,
+                  40.0,
+                  0.0,
+                  40.0,
+                  40.0,
+                  40.0
+                ]
+              },
+              "permutation_p_one_sided": 0.03125,
+              "sign_test_p_one_sided": 0.03125,
+              "n_wins": 5,
+              "n_non_ties": 5
+            },
+            "shuffled_M_env": {
+              "diff_summary": {
+                "n": 6,
+                "mean": 29.82456140350877,
+                "std": 15.721491075121198,
+                "sem": 6.41827185496111,
+                "values": [
+                  25.263157894736835,
+                  40.0,
+                  0.0,
+                  33.684210526315795,
+                  40.0,
+                  40.0
+                ]
+              },
+              "permutation_p_one_sided": 0.03125,
+              "sign_test_p_one_sided": 0.03125,
+              "n_wins": 5,
+              "n_non_ties": 5
+            },
+            "zero_modulator": {
+              "diff_summary": {
+                "n": 6,
+                "mean": 32.280701754385966,
+                "std": 16.014766962072603,
+                "sem": 6.538001234443294,
+                "values": [
+                  33.684210526315795,
+                  40.0,
+                  0.0,
+                  40.0,
+                  40.0,
+                  40.0
+                ]
+              },
+              "permutation_p_one_sided": 0.03125,
+              "sign_test_p_one_sided": 0.03125,
+              "n_wins": 5,
+              "n_non_ties": 5
+            }
+          },
+          "ind": {
+            "contingent": {
+              "diff_summary": {
+                "n": 6,
+                "mean": 32.77777777777778,
+                "std": 16.113026706042216,
+                "sem": 6.5781156069403055,
+                "values": [
+                  36.66666666666667,
+                  40.0,
+                  0.0,
+                  40.0,
+                  40.0,
+                  40.0
+                ]
+              },
+              "permutation_p_one_sided": 0.03125,
+              "sign_test_p_one_sided": 0.03125,
+              "n_wins": 5,
+              "n_non_ties": 5
+            },
+            "shuffled_M_env": {
+              "diff_summary": {
+                "n": 6,
+                "mean": 32.51111111111111,
+                "std": 15.982305030066035,
+                "sem": 6.524748706196458,
+                "values": [
+                  36.66666666666667,
+                  40.0,
+                  0.0,
+                  38.400000000000006,
+                  40.0,
+                  40.0
+                ]
+              },
+              "permutation_p_one_sided": 0.03125,
+              "sign_test_p_one_sided": 0.03125,
+              "n_wins": 5,
+              "n_non_ties": 5
+            },
+            "zero_modulator": {
+              "diff_summary": {
+                "n": 6,
+                "mean": 33.05555555555555,
+                "std": 16.207565677336778,
+                "sem": 6.616710980353522,
+                "values": [
+                  38.33333333333333,
+                  40.0,
+                  0.0,
+                  40.0,
+                  40.0,
+                  40.0
+                ]
+              },
+              "permutation_p_one_sided": 0.03125,
+              "sign_test_p_one_sided": 0.03125,
+              "n_wins": 5,
+              "n_non_ties": 5
+            }
+          }
+        },
+        "contingent_contrasts": {
+          "777": {
+            "contingent_minus_shuffled_M_env": {
+              "diff_summary": {
+                "n": 6,
+                "mean": 1.4035087719298243,
+                "std": 2.5496002981873596,
+                "sem": 1.040869963101145,
+                "values": [
+                  2.10526315789474,
+                  0.0,
+                  0.0,
+                  6.315789473684205,
+                  0.0,
+                  0.0
+                ]
+              },
+              "permutation_p_one_sided": 0.25,
+              "sign_test_p_one_sided": 0.25,
+              "n_wins": 2,
+              "n_non_ties": 2
+            },
+            "contingent_minus_zero_modulator": {
+              "diff_summary": {
+                "n": 6,
+                "mean": -1.05263157894737,
+                "std": 2.5784102555612436,
+                "sem": 1.05263157894737,
+                "values": [
+                  -6.3157894736842195,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "permutation_p_one_sided": 1.0,
+              "sign_test_p_one_sided": 1.0,
+              "n_wins": 0,
+              "n_non_ties": 1
+            }
+          },
+          "ind": {
+            "contingent_minus_shuffled_M_env": {
+              "diff_summary": {
+                "n": 6,
+                "mean": 0.2666666666666657,
+                "std": 0.6531972647421785,
+                "sem": 0.2666666666666658,
+                "values": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.5999999999999943,
+                  0.0,
+                  0.0
+                ]
+              },
+              "permutation_p_one_sided": 0.5,
+              "sign_test_p_one_sided": 0.5,
+              "n_wins": 1,
+              "n_non_ties": 1
+            },
+            "contingent_minus_zero_modulator": {
+              "diff_summary": {
+                "n": 6,
+                "mean": -0.2777777777777762,
+                "std": 0.6804138174397679,
+                "sem": 0.27777777777777624,
+                "values": [
+                  -1.6666666666666572,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              "permutation_p_one_sided": 1.0,
+              "sign_test_p_one_sided": 1.0,
+              "n_wins": 0,
+              "n_non_ties": 1
+            }
+          },
+          "ds_ampa_mean": {
+            "contingent_minus_shuffled_M_env": {
+              "diff_summary": {
+                "n": 6,
+                "mean": 0.002698063850402832,
+                "std": 0.003992728577975629,
+                "sem": 0.0016300246162447615,
+                "values": [
+                  0.0027796030044555664,
+                  0.005613207817077637,
+                  0.0018033981323242188,
+                  0.008264780044555664,
+                  -0.0033736228942871094,
+                  0.0011010169982910156
+                ]
+              },
+              "permutation_p_one_sided": 0.09375,
+              "sign_test_p_one_sided": 0.109375,
+              "n_wins": 5,
+              "n_non_ties": 6
+            },
+            "contingent_minus_zero_modulator": {
+              "diff_summary": {
+                "n": 6,
+                "mean": -0.014602790276209513,
+                "std": 0.02258120930206941,
+                "sem": 0.009218740094176519,
+                "values": [
+                  0.0006538629531860352,
+                  -0.01199960708618164,
+                  -0.04652959108352661,
+                  -0.017292141914367676,
+                  0.017682194709777832,
+                  -0.03013145923614502
+                ]
+              },
+              "permutation_p_one_sided": 0.890625,
+              "sign_test_p_one_sided": 0.890625,
+              "n_wins": 2,
+              "n_non_ties": 6
+            }
+          }
+        },
+        "above_chance_vs_no_learning_preregistered": true,
+        "contingent_exceeds_shuffled_and_zero_modulator_mean": false,
+        "emergent_reward_gated_credit_assignment_supported": false,
+        "per_seed_convergence": [
+          {
+            "seed": 41,
+            "converged_functional_5part": false,
+            "gain_vs_no_learning_777_hz": 27.368421052631575,
+            "gain_vs_no_learning_ind_hz": 36.66666666666667,
+            "contingent_minus_shuffled_777_hz": 2.10526315789474,
+            "contingent_minus_zero_modulator_777_hz": -6.3157894736842195,
+            "contingent_probe_e_rate_hz": 23.75,
+            "stability_rate_ok_lt_45hz": true,
+            "converged": false
+          },
+          {
+            "seed": 42,
+            "converged_functional_5part": false,
+            "gain_vs_no_learning_777_hz": 40.0,
+            "gain_vs_no_learning_ind_hz": 40.0,
+            "contingent_minus_shuffled_777_hz": 0.0,
+            "contingent_minus_zero_modulator_777_hz": 0.0,
+            "contingent_probe_e_rate_hz": 23.75,
+            "stability_rate_ok_lt_45hz": true,
+            "converged": false
+          },
+          {
+            "seed": 43,
+            "converged_functional_5part": false,
+            "gain_vs_no_learning_777_hz": 0.0,
+            "gain_vs_no_learning_ind_hz": 0.0,
+            "contingent_minus_shuffled_777_hz": 0.0,
+            "contingent_minus_zero_modulator_777_hz": 0.0,
+            "contingent_probe_e_rate_hz": 21.11111111111111,
+            "stability_rate_ok_lt_45hz": true,
+            "converged": false
+          },
+          {
+            "seed": 44,
+            "converged_functional_5part": false,
+            "gain_vs_no_learning_777_hz": 40.0,
+            "gain_vs_no_learning_ind_hz": 40.0,
+            "contingent_minus_shuffled_777_hz": 6.315789473684205,
+            "contingent_minus_zero_modulator_777_hz": 0.0,
+            "contingent_probe_e_rate_hz": 23.75,
+            "stability_rate_ok_lt_45hz": true,
+            "converged": false
+          },
+          {
+            "seed": 45,
+            "converged_functional_5part": false,
+            "gain_vs_no_learning_777_hz": 40.0,
+            "gain_vs_no_learning_ind_hz": 40.0,
+            "contingent_minus_shuffled_777_hz": 0.0,
+            "contingent_minus_zero_modulator_777_hz": 0.0,
+            "contingent_probe_e_rate_hz": 23.75,
+            "stability_rate_ok_lt_45hz": true,
+            "converged": false
+          },
+          {
+            "seed": 46,
+            "converged_functional_5part": false,
+            "gain_vs_no_learning_777_hz": 40.0,
+            "gain_vs_no_learning_ind_hz": 40.0,
+            "contingent_minus_shuffled_777_hz": 0.0,
+            "contingent_minus_zero_modulator_777_hz": 0.0,
+            "contingent_probe_e_rate_hz": 23.75,
+            "stability_rate_ok_lt_45hz": true,
+            "converged": false
+          }
+        ],
+        "n_seeds_converged": 0,
+        "n_seeds_converged_functional_5part": 0,
+        "convergence_fraction": 0.0,
+        "per_seed_convergence_criterion": "functional 5-part: (cont-no_learning)>0 on 777 and ind q_ro diff_hz, (cont-shuffled)>0 and (cont-zero_mod)>0 on 777 q_ro diff_hz, probe 777 mean E rate < 45 Hz and nonfinite OK",
+        "low_convergence_label": "low-convergence / anecdotal \u2014 weak evidence for constraint-driven generality",
+        "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
+        "comparison_type": "unmatched_prediction",
+        "biological_claim_ceiling": "algorithmic_level_only",
+        "life_records": [
+          {
+            "rung": "P0",
+            "arm": "REP-A",
+            "base_arm": "E-interface",
+            "seed": 41,
+            "c_plus": 0,
+            "life_init_bitwise_equal_all_arms": true,
+            "f_theta_unchanged_all_life_arms": true,
+            "bptt_horizon_ms": 180.0,
+            "loss_mode": "segment_rate",
+            "life_arms": {
+              "contingent": {
+                "mode": "contingent",
+                "n_life_trials": 40,
+                "f_theta_unchanged_during_life": true,
+                "probes_left_canonical_tick_unchanged": true,
+                "life_q_ro_diff_first_quarter_hz": 40.0,
+                "life_q_ro_diff_last_quarter_hz": 60.0,
+                "life_q_ro_diff_overall_hz": 49.411764705882355,
+                "life_mean_e_rate_hz": 19.86111111111111,
+                "s_ampa_init_mean": 1.0,
+                "s_ampa_end_mean": 1.1994967460632324,
+                "s_ampa_delta_mean": 0.19949674606323242,
+                "s_ampa_init_vec": [
+                  1.0
+                ],
+                "s_ampa_end_vec": [
+                  1.1994967460632324
+                ],
+                "s_ampa_delta_vec": [
+                  0.19949674606323242
+                ],
+                "s_nmda_end_mean": 0.3548371195793152,
+                "s_gaba_end_mean": 0.0,
+                "selectivity": {},
+                "probe_777_q_ro": {
+                  "c_plus_mean_hz": 67.36842105263158,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 67.36842105263158
+                },
+                "probe_ind_q_ro": {
+                  "c_plus_mean_hz": 76.66666666666667,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 76.66666666666667
+                },
+                "probe_777_q_anticip": {
+                  "c_plus_mean_hz": 67.36842105263158,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 67.36842105263158
+                },
+                "probe_ind_q_anticip": {
+                  "c_plus_mean_hz": 76.66666666666667,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 76.66666666666667
+                },
+                "probe_777_mean_e_rate_hz": 23.75,
+                "probe_ind_mean_e_rate_hz": 30.0,
+                "probe_777_q_mean_rate_hz": 10.555555555555554,
+                "ridge_777": {
+                  "preout_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "preout_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  }
+                },
+                "life_nonfinite_ok": true
+              },
+              "no_learning": {
+                "mode": "no_learning",
+                "n_life_trials": 40,
+                "f_theta_unchanged_during_life": true,
+                "probes_left_canonical_tick_unchanged": true,
+                "life_q_ro_diff_first_quarter_hz": 40.0,
+                "life_q_ro_diff_last_quarter_hz": 40.0,
+                "life_q_ro_diff_overall_hz": 40.0,
+                "life_mean_e_rate_hz": 18.88888888888889,
+                "s_ampa_init_mean": 1.0,
+                "s_ampa_end_mean": 1.0,
+                "s_ampa_delta_mean": 0.0,
+                "s_ampa_init_vec": [
+                  1.0
+                ],
+                "s_ampa_end_vec": [
+                  1.0
+                ],
+                "s_ampa_delta_vec": [
+                  0.0
+                ],
+                "s_nmda_end_mean": 0.33000001311302185,
+                "s_gaba_end_mean": 0.0,
+                "selectivity": {},
+                "probe_777_q_ro": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_ind_q_ro": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_777_q_anticip": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_ind_q_anticip": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_777_mean_e_rate_hz": 21.11111111111111,
+                "probe_ind_mean_e_rate_hz": 26.666666666666664,
+                "probe_777_q_mean_rate_hz": 5.277777777777777,
+                "ridge_777": {
+                  "preout_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "preout_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  }
+                },
+                "life_nonfinite_ok": true
+              },
+              "shuffled_M_env": {
+                "mode": "shuffled_M_env",
+                "n_life_trials": 40,
+                "f_theta_unchanged_during_life": true,
+                "probes_left_canonical_tick_unchanged": true,
+                "life_q_ro_diff_first_quarter_hz": 40.0,
+                "life_q_ro_diff_last_quarter_hz": 60.0,
+                "life_q_ro_diff_overall_hz": 49.411764705882355,
+                "life_mean_e_rate_hz": 20.0,
+                "s_ampa_init_mean": 1.0,
+                "s_ampa_end_mean": 1.1967171430587769,
+                "s_ampa_delta_mean": 0.19671714305877686,
+                "s_ampa_init_vec": [
+                  1.0
+                ],
+                "s_ampa_end_vec": [
+                  1.1967171430587769
+                ],
+                "s_ampa_delta_vec": [
+                  0.19671714305877686
+                ],
+                "s_nmda_end_mean": 0.3548095226287842,
+                "s_gaba_end_mean": 0.0,
+                "selectivity": {},
+                "probe_777_q_ro": {
+                  "c_plus_mean_hz": 65.26315789473684,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 65.26315789473684
+                },
+                "probe_ind_q_ro": {
+                  "c_plus_mean_hz": 76.66666666666667,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 76.66666666666667
+                },
+                "probe_777_q_anticip": {
+                  "c_plus_mean_hz": 65.26315789473684,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 65.26315789473684
+                },
+                "probe_ind_q_anticip": {
+                  "c_plus_mean_hz": 76.66666666666667,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 76.66666666666667
+                },
+                "probe_777_mean_e_rate_hz": 23.75,
+                "probe_ind_mean_e_rate_hz": 30.0,
+                "probe_777_q_mean_rate_hz": 10.555555555555554,
+                "ridge_777": {
+                  "preout_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "preout_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  }
+                },
+                "life_nonfinite_ok": true
+              },
+              "zero_modulator": {
+                "mode": "zero_modulator",
+                "n_life_trials": 40,
+                "f_theta_unchanged_during_life": true,
+                "probes_left_canonical_tick_unchanged": true,
+                "life_q_ro_diff_first_quarter_hz": 40.0,
+                "life_q_ro_diff_last_quarter_hz": 60.0,
+                "life_q_ro_diff_overall_hz": 49.411764705882355,
+                "life_mean_e_rate_hz": 20.0,
+                "s_ampa_init_mean": 1.0,
+                "s_ampa_end_mean": 1.1988428831100464,
+                "s_ampa_delta_mean": 0.1988428831100464,
+                "s_ampa_init_vec": [
+                  1.0
+                ],
+                "s_ampa_end_vec": [
+                  1.1988428831100464
+                ],
+                "s_ampa_delta_vec": [
+                  0.1988428831100464
+                ],
+                "s_nmda_end_mean": 0.37486422061920166,
+                "s_gaba_end_mean": 0.0,
+                "selectivity": {},
+                "probe_777_q_ro": {
+                  "c_plus_mean_hz": 73.6842105263158,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 73.6842105263158
+                },
+                "probe_ind_q_ro": {
+                  "c_plus_mean_hz": 78.33333333333333,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 78.33333333333333
+                },
+                "probe_777_q_anticip": {
+                  "c_plus_mean_hz": 73.6842105263158,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 73.6842105263158
+                },
+                "probe_ind_q_anticip": {
+                  "c_plus_mean_hz": 78.33333333333333,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 78.33333333333333
+                },
+                "probe_777_mean_e_rate_hz": 23.75,
+                "probe_ind_mean_e_rate_hz": 30.0,
+                "probe_777_q_mean_rate_hz": 10.555555555555554,
+                "ridge_777": {
+                  "preout_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "preout_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  }
+                },
+                "life_nonfinite_ok": true
+              }
+            },
+            "wall_sec": 41.0106251250254
+          },
+          {
+            "rung": "P0",
+            "arm": "REP-A",
+            "base_arm": "E-interface",
+            "seed": 42,
+            "c_plus": 0,
+            "life_init_bitwise_equal_all_arms": true,
+            "f_theta_unchanged_all_life_arms": true,
+            "bptt_horizon_ms": 180.0,
+            "loss_mode": "segment_rate",
+            "life_arms": {
+              "contingent": {
+                "mode": "contingent",
+                "n_life_trials": 40,
+                "f_theta_unchanged_during_life": true,
+                "probes_left_canonical_tick_unchanged": true,
+                "life_q_ro_diff_first_quarter_hz": 40.0,
+                "life_q_ro_diff_last_quarter_hz": 80.0,
+                "life_q_ro_diff_overall_hz": 65.26315789473684,
+                "life_mean_e_rate_hz": 22.916666666666668,
+                "s_ampa_init_mean": 1.0,
+                "s_ampa_end_mean": 1.2881935834884644,
+                "s_ampa_delta_mean": 0.28819358348846436,
+                "s_ampa_init_vec": [
+                  1.0
+                ],
+                "s_ampa_end_vec": [
+                  1.2881935834884644
+                ],
+                "s_ampa_delta_vec": [
+                  0.28819358348846436
+                ],
+                "s_nmda_end_mean": 0.4290528893470764,
+                "s_gaba_end_mean": 0.0,
+                "selectivity": {},
+                "probe_777_q_ro": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_ind_q_ro": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_777_q_anticip": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_ind_q_anticip": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_777_mean_e_rate_hz": 23.75,
+                "probe_ind_mean_e_rate_hz": 23.75,
+                "probe_777_q_mean_rate_hz": 10.555555555555554,
+                "ridge_777": {
+                  "preout_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "preout_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  }
+                },
+                "life_nonfinite_ok": true
+              },
+              "no_learning": {
+                "mode": "no_learning",
+                "n_life_trials": 40,
+                "f_theta_unchanged_during_life": true,
+                "probes_left_canonical_tick_unchanged": true,
+                "life_q_ro_diff_first_quarter_hz": 40.0,
+                "life_q_ro_diff_last_quarter_hz": 40.0,
+                "life_q_ro_diff_overall_hz": 40.0,
+                "life_mean_e_rate_hz": 21.11111111111111,
+                "s_ampa_init_mean": 1.0,
+                "s_ampa_end_mean": 1.0,
+                "s_ampa_delta_mean": 0.0,
+                "s_ampa_init_vec": [
+                  1.0
+                ],
+                "s_ampa_end_vec": [
+                  1.0
+                ],
+                "s_ampa_delta_vec": [
+                  0.0
+                ],
+                "s_nmda_end_mean": 0.33000001311302185,
+                "s_gaba_end_mean": 0.0,
+                "selectivity": {},
+                "probe_777_q_ro": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_ind_q_ro": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_777_q_anticip": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_ind_q_anticip": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_777_mean_e_rate_hz": 21.11111111111111,
+                "probe_ind_mean_e_rate_hz": 21.11111111111111,
+                "probe_777_q_mean_rate_hz": 5.277777777777777,
+                "ridge_777": {
+                  "preout_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "preout_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  }
+                },
+                "life_nonfinite_ok": true
+              },
+              "shuffled_M_env": {
+                "mode": "shuffled_M_env",
+                "n_life_trials": 40,
+                "f_theta_unchanged_during_life": true,
+                "probes_left_canonical_tick_unchanged": true,
+                "life_q_ro_diff_first_quarter_hz": 40.0,
+                "life_q_ro_diff_last_quarter_hz": 80.0,
+                "life_q_ro_diff_overall_hz": 65.26315789473684,
+                "life_mean_e_rate_hz": 22.916666666666668,
+                "s_ampa_init_mean": 1.0,
+                "s_ampa_end_mean": 1.2825803756713867,
+                "s_ampa_delta_mean": 0.2825803756713867,
+                "s_ampa_init_vec": [
+                  1.0
+                ],
+                "s_ampa_end_vec": [
+                  1.2825803756713867
+                ],
+                "s_ampa_delta_vec": [
+                  0.2825803756713867
+                ],
+                "s_nmda_end_mean": 0.4267898499965668,
+                "s_gaba_end_mean": 0.0,
+                "selectivity": {},
+                "probe_777_q_ro": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_ind_q_ro": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_777_q_anticip": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_ind_q_anticip": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_777_mean_e_rate_hz": 23.75,
+                "probe_ind_mean_e_rate_hz": 23.75,
+                "probe_777_q_mean_rate_hz": 10.555555555555554,
+                "ridge_777": {
+                  "preout_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "preout_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  }
+                },
+                "life_nonfinite_ok": true
+              },
+              "zero_modulator": {
+                "mode": "zero_modulator",
+                "n_life_trials": 40,
+                "f_theta_unchanged_during_life": true,
+                "probes_left_canonical_tick_unchanged": true,
+                "life_q_ro_diff_first_quarter_hz": 40.0,
+                "life_q_ro_diff_last_quarter_hz": 80.0,
+                "life_q_ro_diff_overall_hz": 65.26315789473684,
+                "life_mean_e_rate_hz": 22.916666666666668,
+                "s_ampa_init_mean": 1.0,
+                "s_ampa_end_mean": 1.300193190574646,
+                "s_ampa_delta_mean": 0.300193190574646,
+                "s_ampa_init_vec": [
+                  1.0
+                ],
+                "s_ampa_end_vec": [
+                  1.300193190574646
+                ],
+                "s_ampa_delta_vec": [
+                  0.300193190574646
+                ],
+                "s_nmda_end_mean": 0.43564945459365845,
+                "s_gaba_end_mean": 0.0,
+                "selectivity": {},
+                "probe_777_q_ro": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_ind_q_ro": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_777_q_anticip": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_ind_q_anticip": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_777_mean_e_rate_hz": 23.75,
+                "probe_ind_mean_e_rate_hz": 23.75,
+                "probe_777_q_mean_rate_hz": 10.555555555555554,
+                "ridge_777": {
+                  "preout_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "preout_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  }
+                },
+                "life_nonfinite_ok": true
+              }
+            },
+            "wall_sec": 41.18078349996358
+          },
+          {
+            "rung": "P0",
+            "arm": "REP-A",
+            "base_arm": "E-interface",
+            "seed": 43,
+            "c_plus": 0,
+            "life_init_bitwise_equal_all_arms": true,
+            "f_theta_unchanged_all_life_arms": true,
+            "bptt_horizon_ms": 180.0,
+            "loss_mode": "segment_rate",
+            "life_arms": {
+              "contingent": {
+                "mode": "contingent",
+                "n_life_trials": 40,
+                "f_theta_unchanged_during_life": true,
+                "probes_left_canonical_tick_unchanged": true,
+                "life_q_ro_diff_first_quarter_hz": 40.0,
+                "life_q_ro_diff_last_quarter_hz": 40.0,
+                "life_q_ro_diff_overall_hz": 40.0,
+                "life_mean_e_rate_hz": 21.11111111111111,
+                "s_ampa_init_mean": 1.0,
+                "s_ampa_end_mean": 0.9978196024894714,
+                "s_ampa_delta_mean": -0.0021803975105285645,
+                "s_ampa_init_vec": [
+                  1.0
+                ],
+                "s_ampa_end_vec": [
+                  0.9978196024894714
+                ],
+                "s_ampa_delta_vec": [
+                  -0.0021803975105285645
+                ],
+                "s_nmda_end_mean": 0.31561800837516785,
+                "s_gaba_end_mean": 0.0,
+                "selectivity": {},
+                "probe_777_q_ro": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_ind_q_ro": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_777_q_anticip": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_ind_q_anticip": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_777_mean_e_rate_hz": 21.11111111111111,
+                "probe_ind_mean_e_rate_hz": 13.333333333333332,
+                "probe_777_q_mean_rate_hz": 5.277777777777777,
+                "ridge_777": {
+                  "preout_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "preout_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  }
+                },
+                "life_nonfinite_ok": true
+              },
+              "no_learning": {
+                "mode": "no_learning",
+                "n_life_trials": 40,
+                "f_theta_unchanged_during_life": true,
+                "probes_left_canonical_tick_unchanged": true,
+                "life_q_ro_diff_first_quarter_hz": 40.0,
+                "life_q_ro_diff_last_quarter_hz": 40.0,
+                "life_q_ro_diff_overall_hz": 40.0,
+                "life_mean_e_rate_hz": 21.11111111111111,
+                "s_ampa_init_mean": 1.0,
+                "s_ampa_end_mean": 1.0,
+                "s_ampa_delta_mean": 0.0,
+                "s_ampa_init_vec": [
+                  1.0
+                ],
+                "s_ampa_end_vec": [
+                  1.0
+                ],
+                "s_ampa_delta_vec": [
+                  0.0
+                ],
+                "s_nmda_end_mean": 0.33000001311302185,
+                "s_gaba_end_mean": 0.0,
+                "selectivity": {},
+                "probe_777_q_ro": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_ind_q_ro": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_777_q_anticip": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_ind_q_anticip": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_777_mean_e_rate_hz": 21.11111111111111,
+                "probe_ind_mean_e_rate_hz": 13.333333333333332,
+                "probe_777_q_mean_rate_hz": 5.277777777777777,
+                "ridge_777": {
+                  "preout_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "preout_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  }
+                },
+                "life_nonfinite_ok": true
+              },
+              "shuffled_M_env": {
+                "mode": "shuffled_M_env",
+                "n_life_trials": 40,
+                "f_theta_unchanged_during_life": true,
+                "probes_left_canonical_tick_unchanged": true,
+                "life_q_ro_diff_first_quarter_hz": 40.0,
+                "life_q_ro_diff_last_quarter_hz": 40.0,
+                "life_q_ro_diff_overall_hz": 40.0,
+                "life_mean_e_rate_hz": 21.11111111111111,
+                "s_ampa_init_mean": 1.0,
+                "s_ampa_end_mean": 0.9960162043571472,
+                "s_ampa_delta_mean": -0.003983795642852783,
+                "s_ampa_init_vec": [
+                  1.0
+                ],
+                "s_ampa_end_vec": [
+                  0.9960162043571472
+                ],
+                "s_ampa_delta_vec": [
+                  -0.003983795642852783
+                ],
+                "s_nmda_end_mean": 0.3148871660232544,
+                "s_gaba_end_mean": 0.0,
+                "selectivity": {},
+                "probe_777_q_ro": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_ind_q_ro": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_777_q_anticip": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_ind_q_anticip": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_777_mean_e_rate_hz": 21.11111111111111,
+                "probe_ind_mean_e_rate_hz": 13.333333333333332,
+                "probe_777_q_mean_rate_hz": 5.277777777777777,
+                "ridge_777": {
+                  "preout_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "preout_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  }
+                },
+                "life_nonfinite_ok": true
+              },
+              "zero_modulator": {
+                "mode": "zero_modulator",
+                "n_life_trials": 40,
+                "f_theta_unchanged_during_life": true,
+                "probes_left_canonical_tick_unchanged": true,
+                "life_q_ro_diff_first_quarter_hz": 40.0,
+                "life_q_ro_diff_last_quarter_hz": 40.0,
+                "life_q_ro_diff_overall_hz": 40.0,
+                "life_mean_e_rate_hz": 21.11111111111111,
+                "s_ampa_init_mean": 1.0,
+                "s_ampa_end_mean": 1.044349193572998,
+                "s_ampa_delta_mean": 0.04434919357299805,
+                "s_ampa_init_vec": [
+                  1.0
+                ],
+                "s_ampa_end_vec": [
+                  1.044349193572998
+                ],
+                "s_ampa_delta_vec": [
+                  0.04434919357299805
+                ],
+                "s_nmda_end_mean": 0.3406740725040436,
+                "s_gaba_end_mean": 0.0,
+                "selectivity": {},
+                "probe_777_q_ro": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_ind_q_ro": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_777_q_anticip": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_ind_q_anticip": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_777_mean_e_rate_hz": 21.11111111111111,
+                "probe_ind_mean_e_rate_hz": 13.333333333333332,
+                "probe_777_q_mean_rate_hz": 5.277777777777777,
+                "ridge_777": {
+                  "preout_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "preout_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  }
+                },
+                "life_nonfinite_ok": true
+              }
+            },
+            "wall_sec": 40.23775358393323
+          },
+          {
+            "rung": "P0",
+            "arm": "REP-A",
+            "base_arm": "E-interface",
+            "seed": 44,
+            "c_plus": 0,
+            "life_init_bitwise_equal_all_arms": true,
+            "f_theta_unchanged_all_life_arms": true,
+            "bptt_horizon_ms": 180.0,
+            "loss_mode": "segment_rate",
+            "life_arms": {
+              "contingent": {
+                "mode": "contingent",
+                "n_life_trials": 40,
+                "f_theta_unchanged_during_life": true,
+                "probes_left_canonical_tick_unchanged": true,
+                "life_q_ro_diff_first_quarter_hz": 40.0,
+                "life_q_ro_diff_last_quarter_hz": 50.0,
+                "life_q_ro_diff_overall_hz": 42.666666666666664,
+                "life_mean_e_rate_hz": 17.5,
+                "s_ampa_init_mean": 1.0,
+                "s_ampa_end_mean": 1.2091940641403198,
+                "s_ampa_delta_mean": 0.20919406414031982,
+                "s_ampa_init_vec": [
+                  1.0
+                ],
+                "s_ampa_end_vec": [
+                  1.2091940641403198
+                ],
+                "s_ampa_delta_vec": [
+                  0.20919406414031982
+                ],
+                "s_nmda_end_mean": 0.37622377276420593,
+                "s_gaba_end_mean": 0.0,
+                "selectivity": {},
+                "probe_777_q_ro": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_ind_q_ro": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_777_q_anticip": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_ind_q_anticip": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_777_mean_e_rate_hz": 23.75,
+                "probe_ind_mean_e_rate_hz": 31.25,
+                "probe_777_q_mean_rate_hz": 10.555555555555554,
+                "ridge_777": {
+                  "preout_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "preout_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  }
+                },
+                "life_nonfinite_ok": true
+              },
+              "no_learning": {
+                "mode": "no_learning",
+                "n_life_trials": 40,
+                "f_theta_unchanged_during_life": true,
+                "probes_left_canonical_tick_unchanged": true,
+                "life_q_ro_diff_first_quarter_hz": 40.0,
+                "life_q_ro_diff_last_quarter_hz": 40.0,
+                "life_q_ro_diff_overall_hz": 40.0,
+                "life_mean_e_rate_hz": 16.666666666666668,
+                "s_ampa_init_mean": 1.0,
+                "s_ampa_end_mean": 1.0,
+                "s_ampa_delta_mean": 0.0,
+                "s_ampa_init_vec": [
+                  1.0
+                ],
+                "s_ampa_end_vec": [
+                  1.0
+                ],
+                "s_ampa_delta_vec": [
+                  0.0
+                ],
+                "s_nmda_end_mean": 0.33000001311302185,
+                "s_gaba_end_mean": 0.0,
+                "selectivity": {},
+                "probe_777_q_ro": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_ind_q_ro": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_777_q_anticip": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_ind_q_anticip": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_777_mean_e_rate_hz": 21.11111111111111,
+                "probe_ind_mean_e_rate_hz": 27.77777777777778,
+                "probe_777_q_mean_rate_hz": 5.277777777777777,
+                "ridge_777": {
+                  "preout_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "preout_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  }
+                },
+                "life_nonfinite_ok": true
+              },
+              "shuffled_M_env": {
+                "mode": "shuffled_M_env",
+                "n_life_trials": 40,
+                "f_theta_unchanged_during_life": true,
+                "probes_left_canonical_tick_unchanged": true,
+                "life_q_ro_diff_first_quarter_hz": 40.0,
+                "life_q_ro_diff_last_quarter_hz": 50.0,
+                "life_q_ro_diff_overall_hz": 42.666666666666664,
+                "life_mean_e_rate_hz": 17.36111111111111,
+                "s_ampa_init_mean": 1.0,
+                "s_ampa_end_mean": 1.2009292840957642,
+                "s_ampa_delta_mean": 0.20092928409576416,
+                "s_ampa_init_vec": [
+                  1.0
+                ],
+                "s_ampa_end_vec": [
+                  1.2009292840957642
+                ],
+                "s_ampa_delta_vec": [
+                  0.20092928409576416
+                ],
+                "s_nmda_end_mean": 0.3738069534301758,
+                "s_gaba_end_mean": 0.0,
+                "selectivity": {},
+                "probe_777_q_ro": {
+                  "c_plus_mean_hz": 73.6842105263158,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 73.6842105263158
+                },
+                "probe_ind_q_ro": {
+                  "c_plus_mean_hz": 78.4,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 78.4
+                },
+                "probe_777_q_anticip": {
+                  "c_plus_mean_hz": 73.6842105263158,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 73.6842105263158
+                },
+                "probe_ind_q_anticip": {
+                  "c_plus_mean_hz": 78.4,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 78.4
+                },
+                "probe_777_mean_e_rate_hz": 23.75,
+                "probe_ind_mean_e_rate_hz": 31.25,
+                "probe_777_q_mean_rate_hz": 10.555555555555554,
+                "ridge_777": {
+                  "preout_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "preout_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  }
+                },
+                "life_nonfinite_ok": true
+              },
+              "zero_modulator": {
+                "mode": "zero_modulator",
+                "n_life_trials": 40,
+                "f_theta_unchanged_during_life": true,
+                "probes_left_canonical_tick_unchanged": true,
+                "life_q_ro_diff_first_quarter_hz": 40.0,
+                "life_q_ro_diff_last_quarter_hz": 60.0,
+                "life_q_ro_diff_overall_hz": 48.0,
+                "life_mean_e_rate_hz": 17.77777777777778,
+                "s_ampa_init_mean": 1.0,
+                "s_ampa_end_mean": 1.2264862060546875,
+                "s_ampa_delta_mean": 0.2264862060546875,
+                "s_ampa_init_vec": [
+                  1.0
+                ],
+                "s_ampa_end_vec": [
+                  1.2264862060546875
+                ],
+                "s_ampa_delta_vec": [
+                  0.2264862060546875
+                ],
+                "s_nmda_end_mean": 0.39024996757507324,
+                "s_gaba_end_mean": 0.0,
+                "selectivity": {},
+                "probe_777_q_ro": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_ind_q_ro": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_777_q_anticip": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_ind_q_anticip": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_777_mean_e_rate_hz": 23.75,
+                "probe_ind_mean_e_rate_hz": 31.25,
+                "probe_777_q_mean_rate_hz": 10.555555555555554,
+                "ridge_777": {
+                  "preout_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "preout_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  }
+                },
+                "life_nonfinite_ok": true
+              }
+            },
+            "wall_sec": 40.31095166702289
+          },
+          {
+            "rung": "P0",
+            "arm": "REP-A",
+            "base_arm": "E-interface",
+            "seed": 45,
+            "c_plus": 0,
+            "life_init_bitwise_equal_all_arms": true,
+            "f_theta_unchanged_all_life_arms": true,
+            "bptt_horizon_ms": 180.0,
+            "loss_mode": "segment_rate",
+            "life_arms": {
+              "contingent": {
+                "mode": "contingent",
+                "n_life_trials": 40,
+                "f_theta_unchanged_during_life": true,
+                "probes_left_canonical_tick_unchanged": true,
+                "life_q_ro_diff_first_quarter_hz": 40.0,
+                "life_q_ro_diff_last_quarter_hz": 80.0,
+                "life_q_ro_diff_overall_hz": 65.0,
+                "life_mean_e_rate_hz": 29.02777777777778,
+                "s_ampa_init_mean": 1.0,
+                "s_ampa_end_mean": 1.3048001527786255,
+                "s_ampa_delta_mean": 0.3048001527786255,
+                "s_ampa_init_vec": [
+                  1.0
+                ],
+                "s_ampa_end_vec": [
+                  1.3048001527786255
+                ],
+                "s_ampa_delta_vec": [
+                  0.3048001527786255
+                ],
+                "s_nmda_end_mean": 0.43441370129585266,
+                "s_gaba_end_mean": 0.0,
+                "selectivity": {},
+                "probe_777_q_ro": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_ind_q_ro": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_777_q_anticip": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_ind_q_anticip": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_777_mean_e_rate_hz": 23.75,
+                "probe_ind_mean_e_rate_hz": 26.25,
+                "probe_777_q_mean_rate_hz": 10.555555555555554,
+                "ridge_777": {
+                  "preout_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "preout_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  }
+                },
+                "life_nonfinite_ok": true
+              },
+              "no_learning": {
+                "mode": "no_learning",
+                "n_life_trials": 40,
+                "f_theta_unchanged_during_life": true,
+                "probes_left_canonical_tick_unchanged": true,
+                "life_q_ro_diff_first_quarter_hz": 40.0,
+                "life_q_ro_diff_last_quarter_hz": 40.0,
+                "life_q_ro_diff_overall_hz": 40.0,
+                "life_mean_e_rate_hz": 26.666666666666664,
+                "s_ampa_init_mean": 1.0,
+                "s_ampa_end_mean": 1.0,
+                "s_ampa_delta_mean": 0.0,
+                "s_ampa_init_vec": [
+                  1.0
+                ],
+                "s_ampa_end_vec": [
+                  1.0
+                ],
+                "s_ampa_delta_vec": [
+                  0.0
+                ],
+                "s_nmda_end_mean": 0.33000001311302185,
+                "s_gaba_end_mean": 0.0,
+                "selectivity": {},
+                "probe_777_q_ro": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_ind_q_ro": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_777_q_anticip": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_ind_q_anticip": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_777_mean_e_rate_hz": 21.11111111111111,
+                "probe_ind_mean_e_rate_hz": 23.333333333333332,
+                "probe_777_q_mean_rate_hz": 5.277777777777777,
+                "ridge_777": {
+                  "preout_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "preout_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  }
+                },
+                "life_nonfinite_ok": true
+              },
+              "shuffled_M_env": {
+                "mode": "shuffled_M_env",
+                "n_life_trials": 40,
+                "f_theta_unchanged_during_life": true,
+                "probes_left_canonical_tick_unchanged": true,
+                "life_q_ro_diff_first_quarter_hz": 40.0,
+                "life_q_ro_diff_last_quarter_hz": 80.0,
+                "life_q_ro_diff_overall_hz": 65.0,
+                "life_mean_e_rate_hz": 29.02777777777778,
+                "s_ampa_init_mean": 1.0,
+                "s_ampa_end_mean": 1.3081737756729126,
+                "s_ampa_delta_mean": 0.3081737756729126,
+                "s_ampa_init_vec": [
+                  1.0
+                ],
+                "s_ampa_end_vec": [
+                  1.3081737756729126
+                ],
+                "s_ampa_delta_vec": [
+                  0.3081737756729126
+                ],
+                "s_nmda_end_mean": 0.43417227268218994,
+                "s_gaba_end_mean": 0.0,
+                "selectivity": {},
+                "probe_777_q_ro": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_ind_q_ro": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_777_q_anticip": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_ind_q_anticip": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_777_mean_e_rate_hz": 23.75,
+                "probe_ind_mean_e_rate_hz": 26.25,
+                "probe_777_q_mean_rate_hz": 10.555555555555554,
+                "ridge_777": {
+                  "preout_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "preout_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  }
+                },
+                "life_nonfinite_ok": true
+              },
+              "zero_modulator": {
+                "mode": "zero_modulator",
+                "n_life_trials": 40,
+                "f_theta_unchanged_during_life": true,
+                "probes_left_canonical_tick_unchanged": true,
+                "life_q_ro_diff_first_quarter_hz": 40.0,
+                "life_q_ro_diff_last_quarter_hz": 80.0,
+                "life_q_ro_diff_overall_hz": 65.0,
+                "life_mean_e_rate_hz": 29.02777777777778,
+                "s_ampa_init_mean": 1.0,
+                "s_ampa_end_mean": 1.2871179580688477,
+                "s_ampa_delta_mean": 0.28711795806884766,
+                "s_ampa_init_vec": [
+                  1.0
+                ],
+                "s_ampa_end_vec": [
+                  1.2871179580688477
+                ],
+                "s_ampa_delta_vec": [
+                  0.28711795806884766
+                ],
+                "s_nmda_end_mean": 0.4270993769168854,
+                "s_gaba_end_mean": 0.0,
+                "selectivity": {},
+                "probe_777_q_ro": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_ind_q_ro": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_777_q_anticip": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_ind_q_anticip": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_777_mean_e_rate_hz": 23.75,
+                "probe_ind_mean_e_rate_hz": 26.25,
+                "probe_777_q_mean_rate_hz": 10.555555555555554,
+                "ridge_777": {
+                  "preout_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "preout_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  }
+                },
+                "life_nonfinite_ok": true
+              }
+            },
+            "wall_sec": 29.821398000000045
+          },
+          {
+            "rung": "P0",
+            "arm": "REP-A",
+            "base_arm": "E-interface",
+            "seed": 46,
+            "c_plus": 0,
+            "life_init_bitwise_equal_all_arms": true,
+            "f_theta_unchanged_all_life_arms": true,
+            "bptt_horizon_ms": 180.0,
+            "loss_mode": "segment_rate",
+            "life_arms": {
+              "contingent": {
+                "mode": "contingent",
+                "n_life_trials": 40,
+                "f_theta_unchanged_during_life": true,
+                "probes_left_canonical_tick_unchanged": true,
+                "life_q_ro_diff_first_quarter_hz": 40.0,
+                "life_q_ro_diff_last_quarter_hz": 80.0,
+                "life_q_ro_diff_overall_hz": 62.0,
+                "life_mean_e_rate_hz": 24.305555555555554,
+                "s_ampa_init_mean": 1.0,
+                "s_ampa_end_mean": 1.2895153760910034,
+                "s_ampa_delta_mean": 0.2895153760910034,
+                "s_ampa_init_vec": [
+                  1.0
+                ],
+                "s_ampa_end_vec": [
+                  1.2895153760910034
+                ],
+                "s_ampa_delta_vec": [
+                  0.2895153760910034
+                ],
+                "s_nmda_end_mean": 0.43536025285720825,
+                "s_gaba_end_mean": 0.0,
+                "selectivity": {},
+                "probe_777_q_ro": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_ind_q_ro": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_777_q_anticip": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_ind_q_anticip": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_777_mean_e_rate_hz": 23.75,
+                "probe_ind_mean_e_rate_hz": 27.5,
+                "probe_777_q_mean_rate_hz": 10.555555555555554,
+                "ridge_777": {
+                  "preout_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "preout_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  }
+                },
+                "life_nonfinite_ok": true
+              },
+              "no_learning": {
+                "mode": "no_learning",
+                "n_life_trials": 40,
+                "f_theta_unchanged_during_life": true,
+                "probes_left_canonical_tick_unchanged": true,
+                "life_q_ro_diff_first_quarter_hz": 40.0,
+                "life_q_ro_diff_last_quarter_hz": 40.0,
+                "life_q_ro_diff_overall_hz": 40.0,
+                "life_mean_e_rate_hz": 22.22222222222222,
+                "s_ampa_init_mean": 1.0,
+                "s_ampa_end_mean": 1.0,
+                "s_ampa_delta_mean": 0.0,
+                "s_ampa_init_vec": [
+                  1.0
+                ],
+                "s_ampa_end_vec": [
+                  1.0
+                ],
+                "s_ampa_delta_vec": [
+                  0.0
+                ],
+                "s_nmda_end_mean": 0.33000001311302185,
+                "s_gaba_end_mean": 0.0,
+                "selectivity": {},
+                "probe_777_q_ro": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_ind_q_ro": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_777_q_anticip": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_ind_q_anticip": {
+                  "c_plus_mean_hz": 40.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 40.0
+                },
+                "probe_777_mean_e_rate_hz": 21.11111111111111,
+                "probe_ind_mean_e_rate_hz": 24.444444444444443,
+                "probe_777_q_mean_rate_hz": 5.277777777777777,
+                "ridge_777": {
+                  "preout_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "preout_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  }
+                },
+                "life_nonfinite_ok": true
+              },
+              "shuffled_M_env": {
+                "mode": "shuffled_M_env",
+                "n_life_trials": 40,
+                "f_theta_unchanged_during_life": true,
+                "probes_left_canonical_tick_unchanged": true,
+                "life_q_ro_diff_first_quarter_hz": 40.0,
+                "life_q_ro_diff_last_quarter_hz": 80.0,
+                "life_q_ro_diff_overall_hz": 62.0,
+                "life_mean_e_rate_hz": 24.305555555555554,
+                "s_ampa_init_mean": 1.0,
+                "s_ampa_end_mean": 1.2884143590927124,
+                "s_ampa_delta_mean": 0.2884143590927124,
+                "s_ampa_init_vec": [
+                  1.0
+                ],
+                "s_ampa_end_vec": [
+                  1.2884143590927124
+                ],
+                "s_ampa_delta_vec": [
+                  0.2884143590927124
+                ],
+                "s_nmda_end_mean": 0.4353365898132324,
+                "s_gaba_end_mean": 0.0,
+                "selectivity": {},
+                "probe_777_q_ro": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_ind_q_ro": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_777_q_anticip": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_ind_q_anticip": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_777_mean_e_rate_hz": 23.75,
+                "probe_ind_mean_e_rate_hz": 27.5,
+                "probe_777_q_mean_rate_hz": 10.555555555555554,
+                "ridge_777": {
+                  "preout_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "preout_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  }
+                },
+                "life_nonfinite_ok": true
+              },
+              "zero_modulator": {
+                "mode": "zero_modulator",
+                "n_life_trials": 40,
+                "f_theta_unchanged_during_life": true,
+                "probes_left_canonical_tick_unchanged": true,
+                "life_q_ro_diff_first_quarter_hz": 40.0,
+                "life_q_ro_diff_last_quarter_hz": 80.0,
+                "life_q_ro_diff_overall_hz": 64.0,
+                "life_mean_e_rate_hz": 24.305555555555554,
+                "s_ampa_init_mean": 1.0,
+                "s_ampa_end_mean": 1.3196468353271484,
+                "s_ampa_delta_mean": 0.31964683532714844,
+                "s_ampa_init_vec": [
+                  1.0
+                ],
+                "s_ampa_end_vec": [
+                  1.3196468353271484
+                ],
+                "s_ampa_delta_vec": [
+                  0.31964683532714844
+                ],
+                "s_nmda_end_mean": 0.4428442418575287,
+                "s_gaba_end_mean": 0.0,
+                "selectivity": {},
+                "probe_777_q_ro": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_ind_q_ro": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_777_q_anticip": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_ind_q_anticip": {
+                  "c_plus_mean_hz": 80.0,
+                  "c_minus_mean_hz": 0.0,
+                  "diff_hz": 80.0
+                },
+                "probe_777_mean_e_rate_hz": 23.75,
+                "probe_ind_mean_e_rate_hz": 27.5,
+                "probe_777_q_mean_rate_hz": 10.555555555555554,
+                "ridge_777": {
+                  "preout_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "preout_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_all": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  },
+                  "ro_bins_q": {
+                    "target": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    },
+                    "cue": {
+                      "accuracy": 1.0,
+                      "se": 5e-06
+                    }
+                  }
+                },
+                "life_nonfinite_ok": true
+              }
+            },
+            "wall_sec": 29.790735415997915
+          }
+        ],
+        "mechanism_origin": "distilled_from_teacher",
+        "training_signal": "REP-A supervised distillation diagnostic ONLY (distilled_from_teacher, NOT emergence): MSE trajectory regression to A closed-loop s_ampa (w=1.0) and s_nmda (w=0.25) with per-window variance normalization; offline 120 updates, lr=0.003, B=8, stride=5 ticks, bptt_horizon_ms=180.0; f_theta frozen in life",
+        "note_not_emergence": "REP-A is supervised distillation of A's s_* trajectories into E's rule class; never counted as emergent plasticity.",
+        "val_s_ampa_nrmse_mean": 0.7518717404520109,
+        "val_s_ampa_nrmse_per_seed": [
+          0.36629026444334795,
+          1.029430301364568,
+          1.313442637014509,
+          0.42395419901230813,
+          0.528618696435396,
+          0.849494344441936
+        ],
+        "val_s_ampa_corr_mean": 0.9279760186804209,
+        "val_s_ampa_corr_per_seed": [
+          0.9550799385710927,
+          0.883038008670468,
+          0.9123751441463818,
+          0.9409124267890884,
+          0.9425389799271119,
+          0.9339116139783822
+        ],
+        "delta_s_sign_agreement_mean": 1.0,
+        "final_10ep_mean_loss_sa_nmse_across_seeds": 0.5392921224236488,
+        "rep_a_offline_closed_loop_fit_good": false,
+        "rep_a_closed_loop_functional_learning_supported": false,
+        "repa_paired_vs_nl_777": {
+          "diff_summary": {
+            "n": 6,
+            "mean": 31.228070175438592,
+            "std": 16.111339296417427,
+            "sem": 6.577426724845672,
+            "values": [
+              27.368421052631575,
+              40.0,
+              0.0,
+              40.0,
+              40.0,
+              40.0
+            ]
+          },
+          "permutation_p_one_sided": 0.03125,
+          "sign_test_p_one_sided": 0.03125,
+          "n_wins": 5,
+          "n_non_ties": 5
+        },
+        "a_paired_vs_nl_777_same_seeds": {
+          "diff_summary": {
+            "n": 6,
+            "mean": 32.98245614035088,
+            "std": 26.6518887953923,
+            "sem": 10.880588038351892,
+            "values": [
+              25.263157894736835,
+              40.0,
+              31.578947368421055,
+              0.0,
+              80.0,
+              21.05263157894737
+            ]
+          },
+          "permutation_p_one_sided": 0.03125,
+          "sign_test_p_one_sided": 0.03125,
+          "n_wins": 5,
+          "n_non_ties": 5
+        },
+        "e_paired_vs_nl_777_same_seeds": {
+          "diff_summary": {
+            "n": 6,
+            "mean": -40.0,
+            "std": 0.0,
+            "sem": 0.0,
+            "values": [
+              -40.0,
+              -40.0,
+              -40.0,
+              -40.0,
+              -40.0,
+              -40.0
+            ]
+          },
+          "permutation_p_one_sided": 1.0,
+          "sign_test_p_one_sided": 1.0,
+          "n_wins": 0,
+          "n_non_ties": 6
+        },
+        "rep_a_cont_minus_nl_mean_777_hz": 31.228070175438592,
+        "rep_a_cont_minus_nl_mean_ind_hz": 32.77777777777778,
+        "paired_REP_A_minus_A_contingent_q_ro_777": {
+          "diff_summary": {
+            "n": 6,
+            "mean": -1.7543859649122808,
+            "std": 30.140330453600907,
+            "sem": 12.30473838169848,
+            "values": [
+              2.10526315789474,
+              0.0,
+              -31.578947368421055,
+              40.0,
+              -40.0,
+              18.94736842105263
+            ]
+          },
+          "permutation_p_one_sided": 0.5625,
+          "sign_test_p_one_sided": 0.5,
+          "n_wins": 3,
+          "n_non_ties": 5
+        },
+        "paired_A_gain_777_summary_vals": [
+          25.263157894736835,
+          40.0,
+          31.578947368421055,
+          0.0,
+          80.0,
+          21.05263157894737
+        ],
+        "paired_E_gain_777_summary_vals": [
+          -40.0,
+          -40.0,
+          -40.0,
+          -40.0,
+          -40.0,
+          -40.0
+        ],
+        "rep_a_above_chance_vs_nl_descriptive": true,
+        "rep_a_potentiates_s_ampa_over_life_descriptive": true,
+        "rep_a_cont_readout_within_5hz_of_A_descriptive": true,
+        "rep_a_reward_gating_controls_pass_descriptive": false
+      },
       "paired_e_vs_a_contingent_q_ro_777": {
         "diff_summary": {
           "n": 8,
@@ -12412,7 +15727,7 @@
       ],
       "comparison_type": "unmatched_prediction",
       "biological_claim_ceiling": "algorithmic_level_only",
-      "bottleneck_class": "E_not_yet_measured_or_REP_A_pending"
+      "bottleneck_class": "representability_not_demonstrated_within_preregistered_distillation_budget_or_interface_constraint"
     },
     "P1": {
       "status": "completed",
@@ -33317,12 +36632,684 @@
       "device": "cpu",
       "wall_time_sec": 75.54656804190017,
       "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    },
+    {
+      "training_signal": "REP-A supervised distillation diagnostic ONLY (distilled_from_teacher, NOT emergence): MSE trajectory regression to A closed-loop s_ampa (w=1.0) and s_nmda (w=0.25) with per-window variance normalization; offline 120 updates, lr=0.003, B=8, stride=5 ticks, bptt_horizon_ms=180.0; f_theta frozen in life",
+      "mechanism_origin": "distilled_from_teacher",
+      "arm": "REP-A",
+      "input_diet": {
+        "mode": "E-strict",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "edge_latent",
+          "mod_env"
+        ],
+        "K_latent": 8
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "unmatched_prediction",
+      "convergence_evidence": "evaluated_in_results_json",
+      "causal_ablation_evidence": "paired life clones from bitwise-identical life-start state with no_learning, shuffled_M_env, zero_modulator",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "35082eee958b440b18862e6953d54114f06ebd2d+dirty",
+      "seed": 41,
+      "created_wall_time": 1798481710.2001789,
+      "ladder_rung": "P0",
+      "bptt_horizon_ms": 180.0,
+      "distill_params": {
+        "B": 8,
+        "n_distill_updates": 120,
+        "lr": 0.003,
+        "stride_ticks": 5,
+        "max_grad_norm": 5.0,
+        "n_val_episodes": 3,
+        "num_threads_per_worker": 1,
+        "w_sampa": 1.0,
+        "w_snmda": 0.25
+      },
+      "f_theta_frozen_during_life_bitwise_verified": true,
+      "life_init_snapshot_bitwise_equal": true,
+      "device": "cpu",
+      "wall_time_sec": 41.010316999978386,
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    },
+    {
+      "training_signal": "REP-A supervised distillation diagnostic ONLY (distilled_from_teacher, NOT emergence): MSE trajectory regression to A closed-loop s_ampa (w=1.0) and s_nmda (w=0.25) with per-window variance normalization; offline 120 updates, lr=0.003, B=8, stride=5 ticks, bptt_horizon_ms=180.0; f_theta frozen in life",
+      "mechanism_origin": "distilled_from_teacher",
+      "arm": "REP-A",
+      "input_diet": {
+        "mode": "E-strict",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "edge_latent",
+          "mod_env"
+        ],
+        "K_latent": 8
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "unmatched_prediction",
+      "convergence_evidence": "evaluated_in_results_json",
+      "causal_ablation_evidence": "paired life clones from bitwise-identical life-start state with no_learning, shuffled_M_env, zero_modulator",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "35082eee958b440b18862e6953d54114f06ebd2d+dirty",
+      "seed": 42,
+      "created_wall_time": 1798481709.979384,
+      "ladder_rung": "P0",
+      "bptt_horizon_ms": 180.0,
+      "distill_params": {
+        "B": 8,
+        "n_distill_updates": 120,
+        "lr": 0.003,
+        "stride_ticks": 5,
+        "max_grad_norm": 5.0,
+        "n_val_episodes": 3,
+        "num_threads_per_worker": 1,
+        "w_sampa": 1.0,
+        "w_snmda": 0.25
+      },
+      "f_theta_frozen_during_life_bitwise_verified": true,
+      "life_init_snapshot_bitwise_equal": true,
+      "device": "cpu",
+      "wall_time_sec": 41.18055495794397,
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    },
+    {
+      "training_signal": "REP-A supervised distillation diagnostic ONLY (distilled_from_teacher, NOT emergence): MSE trajectory regression to A closed-loop s_ampa (w=1.0) and s_nmda (w=0.25) with per-window variance normalization; offline 120 updates, lr=0.003, B=8, stride=5 ticks, bptt_horizon_ms=180.0; f_theta frozen in life",
+      "mechanism_origin": "distilled_from_teacher",
+      "arm": "REP-A",
+      "input_diet": {
+        "mode": "E-strict",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "edge_latent",
+          "mod_env"
+        ],
+        "K_latent": 8
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "unmatched_prediction",
+      "convergence_evidence": "evaluated_in_results_json",
+      "causal_ablation_evidence": "paired life clones from bitwise-identical life-start state with no_learning, shuffled_M_env, zero_modulator",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "35082eee958b440b18862e6953d54114f06ebd2d+dirty",
+      "seed": 43,
+      "created_wall_time": 1798481709.004574,
+      "ladder_rung": "P0",
+      "bptt_horizon_ms": 180.0,
+      "distill_params": {
+        "B": 8,
+        "n_distill_updates": 120,
+        "lr": 0.003,
+        "stride_ticks": 5,
+        "max_grad_norm": 5.0,
+        "n_val_episodes": 3,
+        "num_threads_per_worker": 1,
+        "w_sampa": 1.0,
+        "w_snmda": 0.25
+      },
+      "f_theta_frozen_during_life_bitwise_verified": true,
+      "life_init_snapshot_bitwise_equal": true,
+      "device": "cpu",
+      "wall_time_sec": 40.237469624960795,
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    },
+    {
+      "training_signal": "REP-A supervised distillation diagnostic ONLY (distilled_from_teacher, NOT emergence): MSE trajectory regression to A closed-loop s_ampa (w=1.0) and s_nmda (w=0.25) with per-window variance normalization; offline 120 updates, lr=0.003, B=8, stride=5 ticks, bptt_horizon_ms=180.0; f_theta frozen in life",
+      "mechanism_origin": "distilled_from_teacher",
+      "arm": "REP-A",
+      "input_diet": {
+        "mode": "E-strict",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "edge_latent",
+          "mod_env"
+        ],
+        "K_latent": 8
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "unmatched_prediction",
+      "convergence_evidence": "evaluated_in_results_json",
+      "causal_ablation_evidence": "paired life clones from bitwise-identical life-start state with no_learning, shuffled_M_env, zero_modulator",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "35082eee958b440b18862e6953d54114f06ebd2d+dirty",
+      "seed": 44,
+      "created_wall_time": 1798481709.07314,
+      "ladder_rung": "P0",
+      "bptt_horizon_ms": 180.0,
+      "distill_params": {
+        "B": 8,
+        "n_distill_updates": 120,
+        "lr": 0.003,
+        "stride_ticks": 5,
+        "max_grad_norm": 5.0,
+        "n_val_episodes": 3,
+        "num_threads_per_worker": 1,
+        "w_sampa": 1.0,
+        "w_snmda": 0.25
+      },
+      "f_theta_frozen_during_life_bitwise_verified": true,
+      "life_init_snapshot_bitwise_equal": true,
+      "device": "cpu",
+      "wall_time_sec": 40.31071162503213,
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    },
+    {
+      "training_signal": "REP-A supervised distillation diagnostic ONLY (distilled_from_teacher, NOT emergence): MSE trajectory regression to A closed-loop s_ampa (w=1.0) and s_nmda (w=0.25) with per-window variance normalization; offline 120 updates, lr=0.003, B=8, stride=5 ticks, bptt_horizon_ms=180.0; f_theta frozen in life",
+      "mechanism_origin": "distilled_from_teacher",
+      "arm": "REP-A",
+      "input_diet": {
+        "mode": "E-strict",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "edge_latent",
+          "mod_env"
+        ],
+        "K_latent": 8
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "unmatched_prediction",
+      "convergence_evidence": "evaluated_in_results_json",
+      "causal_ablation_evidence": "paired life clones from bitwise-identical life-start state with no_learning, shuffled_M_env, zero_modulator",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "35082eee958b440b18862e6953d54114f06ebd2d+dirty",
+      "seed": 45,
+      "created_wall_time": 1798481738.86561,
+      "ladder_rung": "P0",
+      "bptt_horizon_ms": 180.0,
+      "distill_params": {
+        "B": 8,
+        "n_distill_updates": 120,
+        "lr": 0.003,
+        "stride_ticks": 5,
+        "max_grad_norm": 5.0,
+        "n_val_episodes": 3,
+        "num_threads_per_worker": 1,
+        "w_sampa": 1.0,
+        "w_snmda": 0.25
+      },
+      "f_theta_frozen_during_life_bitwise_verified": true,
+      "life_init_snapshot_bitwise_equal": true,
+      "device": "cpu",
+      "wall_time_sec": 29.821168959024362,
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    },
+    {
+      "training_signal": "REP-A supervised distillation diagnostic ONLY (distilled_from_teacher, NOT emergence): MSE trajectory regression to A closed-loop s_ampa (w=1.0) and s_nmda (w=0.25) with per-window variance normalization; offline 120 updates, lr=0.003, B=8, stride=5 ticks, bptt_horizon_ms=180.0; f_theta frozen in life",
+      "mechanism_origin": "distilled_from_teacher",
+      "arm": "REP-A",
+      "input_diet": {
+        "mode": "E-strict",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "edge_latent",
+          "mod_env"
+        ],
+        "K_latent": 8
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "unmatched_prediction",
+      "convergence_evidence": "evaluated_in_results_json",
+      "causal_ablation_evidence": "paired life clones from bitwise-identical life-start state with no_learning, shuffled_M_env, zero_modulator",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "35082eee958b440b18862e6953d54114f06ebd2d+dirty",
+      "seed": 46,
+      "created_wall_time": 1798481738.906841,
+      "ladder_rung": "P0",
+      "bptt_horizon_ms": 180.0,
+      "distill_params": {
+        "B": 8,
+        "n_distill_updates": 120,
+        "lr": 0.003,
+        "stride_ticks": 5,
+        "max_grad_norm": 5.0,
+        "n_val_episodes": 3,
+        "num_threads_per_worker": 1,
+        "w_sampa": 1.0,
+        "w_snmda": 0.25
+      },
+      "f_theta_frozen_during_life_bitwise_verified": true,
+      "life_init_snapshot_bitwise_equal": true,
+      "device": "cpu",
+      "wall_time_sec": 29.790506665944122,
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    },
+    {
+      "training_signal": "REP-A supervised distillation diagnostic ONLY (distilled_from_teacher, NOT emergence): MSE trajectory regression to A closed-loop s_ampa (w=1.0) and s_nmda (w=0.25) with per-window variance normalization; offline 120 updates, lr=0.003, B=8, stride=5 ticks, bptt_horizon_ms=180.0; f_theta frozen in life",
+      "mechanism_origin": "distilled_from_teacher",
+      "arm": "REP-A",
+      "input_diet": {
+        "mode": "E-strict",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "edge_latent",
+          "mod_env"
+        ],
+        "K_latent": 8
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "unmatched_prediction",
+      "convergence_evidence": "supervised_distillation_complete_not_emergence",
+      "causal_ablation_evidence": "not_yet_evaluated",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "35082eee958b440b18862e6953d54114f06ebd2d+dirty",
+      "seed": 43,
+      "created_wall_time": 1798481611.549936,
+      "ladder_rung": "P0",
+      "bptt_horizon_ms": 180.0,
+      "f_theta_frozen": true,
+      "distill_params": {
+        "B": 8,
+        "n_distill_updates": 120,
+        "lr": 0.003,
+        "stride_ticks": 5,
+        "max_grad_norm": 5.0,
+        "n_val_episodes": 3,
+        "num_threads_per_worker": 1,
+        "w_sampa": 1.0,
+        "w_snmda": 0.25
+      },
+      "val_closed_loop_fidelity": [
+        {
+          "rmse": 0.0187233854085207,
+          "teacher_s_ampa_std": 0.012172147631645203,
+          "val_s_ampa_nrmse": 1.5382154386497546,
+          "s_ampa_corr": 0.9534123893296993,
+          "delta_s_sign_agreement": 1.0,
+          "teacher_s_ampa_mean_abs_delta_window": 0.0,
+          "e_s_ampa_mean_abs_delta_window": 0.0
+        },
+        {
+          "rmse": 0.008499552495777607,
+          "teacher_s_ampa_std": 0.006287210155278444,
+          "val_s_ampa_nrmse": 1.3518798140764843,
+          "s_ampa_corr": 0.7925523397837135,
+          "delta_s_sign_agreement": 1.0,
+          "teacher_s_ampa_mean_abs_delta_window": 0.0,
+          "e_s_ampa_mean_abs_delta_window": 0.0
+        },
+        {
+          "rmse": 0.011589283123612404,
+          "teacher_s_ampa_std": 0.011034967377781868,
+          "val_s_ampa_nrmse": 1.050232658317288,
+          "s_ampa_corr": 0.9911607033257324,
+          "delta_s_sign_agreement": 1.0,
+          "teacher_s_ampa_mean_abs_delta_window": 0.0,
+          "e_s_ampa_mean_abs_delta_window": 0.0
+        }
+      ],
+      "device": "cpu",
+      "wall_time_sec": 65.60542508400977,
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    },
+    {
+      "training_signal": "REP-A supervised distillation diagnostic ONLY (distilled_from_teacher, NOT emergence): MSE trajectory regression to A closed-loop s_ampa (w=1.0) and s_nmda (w=0.25) with per-window variance normalization; offline 120 updates, lr=0.003, B=8, stride=5 ticks, bptt_horizon_ms=180.0; f_theta frozen in life",
+      "mechanism_origin": "distilled_from_teacher",
+      "arm": "REP-A",
+      "input_diet": {
+        "mode": "E-strict",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "edge_latent",
+          "mod_env"
+        ],
+        "K_latent": 8
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "unmatched_prediction",
+      "convergence_evidence": "supervised_distillation_complete_not_emergence",
+      "causal_ablation_evidence": "not_yet_evaluated",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "35082eee958b440b18862e6953d54114f06ebd2d+dirty",
+      "seed": 41,
+      "created_wall_time": 1798481611.801993,
+      "ladder_rung": "P0",
+      "bptt_horizon_ms": 180.0,
+      "f_theta_frozen": true,
+      "distill_params": {
+        "B": 8,
+        "n_distill_updates": 120,
+        "lr": 0.003,
+        "stride_ticks": 5,
+        "max_grad_norm": 5.0,
+        "n_val_episodes": 3,
+        "num_threads_per_worker": 1,
+        "w_sampa": 1.0,
+        "w_snmda": 0.25
+      },
+      "val_closed_loop_fidelity": [
+        {
+          "rmse": 0.004906977992504835,
+          "teacher_s_ampa_std": 0.01040034182369709,
+          "val_s_ampa_nrmse": 0.47180929970247015,
+          "s_ampa_corr": 0.9022034351076447,
+          "delta_s_sign_agreement": 1.0,
+          "teacher_s_ampa_mean_abs_delta_window": 0.0,
+          "e_s_ampa_mean_abs_delta_window": 0.0
+        },
+        {
+          "rmse": 0.005557883530855179,
+          "teacher_s_ampa_std": 0.014467991888523102,
+          "val_s_ampa_nrmse": 0.38415030735979555,
+          "s_ampa_corr": 0.9657786030499946,
+          "delta_s_sign_agreement": 1.0,
+          "teacher_s_ampa_mean_abs_delta_window": 0.0,
+          "e_s_ampa_mean_abs_delta_window": 0.0
+        },
+        {
+          "rmse": 0.00334782712161541,
+          "teacher_s_ampa_std": 0.013782103545963764,
+          "val_s_ampa_nrmse": 0.24291118626777816,
+          "s_ampa_corr": 0.9972577775556388,
+          "delta_s_sign_agreement": 1.0,
+          "teacher_s_ampa_mean_abs_delta_window": 0.0,
+          "e_s_ampa_mean_abs_delta_window": 0.0
+        }
+      ],
+      "device": "cpu",
+      "wall_time_sec": 65.89358449995052,
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    },
+    {
+      "training_signal": "REP-A supervised distillation diagnostic ONLY (distilled_from_teacher, NOT emergence): MSE trajectory regression to A closed-loop s_ampa (w=1.0) and s_nmda (w=0.25) with per-window variance normalization; offline 120 updates, lr=0.003, B=8, stride=5 ticks, bptt_horizon_ms=180.0; f_theta frozen in life",
+      "mechanism_origin": "distilled_from_teacher",
+      "arm": "REP-A",
+      "input_diet": {
+        "mode": "E-strict",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "edge_latent",
+          "mod_env"
+        ],
+        "K_latent": 8
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "unmatched_prediction",
+      "convergence_evidence": "supervised_distillation_complete_not_emergence",
+      "causal_ablation_evidence": "not_yet_evaluated",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "35082eee958b440b18862e6953d54114f06ebd2d+dirty",
+      "seed": 44,
+      "created_wall_time": 1798481612.189363,
+      "ladder_rung": "P0",
+      "bptt_horizon_ms": 180.0,
+      "f_theta_frozen": true,
+      "distill_params": {
+        "B": 8,
+        "n_distill_updates": 120,
+        "lr": 0.003,
+        "stride_ticks": 5,
+        "max_grad_norm": 5.0,
+        "n_val_episodes": 3,
+        "num_threads_per_worker": 1,
+        "w_sampa": 1.0,
+        "w_snmda": 0.25
+      },
+      "val_closed_loop_fidelity": [
+        {
+          "rmse": 0.005518946330994368,
+          "teacher_s_ampa_std": 0.01238234993070364,
+          "val_s_ampa_nrmse": 0.4457107384204533,
+          "s_ampa_corr": 0.9301609769969789,
+          "delta_s_sign_agreement": 1.0,
+          "teacher_s_ampa_mean_abs_delta_window": 0.0,
+          "e_s_ampa_mean_abs_delta_window": 0.0
+        },
+        {
+          "rmse": 0.006654591299593449,
+          "teacher_s_ampa_std": 0.013441873714327812,
+          "val_s_ampa_nrmse": 0.49506426269280157,
+          "s_ampa_corr": 0.9319459187417236,
+          "delta_s_sign_agreement": 1.0,
+          "teacher_s_ampa_mean_abs_delta_window": 0.0,
+          "e_s_ampa_mean_abs_delta_window": 0.0
+        },
+        {
+          "rmse": 0.004258446395397186,
+          "teacher_s_ampa_std": 0.012861993163824081,
+          "val_s_ampa_nrmse": 0.33108759592366943,
+          "s_ampa_corr": 0.9606303846285623,
+          "delta_s_sign_agreement": 1.0,
+          "teacher_s_ampa_mean_abs_delta_window": 0.0,
+          "e_s_ampa_mean_abs_delta_window": 0.0
+        }
+      ],
+      "device": "cpu",
+      "wall_time_sec": 66.25931712496094,
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    },
+    {
+      "training_signal": "REP-A supervised distillation diagnostic ONLY (distilled_from_teacher, NOT emergence): MSE trajectory regression to A closed-loop s_ampa (w=1.0) and s_nmda (w=0.25) with per-window variance normalization; offline 120 updates, lr=0.003, B=8, stride=5 ticks, bptt_horizon_ms=180.0; f_theta frozen in life",
+      "mechanism_origin": "distilled_from_teacher",
+      "arm": "REP-A",
+      "input_diet": {
+        "mode": "E-strict",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "edge_latent",
+          "mod_env"
+        ],
+        "K_latent": 8
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "unmatched_prediction",
+      "convergence_evidence": "supervised_distillation_complete_not_emergence",
+      "causal_ablation_evidence": "not_yet_evaluated",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "35082eee958b440b18862e6953d54114f06ebd2d+dirty",
+      "seed": 42,
+      "created_wall_time": 1798481612.605073,
+      "ladder_rung": "P0",
+      "bptt_horizon_ms": 180.0,
+      "f_theta_frozen": true,
+      "distill_params": {
+        "B": 8,
+        "n_distill_updates": 120,
+        "lr": 0.003,
+        "stride_ticks": 5,
+        "max_grad_norm": 5.0,
+        "n_val_episodes": 3,
+        "num_threads_per_worker": 1,
+        "w_sampa": 1.0,
+        "w_snmda": 0.25
+      },
+      "val_closed_loop_fidelity": [
+        {
+          "rmse": 0.009875540621578693,
+          "teacher_s_ampa_std": 0.005427211988717318,
+          "val_s_ampa_nrmse": 1.8196342140511645,
+          "s_ampa_corr": 0.7371867785084357,
+          "delta_s_sign_agreement": 1.0,
+          "teacher_s_ampa_mean_abs_delta_window": 0.0,
+          "e_s_ampa_mean_abs_delta_window": 0.0
+        },
+        {
+          "rmse": 0.008276558481156826,
+          "teacher_s_ampa_std": 0.012867357581853867,
+          "val_s_ampa_nrmse": 0.6432213007609896,
+          "s_ampa_corr": 0.9397822272611609,
+          "delta_s_sign_agreement": 1.0,
+          "teacher_s_ampa_mean_abs_delta_window": 0.0,
+          "e_s_ampa_mean_abs_delta_window": 0.0
+        },
+        {
+          "rmse": 0.006817308720201254,
+          "teacher_s_ampa_std": 0.010900100693106651,
+          "val_s_ampa_nrmse": 0.6254353892815502,
+          "s_ampa_corr": 0.9721450202418077,
+          "delta_s_sign_agreement": 1.0,
+          "teacher_s_ampa_mean_abs_delta_window": 0.0,
+          "e_s_ampa_mean_abs_delta_window": 0.0
+        }
+      ],
+      "device": "cpu",
+      "wall_time_sec": 66.69108204101212,
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    },
+    {
+      "training_signal": "REP-A supervised distillation diagnostic ONLY (distilled_from_teacher, NOT emergence): MSE trajectory regression to A closed-loop s_ampa (w=1.0) and s_nmda (w=0.25) with per-window variance normalization; offline 120 updates, lr=0.003, B=8, stride=5 ticks, bptt_horizon_ms=180.0; f_theta frozen in life",
+      "mechanism_origin": "distilled_from_teacher",
+      "arm": "REP-A",
+      "input_diet": {
+        "mode": "E-strict",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "edge_latent",
+          "mod_env"
+        ],
+        "K_latent": 8
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "unmatched_prediction",
+      "convergence_evidence": "supervised_distillation_complete_not_emergence",
+      "causal_ablation_evidence": "not_yet_evaluated",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "35082eee958b440b18862e6953d54114f06ebd2d+dirty",
+      "seed": 45,
+      "created_wall_time": 1798481667.862015,
+      "ladder_rung": "P0",
+      "bptt_horizon_ms": 180.0,
+      "f_theta_frozen": true,
+      "distill_params": {
+        "B": 8,
+        "n_distill_updates": 120,
+        "lr": 0.003,
+        "stride_ticks": 5,
+        "max_grad_norm": 5.0,
+        "n_val_episodes": 3,
+        "num_threads_per_worker": 1,
+        "w_sampa": 1.0,
+        "w_snmda": 0.25
+      },
+      "val_closed_loop_fidelity": [
+        {
+          "rmse": 0.006420972757041454,
+          "teacher_s_ampa_std": 0.012224380858242512,
+          "val_s_ampa_nrmse": 0.5252595474160147,
+          "s_ampa_corr": 0.9787473525320558,
+          "delta_s_sign_agreement": 1.0,
+          "teacher_s_ampa_mean_abs_delta_window": 0.0,
+          "e_s_ampa_mean_abs_delta_window": 0.0
+        },
+        {
+          "rmse": 0.007557212840765715,
+          "teacher_s_ampa_std": 0.013441873714327812,
+          "val_s_ampa_nrmse": 0.5622142419557487,
+          "s_ampa_corr": 0.9185522178606973,
+          "delta_s_sign_agreement": 1.0,
+          "teacher_s_ampa_mean_abs_delta_window": 0.0,
+          "e_s_ampa_mean_abs_delta_window": 0.0
+        },
+        {
+          "rmse": 0.00641286326572299,
+          "teacher_s_ampa_std": 0.012867357581853867,
+          "val_s_ampa_nrmse": 0.4983822999344249,
+          "s_ampa_corr": 0.9303173693885826,
+          "delta_s_sign_agreement": 1.0,
+          "teacher_s_ampa_mean_abs_delta_window": 0.0,
+          "e_s_ampa_mean_abs_delta_window": 0.0
+        }
+      ],
+      "device": "cpu",
+      "wall_time_sec": 56.216716832946986,
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    },
+    {
+      "training_signal": "REP-A supervised distillation diagnostic ONLY (distilled_from_teacher, NOT emergence): MSE trajectory regression to A closed-loop s_ampa (w=1.0) and s_nmda (w=0.25) with per-window variance normalization; offline 120 updates, lr=0.003, B=8, stride=5 ticks, bptt_horizon_ms=180.0; f_theta frozen in life",
+      "mechanism_origin": "distilled_from_teacher",
+      "arm": "REP-A",
+      "input_diet": {
+        "mode": "E-strict",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "edge_latent",
+          "mod_env"
+        ],
+        "K_latent": 8
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "unmatched_prediction",
+      "convergence_evidence": "supervised_distillation_complete_not_emergence",
+      "causal_ablation_evidence": "not_yet_evaluated",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "35082eee958b440b18862e6953d54114f06ebd2d+dirty",
+      "seed": 46,
+      "created_wall_time": 1798481668.501188,
+      "ladder_rung": "P0",
+      "bptt_horizon_ms": 180.0,
+      "f_theta_frozen": true,
+      "distill_params": {
+        "B": 8,
+        "n_distill_updates": 120,
+        "lr": 0.003,
+        "stride_ticks": 5,
+        "max_grad_norm": 5.0,
+        "n_val_episodes": 3,
+        "num_threads_per_worker": 1,
+        "w_sampa": 1.0,
+        "w_snmda": 0.25
+      },
+      "val_closed_loop_fidelity": [
+        {
+          "rmse": 0.009093711152672768,
+          "teacher_s_ampa_std": 0.010900100693106651,
+          "val_s_ampa_nrmse": 0.8342777198768205,
+          "s_ampa_corr": 0.9601325458468369,
+          "delta_s_sign_agreement": 1.0,
+          "teacher_s_ampa_mean_abs_delta_window": 0.0,
+          "e_s_ampa_mean_abs_delta_window": 0.0
+        },
+        {
+          "rmse": 0.008529956452548504,
+          "teacher_s_ampa_std": 0.014540527947247028,
+          "val_s_ampa_nrmse": 0.5866332009054381,
+          "s_ampa_corr": 0.9680199269293605,
+          "delta_s_sign_agreement": 1.0,
+          "teacher_s_ampa_mean_abs_delta_window": 0.0,
+          "e_s_ampa_mean_abs_delta_window": 0.0
+        },
+        {
+          "rmse": 0.01160413958132267,
+          "teacher_s_ampa_std": 0.010291261598467827,
+          "val_s_ampa_nrmse": 1.1275721125435492,
+          "s_ampa_corr": 0.8735823691589492,
+          "delta_s_sign_agreement": 1.0,
+          "teacher_s_ampa_mean_abs_delta_window": 0.0,
+          "e_s_ampa_mean_abs_delta_window": 0.0
+        }
+      ],
+      "device": "cpu",
+      "wall_time_sec": 56.58898733300157,
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
     }
   ],
   "budget_accounting": {
     "ladder_preregistered_primary": 24,
     "ladder_diagnostic_search": 0,
-    "ladder_representability": 0,
+    "ladder_representability": 6,
     "caps": {
       "ladder_diagnostic_search": 20,
       "ladder_preregistered_primary": 32,
@@ -33345,13 +37332,13 @@
     "first_failure_found": true,
     "rung": "P0",
     "kind": "E_strict_functional_existence_failure",
-    "bottleneck_class": "E_not_yet_measured_or_REP_A_pending",
+    "bottleneck_class": "representability_not_demonstrated_within_preregistered_distillation_budget_or_interface_constraint",
     "all_four_rungs_E_positive": false,
     "n_contiguous_rungs_evaluated": 1,
     "interpretation": "First point where E-strict functional-only existence fails: immediate reward gating on one synapse beyond global suppression (P0). Group existence flag False; see bottleneck_class and REP-A diagnostic."
   },
   "all_f_theta_bitwise_unchanged_during_life": true,
   "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
-  "code_version_at_last_summary_write": "959e908793c572d16ee2994ad2a427e010dda0c9+dirty",
-  "wall_updated_unix": 1798481392.000125
+  "code_version_at_last_summary_write": "35082eee958b440b18862e6953d54114f06ebd2d+dirty",
+  "wall_updated_unix": 1798481920.774466
 }

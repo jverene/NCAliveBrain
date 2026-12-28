@@ -267,6 +267,18 @@ def _refresh_summary_and_write(summary: dict[str, Any]) -> None:
             rb["bottleneck_class"] = "plant_or_A_ladder_gate_failure_uninterpretable_for_E"
         else:
             rb["bottleneck_class"] = compute_bottleneck_class(True, rb.get("e_strict"), rb.get("rep_a"))
+            if rb.get("rep_a") is not None and "rep_a_above_chance_vs_nl_descriptive" not in rb["rep_a"]:
+                rpb = rb["rep_a"]
+                a_same = [x for x in rb["a_ref"]["life_records"] if int(x["seed"]) in [int(z) for z in rpb.get("seeds", [])]]
+                if a_same:
+                    a_c = float(np.mean([x["life_arms"]["contingent"]["probe_777_q_ro"]["diff_hz"] for x in a_same]))
+                    r_c = float(rpb["per_life_arm_probes"]["contingent"]["q_ro_diff_777_hz"]["mean"])
+                    r_s = float(rpb["per_life_arm_probes"]["contingent"]["s_ampa_end_mean"]["mean"])
+                    nl_s = float(rpb["per_life_arm_probes"]["no_learning"]["s_ampa_end_mean"]["mean"])
+                    rpb["rep_a_above_chance_vs_nl_descriptive"] = bool(rpb["above_chance_vs_no_learning_preregistered"])
+                    rpb["rep_a_potentiates_s_ampa_over_life_descriptive"] = bool(r_s > nl_s + 1e-6)
+                    rpb["rep_a_cont_readout_within_5hz_of_A_descriptive"] = bool(abs(r_c - a_c) <= 5.0)
+                    rpb["rep_a_reward_gating_controls_pass_descriptive"] = bool(rpb["contingent_exceeds_shuffled_and_zero_modulator_mean"])
 
     if (ROOT / BUDGET_PATH_REL).exists():
         bdoc = load_ladder_budget(BUDGET_PATH_REL)
@@ -1055,6 +1067,19 @@ def part_run_repa(args: argparse.Namespace) -> None:
     rep_blk["final_10ep_mean_loss_sa_nmse_across_seeds"] = float(np.mean(last10_s))
     rep_blk["rep_a_offline_closed_loop_fit_good"] = bool(nrmse_mean <= 0.5 and corr_mean >= 0.5)
     rep_blk["rep_a_closed_loop_functional_learning_supported"] = bool(rep_blk["emergent_reward_gated_credit_assignment_supported"])
+    a_cont_q777_same = float(np.mean([r["life_arms"]["contingent"]["probe_777_q_ro"]["diff_hz"] for r in [x for x in rb["a_ref"]["life_records"] if int(x["seed"]) in REPA_SEEDS]]))
+    rep_cont_q777_mean = float(rep_blk["per_life_arm_probes"]["contingent"]["q_ro_diff_777_hz"]["mean"])
+    rep_cont_s_end = float(rep_blk["per_life_arm_probes"]["contingent"]["s_ampa_end_mean"]["mean"])
+    rep_blk["rep_a_above_chance_vs_nl_descriptive"] = bool(rep_blk["above_chance_vs_no_learning_preregistered"])
+    rep_blk["rep_a_potentiates_s_ampa_over_life_descriptive"] = bool(rep_cont_s_end > float(rep_blk["per_life_arm_probes"]["no_learning"]["s_ampa_end_mean"]["mean"]) + 1e-6)
+    rep_blk["rep_a_cont_readout_within_5hz_of_A_descriptive"] = bool(abs(rep_cont_q777_mean - a_cont_q777_same) <= 5.0)
+    rep_blk["rep_a_reward_gating_controls_pass_descriptive"] = bool(rep_blk["contingent_exceeds_shuffled_and_zero_modulator_mean"])
+    rep_blk["rep_a_partial_representability_summary_note"] = (
+        "Pre-registered bottleneck_class and strict group flags are kept verbatim. Constructive facts: if rep_a_potentiates_s_ampa_over_life_descriptive and/or "
+        "rep_a_above_chance_vs_nl_descriptive are True, E's exact rule class can express positive local potentiation and above-no_learning functional gain (partial interface representability). "
+        "Reward-gating representability is NOT claimed unless rep_a_reward_gating_controls_pass_descriptive (and strict group flag) are True; finite 120-update distillation budget non-success "
+        "does not prove mathematical non-representability of M_env gating."
+    )
 
     # Paired A and E life records on same seeds 41-46 from summary (exact same life streams)
     a_life_same = sorted([r for r in rb["a_ref"]["life_records"] if int(r["seed"]) in REPA_SEEDS], key=lambda x: int(x["seed"]))
