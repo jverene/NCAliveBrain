@@ -98,6 +98,41 @@ def test_train_smoke_checkpoint_life_and_A_manifests() -> None:
         "min_updates": 2, "max_updates": 3, "eval_every": 1,
         "ckpt_subdir": "of_unit_smoke",
     })
+    # Continuous-lifetime smoke on non-OF-pilot dev seed 3100 (0 OF pilot budget; checks state never resets).
+    hp_c = of_func.official_of_meta_hp(num_threads=1)
+    hp_c.update({
+        "B": 4, "K_bptt": 4, "n_sub": 1, "val_trials": 6, "val_first_scored_trial": 1, "val_num_episodes": 1,
+        "min_updates": 2, "max_updates": 3, "eval_every": 1, "continuous_life_carry": True,
+        "ckpt_subdir": "of_cont_unit_smoke",
+    })
+    label_c = "unit_smoke_of_cont_cleanup"
+    ck_c_path = Path("results/mc_engineering/of_cont_unit_smoke") / f"{label_c}.pt"
+    try:
+        out_c = of_func.train_of_func_cont_worker({"seed": 3100, "label": label_c, "hp": hp_c})
+        period = int(round(90.0 / 1.0))
+        assert out_c["final_train_state_tick"] == out_c["n_updates_executed"] * 4 * period
+        assert out_c["trainer_kind"] == "continuous_life_carry"
+        ck_c = load_checkpoint_file(out_c["ckpt_path"], map_location="cpu")
+        assert ck_c["final_train_state_tick"] == ck_c["n_updates_executed"] * int(ck_c["meta_params"]["K_bptt"]) * period
+        assert "teacher" not in ck_c["training_signal"].lower() and "distill" not in ck_c["training_signal"].lower()
+        lr_c = of_life.eval_of_trained_seed_worker({
+            "ckpt_path": out_c["ckpt_path"],
+            "life_params": {"n_life_trials": 4, "n_probe_fit_trials": 6, "n_probe_test_trials": 8},
+            "num_threads": 1,
+        })
+        assert lr_c["f_theta_unchanged_all_life_arms"] is True and lr_c["life_streams_disjoint_from_meta_and_val_verified"] is True
+        validate_manifest(lr_c["manifest"])
+    finally:
+        ck_c_path.unlink(missing_ok=True)
+
+    # Guard parity on continuous worker for reserved/fresh/unregistered sci seeds
+    for bad_seed, is_sci, exc in (
+        (3600, False, ValueError), (3700, False, ValueError), (3700, True, RuntimeError), (7000, True, (ValueError, RuntimeError)),
+    ):
+        with pytest.raises(exc):
+            of_func.train_of_func_cont_worker({"seed": bad_seed, "label": "forbidden_cont_seed", "hp": hp_c, "is_scientific_run": is_sci})
+    assert not Path("results/mc_engineering/of_cont_unit_smoke/forbidden_cont_seed.pt").exists()
+
     label = "unit_smoke_of_cleanup"
     ck_path = Path("results/mc_engineering/of_unit_smoke") / f"{label}.pt"
     try:
@@ -220,6 +255,12 @@ def test_pure_gates_eg3_eg4_cl_long_and_dod() -> None:
     _, bec4, _ = of_gates.compute_eg4_gate(bps, bad_p)
     bad_adv, bad_ac = of_gates.compute_of_pilot_advance(bps, [{"converged_stop": True}] * 4, bec4, True)
     assert bad_adv is False and bad_ac["cont_shuf_777_perm_p_le_0p125"] is False
+
+    hp_ok = {"lr": 0.001, "K_bptt": 12}
+    got_hp = of_gates.load_passing_pilot_hp({"pilot_advance_pass": True, "is_scientific_result": False, "consumes_experimental_search_budget": False, "hp_common": hp_ok})
+    assert got_hp == hp_ok
+    with pytest.raises(ValueError):
+        of_gates.load_passing_pilot_hp({"pilot_advance_pass": False, "is_scientific_result": False, "consumes_experimental_search_budget": False, "hp_common": hp_ok})
 
 
 def test_long_rollout_measure_smoke_and_official_once_reservation(tmp_path: Path) -> None:

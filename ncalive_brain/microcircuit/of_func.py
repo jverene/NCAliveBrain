@@ -605,3 +605,319 @@ def train_and_life_of_func_worker(job: dict[str, Any]) -> dict[str, Any]:
     })
     manifest = validate_manifest(life.pop("manifest"))
     return {"train": tr, "life_rec": life, "manifest": manifest}
+
+
+OF_CONT_FUNC_TRAIN_SIGNAL = (
+    "functional_objective_segment_rate_MSE_hz2 on pre-outcome Q readout target-block mean rate over [15,40) ms "
+    "ro windows (per-tick target block R_target in {40,120} Hz on y_target==1 active-cue ticks and 0 Hz on "
+    "y_target==0 blank-cue ticks; bin_ids group ro ticks by target block) plus w_rate hinge and w_energy "
+    "mean(strength^2); continuous-lifetime meta-training carrying organism state across optimizer updates "
+    "with tbptt_detach only between updates; M_env smoothed signed rate error on active trials and residual "
+    "calcium baseline error on blank trials at [40,55) ms via mod_env input only; f_theta frozen in life; "
+    "functional objective only"
+)
+assert "teacher" not in OF_CONT_FUNC_TRAIN_SIGNAL.lower() and "distill" not in OF_CONT_FUNC_TRAIN_SIGNAL.lower()
+
+
+def train_of_func_cont_worker(job: dict[str, Any]) -> dict[str, Any]:
+    """Continuous-lifetime functional-only meta-training on OF task (state carried across Adam updates).
+
+    Organism `state` and `task` (with fixed per-organism `stream_seeds`) are created ONCE at training start
+    and never reset between updates; `tbptt_detach` runs after each update's backward (bptt_horizon_ms is
+    T_ep * dt_ms reported explicitly). Validation runs on a SEPARATE engine `eng_val` (never touches training
+    engine state) for `val_trials` hard-spike trials scored from `val_first_scored_trial`, with f_theta frozen.
+    Checkpoint selection for life is `final_sd` uniformly (never best_val_sd, never life metrics).
+    """
+    boost_self()
+    t0 = time.perf_counter()
+    eng.assert_scientific_budgets_untouched()
+    hp = dict(job["hp"])
+    seed = int(job["seed"])
+    label = str(job["label"])
+    is_sci = bool(job.get("is_scientific_run", False))
+    arm_label = str(job.get("arm_label", "E-OF" if is_sci else "ENG-OF"))
+    if not is_sci:
+        forbidden_eng = set(OF_OLD_RESERVED_UNTOUCHED_SEEDS) | set(OF_FRESH_SCI_SEEDS) | set(OF_RETIRED_SCI_CANDIDATE_SEEDS)
+        if seed in forbidden_eng:
+            raise ValueError(f"engineering continuous training refuses reserved/fresh/retired seed {seed}")
+    torch.set_num_threads(int(hp.get("num_threads_per_worker", 1)))
+
+    rung = OF_RUNG
+    cfg_d = build_of_e_cfg_for_meta(seed, hp)
+
+    if is_sci:
+        root = Path(__file__).resolve().parents[2]
+        prereg_p = root / "docs/OUTCOME_FEEDBACK_SCI_PREREG.md"
+        freeze_p = root / "docs/data/mc_of_sci_freeze.json"
+        budget_p = root / "docs/data/mc_of_sci_budget.json"
+        if not (prereg_p.is_file() and freeze_p.is_file() and budget_p.is_file()):
+            raise RuntimeError("scientific OF training refused: prereg, freeze JSON, and budget ledger must all exist on disk")
+        if seed not in OF_FRESH_SCI_SEEDS:
+            raise ValueError(f"scientific OF training seed {seed} not in pre-registered fresh seeds {OF_FRESH_SCI_SEEDS}")
+        budget_doc = json.loads(budget_p.read_text(encoding="utf-8"))
+        if budget_doc.get("prereg_sha256") != hashlib.sha256(prereg_p.read_bytes()).hexdigest():
+            raise RuntimeError("scientific budget ledger prereg_sha256 mismatch")
+        if budget_doc.get("freeze_json_sha256") != hashlib.sha256(freeze_p.read_bytes()).hexdigest():
+            raise RuntimeError("scientific budget ledger freeze_json_sha256 mismatch")
+        for rel_f, sha_f in budget_doc.get("frozen_files_sha256", {}).items():
+            if hashlib.sha256((root / rel_f).read_bytes()).hexdigest() != sha_f:
+                raise RuntimeError(f"frozen scientific code file modified: {rel_f}")
+        hp_sha = hashlib.sha256(json.dumps(hp, sort_keys=True).encode("utf-8")).hexdigest()
+        if budget_doc.get("hp_sha256") != hp_sha:
+            raise RuntimeError("scientific request hp differs from ledger-wide locked hp_sha256")
+        cfg_sha = of_config_sha256(cfg_d)
+        eid = job.get("sci_budget_entry_id")
+        if eid is None:
+            raise RuntimeError("scientific OF training requires sci_budget_entry_id")
+        entry = budget_doc["runs"][int(eid)]
+        if not (
+            entry.get("kind") == "E-OF_meta"
+            and int(entry.get("seed", -1)) == int(seed)
+            and entry.get("status") == "reserved_before_run"
+            and entry.get("hp_sha256") == hp_sha
+            and entry.get("cfg_sha256") == cfg_sha
+        ):
+            raise RuntimeError("scientific budget entry mismatch")
+
+    topo = build_ladder_topology(rung)
+    cfg = MicrocircuitConfig.from_dict(cfg_d)
+    device, dtype = torch.device("cpu"), torch.float32
+    B = int(hp["B"])
+    period_ticks = int(round(float(cfg.task.period_ms) / float(cfg.plant.dt_ms)))
+    dt_ms = float(cfg.plant.dt_ms)
+    K_bptt = int(hp["K_bptt"])
+    n_sub = int(hp["n_sub"])
+    if n_sub != 1:
+        raise ValueError(f"train_of_func_cont_worker requires n_sub == 1 (single unbroken segment per update), got {n_sub}")
+    T_ep = K_bptt * period_ticks
+    episode_trials = K_bptt
+    episode_ticks = T_ep
+    bptt_horizon_ms = T_ep * dt_ms
+    val_trials = int(hp["val_trials"])
+    val_first_tr = int(hp.get("val_first_scored_trial", 1))
+    T_val = val_trials * period_ticks
+    val_num_ep = int(hp.get("val_num_episodes", 2))
+    val_seed_base = int(hp.get("val_seed_base", 3400))
+    tgt_hi = float(hp["tgt_high_hz"])
+    tgt_lo = float(hp["tgt_low_hz"])
+    fixed_cp = cfg.task.params.get("fixed_c_plus", 0)
+
+    # Persistent training engine state & task created ONCE (never reset between updates).
+    base_ss_b = [int(seed) * 1009 + b * 37 + 1000 for b in range(B)]
+    base_cs_b = balanced_contingency_seeds_ladder(rung, B, int(seed) * 977 + 3000, fixed_c_plus=fixed_cp)
+    eng_m = make_of_engine(cfg, B=B, topology=topo, device=device)
+    eng_m.rule.set_frozen(False)
+    if hasattr(eng_m.rule, "model") and eng_m.rule.model.log_tau.numel() > 0:
+        eng_m.rule.model.log_tau.requires_grad_(bool(cfg.input_diet.learn_log_tau))
+    fresh_of_episode(eng_m, cfg, int(seed) * 100003 + 17, base_ss_b, base_cs_b)
+    opt = torch.optim.Adam(eng_m.rule.parameters(), lr=float(hp["lr"]))
+
+    # Separate validation engine: eval_val never touches eng_m state, task, or RNGs.
+    eng_val = make_of_engine(cfg, B=B, topology=topo, device=device)
+    sa_idx = int(eng_m.reg.e_idx("s_ampa"))
+
+    val_specs = []
+    val_stream_seeds_flat: list[int] = []
+    for vi in range(val_num_ep):
+        vss = [(val_seed_base + vi) * 3571 + b * 97 + 13 for b in range(B)]
+        vcs = balanced_contingency_seeds_ladder(rung, B, 913300 + vi * 77, fixed_c_plus=fixed_cp)
+        val_specs.append((913000 + vi * 101, vss, vcs))
+        val_stream_seeds_flat.extend(int(s) for s in vss)
+
+    def eval_val() -> dict[str, float]:
+        eng_val.rule.load_state_dict(cpu_clone_tree(eng_m.rule.state_dict()))
+        eng_val.rule.set_frozen(True)
+        lt_list, mr_list, s_end_list = [], [], []
+        with torch.no_grad():
+            for rb, vss, vcs in val_specs:
+                task = fresh_of_episode(eng_val, cfg, rb, vss, vcs)
+                eng_val.rule.set_frozen(True)
+                spk, v = rollout_window(eng_val, T_val, surrogate=False)
+                th, bids = task.loss_target_rate_hz_and_bins(0, T_val, B, tgt_hi, tgt_lo, first_scored_trial=val_first_tr)
+                assert int(bids.max().item()) >= 0 and sorted(int(x) for x in bids[bids >= 0].unique().tolist()) == list(range(int(bids.max().item()) + 1)), "val bin_ids must be contiguous non-empty"
+                _, parts = functional_objective_loss(
+                    spk, v, eng_val.state, th, task.readout_mask,
+                    w_task=float(hp["w_task"]), w_rate=float(hp["w_rate"]), w_energy=float(hp["w_energy"]),
+                    min_mean_rate_hz=float(hp["min_hz"]), max_mean_rate_hz=float(hp["max_hz"]),
+                    task_loss_mask=None, bin_ids=bids,
+                )
+                lt_list.append(float(parts["loss_task"]))
+                mr_list.append(float(parts["mean_rate_hz"]))
+                s_end_list.append(float(eng_val.state.edge_ch[:, :, sa_idx].mean().item()))
+        return {
+            "val_loss_task": float(np.mean(lt_list)),
+            "val_mean_rate_hz": float(np.mean(mr_list)),
+            "val_s_ampa_end_mean": float(np.mean(s_end_list)),
+        }
+
+    base_val = eval_val()
+    val_loss_untrained = float(base_val["val_loss_task"])
+    assert val_loss_untrained > 0.0 and np.isfinite(val_loss_untrained)
+
+    ema_decay = float(hp.get("ema_decay", 0.9))
+    min_rel_drop = float(hp.get("ema_min_rel_drop", 0.40))
+    plateau_tol = float(hp.get("ema_plateau_rel_tol", 0.02))
+    trailing_n = int(hp.get("ema_trailing_evals", 8))
+    min_updates = int(hp["min_updates"])
+    max_updates = int(hp["max_updates"])
+    eval_every = int(hp["eval_every"])
+    mg = float(hp["max_grad_norm"])
+
+    ema_prev = val_loss_untrained
+    ema_list: list[float] = []
+    best_val_lt = val_loss_untrained
+    best_val_sd = cpu_clone_tree(eng_m.rule.state_dict())
+    best_update = 0
+    val_curve: list[dict[str, Any]] = [{"update": 0, **base_val, "ema_val_loss": ema_prev}]
+    curve: list[dict[str, Any]] = []
+    nonfinite_loss_skips = 0
+    nonfinite_grad_skips = 0
+    converged_stop = False
+    n_done = 0
+
+    for ep in range(max_updates):
+        opt.zero_grad(set_to_none=True)
+        st_tick = int(eng_m.state.tick)
+        assert st_tick % period_ticks == 0 and st_tick == ep * T_ep, f"continuous training tick {st_tick} != expected {ep*T_ep}"
+        start_tr = st_tick // period_ticks
+        task = eng_m.task
+        th, bids = task.loss_target_rate_hz_and_bins(st_tick, T_ep, B, tgt_hi, tgt_lo, first_scored_trial=start_tr)
+        assert int(bids.max().item()) >= 0 and sorted(int(x) for x in bids[bids >= 0].unique().tolist()) == list(range(int(bids.max().item()) + 1)), "train bin_ids must be contiguous non-empty"
+
+        spk, v = rollout_window(eng_m, T_ep, surrogate=True, surrogate_temp=float(hp["surrogate_temp"]))
+        loss_w, parts_w = functional_objective_loss(
+            spk, v, eng_m.state, th, task.readout_mask,
+            w_task=float(hp["w_task"]), w_rate=float(hp["w_rate"]), w_energy=float(hp["w_energy"]),
+            min_mean_rate_hz=float(hp["min_hz"]), max_mean_rate_hz=float(hp["max_hz"]),
+            task_loss_mask=None, bin_ids=bids,
+        )
+        last_lt = float(parts_w["loss_task"])
+        last_mr = float(parts_w["mean_rate_hz"])
+        gn = 0.0
+        stepped = False
+        if torch.isfinite(loss_w.detach()):
+            loss_w.backward()
+            gn = float(torch.nn.utils.clip_grad_norm_(eng_m.rule.parameters(), mg).item())
+            if np.isfinite(gn):
+                opt.step()
+                stepped = True
+            else:
+                nonfinite_grad_skips += 1
+                opt.zero_grad(set_to_none=True)
+        else:
+            nonfinite_loss_skips += 1
+            opt.zero_grad(set_to_none=True)
+            gn = -1.0
+        # Detach carried lifetime state between optimizer updates (BPTT horizon = T_ep reported).
+        tbptt_detach(eng_m)
+        opt.zero_grad(set_to_none=True)
+
+        curve.append({
+            "epoch": ep, "loss_task_ep": last_lt, "mean_rate_hz_last_win": last_mr,
+            "s_ampa_ep_end_mean": float(eng_m.state.edge_ch[:, :, sa_idx].mean().item()),
+            "grad_norm": float(gn), "stepped": bool(stepped), "lr": float(hp["lr"]),
+            "state_tick_end": int(eng_m.state.tick),
+        })
+        n_done = ep + 1
+
+        if (ep + 1) % eval_every == 0:
+            vp = eval_val()
+            ema = ema_decay * ema_prev + (1.0 - ema_decay) * vp["val_loss_task"]
+            ema_prev = float(ema)
+            ema_list.append(float(ema))
+            if vp["val_loss_task"] < best_val_lt:
+                best_val_lt = float(vp["val_loss_task"])
+                best_val_sd = cpu_clone_tree(eng_m.rule.state_dict())
+                best_update = ep + 1
+            val_curve.append({"update": ep + 1, **vp, "ema_val_loss": ema_prev})
+
+            if (ep + 1) % max(50, eval_every) == 0:
+                print(
+                    f"[OF-CONT meta {label}] ep {ep+1}/{max_updates} val_task={vp['val_loss_task']:.2f} ema={ema_prev:.2f} "
+                    f"(ratio {ema_prev/val_loss_untrained:.3f}, target <={1.0-min_rel_drop:.2f}) val_s_end={vp['val_s_ampa_end_mean']:.3f} "
+                    f"train_s_end={curve[-1]['s_ampa_ep_end_mean']:.3f} best_val={best_val_lt:.2f}@{best_update} wall={time.perf_counter()-t0:.1f}s",
+                    flush=True,
+                )
+
+            if (ep + 1) >= min_updates and len(ema_list) >= trailing_n + 1 and ema_prev <= (1.0 - min_rel_drop) * val_loss_untrained:
+                ref_ema = ema_list[-(trailing_n + 1)]
+                rel_imp = (ref_ema - ema_list[-1]) / max(ref_ema, 1e-12)
+                if rel_imp < plateau_tol:
+                    converged_stop = True
+                    break
+
+    final_train_state_tick = int(eng_m.state.tick)
+    assert final_train_state_tick == int(n_done) * int(T_ep), "training state was reset during continuous meta-training"
+
+    final_sd = cpu_clone_tree(eng_m.rule.state_dict())
+    sd_for_life = final_sd
+    rule_holder = make_of_engine(cfg, B=1, topology=topo)
+    rule_holder.rule.load_state_dict(sd_for_life)
+    rule_holder.rule.set_frozen(True)
+    life_init_sd, rule_meta = build_of_life_init_snapshot(
+        cfg_d, rung, rule_holder.rule, seed, topo,
+        arm_label=arm_label, mechanism_origin="meta_learned_functional_objective", training_signal=OF_CONT_FUNC_TRAIN_SIGNAL,
+    )
+    for k in sd_for_life["model"]:
+        assert torch.equal(life_init_sd["rule"]["model"][k], sd_for_life["model"][k]), "life_init rule weights mismatch"
+
+    life_stream_seed = int(life_init_sd["task"]["stream_seed"])
+    meta_stream_set = {int(s) for s in base_ss_b}
+    val_stream_set = {int(x) for x in val_stream_seeds_flat}
+    check_streams = {int(life_stream_seed), 777, int(life_stream_seed) + 90001, 778}
+    stream_disjoint_ok = len(check_streams & meta_stream_set) == 0 and len(check_streams & val_stream_set) == 0
+    assert stream_disjoint_ok, "life/probe streams overlap continuous meta-training or validation streams"
+
+    out_dir = eng.ENG_DIR / str(hp.get("ckpt_subdir", "of_func_cont"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    ck_path = out_dir / f"{label}.pt"
+    if is_sci and ck_path.exists():
+        raise FileExistsError(f"refusing to overwrite existing scientific checkpoint: {ck_path}")
+    meta_params_record = dict(hp)
+    meta_params_record["loss_mode"] = "segment_rate"
+    meta_params_record["continuous_life_carry"] = True
+    meta_params_record["episode_trials"] = episode_trials
+    meta_params_record["episode_ms"] = float(episode_ticks * dt_ms)
+    ckpt = {
+        "kind": "of_func_meta_checkpoint",
+        "trainer_kind": "continuous_life_carry",
+        "is_scientific_result": bool(is_sci),
+        "engineering_mode": not bool(is_sci),
+        "rung": rung, "arm": arm_label, "arm_label": arm_label, "base_arm": "E-strict",
+        "seed": int(seed), "label": label,
+        "cfg_dict": cfg_d, "meta_params": meta_params_record,
+        "bptt_horizon_ms": float(bptt_horizon_ms), "episode_ms": float(episode_ticks * dt_ms),
+        "life_init_engine_sd": life_init_sd, "rule_meta": rule_meta, "life_stream_seed": life_stream_seed,
+        "f_theta_sd_for_life": sd_for_life, "final_sd": final_sd, "best_val_sd": best_val_sd,
+        "converged_stop": bool(converged_stop), "n_updates_executed": int(n_done),
+        "final_train_state_tick": int(final_train_state_tick),
+        "val_loss_untrained": float(val_loss_untrained), "final_ema_val_loss": float(ema_prev),
+        "best_val_loss_task": float(best_val_lt), "best_update": int(best_update),
+        "final_val_loss_task": float(val_curve[-1]["val_loss_task"]),
+        "training_signal": OF_CONT_FUNC_TRAIN_SIGNAL,
+        "curve": curve, "val_curve": val_curve,
+        "meta_stream_seeds_sha256": hashlib.sha256(json.dumps(sorted(meta_stream_set), sort_keys=True).encode("utf-8")).hexdigest(),
+        "val_stream_seeds_flat": list(val_stream_seeds_flat),
+        "stream_disjoint_verified": bool(stream_disjoint_ok),
+        "feedback_constants": dict(cfg_d["task"]["params"]),
+        "wall_sec": float(time.perf_counter() - t0),
+    }
+    save_checkpoint_file(ckpt, str(ck_path))
+    sha = hashlib.sha256(ck_path.read_bytes()).hexdigest()
+    eng.assert_scientific_budgets_untouched()
+    return {
+        "label": label, "seed": int(seed), "ckpt_path": str(ck_path), "ckpt_sha256": sha,
+        "cfg_dict": cfg_d, "hp": dict(hp), "meta_params": meta_params_record,
+        "bptt_horizon_ms": float(bptt_horizon_ms), "episode_ms": float(episode_ticks * dt_ms),
+        "training_signal": OF_CONT_FUNC_TRAIN_SIGNAL,
+        "trainer_kind": "continuous_life_carry", "final_train_state_tick": int(final_train_state_tick),
+        "arm_label": arm_label,
+        "is_scientific_result": bool(is_sci),
+        "converged_stop": bool(converged_stop), "n_updates_executed": int(n_done),
+        "best_update": int(best_update), "val_loss_untrained": float(val_loss_untrained),
+        "final_ema_val_loss": float(ema_prev), "best_val_loss_task": float(best_val_lt),
+        "final_val_loss_task": float(val_curve[-1]["val_loss_task"]),
+        "final_ema_over_untrained_ratio": float(ema_prev / val_loss_untrained),
+        "nonfinite_loss_skips": nonfinite_loss_skips, "nonfinite_grad_skips": nonfinite_grad_skips,
+        "val_curve": val_curve, "last_curve_rows": curve[-20:], "wall_sec": float(time.perf_counter() - t0),
+    }

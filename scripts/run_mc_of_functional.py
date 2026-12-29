@@ -75,7 +75,9 @@ def _build_pilot_hp(args: argparse.Namespace) -> dict[str, Any]:
     hp["K_bptt"] = int(args.k_bptt)
     hp["n_sub"] = int(args.n_sub)
     hp["val_trials"] = int(args.val_trials)
-    hp["ckpt_subdir"] = f"of_pilot_{args.label}"
+    hp["val_first_scored_trial"] = int(args.val_first_scored_trial)
+    hp["continuous_life_carry"] = bool(args.continuous_life)
+    hp["ckpt_subdir"] = (f"of_cont_pilot_{args.label}" if args.continuous_life else f"of_pilot_{args.label}")
     return hp
 
 
@@ -188,9 +190,10 @@ def mode_run_pilot(args: argparse.Namespace) -> None:
     print(f"[OF pilot {args.label} precond] pass={precond['pass']} ratio={precond['ratio_A_over_nl']:.4f} A_cp={precond['A_postlife_c_plus_ro_hz']:.2f}", flush=True)
 
     jobs = [{"seed": int(r["seed"]), "label": f"{args.label}_s{int(r['seed'])}", "hp": dict(hp)} for _i, r in reserved]
+    worker_fn = of_func.train_of_func_cont_worker if hp.get("continuous_life_carry") else of_func.train_of_func_worker
     ctx = make_spawn_context()
     with ctx.Pool(max(1, min(int(args.workers), len(jobs)))) as pool:
-        train_outs = pool.map(of_func.train_of_func_worker, jobs, chunksize=1)
+        train_outs = pool.map(worker_fn, jobs, chunksize=1)
 
     life = _run_life_for_trained(train_outs, int(args.cl_workers))
     n_conv_stop = sum(1 for t in train_outs if t["converged_stop"])
@@ -289,11 +292,14 @@ def mode_prepare_official(args: argparse.Namespace) -> None:
     out_json = ROOT / "docs/data" / f"mc_of_func_official_{args.label}.json"
     if out_json.exists():
         raise FileExistsError(f"official output already exists: {out_json}")
+    if not args.from_pilot_json:
+        raise ValueError("prepare-official requires --from-pilot-json pointing to a pilot with pilot_advance_pass=True")
+    pilot_doc = json.loads((ROOT / args.from_pilot_json).read_text(encoding="utf-8"))
+    hp = of_gates.load_passing_pilot_hp(pilot_doc)
     precond = of_func.objective_alignment_precondition_of()
     if not precond["pass"]:
         raise RuntimeError(f"objective alignment precondition failed before official dev acceptance: {precond}")
 
-    hp = of_func.official_of_meta_hp(num_threads=1)
     jobs = [{"seed": int(s), "hp": dict(hp)} for s in OF_DEV_ACCEPT_META_SEEDS]
     idxs = of_ledger.reserve_official_dev_runs(jobs, args.label)
     git_sha = _git_head()
@@ -304,6 +310,7 @@ def mode_prepare_official(args: argparse.Namespace) -> None:
         f"`loss_A={precond['loss_task_A_fixed_postlife_s']:.2f}`, `loss_nl={precond['loss_task_no_learning']:.2f}`), "
         f"exact official `hp` JSON `{json.dumps(hp, sort_keys=True)}`, life `40` and `80` trials with 4 controls and paired `A`, "
         f"`CL_LONG` `20,000` ms on main life stream (`paired_A_self_stable_all` required) plus descriptive second stream `life_stream_seed+777`. "
+        f"Source pilot `{args.from_pilot_json}` (label `{pilot_doc.get('label')}`, `pilot_advance_pass=True` verified) — exact `hp` taken verbatim from passing pilot. "
         f"Commit before `run-official`: `{git_sha}`. Gates `EG3`, `EG4`, `CL_LONG` per `docs/OUTCOME_FEEDBACK_TRACK.md` §6; "
         f"ledger permanently blocks any second official acceptance reservation on `3300–3307`."
     )
@@ -335,9 +342,10 @@ def mode_run_official(args: argparse.Namespace) -> None:
         raise RuntimeError(f"official precondition failed: {precond}")
 
     jobs = [{"seed": int(r["seed"]), "label": f"{args.label}_s{int(r['seed'])}", "hp": dict(hp)} for _i, r in rows]
+    worker_fn = of_func.train_of_func_cont_worker if hp.get("continuous_life_carry") else of_func.train_of_func_worker
     ctx = make_spawn_context()
     with ctx.Pool(max(1, min(int(args.workers), len(jobs)))) as pool:
-        train_outs = pool.map(of_func.train_of_func_worker, jobs, chunksize=1)
+        train_outs = pool.map(worker_fn, jobs, chunksize=1)
 
     for t in sorted(train_outs, key=lambda x: int(x["seed"])):
         print(f"[OF official train {t['label']}] updates={t['n_updates_executed']} conv_stop={t['converged_stop']} ema_ratio={t['final_ema_over_untrained_ratio']:.3f} wall={t['wall_sec']:.1f}s", flush=True)
@@ -358,7 +366,7 @@ def mode_run_official(args: argparse.Namespace) -> None:
         "code_version": code_version(), "label": args.label,
         "objective_alignment_precondition": precond, "hp_common": hp,
         "bptt_horizon_ms": float(hp["K_bptt"]) * 90.0, "episode_ms": float(hp["K_bptt"] * hp["n_sub"]) * 90.0,
-        "train_summaries": train_outs, "n_meta_converged_stop": int(n_conv_stop),
+        "train_summaries": [{k: v for k, v in t.items() if k != "last_curve_rows"} for t in train_outs], "n_meta_converged_stop": int(n_conv_stop),
         **gs,
         "CL_LONG_pass": bool(cl_ok), "cl_long_checks": cl_checks, "cl_long_metrics": cl_metrics,
         "cl_long_rows": cl_rows,
@@ -424,6 +432,9 @@ def main() -> None:
     ap.add_argument("--k-bptt", type=int, default=3)
     ap.add_argument("--n-sub", type=int, default=4)
     ap.add_argument("--val-trials", type=int, default=16)
+    ap.add_argument("--val-first-scored-trial", type=int, default=1)
+    ap.add_argument("--continuous-life", action="store_true")
+    ap.add_argument("--from-pilot-json", type=str, default=None)
     args = ap.parse_args()
 
     if args.mode == "prepare-pilot":

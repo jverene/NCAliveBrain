@@ -103,3 +103,16 @@ def compute_of_pilot_advance(
         "cont_zm_777_perm_p_le_0p125": bool(cz777["permutation_p_one_sided"] <= 0.125 + 1e-12),
     }
     return bool(all(checks.values())), checks
+
+
+def load_passing_pilot_hp(pilot_doc: dict[str, Any]) -> dict[str, Any]:
+    """Return exact pilot `hp_common` ONLY if pre-declared pilot_advance_pass is True (hard gate for official)."""
+    import copy
+    if pilot_doc.get("pilot_advance_pass") is not True:
+        raise ValueError("refusing official dev acceptance reservation: pilot_advance_pass is not True")
+    if pilot_doc.get("is_scientific_result") is not False or pilot_doc.get("consumes_experimental_search_budget") is not False:
+        raise ValueError("official dev acceptance requires an engineering pilot document with zero scientific budget")
+    hp = pilot_doc.get("hp_common")
+    if not isinstance(hp, dict) or not hp:
+        raise ValueError("pilot document missing hp_common")
+    return copy.deepcopy(hp)

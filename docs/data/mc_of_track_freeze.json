@@ -164,6 +164,10 @@
     {
       "id": "OF-A4",
       "summary": "After ofp_v3 (12/20 pilot slots) showed learned linear ds~M_env coupling but cancelling M_env integrals and m_env==0 residual drift, add alpha=0.5 Q-rate EMA in active M_env, target-block bin_ids for unchanged functional_objective_loss (th unchanged), and pre-declared life target schedule r_lo on {0,2,4} else r_hi. A reference n5=8/8, cont d7=115 vs shuf 42.6/zm 40/nl 40, precond ratio 0.6225."
+    },
+    {
+      "id": "OF-A5",
+      "summary": "Final pilot ofp_v5 (fills 20/20 hard cap): continuous-lifetime meta-training state carry with tbptt_detach between updates and 40-trial validation (first scored trial 4) via train_of_func_cont_worker; OF-A4 task/feedback unchanged (of_task.py hash unchanged). Official dev reservation hard-gated on pilot_advance_pass=True via load_passing_pilot_hp. Audit item 5 delta_s pre-declared 0.2."
     }
   ]
 }
