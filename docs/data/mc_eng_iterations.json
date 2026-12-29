@@ -3471,6 +3471,31 @@
       "code_version": "f3c5243b1734226bd7b4484ebe3bb02463ddadfe+dirty",
       "is_scientific_result": false,
       "engineering_mode": true
+    },
+    {
+      "kind": "EG5_system_integration_eval",
+      "label": "eg5_official",
+      "out_json": "docs/data/mc_eng_eg5_official.json",
+      "expected_n_seeds": 8,
+      "EG5_pass": true,
+      "eg5_metrics": {
+        "n_ckpt_resume_ok": 8,
+        "n_frozen_clone_canonical_ok": 8,
+        "n_streams_mean_gain_pos_seeds": 8,
+        "n_streams_ge3_pos_seeds": 8,
+        "n_mps_gain_pos_seeds": 8,
+        "mean_mps_gain_hz": 48.421052631578945,
+        "mean_cpu_gain_hz": 48.421052631578945,
+        "mean_abs_mps_minus_cpu_gain_hz": 0.0,
+        "mps_cpu_bound_hz": 16.94736842105263,
+        "mean_stream_gain_over_seeds_hz": 47.95833605753514
+      },
+      "failed_checks": [],
+      "iteration_index": 54,
+      "logged_unix": 1798512038.100225,
+      "code_version": "83b4e1bd64e620cf36f0ef151f88d6dff4bbe1f7+dirty",
+      "is_scientific_result": false,
+      "engineering_mode": true
     }
   ]
 }
