@@ -68,15 +68,18 @@ def official_meta_hp(num_threads: int = 1) -> dict[str, Any]:
         "tgt_high_hz": TGT_HIGH_HZ,
         "tgt_low_hz": TGT_LOW_HZ,
         "loss_mode": "segment_rate",
-        "lr": 2e-3,
+        "lr": 1e-3,
         "surrogate_temp": 2.0,
         "w_task": 1.0,
         "w_rate": 0.05,
         "w_energy": 0.01,
         "min_hz": 0.5,
         "max_hz": 60.0,
-        "max_grad_norm": 1000.0,
+        "max_grad_norm": 500.0,
         "mod_env_scale": 1.0,
+        "latent_tau_prior": "log_spaced",
+        "tau_min_ms": 25.0,
+        "tau_max_ms": 250.0,
         "min_updates": 300,
         "max_updates": 2500,
         "eval_every": 25,
@@ -89,12 +92,24 @@ def official_meta_hp(num_threads: int = 1) -> dict[str, Any]:
     }
 
 
-def build_func_cfg_dict(meta_seed: int, mod_env_scale: float = 1.0) -> dict[str, Any]:
+def build_func_cfg_dict(
+    meta_seed: int,
+    mod_env_scale: float = 1.0,
+    tau_min_ms: float | None = None,
+    tau_max_ms: float | None = None,
+    latent_tau_prior: str | None = None,
+) -> dict[str, Any]:
     cfg_d = eng.build_eng_imm_cfg_dict("E-strict", seed=int(meta_seed), mech_lr=0.004, edge_init_out_std=0.02)
     cfg_d["seed"] = int(meta_seed)
     cfg_d["params"]["edge_init_out_std"] = 0.02
     cfg_d["params"]["rule_init_seed"] = int(meta_seed) * 1000003 + 55001
     cfg_d["input_diet"]["mod_env_scale"] = float(mod_env_scale)
+    if tau_min_ms is not None:
+        cfg_d["input_diet"]["tau_min_ms"] = float(tau_min_ms)
+    if tau_max_ms is not None:
+        cfg_d["input_diet"]["tau_max_ms"] = float(tau_max_ms)
+    if latent_tau_prior is not None:
+        cfg_d["input_diet"]["latent_tau_prior"] = str(latent_tau_prior)
     validate_strict_e_cfg_dict(cfg_d)
     assert float(cfg_d["params"]["edge_init_out_std"]) == 0.02
     assert len(cfg_d["input_diet"]["allowed_groups"]) == 5
@@ -224,9 +239,9 @@ def _model_sd_equal(sd1: dict[str, Any], sd2: dict[str, Any]) -> bool:
 def train_eng_func_worker(job: dict[str, Any]) -> dict[str, Any]:
     """Train one ENG-FUNC LearnedRule from random init via functional objective only until convergence rule.
 
-    Checkpoint selection for life uses final weights at converged_stop when converged_stop is True, else
-    best_val_sd (lowest validation loss_task on fixed deterministic validation episodes). Life metrics are
-    NEVER computed inside this function and never influence checkpoint selection.
+    Checkpoint selection for life uses final_sd (weights at converged stop, or at max_updates cap if cap
+    reached before converged_stop) uniformly on all seeds — never min-of-noisy-val best_val_sd (saved only
+    for reference). Life metrics are NEVER computed inside this function and never influence checkpoint selection.
     """
     boost_self()
     t0 = time.perf_counter()
@@ -238,7 +253,13 @@ def train_eng_func_worker(job: dict[str, Any]) -> dict[str, Any]:
 
     rung = "P0"
     topo = build_ladder_topology(rung)
-    cfg_d = build_func_cfg_dict(seed, mod_env_scale=float(hp.get("mod_env_scale", 1.0)))
+    cfg_d = build_func_cfg_dict(
+        seed,
+        mod_env_scale=float(hp.get("mod_env_scale", 1.0)),
+        tau_min_ms=hp.get("tau_min_ms"),
+        tau_max_ms=hp.get("tau_max_ms"),
+        latent_tau_prior=hp.get("latent_tau_prior"),
+    )
     cfg = MicrocircuitConfig.from_dict(cfg_d)
     device, dtype = torch.device("cpu"), torch.float32
     B = int(hp["B"])
@@ -431,7 +452,7 @@ def train_eng_func_worker(job: dict[str, Any]) -> dict[str, Any]:
                     break
 
     final_sd = cpu_clone_tree(eng_m.rule.state_dict())
-    sd_for_life = final_sd if converged_stop else best_val_sd
+    sd_for_life = final_sd
     rule_holder = MicrocircuitEngine(cfg, B=1, device=device, dtype=dtype, topology=topo)
     rule_holder.rule.load_state_dict(sd_for_life)
     rule_holder.rule.set_frozen(True)

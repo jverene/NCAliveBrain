@@ -2998,6 +2998,35 @@
       "code_version": "1e679c678b32384caada3b99c833aca7ff6e0ef5+dirty",
       "is_scientific_result": false,
       "engineering_mode": true
+    },
+    {
+      "kind": "EG5_system_integration_eval",
+      "label": "eg5_fp_v1_diag",
+      "out_json": "docs/data/mc_eng_eg5_fp_v1_diag.json",
+      "expected_n_seeds": 4,
+      "EG5_pass": false,
+      "eg5_metrics": {
+        "n_ckpt_resume_ok": 4,
+        "n_frozen_clone_canonical_ok": 4,
+        "n_streams_mean_gain_pos_seeds": 3,
+        "n_streams_ge3_pos_seeds": 3,
+        "n_mps_gain_pos_seeds": 3,
+        "mean_mps_gain_hz": 30.0,
+        "mean_cpu_gain_hz": 30.0,
+        "mean_abs_mps_minus_cpu_gain_hz": 0.0,
+        "mps_cpu_bound_hz": 10.5,
+        "mean_stream_gain_over_seeds_hz": 30.0
+      },
+      "failed_checks": [
+        "streams_mean_gain_pos_all_seeds",
+        "streams_ge3_pos_seeds_frac_ge_7_8",
+        "mps_cont_q_ro_gain_pos_seeds_frac_ge_7_8"
+      ],
+      "iteration_index": 44,
+      "logged_unix": 1798503611.603936,
+      "code_version": "c3ab3e496f17c35f5ab36d4189815b21f76376fc+dirty",
+      "is_scientific_result": false,
+      "engineering_mode": true
     }
   ]
 }
