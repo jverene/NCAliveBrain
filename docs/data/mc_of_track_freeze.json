@@ -23,7 +23,7 @@
     "ncalive_brain/microcircuit/eng_func.py": "3124cbe1b466e906b18b885382e99651d86d15d1044741278ead21b74624a92a",
     "ncalive_brain/microcircuit/eng_integ.py": "c18214ffcc9d87136d7a90880b877b585a5e190a868b9fc225d69ca8585bc099",
     "ncalive_brain/microcircuit/eng.py": "808a00c701d1101fedb95a8738d2e18502b90712f047db4e84c0307a304b17b5",
-    "ncalive_brain/microcircuit/of_task.py": "aee8fa8a53bf9ba27bb93a5ef229682ceb8dcdd21dcc11f61e3cc5c07337f9f7"
+    "ncalive_brain/microcircuit/of_task.py": "f3c4441f7b3a3fe401a46cd52ebfd3a988dd3b00023df5346dcc55d917a75b01"
   },
   "frozen_scientific_files_sha256": {
     "docs/data/mc_e_diagnostic_budget.json": "4b0d6a75203b05edcffdbcae8821d6cd6ac2169394f047ad7598ec103b7221e0",
@@ -112,7 +112,7 @@
     ]
   },
   "feedback_constants": {
-    "r_lo_hz": 80.0,
+    "r_lo_hz": 40.0,
     "r_hi_hz": 120.0,
     "target_block_trials": 4,
     "m_norm_hz": 40.0,
@@ -136,9 +136,11 @@
         0.25
       ]
     ],
-    "mean_target_reference_hz": 100.0,
+    "mean_target_reference_hz": 80.0,
     "tgt_low_hz": 0.0,
-    "mech_lr": 0.004
+    "mech_lr": 0.004,
+    "life_target_mode": "alternating r_lo even blocks / r_hi odd blocks (stream_seeds None)",
+    "batch_target_mode": "hash salt 43 pseudo-random per block (stream_seeds list provided)"
   },
   "pilot_meta_run_cap": 20,
   "amendments": [
@@ -151,6 +153,10 @@
       "id": "OF-A2",
       "summary": "After ofp_v1 (4/20 pilot slots) failed modulator gating via m_env==0 pre/post homeostasis, switch active target to exogenous block-varying R_target in {80,120} Hz (4-trial blocks, salt 43) with active M_env=(R_target-Q_obs_ro)/40 and matched zero-mean shuf; ofp_v2 uses unbroken 12-trial BPTT K_bptt=12 n_sub=1 (1080 ms) and pre-declared 4-seed pilot triage rule (full EG3/EG4 unchanged for official/science).",
       "committed_before_pilot": "ofp_v2"
+    },
+    {
+      "id": "OF-A3",
+      "summary": "After ofp_v2 (8/20 pilot slots) failed via target-blind pre/post homeostat on adjacent quanta 80/120, move active targets to two-quanta-separated {40,120} Hz with salt-43 random blocks in batched training/val and fixed alternating blocks ending r_hi in single-stream life. ofp_v3 uses unchanged K_bptt=12 n_sub=1 (1080 ms) and pre-declared triage rule."
     }
   ]
 }

@@ -49,7 +49,7 @@ def test_symtable_and_config_and_signal_and_hp() -> None:
 
     hp = of_func.official_of_meta_hp()
     assert hp["min_updates"] == 300 and hp["max_updates"] == 2500 and hp["eval_every"] == 25
-    assert hp["tgt_high_hz"] == 100.0 and hp["tgt_low_hz"] == 0.0 and hp["val_seed_base"] == 3400
+    assert hp["tgt_high_hz"] == 80.0 and hp["tgt_low_hz"] == 0.0 and hp["val_seed_base"] == 3400
     cfg_d = of_func.build_of_e_cfg_for_meta(3200, hp)
     validate_strict_e_cfg_dict(cfg_d)
     e = of_life.make_of_engine(cfg_d, B=1)

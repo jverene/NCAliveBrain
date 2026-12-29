@@ -50,7 +50,7 @@ from ncalive_brain.rng import RngBundle
 
 OF_FUNC_TRAIN_SIGNAL = (
     "functional_objective_segment_rate_MSE_hz2 on pre-outcome Q readout segment mean rate over [15,40) ms "
-    "of each 90 ms trial (target is exogenous per-block R_target in {80,120} Hz on y_target==1 active-cue segments "
+    "of each 90 ms trial (target is block R_target in {40,120} Hz on y_target==1 active-cue segments "
     "and tgt_low_hz 0 Hz on y_target==0 blank-cue segments) plus w_rate hinge on population mean rate outside "
     "[0.5, 60] Hz plus w_energy mean(strength^2); environment feedback M_env is signed post-readout outcome "
     "rate error (R_target - Q_obs_ro)/m_norm_hz on active trials and residual calcium baseline error on blank "

@@ -84,6 +84,24 @@ def test_block_target_independence_from_cue_and_feedback_truth_table() -> None:
         vals = {t0.block_target_rate_hz(k, 88123) for k in range(blk * t0.target_block_trials, (blk + 1) * t0.target_block_trials)}
         assert len(vals) == 1
 
+    # Single-stream life mode: alternating r_lo on even blocks, r_hi on odd blocks, last of 10 blocks = r_hi
+    t_life = make_of_engine(cd, B=1, task_kwargs={"stream_seed": 55501}).task
+    assert t_life.stream_seeds is None
+    life_targets = [t_life.block_target_rate_hz(k, t_life.stream_seed) for k in range(40)]
+    expected_alt = [OF_R_TARGET_LO_HZ if (k // t_life.target_block_trials) % 2 == 0 else OF_R_TARGET_HI_HZ for k in range(40)]
+    assert life_targets == expected_alt
+    assert life_targets[-1] == OF_R_TARGET_HI_HZ
+
+    # Batched mode (stream_seeds list provided): hash salt 43 pseudo-random per block, differs from alternating
+    t_batch = make_of_engine(cd, B=2, task_kwargs={"stream_seed": 55501, "stream_seeds": [55501, 55502]}).task
+    assert t_batch.stream_seeds is not None
+    batch_t0 = [t_batch.block_target_rate_hz(k, 55501) for k in range(40)]
+    assert batch_t0 != life_targets
+    from ncalive_brain.microcircuit.tasks import _hash_uniform_int as _hui
+    for k in (0, 3, 4, 7, 8):
+        exp_v = OF_R_TARGET_HI_HZ if _hui(55501, k // t_batch.target_block_trials, 43, 2) == 1 else OF_R_TARGET_LO_HZ
+        assert t_batch.block_target_rate_hz(k, 55501) == exp_v
+
     ss0 = _seed_for_trial0_cue(0, 900001)
     ss1 = _seed_for_trial0_cue(1, 900101)
 

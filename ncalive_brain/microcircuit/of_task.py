@@ -39,7 +39,7 @@ from ncalive_brain.microcircuit.ladder import LadderTask, build_ladder_topology
 from ncalive_brain.microcircuit.tasks import _hash_uniform_int
 
 OF_RUNG = "P0"
-OF_R_TARGET_LO_HZ = 80.0
+OF_R_TARGET_LO_HZ = 40.0
 OF_R_TARGET_HI_HZ = 120.0
 OF_TARGET_BLOCK_TRIALS = 4
 OF_M_NORM_HZ = 40.0
@@ -51,7 +51,7 @@ OF_SHUF_MAG_PROBS: tuple[tuple[float, float], ...] = (
     (0.60, 0.25),
     (1.20, 0.25),
 )
-OF_TGT_HIGH_HZ = OF_R_TARGET_LO_HZ * 0.5 + OF_R_TARGET_HI_HZ * 0.5  # 100.0 mean active target reference
+OF_TGT_HIGH_HZ = OF_R_TARGET_LO_HZ * 0.5 + OF_R_TARGET_HI_HZ * 0.5  # 80.0 mean active target reference
 OF_TGT_LOW_HZ = 0.0
 OF_MECH_LR = 0.004
 
@@ -155,9 +155,21 @@ class OutcomeFeedbackTask(LadderTask):
             self._m_cur = torch.zeros(int(B), dtype=torch.float32)
 
     def block_target_rate_hz(self, trial_idx: int, stream_seed: int) -> float:
+        """Active-cue target rate schedule (OF-A3).
+
+        Batched mode (`self.stream_seeds is not None`, used for meta-training and validation episodes):
+        pseudo-random per block via hash salt `43` on `(stream_seed, block_idx)` — unpredictable from local
+        history or cue, so reading M_env is required to know the current block target.
+        Single-stream mode (`self.stream_seeds is None`, used for life runs): fixed reversible-style
+        alternating blocks (`r_lo` on even blocks, `r_hi` on odd blocks); 40-trial life has 10 blocks so
+        final block 9 is `r_hi` (120 Hz), pre-declared independent of seed identity. On frozen-clone probes
+        `plasticity_enabled=False` so M_env never affects probe activity regardless of target schedule.
+        """
         b_idx = int(trial_idx) // int(self.target_block_trials)
-        u = _hash_uniform_int(int(stream_seed), b_idx, 43, 2)
-        return float(self.r_hi if u == 1 else self.r_lo)
+        if self.stream_seeds is not None:
+            u = _hash_uniform_int(int(stream_seed), b_idx, 43, 2)
+            return float(self.r_hi if u == 1 else self.r_lo)
+        return float(self.r_lo if (b_idx % 2 == 0) else self.r_hi)
 
     def _shuffled_feedback_value(self, ss: int, trial_idx: int) -> float:
         sgn = 1.0 if _hash_uniform_int(int(ss), int(trial_idx), 71, 2) == 1 else -1.0
