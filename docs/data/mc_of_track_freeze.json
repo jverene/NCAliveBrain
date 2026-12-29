@@ -23,7 +23,7 @@
     "ncalive_brain/microcircuit/eng_func.py": "3124cbe1b466e906b18b885382e99651d86d15d1044741278ead21b74624a92a",
     "ncalive_brain/microcircuit/eng_integ.py": "c18214ffcc9d87136d7a90880b877b585a5e190a868b9fc225d69ca8585bc099",
     "ncalive_brain/microcircuit/eng.py": "808a00c701d1101fedb95a8738d2e18502b90712f047db4e84c0307a304b17b5",
-    "ncalive_brain/microcircuit/of_task.py": "a4e233c4d9714a60a1e888748e24ff6b441347e1314c94f0b4735b36beb5743c"
+    "ncalive_brain/microcircuit/of_task.py": "662f53d77587f7bbd34d48ef2c9c21271b18abba8fc4e9fadc486c35bae3cded"
   },
   "frozen_scientific_files_sha256": {
     "docs/data/mc_e_diagnostic_budget.json": "4b0d6a75203b05edcffdbcae8821d6cd6ac2169394f047ad7598ec103b7221e0",
@@ -81,14 +81,14 @@
       3307
     ],
     "fresh_sci_of": [
-      3600,
-      3601,
-      3602,
-      3603,
-      3604,
-      3605,
-      3606,
-      3607
+      3700,
+      3701,
+      3702,
+      3703,
+      3704,
+      3705,
+      3706,
+      3707
     ],
     "old_reserved_untouched": [
       7000,
@@ -99,6 +99,16 @@
       7005,
       7006,
       7007
+    ],
+    "retired_candidate_seeds_3600_3607": [
+      3600,
+      3601,
+      3602,
+      3603,
+      3604,
+      3605,
+      3606,
+      3607
     ]
   },
   "feedback_constants": {
@@ -143,5 +153,12 @@
       ]
     ]
   },
-  "pilot_meta_run_cap": 20
+  "pilot_meta_run_cap": 20,
+  "amendments": [
+    {
+      "id": "OF-A1",
+      "summary": "Retire 3600-3607 permanently before any OF pilot after accidental 1-update smoke on 3600 via permissive is_scientific_run flag; fresh sci seeds moved to 3700-3707; scientific runs gated on prereg/freeze/budget files and pre-reserved budget entry hashes.",
+      "accidental_smoke_artifact_sha256_deleted": "9671b09acb7d38a6f055e4b15d5dee6725b5ba39bee833e4caf51ae943b902be"
+    }
+  ]
 }

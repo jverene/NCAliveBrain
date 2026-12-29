@@ -73,7 +73,10 @@ def test_of_freeze_pins_budgets_and_seed_disjointness() -> None:
     for i, a in enumerate(groups):
         for b in groups[i + 1:]:
             assert a.isdisjoint(b)
-    assert OF_FRESH_SCI_SEEDS == list(range(3600, 3608))
+    assert OF_FRESH_SCI_SEEDS == list(range(3700, 3708))
+    from ncalive_brain.microcircuit.of_task import OF_RETIRED_SCI_CANDIDATE_SEEDS
+    assert OF_RETIRED_SCI_CANDIDATE_SEEDS == list(range(3600, 3608))
+    assert set(OF_FRESH_SCI_SEEDS).isdisjoint(set(OF_RETIRED_SCI_CANDIDATE_SEEDS))
     assert OF_OLD_RESERVED_UNTOUCHED_SEEDS == list(range(7000, 7008))
 
 
@@ -310,10 +313,11 @@ def test_ledger_hard_caps_and_no_completed_acceptance_rerun(tmp_path: Path) -> N
     with pytest.raises(RuntimeError):
         of_ledger.record_official_dev_run({"seed": OF_DEV_ACCEPT_META_SEEDS[0], "completed": True}, path=lp3)
     with pytest.raises(ValueError):
-        of_ledger.record_official_dev_run({"seed": 3600, "completed": True}, path=lp3)
+        of_ledger.record_official_dev_run({"seed": 3700, "completed": True}, path=lp3)
     # Reserved fresh sci seeds must NOT appear in ledger file used by tests
     real_lp = ROOT / of_ledger.OF_ENG_LEDGER_REL
     if real_lp.exists():
         txt = real_lp.read_text(encoding="utf-8")
-        for s in OF_FRESH_SCI_SEEDS + OF_OLD_RESERVED_UNTOUCHED_SEEDS:
+        from ncalive_brain.microcircuit.of_task import OF_RETIRED_SCI_CANDIDATE_SEEDS
+        for s in OF_FRESH_SCI_SEEDS + OF_OLD_RESERVED_UNTOUCHED_SEEDS + OF_RETIRED_SCI_CANDIDATE_SEEDS:
             assert f'"seed": {s}' not in txt
