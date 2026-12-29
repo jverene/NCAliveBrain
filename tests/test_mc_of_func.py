@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import builtins
+import runpy
 import symtable
 from pathlib import Path
 
@@ -10,19 +11,25 @@ import pytest
 import torch
 
 from ncalive_brain.checkpoint import load_checkpoint_file
-from ncalive_brain.microcircuit import of_func, of_gates, of_life
+from ncalive_brain.microcircuit import of_cl, of_func, of_gates, of_life
 from ncalive_brain.microcircuit.config import STRICT_E_GROUPS, MicrocircuitConfig
 from ncalive_brain.microcircuit.diagnostic_budget import validate_strict_e_cfg_dict
 from ncalive_brain.microcircuit.provenance import _contains_forbidden, validate_manifest
 
 
 def test_symtable_and_config_and_signal_and_hp() -> None:
-    st_map = {
-        "ncalive_brain/microcircuit/of_life.py": of_life,
-        "ncalive_brain/microcircuit/of_func.py": of_func,
-        "ncalive_brain/microcircuit/of_gates.py": of_gates,
+    script_ns = runpy.run_path("scripts/run_mc_of_functional.py", run_name="_test_of_func_script_sym_")
+    st_map: dict[str, dict] = {
+        "ncalive_brain/microcircuit/of_life.py": vars(of_life),
+        "ncalive_brain/microcircuit/of_func.py": vars(of_func),
+        "ncalive_brain/microcircuit/of_gates.py": vars(of_gates),
+        "ncalive_brain/microcircuit/of_cl.py": vars(of_cl),
+        "scripts/run_mc_of_functional.py": script_ns,
     }
-    bg = set(vars(of_life).keys()) | set(vars(of_func).keys()) | set(vars(of_gates).keys()) | set(vars(builtins))
+    bg = (
+        set(vars(of_life).keys()) | set(vars(of_func).keys()) | set(vars(of_gates).keys())
+        | set(vars(of_cl).keys()) | set(script_ns.keys()) | set(vars(builtins))
+    )
     for rel, md in st_map.items():
         p = Path(rel)
         st = symtable.symtable(p.read_text(encoding="utf-8"), str(p), "exec")
@@ -193,3 +200,28 @@ def test_pure_gates_eg3_eg4_cl_long_and_dod() -> None:
     assert ok2 is False and conc2 == "engineering_not_ready_or_in_progress"
     with pytest.raises(ValueError):
         of_gates.compute_of_dod({"EG3": True})
+
+
+def test_long_rollout_measure_smoke_and_official_once_reservation(tmp_path: Path) -> None:
+    cd = of_life.build_of_cfg_dict(3201, "E-strict")
+    e = of_life.make_of_engine(cd, B=1, task_kwargs={"stream_seed": 998877})
+    e.plasticity_enabled = True
+    e.rule.set_frozen(True)
+    m = of_cl.measure_long_rollout(e, 500, 998877)
+    assert m["n_ticks"] == 500 and m["window_5s_ticks"] == 125
+    assert m["nonfinite_ok"] is True and m["f_theta_unchanged"] is True and m["mean_e_rate_hz"] > 0.0
+
+    from ncalive_brain.microcircuit import of_ledger
+    from ncalive_brain.microcircuit.of_task import OF_DEV_ACCEPT_META_SEEDS
+    lp = tmp_path / "of_acc_once.json"
+    jobs = [{"seed": s, "hp": {"lr": 1e-3}} for s in OF_DEV_ACCEPT_META_SEEDS]
+    idxs = of_ledger.reserve_official_dev_runs(jobs, "ut_official_once", path=lp)
+    assert len(idxs) == 8
+    with pytest.raises(RuntimeError):
+        of_ledger.reserve_official_dev_runs(jobs, "ut_official_twice", path=lp)
+    with pytest.raises(RuntimeError):
+        of_ledger.record_official_dev_run({"seed": OF_DEV_ACCEPT_META_SEEDS[0], "completed": True}, path=lp)
+    sums = [{"ok": True} for _ in idxs]
+    of_ledger.complete_official_dev_runs(idxs, sums, path=lp)
+    d = of_ledger.load_ledger(lp)
+    assert all(d["runs"][i]["completed"] is True and d["runs"][i]["status"] == "completed" for i in idxs)

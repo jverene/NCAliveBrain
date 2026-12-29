@@ -17,6 +17,7 @@ Two distinct entry kinds:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import time
 from pathlib import Path
@@ -115,19 +116,18 @@ def complete_reserved_pilot_run(indices: list[int], summaries: list[dict[str, An
 
 
 def record_official_dev_run(entry: dict[str, Any], path: str | Path | None = None) -> int:
-    """Append an official dev acceptance run entry; refuses re-running a completed acceptance seed."""
+    """Append an official dev acceptance run entry; refuses re-running reserved or completed acceptance seed."""
     doc = load_ledger(path)
     s = int(entry["seed"])
     if s not in OF_DEV_ACCEPT_META_SEEDS:
         raise ValueError(f"official dev acceptance seed {s} not in {OF_DEV_ACCEPT_META_SEEDS}")
-    if entry.get("completed") is True:
-        for prev in doc["runs"]:
-            if (
-                prev.get("kind") == "official_dev_acceptance"
-                and int(prev.get("seed", -1)) == s
-                and prev.get("completed") is True
-            ):
-                raise RuntimeError(f"refusing to re-run completed official_dev_acceptance on seed {s}")
+    for prev in doc["runs"]:
+        if (
+            prev.get("kind") == "official_dev_acceptance"
+            and int(prev.get("seed", -1)) == s
+            and (prev.get("completed") is True or prev.get("status") == "reserved_before_run")
+        ):
+            raise RuntimeError(f"refusing to re-run already reserved/completed official_dev_acceptance on seed {s}")
     full = {
         "kind": "official_dev_acceptance",
         "is_scientific_result": False,
@@ -140,3 +140,48 @@ def record_official_dev_run(entry: dict[str, Any], path: str | Path | None = Non
     doc["runs"].append(full)
     save_ledger(doc, path)
     return len(doc["runs"]) - 1
+
+
+def reserve_official_dev_runs(jobs: list[dict[str, Any]], label: str, path: str | Path | None = None) -> list[int]:
+    """All-or-nothing pre-reservation of official dev acceptance jobs BEFORE any training starts."""
+    doc = load_ledger(path)
+    seeds = [int(j["seed"]) for j in jobs]
+    if sorted(seeds) != sorted(OF_DEV_ACCEPT_META_SEEDS):
+        raise ValueError(f"official dev acceptance reservation must cover exact seeds {OF_DEV_ACCEPT_META_SEEDS}, got {sorted(seeds)}")
+    for prev in doc["runs"]:
+        if prev.get("kind") == "official_dev_acceptance":
+            raise RuntimeError("official_dev_acceptance already exists in ledger — refusing any second reservation batch")
+    assigned: list[int] = []
+    for j in jobs:
+        hp = dict(j["hp"])
+        hp_sha = hashlib.sha256(json.dumps(hp, sort_keys=True).encode("utf-8")).hexdigest()
+        doc["runs"].append({
+            "kind": "official_dev_acceptance",
+            "label": str(label),
+            "seed": int(j["seed"]),
+            "status": "reserved_before_run",
+            "completed": False,
+            "is_scientific_result": False,
+            "engineering_mode": True,
+            "consumes_experimental_search_budget": False,
+            "reserved_unix": time.time(),
+            "hp": hp,
+            "hp_sha256": hp_sha,
+        })
+        assigned.append(len(doc["runs"]) - 1)
+    save_ledger(doc, path)
+    return assigned
+
+
+def complete_official_dev_runs(indices: list[int], summaries: list[dict[str, Any]], path: str | Path | None = None) -> None:
+    if len(indices) != len(summaries):
+        raise ValueError("indices and summaries length mismatch")
+    doc = load_ledger(path)
+    for idx, summ in zip(indices, summaries):
+        if doc["runs"][idx]["kind"] != "official_dev_acceptance":
+            raise ValueError(f"ledger index {idx} is not official_dev_acceptance")
+        doc["runs"][idx]["status"] = "completed"
+        doc["runs"][idx]["completed"] = True
+        doc["runs"][idx]["completed_unix"] = time.time()
+        doc["runs"][idx]["summary"] = dict(summ)
+    save_ledger(doc, path)
