@@ -3496,6 +3496,42 @@
       "code_version": "83b4e1bd64e620cf36f0ef151f88d6dff4bbe1f7+dirty",
       "is_scientific_result": false,
       "engineering_mode": true
+    },
+    {
+      "kind": "ENG_final_causal_path_audit",
+      "out_json": "docs/data/mc_eng_final_audit.json",
+      "audit_end_to_end_causal_path_pass": true,
+      "sub_pass": {
+        "item1_forward_and_frozen": true,
+        "item2_grad_flow_and_fd": true,
+        "item3_loss_and_input_grads": true,
+        "item4_life_causal_updates": true,
+        "item5_target_timing_and_s_fd": true
+      },
+      "iteration_index": 55,
+      "logged_unix": 1798512221.773708,
+      "code_version": "c0263a6b1729ffb23c397a1fb70b889deca2b674+dirty",
+      "is_scientific_result": false,
+      "engineering_mode": true
+    },
+    {
+      "kind": "engineering_validation_summary_assembled",
+      "engineering_dod_all_pass": false,
+      "gates": {
+        "EG1": true,
+        "EG2": true,
+        "EG3": false,
+        "EG4": false,
+        "EG5": true,
+        "audit": true
+      },
+      "scientific_conclusion": "engineering_not_ready_or_in_progress",
+      "out_summary": "docs/data/mc_eng_validation_summary.json",
+      "iteration_index": 56,
+      "logged_unix": 1798512352.394249,
+      "code_version": "c0263a6b1729ffb23c397a1fb70b889deca2b674+dirty",
+      "is_scientific_result": false,
+      "engineering_mode": true
     }
   ]
 }

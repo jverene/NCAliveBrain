@@ -1,0 +1,149 @@
+{
+  "record_type": "engineering_validation_acceptance_summary",
+  "is_scientific_result": false,
+  "engineering_mode": true,
+  "consumes_experimental_search_budget": false,
+  "code_version": "c0263a6b1729ffb23c397a1fb70b889deca2b674+dirty",
+  "engineering_dod_all_pass": false,
+  "engineering_gates": {
+    "EG1": true,
+    "EG2": true,
+    "EG3": false,
+    "EG4": false,
+    "EG5": true,
+    "audit": true
+  },
+  "audit_end_to_end_causal_path_pass": true,
+  "scientific_conclusion": "engineering_not_ready_or_in_progress",
+  "prior_ladder_negatives_interpretation": "engineering_not_validated_until_dod_passes_and_fresh_scientific_eval_completed; prior 120-update numbers preserved verbatim and are not non-emergence claims",
+  "fresh_reserved_seeds_untouched_and_used": {
+    "seeds": [
+      7000,
+      7001,
+      7002,
+      7003,
+      7004,
+      7005,
+      7006,
+      7007
+    ],
+    "used_in_this_summary": false,
+    "rule": "Run fresh preregistered immediate-reward scientific evaluation on 7000-7007 ONLY if engineering_dod_all_pass is True"
+  },
+  "inputs": {
+    "eg1_sup_json": "docs/data/mc_eng_sup_v7_eval.json",
+    "eg2_cl_json": "docs/data/mc_eng_closed_loop_v7_eval.json",
+    "eg34_func_json": "docs/data/mc_eng_func_eval.json",
+    "eg5_json": "docs/data/mc_eng_eg5_official.json",
+    "final_audit_json": "docs/data/mc_eng_final_audit.json"
+  },
+  "sub_gate_details": {
+    "EG1": {
+      "EG1_group_pass": true,
+      "n_models_pass": 2
+    },
+    "EG2": {
+      "EG2_group_pass": true,
+      "n_models_pass": 3,
+      "n_models_passing_both_eg1_and_eg2": 2,
+      "both_groups_pass": true,
+      "selected_eng_sup_label": "eng_sup_v7_r3120"
+    },
+    "EG3": {
+      "EG3_pass": false,
+      "eg3_checks": {
+        "objective_alignment_precondition_pass": true,
+        "n_seeds_5part_converged_ge_6": false,
+        "above_chance_vs_no_learning_preregistered": true,
+        "f_theta_bitwise_unchanged_all_seeds": true,
+        "life_init_bitwise_equal_all": true,
+        "probes_left_canonical_unchanged_all_seeds": true,
+        "meta_train_converged_stop_seeds_ge_6": true,
+        "n_seeds_equals_expected": true
+      },
+      "n_meta_converged_stop": 8
+    },
+    "EG4": {
+      "EG4_pass": false,
+      "eg4_checks": {
+        "cont_minus_shuf_777_mean_pos": false,
+        "cont_minus_shuf_777_perm_p_lt_0p05": false,
+        "cont_minus_zm_777_mean_pos": false,
+        "cont_minus_zm_777_perm_p_lt_0p05": false,
+        "cont_minus_shuf_ind_mean_pos": false,
+        "cont_minus_zm_ind_mean_pos": false,
+        "s_delta_cont_gt_shuf": false,
+        "s_delta_cont_gt_zm": false,
+        "s_end_cont_gt_no_learning_init_mean": true,
+        "gain_shuf_lt_30pct_cont_gain": false,
+        "gain_zm_lt_30pct_cont_gain": false
+      },
+      "eg4_metrics": {
+        "cont_minus_shuf_777_mean_hz": -2.6315789473684212,
+        "cont_minus_shuf_777_perm_p": 1.0,
+        "cont_minus_zm_777_mean_hz": -10.526315789473685,
+        "cont_minus_zm_777_perm_p": 0.90625,
+        "cont_minus_shuf_ind_mean_hz": -1.875,
+        "cont_minus_zm_ind_mean_hz": -9.624505928853754,
+        "s_delta_cont_mean": 0.6018422394990921,
+        "s_delta_shuf_mean": 0.6174106150865555,
+        "s_delta_zm_mean": 0.6284031122922897,
+        "s_end_cont_mean": 1.601842239499092,
+        "s_init_no_learning_mean": 1.0,
+        "gain_cont_vs_nl_777_hz": 48.421052631578945,
+        "gain_shuf_vs_nl_777_hz": 51.05263157894737,
+        "gain_zm_vs_nl_777_hz": 58.94736842105263,
+        "shuf_gain_over_cont_ratio_777": 1.0543478260869565,
+        "zm_gain_over_cont_ratio_777": 1.2173913043478262,
+        "shuf_gain_over_cont_ratio_ind": 1.0379955947136563,
+        "zm_gain_over_cont_ratio_ind": 1.1950340408490188
+      }
+    },
+    "EG5": {
+      "EG5_pass": true,
+      "eg5_checks": {
+        "n_seeds_equals_expected": true,
+        "ckpt_resume_bitwise_all_seeds": true,
+        "frozen_clone_canonical_all_seeds": true,
+        "cpu_f_theta_unchanged_life_all_seeds": true,
+        "streams_mean_gain_pos_all_seeds": true,
+        "streams_ge3_pos_seeds_frac_ge_7_8": true,
+        "mps_available": true,
+        "mps_cont_q_ro_gain_pos_seeds_frac_ge_7_8": true,
+        "mps_mean_gain_positive": true,
+        "mps_vs_cpu_mean_abs_diff_within_bound": true,
+        "mps_f_theta_bitwise_unchanged_all_seeds": true,
+        "mps_states_finite_and_smoke_ok_all_seeds": true,
+        "mps_smoke_edge_updates_executed_all_seeds": true
+      },
+      "eg5_metrics": {
+        "n_ckpt_resume_ok": 8,
+        "n_frozen_clone_canonical_ok": 8,
+        "n_streams_mean_gain_pos_seeds": 8,
+        "n_streams_ge3_pos_seeds": 8,
+        "n_mps_gain_pos_seeds": 8,
+        "mean_mps_gain_hz": 48.421052631578945,
+        "mean_cpu_gain_hz": 48.421052631578945,
+        "mean_abs_mps_minus_cpu_gain_hz": 0.0,
+        "mps_cpu_bound_hz": 16.94736842105263,
+        "mean_stream_gain_over_seeds_hz": 47.95833605753514
+      }
+    },
+    "audit": {
+      "audit_pass": true,
+      "sub_pass": {
+        "item1_forward_and_frozen": true,
+        "item2_grad_flow_and_fd": true,
+        "item3_loss_and_input_grads": true,
+        "item4_life_causal_updates": true,
+        "item5_target_timing_and_s_fd": true
+      }
+    }
+  },
+  "learned_checkpoints_archive_json": "docs/data/mc_eng_learned_checkpoints.json",
+  "n_archived_checkpoints": 11,
+  "comparison_type": "unmatched_prediction",
+  "biological_claim_ceiling": "algorithmic_level_only",
+  "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
+  "wall_sec": 0.13662074995227158
+}
