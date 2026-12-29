@@ -242,7 +242,7 @@
       "engineering_mode": true,
       "consumes_experimental_search_budget": false,
       "reserved_unix": 1798575216.622577,
-      "status": "reserved_before_run",
+      "status": "completed",
       "job_summary": {
         "hp": {
           "B": 8,
@@ -277,6 +277,14 @@
           "num_threads_per_worker": 1
         },
         "cfg_sha256": "8487de23101729e0eef6116a4992b2c7d7c7f3b60404c71ccfd1f2a4bc5187a9"
+      },
+      "completed_unix": 1798578577.509866,
+      "summary": {
+        "out_json": "docs/data/mc_of_func_pilot_ofp_v2.json",
+        "n_updates_executed": 1350,
+        "converged_stop": true,
+        "final_ema_over_untrained_ratio": 0.15402637927792945,
+        "ckpt_sha256": "c4c399da4953186466dc9128001c562bfbc3e7eab67fb4c444b3bd0002dc43c1"
       }
     },
     {
@@ -287,7 +295,7 @@
       "engineering_mode": true,
       "consumes_experimental_search_budget": false,
       "reserved_unix": 1798575216.622582,
-      "status": "reserved_before_run",
+      "status": "completed",
       "job_summary": {
         "hp": {
           "B": 8,
@@ -322,6 +330,14 @@
           "num_threads_per_worker": 1
         },
         "cfg_sha256": "2282afa07d8c3de60bfbbc086b7d9ddb9f1fd8e634e68ffbbccd5cb07ab9058a"
+      },
+      "completed_unix": 1798578577.509873,
+      "summary": {
+        "out_json": "docs/data/mc_of_func_pilot_ofp_v2.json",
+        "n_updates_executed": 1400,
+        "converged_stop": true,
+        "final_ema_over_untrained_ratio": 0.1334097119247204,
+        "ckpt_sha256": "d6421c48c697f571e7a5eaab7c63bcd8400c7590451c8310fdf7d6a0a23b66ef"
       }
     },
     {
@@ -332,7 +348,7 @@
       "engineering_mode": true,
       "consumes_experimental_search_budget": false,
       "reserved_unix": 1798575216.622585,
-      "status": "reserved_before_run",
+      "status": "completed",
       "job_summary": {
         "hp": {
           "B": 8,
@@ -367,6 +383,14 @@
           "num_threads_per_worker": 1
         },
         "cfg_sha256": "fed84e5078efa58a0102dba807091fd58e001eb81b202344c54a6c63916501f7"
+      },
+      "completed_unix": 1798578577.5098739,
+      "summary": {
+        "out_json": "docs/data/mc_of_func_pilot_ofp_v2.json",
+        "n_updates_executed": 1350,
+        "converged_stop": true,
+        "final_ema_over_untrained_ratio": 0.14933358935730018,
+        "ckpt_sha256": "9d5aa606a09942e36fc034fd9225e8aff5ac204ab98d860f1046b129d93d6662"
       }
     },
     {
@@ -377,7 +401,7 @@
       "engineering_mode": true,
       "consumes_experimental_search_budget": false,
       "reserved_unix": 1798575216.622586,
-      "status": "reserved_before_run",
+      "status": "completed",
       "job_summary": {
         "hp": {
           "B": 8,
@@ -412,6 +436,14 @@
           "num_threads_per_worker": 1
         },
         "cfg_sha256": "a4bc4d60738da020172396829ee3afee85c1ca18d38a2285ff11503e9c661e28"
+      },
+      "completed_unix": 1798578577.509875,
+      "summary": {
+        "out_json": "docs/data/mc_of_func_pilot_ofp_v2.json",
+        "n_updates_executed": 1250,
+        "converged_stop": true,
+        "final_ema_over_untrained_ratio": 0.15735059905473386,
+        "ckpt_sha256": "4b37b53c9e98f9462f2c11ed2afa8b9306615417338e18dc6cfca437e2a30fd1"
       }
     }
   ]
