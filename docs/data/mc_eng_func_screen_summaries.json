@@ -1,0 +1,574 @@
+{
+  "record_type": "engineering_validation_functional_dev_screen_summaries",
+  "is_scientific_result": false,
+  "engineering_mode": true,
+  "is_pilot_not_acceptance": true,
+  "consumes_experimental_search_budget": false,
+  "note": "Dev-only single-seed meta training screen results (meta seed 3100, life on dev seeds 3100,3101) parsed verbatim from run logs; exact script sources embedded for reproducibility; zero experimental-search budget consumed.",
+  "full_bptt_screen_400_updates": {
+    "source_log_path": "/Users/hjiang/.kimi-code/sessions/wd_ncalive_d86a68404405/session_db8d5cb0-8926-4a04-aa1a-3a1e82d503d4/agents/main/tasks/bash-mrofmbnf/output.log",
+    "source_log_sha256": "f2b6fb9506e8eed18d6041f96567cc16b9c5e237951851805f9f54ef040cf501",
+    "script_path_at_run": "/tmp/ncalive_screen_fb.py",
+    "script_source": "import sys\nimport time\nimport numpy as np\nimport torch\n\nsys.path.insert(0, \"/Users/hjiang/Developer/NCAlive/Brain\")\nsys.path.insert(0, \"/Users/hjiang/Developer/NCAlive/Brain/scripts\")\n\nfrom ncalive_brain.microcircuit import eng, eng_func\nfrom ncalive_brain.microcircuit.config import MicrocircuitConfig\nfrom ncalive_brain.microcircuit.engine import MicrocircuitEngine\nfrom ncalive_brain.microcircuit.ladder import LadderTask, balanced_contingency_seeds_ladder, build_ladder_topology\nfrom ncalive_brain.microcircuit.ladder_run import build_life_init_snapshot, run_one_life_arm_ladder\nfrom ncalive_brain.microcircuit.meta import functional_objective_loss, rollout_window\nfrom ncalive_brain.microcircuit.pool_context import boost_self, make_spawn_context\nfrom ncalive_brain.microcircuit.state import MicrocircuitState\nfrom ncalive_brain.rng import RngBundle\n\nCONFIGS = [\n    {\"tag\": \"fbA_base\", \"lr\": 2e-3, \"max_grad_norm\": 1000.0, \"surrogate_temp\": 2.0, \"mod_env_scale\": 1.0},\n    {\"tag\": \"fbB_sharp_gate4\", \"lr\": 2e-3, \"max_grad_norm\": 1000.0, \"surrogate_temp\": 1.0, \"mod_env_scale\": 4.0},\n    {\"tag\": \"fbC_sharp_gate4_lr4\", \"lr\": 4e-3, \"max_grad_norm\": 500.0, \"surrogate_temp\": 1.0, \"mod_env_scale\": 4.0},\n]\n\n\ndef run_one_screen(cfg_over: dict) -> dict:\n    boost_self()\n    torch.set_num_threads(2)\n    t0 = time.perf_counter()\n    tag = cfg_over[\"tag\"]\n    seed = 3100\n    n_up = int(cfg_over.get(\"n_updates\", 400))\n    B = 8\n    ep_trials = 12\n    val_trials = 16\n    tgt_hi, tgt_lo = eng_func.TGT_HIGH_HZ, eng_func.TGT_LOW_HZ\n\n    cfg_d = eng_func.build_func_cfg_dict(seed, mod_env_scale=cfg_over[\"mod_env_scale\"])\n    cfg = MicrocircuitConfig.from_dict(cfg_d)\n    rung = \"P0\"\n    topo = build_ladder_topology(rung)\n    period_ticks = int(round(float(cfg.task.period_ms) / float(cfg.plant.dt_ms)))\n    T_ep = ep_trials * period_ticks\n    T_val = val_trials * period_ticks\n    bptt_ms = T_ep * float(cfg.plant.dt_ms)\n\n    eng_m = MicrocircuitEngine(cfg, B=B, device=\"cpu\", dtype=torch.float32, topology=topo)\n    eng_m.rule.set_frozen(False)\n    opt = torch.optim.Adam(eng_m.rule.parameters(), lr=float(cfg_over[\"lr\"]))\n    is_exc = torch.tensor(topo.phenotype_cell[\"is_exc\"], dtype=torch.float32)\n    fixed_cp = cfg.task.params.get(\"fixed_c_plus\", None)\n    sa_idx = int(eng_m.reg.e_idx(\"s_ampa\"))\n\n    def fresh(rng_base, ss, cs):\n        s_rng = RngBundle(int(rng_base))\n        eng_m.state = MicrocircuitState(cfg, eng_m.reg, eng_m.topo, B, torch.device(\"cpu\"), torch.float32, s_rng, init_tick=0)\n        eng_m.rng_bg = RngBundle(int(rng_base) + 11)\n        eng_m.rng_release = RngBundle(int(rng_base) + 22)\n        eng_m.rng_state_init = s_rng\n        eng_m.stim_buffer = torch.zeros((B, eng_m.N))\n        eng_m.rule.sync_tau_to_state(eng_m.state)\n        task = LadderTask(cfg.task, float(cfg.plant.dt_ms), rung, eng_m.topo.positions, is_exc, stream_seed=ss[0], subset_seed=int(rng_base) % 100000, phase_origin_tick=0, reversible=False, stream_seeds=list(ss), contingency_seeds=list(cs), contingency_seed=int(cs[0]))\n        eng_m.set_task(task)\n        eng_m.plasticity_enabled = True\n        eng_m.modulator_gain = 1.0\n        return task\n\n    vss_list = [[(3130 + vi) * 3571 + b * 97 + 13 for b in range(B)] for vi in range(2)]\n    vcs_list = [balanced_contingency_seeds_ladder(rung, B, 913300 + vi * 77, fixed_c_plus=fixed_cp) for vi in range(2)]\n\n    def eval_val():\n        eng_m.rule.set_frozen(True)\n        lts = []\n        with torch.no_grad():\n            for vi in range(2):\n                t = fresh(913000 + vi * 101, vss_list[vi], vcs_list[vi])\n                spk, v = rollout_window(eng_m, T_val, surrogate=False)\n                th, bids = t.loss_target_rate_hz_and_bins(0, T_val, B, tgt_hi, tgt_lo, first_scored_trial=1)\n                _, parts = functional_objective_loss(spk, v, eng_m.state, th, t.readout_mask, w_task=1.0, w_rate=0.05, w_energy=0.01, min_mean_rate_hz=0.5, max_mean_rate_hz=60.0, bin_ids=bids)\n                lts.append(float(parts[\"loss_task\"]))\n        eng_m.rule.set_frozen(False)\n        return float(np.mean(lts))\n\n    base_lt = eval_val()\n    for ep in range(n_up):\n        ep_seed = seed * 100003 + ep * 7919 + 17\n        ss_b = [seed * 1009 + ep * 100000 + b * 37 + 1000 for b in range(B)]\n        cs_b = balanced_contingency_seeds_ladder(rung, B, seed * 977 + ep * 13 + 3000, fixed_c_plus=fixed_cp)\n        task = fresh(ep_seed, ss_b, cs_b)\n        opt.zero_grad(set_to_none=True)\n        spk, v = rollout_window(eng_m, T_ep, surrogate=True, surrogate_temp=float(cfg_over[\"surrogate_temp\"]))\n        th, bids = task.loss_target_rate_hz_and_bins(0, T_ep, B, tgt_hi, tgt_lo, first_scored_trial=0)\n        loss, parts = functional_objective_loss(spk, v, eng_m.state, th, task.readout_mask, w_task=1.0, w_rate=0.05, w_energy=0.01, min_mean_rate_hz=0.5, max_mean_rate_hz=60.0, bin_ids=bids)\n        if torch.isfinite(loss.detach()):\n            loss.backward()\n            gn = float(torch.nn.utils.clip_grad_norm_(eng_m.rule.parameters(), float(cfg_over[\"max_grad_norm\"])).item())\n            if np.isfinite(gn):\n                opt.step()\n        if (ep + 1) % 100 == 0:\n            vl = eval_val()\n            print(f\"[{tag}] ep {ep+1}/{n_up} train_task={parts['loss_task']:.1f} val_task={vl:.1f} (base {base_lt:.1f}, ratio {vl/base_lt:.3f}) s_end={float(eng_m.state.edge_ch[:,:,sa_idx].mean()):.3f} wall={time.perf_counter()-t0:.1f}s\", flush=True)\n\n    vl_final = eval_val()\n    cfg_a_d = eng.build_eng_imm_cfg_dict(\"A\", seed, mech_lr=0.004)\n    ds_cl = eng.collect_closed_loop_touch_ds(eng_m.rule.state_dict(), cfg_d, cfg_a_d, rung, [3100, 3101], n_windows=2)\n    gm_cl = eng.gate_metrics_from_arrays(ds_cl)\n\n    life_out = {}\n    for ls in (3100, 3101):\n        life_sd, rule_meta = build_life_init_snapshot(cfg_d, rung, eng_m.rule, ls, topo, arm_label=\"ENG-FUNC\", mechanism_origin=\"meta_learned_functional_objective\", training_signal=eng_func.FUNC_TRAIN_SIGNAL)\n        lss = int(life_sd[\"task\"][\"stream_seed\"])\n        modes = {}\n        for m in (\"contingent\", \"no_learning\", \"shuffled_M_env\", \"zero_modulator\"):\n            r = run_one_life_arm_ladder(cfg_d, rung, life_sd, rule_meta, lss, m, 40, 24, 40, topology=topo)\n            modes[m] = {\"q7\": float(r[\"probe_777_q_ro\"][\"diff_hz\"]), \"qi\": float(r[\"probe_ind_q_ro\"][\"diff_hz\"]), \"sd\": float(r[\"s_ampa_delta_mean\"]), \"se\": float(r[\"s_ampa_end_mean\"])}\n        life_out[str(ls)] = modes\n\n    return {\n        \"tag\": tag, \"hp\": cfg_over, \"val_untrained\": base_lt, \"val_final\": vl_final, \"val_ratio\": vl_final / base_lt,\n        \"cl_gate_idx_on_M_env_touches\": gm_cl[\"gate_modulation_index\"], \"cl_rms_ds\": gm_cl[\"RMS_ds_pred_on_m_nonzero\"],\n        \"cl_rmse_cf0\": gm_cl[\"RMSE_ds_counterfactual_M0_vs_zero\"], \"bptt_horizon_ms\": bptt_ms,\n        \"life\": life_out, \"wall_sec\": time.perf_counter() - t0,\n    }\n\n\ndef main():\n    ctx = make_spawn_context()\n    with ctx.Pool(3) as pool:\n        outs = pool.map(run_one_screen, CONFIGS)\n    for o in outs:\n        print(\"RESULT\", o[\"tag\"], \"val_ratio\", round(o[\"val_ratio\"], 4), \"cl_gate_idx\", round(o[\"cl_gate_idx_on_M_env_touches\"], 4), \"bptt_ms\", o[\"bptt_horizon_ms\"], \"wall\", round(o[\"wall_sec\"], 1))\n        for ls, modes in o[\"life\"].items():\n            print(f\"  life seed {ls}:\")\n            for m, d in modes.items():\n                print(f\"    {m:16s} q7={d['q7']:.1f} qi={d['qi']:.1f} s_delta={d['sd']:+.4f} s_end={d['se']:.3f}\")\n            c, sh, zm, nl = modes[\"contingent\"], modes[\"shuffled_M_env\"], modes[\"zero_modulator\"], modes[\"no_learning\"]\n            print(f\"    gains over nl: cont={c['q7']-nl['q7']:+.1f} shuf={sh['q7']-nl['q7']:+.1f} zm={zm['q7']-nl['q7']:+.1f} | c-sh={c['q7']-sh['q7']:+.1f} c-zm={c['q7']-zm['q7']:+.1f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "n_configs_parsed": 3,
+    "results": [
+      {
+        "tag": "fbA_base",
+        "raw_header": "RESULT fbA_base val_ratio 0.0427 cl_gate_idx 0.0082 bptt_ms 1080.0 wall 1066.4",
+        "life": {
+          "3100": {
+            "contingent": {
+              "q7": 80.0,
+              "qi": 80.0,
+              "s_delta": 0.5503,
+              "s_end": 1.55
+            },
+            "no_learning": {
+              "q7": 40.0,
+              "qi": 40.0,
+              "s_delta": 0.0,
+              "s_end": 1.0
+            },
+            "shuffled_M_env": {
+              "q7": 80.0,
+              "qi": 80.0,
+              "s_delta": 0.5523,
+              "s_end": 1.552
+            },
+            "zero_modulator": {
+              "q7": 80.0,
+              "qi": 80.0,
+              "s_delta": 0.6761,
+              "s_end": 1.676
+            },
+            "_derived_gains": {
+              "cont_over_nl": 40.0,
+              "shuf_over_nl": 40.0,
+              "zm_over_nl": 40.0,
+              "c_minus_sh_777": 0.0,
+              "c_minus_zm_777": 0.0
+            }
+          },
+          "3101": {
+            "contingent": {
+              "q7": 80.0,
+              "qi": 80.0,
+              "s_delta": 0.4754,
+              "s_end": 1.475
+            },
+            "no_learning": {
+              "q7": 40.0,
+              "qi": 40.0,
+              "s_delta": 0.0,
+              "s_end": 1.0
+            },
+            "shuffled_M_env": {
+              "q7": 80.0,
+              "qi": 80.0,
+              "s_delta": 0.4127,
+              "s_end": 1.413
+            },
+            "zero_modulator": {
+              "q7": 80.0,
+              "qi": 80.0,
+              "s_delta": 0.5866,
+              "s_end": 1.587
+            },
+            "_derived_gains": {
+              "cont_over_nl": 40.0,
+              "shuf_over_nl": 40.0,
+              "zm_over_nl": 40.0,
+              "c_minus_sh_777": 0.0,
+              "c_minus_zm_777": 0.0
+            }
+          }
+        },
+        "val_ratio": 0.0427,
+        "cl_gate_idx": 0.0082,
+        "bptt_horizon_ms": 1080.0,
+        "wall_sec": 1066.4
+      },
+      {
+        "tag": "fbB_sharp_gate4",
+        "raw_header": "RESULT fbB_sharp_gate4 val_ratio 0.083 cl_gate_idx -0.0019 bptt_ms 1080.0 wall 1080.1",
+        "life": {
+          "3100": {
+            "contingent": {
+              "q7": 80.0,
+              "qi": 80.0,
+              "s_delta": 0.7309,
+              "s_end": 1.731
+            },
+            "no_learning": {
+              "q7": 40.0,
+              "qi": 40.0,
+              "s_delta": 0.0,
+              "s_end": 1.0
+            },
+            "shuffled_M_env": {
+              "q7": 120.0,
+              "qi": 120.0,
+              "s_delta": 0.9361,
+              "s_end": 1.936
+            },
+            "zero_modulator": {
+              "q7": 120.0,
+              "qi": 120.0,
+              "s_delta": 1.0397,
+              "s_end": 2.04
+            },
+            "_derived_gains": {
+              "cont_over_nl": 40.0,
+              "shuf_over_nl": 80.0,
+              "zm_over_nl": 80.0,
+              "c_minus_sh_777": -40.0,
+              "c_minus_zm_777": -40.0
+            }
+          },
+          "3101": {
+            "contingent": {
+              "q7": 80.0,
+              "qi": 80.0,
+              "s_delta": 0.7327,
+              "s_end": 1.733
+            },
+            "no_learning": {
+              "q7": 40.0,
+              "qi": 40.0,
+              "s_delta": 0.0,
+              "s_end": 1.0
+            },
+            "shuffled_M_env": {
+              "q7": 80.0,
+              "qi": 80.0,
+              "s_delta": 0.6112,
+              "s_end": 1.611
+            },
+            "zero_modulator": {
+              "q7": 120.0,
+              "qi": 120.0,
+              "s_delta": 0.8633,
+              "s_end": 1.863
+            },
+            "_derived_gains": {
+              "cont_over_nl": 40.0,
+              "shuf_over_nl": 40.0,
+              "zm_over_nl": 80.0,
+              "c_minus_sh_777": 0.0,
+              "c_minus_zm_777": -40.0
+            }
+          }
+        },
+        "val_ratio": 0.083,
+        "cl_gate_idx": -0.0019,
+        "bptt_horizon_ms": 1080.0,
+        "wall_sec": 1080.1
+      },
+      {
+        "tag": "fbC_sharp_gate4_lr4",
+        "raw_header": "RESULT fbC_sharp_gate4_lr4 val_ratio 0.1691 cl_gate_idx -0.0266 bptt_ms 1080.0 wall 1064.3",
+        "life": {
+          "3100": {
+            "contingent": {
+              "q7": 120.0,
+              "qi": 120.0,
+              "s_delta": 1.1551,
+              "s_end": 2.155
+            },
+            "no_learning": {
+              "q7": 40.0,
+              "qi": 40.0,
+              "s_delta": 0.0,
+              "s_end": 1.0
+            },
+            "shuffled_M_env": {
+              "q7": 120.0,
+              "qi": 120.0,
+              "s_delta": 1.2367,
+              "s_end": 2.237
+            },
+            "zero_modulator": {
+              "q7": 120.0,
+              "qi": 120.0,
+              "s_delta": 1.211,
+              "s_end": 2.211
+            },
+            "_derived_gains": {
+              "cont_over_nl": 80.0,
+              "shuf_over_nl": 80.0,
+              "zm_over_nl": 80.0,
+              "c_minus_sh_777": 0.0,
+              "c_minus_zm_777": 0.0
+            }
+          },
+          "3101": {
+            "contingent": {
+              "q7": 120.0,
+              "qi": 120.0,
+              "s_delta": 1.1652,
+              "s_end": 2.165
+            },
+            "no_learning": {
+              "q7": 40.0,
+              "qi": 40.0,
+              "s_delta": 0.0,
+              "s_end": 1.0
+            },
+            "shuffled_M_env": {
+              "q7": 120.0,
+              "qi": 120.0,
+              "s_delta": 1.0908,
+              "s_end": 2.091
+            },
+            "zero_modulator": {
+              "q7": 120.0,
+              "qi": 120.0,
+              "s_delta": 1.1024,
+              "s_end": 2.102
+            },
+            "_derived_gains": {
+              "cont_over_nl": 80.0,
+              "shuf_over_nl": 80.0,
+              "zm_over_nl": 80.0,
+              "c_minus_sh_777": 0.0,
+              "c_minus_zm_777": 0.0
+            }
+          }
+        },
+        "val_ratio": 0.1691,
+        "cl_gate_idx": -0.0266,
+        "bptt_horizon_ms": 1080.0,
+        "wall_sec": 1064.3
+      }
+    ]
+  },
+  "tau_prior_screen_500_updates": {
+    "source_log_path": "/Users/hjiang/.kimi-code/sessions/wd_ncalive_d86a68404405/session_db8d5cb0-8926-4a04-aa1a-3a1e82d503d4/agents/main/tasks/bash-unlr6shu/output.log",
+    "source_log_sha256": "27614213826071f686c29cd90f8b1b8e53a349b753be3edab6c9d7511cf8647b",
+    "script_path_at_run": "/tmp/ncalive_screen_tau.py",
+    "script_source": "import sys\nimport time\nimport numpy as np\nimport torch\n\nsys.path.insert(0, \"/Users/hjiang/Developer/NCAlive/Brain\")\nsys.path.insert(0, \"/Users/hjiang/Developer/NCAlive/Brain/scripts\")\n\nfrom ncalive_brain.microcircuit import eng, eng_func\nfrom ncalive_brain.microcircuit.config import MicrocircuitConfig\nfrom ncalive_brain.microcircuit.engine import MicrocircuitEngine\nfrom ncalive_brain.microcircuit.ladder import LadderTask, balanced_contingency_seeds_ladder, build_ladder_topology\nfrom ncalive_brain.microcircuit.ladder_run import build_life_init_snapshot, run_one_life_arm_ladder\nfrom ncalive_brain.microcircuit.meta import functional_objective_loss, rollout_window, tbptt_detach\nfrom ncalive_brain.microcircuit.pool_context import boost_self, make_spawn_context\nfrom ncalive_brain.microcircuit.state import MicrocircuitState\nfrom ncalive_brain.rng import RngBundle\n\nCONFIGS = [\n    {\"tag\": \"tpA_log25_250_lr1_m1\", \"latent_tau_prior\": \"log_spaced\", \"tau_min_ms\": 25.0, \"tau_max_ms\": 250.0, \"lr\": 1e-3, \"max_grad_norm\": 500.0, \"mod_env_scale\": 1.0},\n    {\"tag\": \"tpB_log25_250_lr2_m2\", \"latent_tau_prior\": \"log_spaced\", \"tau_min_ms\": 25.0, \"tau_max_ms\": 250.0, \"lr\": 2e-3, \"max_grad_norm\": 500.0, \"mod_env_scale\": 2.0},\n    {\"tag\": \"tpC_unif80_lr2_m2\", \"latent_tau_prior\": \"uniform_tau\", \"uniform_tau_ms\": 80.0, \"lr\": 2e-3, \"max_grad_norm\": 500.0, \"mod_env_scale\": 2.0},\n    {\"tag\": \"tpD_rand25_200_lr1_m2\", \"latent_tau_prior\": \"random_loguniform\", \"tau_min_ms\": 25.0, \"tau_max_ms\": 200.0, \"lr\": 1e-3, \"max_grad_norm\": 500.0, \"mod_env_scale\": 2.0},\n]\n\n\ndef run_one(cfg_over: dict) -> dict:\n    boost_self()\n    torch.set_num_threads(2)\n    t0 = time.perf_counter()\n    tag = cfg_over[\"tag\"]\n    seed = 3100\n    n_up = 500\n    B = 8\n    K_bptt, n_sub = 3, 4\n    T_win = K_bptt * 90\n    T_ep = K_bptt * n_sub * 90\n    val_trials = 16\n    T_val = val_trials * 90\n    tgt_hi, tgt_lo = eng_func.TGT_HIGH_HZ, eng_func.TGT_LOW_HZ\n\n    cfg_d = eng_func.build_func_cfg_dict(seed, mod_env_scale=cfg_over[\"mod_env_scale\"])\n    cfg_d[\"input_diet\"][\"latent_tau_prior\"] = cfg_over[\"latent_tau_prior\"]\n    if \"tau_min_ms\" in cfg_over:\n        cfg_d[\"input_diet\"][\"tau_min_ms\"] = float(cfg_over[\"tau_min_ms\"])\n    if \"tau_max_ms\" in cfg_over:\n        cfg_d[\"input_diet\"][\"tau_max_ms\"] = float(cfg_over[\"tau_max_ms\"])\n    if \"uniform_tau_ms\" in cfg_over:\n        cfg_d[\"input_diet\"][\"uniform_tau_ms\"] = float(cfg_over[\"uniform_tau_ms\"])\n\n    cfg = MicrocircuitConfig.from_dict(cfg_d)\n    rung = \"P0\"\n    topo = build_ladder_topology(rung)\n    eng_m = MicrocircuitEngine(cfg, B=B, device=\"cpu\", dtype=torch.float32, topology=topo)\n    eng_m.rule.set_frozen(False)\n    opt = torch.optim.Adam(eng_m.rule.parameters(), lr=float(cfg_over[\"lr\"]))\n    is_exc = torch.tensor(topo.phenotype_cell[\"is_exc\"], dtype=torch.float32)\n    fixed_cp = cfg.task.params.get(\"fixed_c_plus\", None)\n    sa_idx = int(eng_m.reg.e_idx(\"s_ampa\"))\n\n    def fresh(rng_base, ss, cs):\n        s_rng = RngBundle(int(rng_base))\n        eng_m.state = MicrocircuitState(cfg, eng_m.reg, eng_m.topo, B, torch.device(\"cpu\"), torch.float32, s_rng, init_tick=0)\n        eng_m.rng_bg = RngBundle(int(rng_base) + 11)\n        eng_m.rng_release = RngBundle(int(rng_base) + 22)\n        eng_m.rng_state_init = s_rng\n        eng_m.stim_buffer = torch.zeros((B, eng_m.N))\n        eng_m.rule.sync_tau_to_state(eng_m.state)\n        task = LadderTask(cfg.task, float(cfg.plant.dt_ms), rung, eng_m.topo.positions, is_exc, stream_seed=ss[0], subset_seed=int(rng_base) % 100000, phase_origin_tick=0, reversible=False, stream_seeds=list(ss), contingency_seeds=list(cs), contingency_seed=int(cs[0]))\n        eng_m.set_task(task)\n        eng_m.plasticity_enabled = True\n        eng_m.modulator_gain = 1.0\n        return task\n\n    vss_list = [[(3130 + vi) * 3571 + b * 97 + 13 for b in range(B)] for vi in range(2)]\n    vcs_list = [balanced_contingency_seeds_ladder(rung, B, 913300 + vi * 77, fixed_c_plus=fixed_cp) for vi in range(2)]\n\n    def eval_val():\n        eng_m.rule.set_frozen(True)\n        lts, ses = [], []\n        with torch.no_grad():\n            for vi in range(2):\n                t = fresh(913000 + vi * 101, vss_list[vi], vcs_list[vi])\n                spk, v = rollout_window(eng_m, T_val, surrogate=False)\n                th, bids = t.loss_target_rate_hz_and_bins(0, T_val, B, tgt_hi, tgt_lo, first_scored_trial=1)\n                _, parts = functional_objective_loss(spk, v, eng_m.state, th, t.readout_mask, w_task=1.0, w_rate=0.05, w_energy=0.01, min_mean_rate_hz=0.5, max_mean_rate_hz=60.0, bin_ids=bids)\n                lts.append(float(parts[\"loss_task\"]))\n                ses.append(float(eng_m.state.edge_ch[:, :, sa_idx].mean().item()))\n        eng_m.rule.set_frozen(False)\n        return float(np.mean(lts)), float(np.mean(ses))\n\n    base_lt, base_se = eval_val()\n    for ep in range(n_up):\n        ep_seed = seed * 100003 + ep * 7919 + 17\n        ss_b = [seed * 1009 + ep * 100000 + b * 37 + 1000 for b in range(B)]\n        cs_b = balanced_contingency_seeds_ladder(rung, B, seed * 977 + ep * 13 + 3000, fixed_c_plus=fixed_cp)\n        task = fresh(ep_seed, ss_b, cs_b)\n        opt.zero_grad(set_to_none=True)\n        for _w in range(n_sub):\n            st_tick = int(eng_m.state.tick)\n            start_tr = st_tick // 90\n            th, bids = task.loss_target_rate_hz_and_bins(st_tick, T_win, B, tgt_hi, tgt_lo, first_scored_trial=start_tr)\n            spk, v = rollout_window(eng_m, T_win, surrogate=True, surrogate_temp=2.0)\n            loss, parts = functional_objective_loss(spk, v, eng_m.state, th, task.readout_mask, w_task=1.0, w_rate=0.05, w_energy=0.01, min_mean_rate_hz=0.5, max_mean_rate_hz=60.0, bin_ids=bids)\n            if torch.isfinite(loss.detach()):\n                (loss / float(n_sub)).backward()\n            tbptt_detach(eng_m)\n        gn = float(torch.nn.utils.clip_grad_norm_(eng_m.rule.parameters(), float(cfg_over[\"max_grad_norm\"])).item())\n        if np.isfinite(gn):\n            opt.step()\n        if (ep + 1) % 100 == 0:\n            vl, vse = eval_val()\n            tnow = time.perf_counter() - t0\n            with torch.no_grad():\n                tau_now = eng_m.rule.model.log_tau.detach().exp().tolist()\n            print(f\"[{tag}] ep {ep+1}/{n_up} val_task={vl:.1f} (ratio {vl/base_lt:.3f}) val_s_end={vse:.3f} wall={tnow:.1f}s tau={ [round(float(x),1) for x in tau_now] }\", flush=True)\n\n    vl_final, vse_final = eval_val()\n    cfg_a_d = eng.build_eng_imm_cfg_dict(\"A\", seed, mech_lr=0.004)\n    ds_cl = eng.collect_closed_loop_touch_ds(eng_m.rule.state_dict(), cfg_d, cfg_a_d, rung, [3100, 3101], n_windows=2)\n    gm_cl = eng.gate_metrics_from_arrays(ds_cl)\n\n    life_out = {}\n    for ls in (3100, 3101):\n        life_sd, rule_meta = build_life_init_snapshot(cfg_d, rung, eng_m.rule, ls, topo, arm_label=\"ENG-FUNC\", mechanism_origin=\"meta_learned_functional_objective\", training_signal=eng_func.FUNC_TRAIN_SIGNAL)\n        lss = int(life_sd[\"task\"][\"stream_seed\"])\n        modes = {}\n        for m in (\"contingent\", \"no_learning\", \"shuffled_M_env\", \"zero_modulator\"):\n            r = run_one_life_arm_ladder(cfg_d, rung, life_sd, rule_meta, lss, m, 40, 24, 40, topology=topo)\n            modes[m] = {\"q7\": float(r[\"probe_777_q_ro\"][\"diff_hz\"]), \"qi\": float(r[\"probe_ind_q_ro\"][\"diff_hz\"]), \"sd\": float(r[\"s_ampa_delta_mean\"]), \"se\": float(r[\"s_ampa_end_mean\"])}\n        life_out[str(ls)] = modes\n\n    return {\n        \"tag\": tag, \"hp\": cfg_over, \"val_untrained\": base_lt, \"val_final\": vl_final, \"val_ratio\": vl_final / base_lt,\n        \"cl_gate_idx\": gm_cl[\"gate_modulation_index\"], \"bptt_horizon_ms\": 270.0,\n        \"tau_final_ms\": [float(x) for x in eng_m.rule.model.log_tau.detach().exp().tolist()],\n        \"life\": life_out, \"wall_sec\": time.perf_counter() - t0,\n    }\n\n\ndef main():\n    ctx = make_spawn_context()\n    with ctx.Pool(4) as pool:\n        outs = pool.map(run_one, CONFIGS)\n    for o in outs:\n        print(\"RESULT\", o[\"tag\"], \"val_ratio\", round(o[\"val_ratio\"], 4), \"cl_gate_idx\", round(o[\"cl_gate_idx\"], 4), \"wall\", round(o[\"wall_sec\"], 1))\n        print(\"  tau_final_ms\", [round(x, 1) for x in o[\"tau_final_ms\"]])\n        for ls, modes in o[\"life\"].items():\n            print(f\"  life seed {ls}:\")\n            for m, d in modes.items():\n                print(f\"    {m:16s} q7={d['q7']:.1f} qi={d['qi']:.1f} s_delta={d['sd']:+.4f} s_end={d['se']:.3f}\")\n            c, sh, zm, nl = modes[\"contingent\"], modes[\"shuffled_M_env\"], modes[\"zero_modulator\"], modes[\"no_learning\"]\n            print(f\"    gains over nl: cont={c['q7']-nl['q7']:+.1f} shuf={sh['q7']-nl['q7']:+.1f} zm={zm['q7']-nl['q7']:+.1f} | c-sh={c['q7']-sh['q7']:+.1f} c-zm={c['q7']-zm['q7']:+.1f} | ind c-sh={c['qi']-sh['qi']:+.1f} c-zm={c['qi']-zm['qi']:+.1f}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+    "n_configs_parsed": 4,
+    "results": [
+      {
+        "tag": "tpA_log25_250_lr1_m1",
+        "raw_header": "RESULT tpA_log25_250_lr1_m1 val_ratio 0.0615 cl_gate_idx 0.2121 wall 1368.1",
+        "life": {
+          "3100": {
+            "contingent": {
+              "q7": 80.0,
+              "qi": 80.0,
+              "s_delta": 0.5735,
+              "s_end": 1.573
+            },
+            "no_learning": {
+              "q7": 40.0,
+              "qi": 40.0,
+              "s_delta": 0.0,
+              "s_end": 1.0
+            },
+            "shuffled_M_env": {
+              "q7": 80.0,
+              "qi": 80.0,
+              "s_delta": 0.665,
+              "s_end": 1.665
+            },
+            "zero_modulator": {
+              "q7": 120.0,
+              "qi": 120.0,
+              "s_delta": 0.7629,
+              "s_end": 1.763
+            },
+            "_derived_gains": {
+              "cont_over_nl": 40.0,
+              "shuf_over_nl": 40.0,
+              "zm_over_nl": 80.0,
+              "c_minus_sh_777": 0.0,
+              "c_minus_zm_777": -40.0,
+              "ind_c_minus_sh": 0.0,
+              "ind_c_minus_zm": -40.0
+            }
+          },
+          "3101": {
+            "contingent": {
+              "q7": 120.0,
+              "qi": 120.0,
+              "s_delta": 0.7571,
+              "s_end": 1.757
+            },
+            "no_learning": {
+              "q7": 40.0,
+              "qi": 40.0,
+              "s_delta": 0.0,
+              "s_end": 1.0
+            },
+            "shuffled_M_env": {
+              "q7": 120.0,
+              "qi": 120.0,
+              "s_delta": 0.759,
+              "s_end": 1.759
+            },
+            "zero_modulator": {
+              "q7": 80.0,
+              "qi": 80.0,
+              "s_delta": 0.7175,
+              "s_end": 1.717
+            },
+            "_derived_gains": {
+              "cont_over_nl": 80.0,
+              "shuf_over_nl": 80.0,
+              "zm_over_nl": 40.0,
+              "c_minus_sh_777": 0.0,
+              "c_minus_zm_777": 40.0,
+              "ind_c_minus_sh": 0.0,
+              "ind_c_minus_zm": 40.0
+            }
+          }
+        },
+        "val_ratio": 0.0615,
+        "cl_gate_idx": 0.2121,
+        "wall_sec": 1368.1,
+        "raw_tau_line": "tau_final_ms [23.6, 31.4, 44.0, 62.3, 91.4, 140.7, 167.5, 271.1]"
+      },
+      {
+        "tag": "tpB_log25_250_lr2_m2",
+        "raw_header": "RESULT tpB_log25_250_lr2_m2 val_ratio 0.1207 cl_gate_idx -0.1615 wall 1375.1",
+        "life": {
+          "3100": {
+            "contingent": {
+              "q7": 84.2,
+              "qi": 81.9,
+              "s_delta": 0.2327,
+              "s_end": 1.233
+            },
+            "no_learning": {
+              "q7": 40.0,
+              "qi": 40.0,
+              "s_delta": 0.0,
+              "s_end": 1.0
+            },
+            "shuffled_M_env": {
+              "q7": 101.1,
+              "qi": 99.0,
+              "s_delta": 0.3557,
+              "s_end": 1.356
+            },
+            "zero_modulator": {
+              "q7": 101.1,
+              "qi": 101.0,
+              "s_delta": 0.3599,
+              "s_end": 1.36
+            },
+            "_derived_gains": {
+              "cont_over_nl": 44.2,
+              "shuf_over_nl": 61.1,
+              "zm_over_nl": 61.1,
+              "c_minus_sh_777": -16.8,
+              "c_minus_zm_777": -16.8,
+              "ind_c_minus_sh": -17.1,
+              "ind_c_minus_zm": -19.0
+            }
+          },
+          "3101": {
+            "contingent": {
+              "q7": 92.6,
+              "qi": 87.5,
+              "s_delta": 0.1942,
+              "s_end": 1.194
+            },
+            "no_learning": {
+              "q7": 40.0,
+              "qi": 40.0,
+              "s_delta": 0.0,
+              "s_end": 1.0
+            },
+            "shuffled_M_env": {
+              "q7": 101.1,
+              "qi": 97.5,
+              "s_delta": 0.3098,
+              "s_end": 1.31
+            },
+            "zero_modulator": {
+              "q7": 88.4,
+              "qi": 80.0,
+              "s_delta": 0.1393,
+              "s_end": 1.139
+            },
+            "_derived_gains": {
+              "cont_over_nl": 52.6,
+              "shuf_over_nl": 61.1,
+              "zm_over_nl": 48.4,
+              "c_minus_sh_777": -8.4,
+              "c_minus_zm_777": 4.2,
+              "ind_c_minus_sh": -10.0,
+              "ind_c_minus_zm": 7.5
+            }
+          }
+        },
+        "val_ratio": 0.1207,
+        "cl_gate_idx": -0.1615,
+        "wall_sec": 1375.1,
+        "raw_tau_line": "tau_final_ms [23.1, 30.9, 43.7, 55.6, 95.4, 144.9, 155.3, 272.5]"
+      },
+      {
+        "tag": "tpC_unif80_lr2_m2",
+        "raw_header": "RESULT tpC_unif80_lr2_m2 val_ratio 0.1933 cl_gate_idx 0.2479 wall 1370.9",
+        "life": {
+          "3100": {
+            "contingent": {
+              "q7": 80.0,
+              "qi": 80.0,
+              "s_delta": 0.5871,
+              "s_end": 1.587
+            },
+            "no_learning": {
+              "q7": 40.0,
+              "qi": 40.0,
+              "s_delta": 0.0,
+              "s_end": 1.0
+            },
+            "shuffled_M_env": {
+              "q7": 80.0,
+              "qi": 80.0,
+              "s_delta": 0.5751,
+              "s_end": 1.575
+            },
+            "zero_modulator": {
+              "q7": 101.1,
+              "qi": 101.0,
+              "s_delta": 0.577,
+              "s_end": 1.577
+            },
+            "_derived_gains": {
+              "cont_over_nl": 40.0,
+              "shuf_over_nl": 40.0,
+              "zm_over_nl": 61.1,
+              "c_minus_sh_777": 0.0,
+              "c_minus_zm_777": -21.1,
+              "ind_c_minus_sh": 0.0,
+              "ind_c_minus_zm": -21.0
+            }
+          },
+          "3101": {
+            "contingent": {
+              "q7": 94.7,
+              "qi": 87.5,
+              "s_delta": 0.6595,
+              "s_end": 1.659
+            },
+            "no_learning": {
+              "q7": 40.0,
+              "qi": 40.0,
+              "s_delta": 0.0,
+              "s_end": 1.0
+            },
+            "shuffled_M_env": {
+              "q7": 105.3,
+              "qi": 97.5,
+              "s_delta": 0.6336,
+              "s_end": 1.634
+            },
+            "zero_modulator": {
+              "q7": 80.0,
+              "qi": 80.0,
+              "s_delta": 0.3921,
+              "s_end": 1.392
+            },
+            "_derived_gains": {
+              "cont_over_nl": 54.7,
+              "shuf_over_nl": 65.3,
+              "zm_over_nl": 40.0,
+              "c_minus_sh_777": -10.5,
+              "c_minus_zm_777": 14.7,
+              "ind_c_minus_sh": -10.0,
+              "ind_c_minus_zm": 7.5
+            }
+          }
+        },
+        "val_ratio": 0.1933,
+        "cl_gate_idx": 0.2479,
+        "wall_sec": 1370.9,
+        "raw_tau_line": "tau_final_ms [65.4, 74.7, 80.5, 71.1, 79.9, 85.9, 66.9, 79.0]"
+      },
+      {
+        "tag": "tpD_rand25_200_lr1_m2",
+        "raw_header": "RESULT tpD_rand25_200_lr1_m2 val_ratio 0.1771 cl_gate_idx 0.209 wall 1378.6",
+        "life": {
+          "3100": {
+            "contingent": {
+              "q7": 80.0,
+              "qi": 80.0,
+              "s_delta": 0.7013,
+              "s_end": 1.701
+            },
+            "no_learning": {
+              "q7": 40.0,
+              "qi": 40.0,
+              "s_delta": 0.0,
+              "s_end": 1.0
+            },
+            "shuffled_M_env": {
+              "q7": 80.0,
+              "qi": 80.0,
+              "s_delta": 0.6671,
+              "s_end": 1.667
+            },
+            "zero_modulator": {
+              "q7": 105.3,
+              "qi": 110.5,
+              "s_delta": 0.68,
+              "s_end": 1.68
+            },
+            "_derived_gains": {
+              "cont_over_nl": 40.0,
+              "shuf_over_nl": 40.0,
+              "zm_over_nl": 65.3,
+              "c_minus_sh_777": 0.0,
+              "c_minus_zm_777": -25.3,
+              "ind_c_minus_sh": 0.0,
+              "ind_c_minus_zm": -30.5
+            }
+          },
+          "3101": {
+            "contingent": {
+              "q7": 80.0,
+              "qi": 80.0,
+              "s_delta": 0.7116,
+              "s_end": 1.712
+            },
+            "no_learning": {
+              "q7": 40.0,
+              "qi": 40.0,
+              "s_delta": 0.0,
+              "s_end": 1.0
+            },
+            "shuffled_M_env": {
+              "q7": 80.0,
+              "qi": 80.0,
+              "s_delta": 0.7227,
+              "s_end": 1.723
+            },
+            "zero_modulator": {
+              "q7": 80.0,
+              "qi": 80.0,
+              "s_delta": 0.5122,
+              "s_end": 1.512
+            },
+            "_derived_gains": {
+              "cont_over_nl": 40.0,
+              "shuf_over_nl": 40.0,
+              "zm_over_nl": 40.0,
+              "c_minus_sh_777": 0.0,
+              "c_minus_zm_777": 0.0,
+              "ind_c_minus_sh": 0.0,
+              "ind_c_minus_zm": 0.0
+            }
+          }
+        },
+        "val_ratio": 0.1771,
+        "cl_gate_idx": 0.209,
+        "wall_sec": 1378.6,
+        "raw_tau_line": "tau_final_ms [100.2, 38.3, 123.1, 93.7, 23.3, 84.7, 23.3, 111.1]"
+      }
+    ]
+  }
+}

@@ -1,0 +1,5045 @@
+{
+  "record_type": "engineering_validation_EG3_EG4_functional_DEV_PILOT",
+  "is_scientific_result": false,
+  "engineering_mode": true,
+  "is_pilot_not_acceptance": true,
+  "consumes_experimental_search_budget": false,
+  "code_version": "1e679c678b32384caada3b99c833aca7ff6e0ef5",
+  "label": "fp_v1",
+  "objective_alignment_precondition": {
+    "pass": true,
+    "checks": {
+      "target_hz_exact_helper_output": true,
+      "ratio_lt_0p75": true,
+      "tgt_high_above_untrained_cp": true,
+      "tgt_high_near_A_conditioned_cp_le_15Hz": true,
+      "tgt_low_near_untrained_cm_le_5Hz": true
+    },
+    "tgt_high_hz": 90.0,
+    "tgt_low_hz": 0.0,
+    "B": 32,
+    "window_ticks": 1440,
+    "first_scored_trial": 1,
+    "loss_task_A_fixed_postlife_s": 366.25,
+    "loss_task_no_learning": 1364.5833740234375,
+    "ratio_A_over_nl": 0.2683969385616371,
+    "untrained_c_plus_ro_hz": 40.0,
+    "untrained_c_minus_ro_hz": 0.0,
+    "A_postlife_c_plus_ro_hz": 89.61832427978516,
+    "A_postlife_c_minus_ro_hz": 0.0,
+    "A_life_40t_mean_s_ampa_end": 1.4295834302902222,
+    "target_hz_equals_loss_target_rate_hz_and_bins_output": true
+  },
+  "hp_common": {
+    "B": 8,
+    "K_bptt": 3,
+    "n_sub": 4,
+    "val_trials": 16,
+    "val_num_episodes": 2,
+    "val_seed_base": 3130,
+    "tgt_high_hz": 90.0,
+    "tgt_low_hz": 0.0,
+    "loss_mode": "segment_rate",
+    "lr": 0.002,
+    "surrogate_temp": 2.0,
+    "w_task": 1.0,
+    "w_rate": 0.05,
+    "w_energy": 0.01,
+    "min_hz": 0.5,
+    "max_hz": 60.0,
+    "max_grad_norm": 1000.0,
+    "mod_env_scale": 1.0,
+    "min_updates": 300,
+    "max_updates": 1200,
+    "eval_every": 25,
+    "ema_decay": 0.9,
+    "ema_min_rel_drop": 0.4,
+    "ema_plateau_rel_tol": 0.02,
+    "ema_trailing_evals": 8,
+    "ckpt_subdir": "func_pilot_fp_v1",
+    "num_threads_per_worker": 1
+  },
+  "train_summaries": [
+    {
+      "label": "fp_v1_s3100",
+      "seed": 3100,
+      "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_engineering/func_pilot_fp_v1/fp_v1_s3100.pt",
+      "ckpt_sha256": "683c9a7c810267417ba5f07ed88cdf4b15c0ce2d5cb2ff09ae7f0821cdca037a",
+      "cfg_dict": {
+        "seed": 3100,
+        "device": "cpu",
+        "dtype": "float32",
+        "plant": {
+          "dt_ms": 1.0,
+          "v_reset": -65.0,
+          "v_theta": -50.0,
+          "v_leak": -65.0,
+          "tau_m_ms": 10.0,
+          "tau_ref_ms": 2.0,
+          "e_ampa": 0.0,
+          "e_nmda": 0.0,
+          "e_gaba": -70.0,
+          "mg_mM": 1.0,
+          "tau_ampa_ms": 2.0,
+          "tau_nmda_ms": 100.0,
+          "tau_gaba_ms": 5.0,
+          "q_ampa": 0.6,
+          "q_nmda": 0.2,
+          "q_gaba": 0.025,
+          "nmda_ratio_init": 0.33,
+          "tau_ca_ms": 50.0,
+          "ca_jump": 1.0,
+          "tau_rate_fast_ms": 20.0,
+          "tau_m_local_ms": 20.0,
+          "v_init_spread_mv": 0.0,
+          "integrate_during_refractory": false,
+          "leak_conductance": 1.0,
+          "hidden_cell_tau_ms": [
+            20.0,
+            50.0,
+            120.0,
+            300.0
+          ],
+          "hidden_cell_drive_gain": 0.05
+        },
+        "graph": {
+          "num_cells": 2,
+          "extent_um": [
+            500.0,
+            500.0,
+            350.0
+          ],
+          "e_fraction": 0.8,
+          "mean_in_degree": 40.0,
+          "sigma_um": 150.0,
+          "r_max_um": 0.0,
+          "allow_autapses": false,
+          "substrate": "generic",
+          "thalamic_input_hz": 0.0,
+          "thalamic_input_q": 0.0,
+          "cv_um_per_ms": 300.0,
+          "synaptic_delay_e_ms": 0.8,
+          "synaptic_delay_i_ms": 0.5,
+          "delay_jitter_ms": 0.4,
+          "min_delay_ticks": 1,
+          "max_delay_ticks": 64,
+          "init_s_ampa_mean": 1.0,
+          "init_s_ampa_std": 0.0,
+          "init_s_gaba_mean": 1.0,
+          "init_s_gaba_std": 0.0,
+          "s_init_min": 0.05,
+          "vip_fraction_of_5ht3ar": 0.4,
+          "pv_fraction_of_in": 0.4,
+          "sst_fraction_of_in": 0.3
+        },
+        "background": {
+          "enabled": false,
+          "ext_e_hz": 6200.0,
+          "ext_i_hz": 3600.0,
+          "q_bg_e": 0.028,
+          "q_bg_i": 0.018
+        },
+        "plasticity": {
+          "rule_origin": "E",
+          "plasticity_enabled": true,
+          "plasticity_interval_ticks": 5,
+          "modulator_touch_eps": 0.0001,
+          "s_min": 0.0,
+          "s_max_ampa": 4.0,
+          "s_max_nmda": 4.0,
+          "s_max_gaba": 4.0,
+          "mech_a_plus": 1.0,
+          "mech_a_minus": 0.5,
+          "mech_tau_pre_ms": 20.0,
+          "mech_tau_post_ms": 20.0,
+          "mech_tau_elig_ms": 200.0,
+          "mech_lr": 0.004,
+          "mech_mult_soft": false,
+          "mech_mod_source": "m_env",
+          "learn_ds_gain": 0.05,
+          "learn_lat_gain": 0.2,
+          "release_prob": 1.0
+        },
+        "input_diet": {
+          "mode": "E-strict",
+          "K_latent": 8,
+          "allowed_groups": [
+            "edge_strength",
+            "pre_event",
+            "post_event",
+            "edge_latent",
+            "mod_env"
+          ],
+          "latent_tau_prior": "log_spaced",
+          "tau_min_ms": 5.0,
+          "tau_max_ms": 2000.0,
+          "uniform_tau_ms": 50.0,
+          "learn_log_tau": true,
+          "latent_init_std": 0.0,
+          "mod_env_scale": 1.0,
+          "rate_scale_ms": 20.0,
+          "post_v_scale": 15.0,
+          "strength_scale": 1.0,
+          "edge_hidden": 32,
+          "edge_layers": 2,
+          "edge_activation": "tanh"
+        },
+        "channels": {
+          "cell_hidden": 4,
+          "mech_edge_traces": false
+        },
+        "mechanisms": {
+          "stp": false,
+          "gabab": false,
+          "neuromod_fields": false,
+          "extracellular_k": false,
+          "synaptic_tag": false,
+          "spine_turnover": false,
+          "structural_birth": false,
+          "adaptation": false
+        },
+        "mech": {
+          "stp_U0": 0.3,
+          "stp_tau_rec_ms": 300.0,
+          "stp_tau_facil_ms": 100.0,
+          "tau_gabab_ms": 192.6,
+          "e_gabab_mv": -95.0,
+          "q_gabab": 0.004,
+          "gabab_ratio_init": 0.3,
+          "s_max_gabab": 4.0,
+          "tau_adapt_ms": 100.0,
+          "delta_g_adapt_exc": 0.006,
+          "delta_g_adapt_pv": 0.0005,
+          "delta_g_adapt_sst": 0.003,
+          "e_adapt_mv": -75.0,
+          "tau_DA_ms": 200.0,
+          "tau_ACh_ms": 100.0,
+          "tau_NE_ms": 300.0,
+          "neuro_diffusion_radius_um": 120.0,
+          "neuro_diffusion_alpha": 0.02,
+          "neuro_DA_dep_gain": 0.002,
+          "neuro_ACh_dep_gain": 0.006,
+          "neuro_NE_dep_gain": 0.004,
+          "neuro_dep_e_rev_mv": -30.0,
+          "k_ext_base_mM": 3.0,
+          "k_ext_tau_clear_ms": 80.0,
+          "k_ext_release_per_spike": 0.003,
+          "k_ext_diffusion_radius_um": 100.0,
+          "k_ext_diffusion_alpha": 0.03,
+          "k_ext_gaba_shift_fraction": 0.5,
+          "nernst_rt_over_f_mv": 26.73,
+          "tau_tag_ms": 3000.0,
+          "tag_capture_gain": 1.0,
+          "spine_init": 0.8,
+          "spine_rest": 0.1,
+          "tau_spine_relax_ms": 5000.0,
+          "spine_activity_gain": 0.05,
+          "spine_prune_threshold": 0.25,
+          "structural_interval_ticks": 5000,
+          "structural_max_prune_per_event": 100,
+          "structural_max_birth_per_event": 100,
+          "structural_birth_radius_um": 150.0,
+          "structural_birth_sigma_um": 80.0
+        },
+        "task": {
+          "name": "none",
+          "period_ms": 90.0,
+          "cue_duration_ms": 30.0,
+          "reward_delay_ms": 0.0,
+          "reward_duration_ms": 15.0,
+          "reward_amplitude": 1.0,
+          "m_env_unrewarded_amplitude": -1.0,
+          "cue_amplitude": 0.7,
+          "sensory_cells_per_cue": 1,
+          "readout_cells_per_group": 1,
+          "sensory_delay_ms": 10.0,
+          "reversible": false,
+          "shuffled_reward": false,
+          "base_reward_prob": 0.5,
+          "block_trials": 20,
+          "readout_tonic_conductance": 0.0,
+          "target_high_rate_hz": 25.0,
+          "min_patch_sep_um": 150.0,
+          "extra_reward_delay_ms": 0.0,
+          "contingency_seed": -1,
+          "params": {
+            "fixed_c_plus": 0,
+            "ro_start_ms": 15.0,
+            "ro_end_ms": 40.0
+          }
+        },
+        "params": {
+          "rule_init_seed": 3100064301,
+          "edge_init_out_std": 0.02
+        }
+      },
+      "hp": {
+        "B": 8,
+        "K_bptt": 3,
+        "n_sub": 4,
+        "val_trials": 16,
+        "val_num_episodes": 2,
+        "val_seed_base": 3130,
+        "tgt_high_hz": 90.0,
+        "tgt_low_hz": 0.0,
+        "loss_mode": "segment_rate",
+        "lr": 0.002,
+        "surrogate_temp": 2.0,
+        "w_task": 1.0,
+        "w_rate": 0.05,
+        "w_energy": 0.01,
+        "min_hz": 0.5,
+        "max_hz": 60.0,
+        "max_grad_norm": 1000.0,
+        "mod_env_scale": 1.0,
+        "min_updates": 300,
+        "max_updates": 1200,
+        "eval_every": 25,
+        "ema_decay": 0.9,
+        "ema_min_rel_drop": 0.4,
+        "ema_plateau_rel_tol": 0.02,
+        "ema_trailing_evals": 8,
+        "ckpt_subdir": "func_pilot_fp_v1",
+        "num_threads_per_worker": 1
+      },
+      "meta_params": {
+        "B": 8,
+        "K_bptt": 3,
+        "n_sub": 4,
+        "val_trials": 16,
+        "val_num_episodes": 2,
+        "val_seed_base": 3130,
+        "tgt_high_hz": 90.0,
+        "tgt_low_hz": 0.0,
+        "loss_mode": "segment_rate",
+        "lr": 0.002,
+        "surrogate_temp": 2.0,
+        "w_task": 1.0,
+        "w_rate": 0.05,
+        "w_energy": 0.01,
+        "min_hz": 0.5,
+        "max_hz": 60.0,
+        "max_grad_norm": 1000.0,
+        "mod_env_scale": 1.0,
+        "min_updates": 300,
+        "max_updates": 1200,
+        "eval_every": 25,
+        "ema_decay": 0.9,
+        "ema_min_rel_drop": 0.4,
+        "ema_plateau_rel_tol": 0.02,
+        "ema_trailing_evals": 8,
+        "ckpt_subdir": "func_pilot_fp_v1",
+        "num_threads_per_worker": 1,
+        "episode_trials": 12,
+        "episode_ms": 1080.0
+      },
+      "bptt_horizon_ms": 270.0,
+      "episode_ms": 1080.0,
+      "training_signal": "functional_objective_segment_rate_MSE_hz2 on pre-outcome Q readout segment rate (target 90 Hz on rewarded-cue trials and 0 Hz on unrewarded-cue trials, window [15,40) ms of 90 ms trial) plus w_rate hinge on population mean rate outside [0.5, 60] Hz plus w_energy mean(strength^2); f_theta frozen during life; functional environmental objective only",
+      "converged_stop": true,
+      "n_updates_executed": 1125,
+      "best_update": 350,
+      "val_loss_untrained": 1239.5833740234375,
+      "final_ema_val_loss": 181.82033327397036,
+      "best_val_loss_task": 69.58333396911621,
+      "final_val_loss_task": 269.5833282470703,
+      "final_ema_over_untrained_ratio": 0.1466785833725877,
+      "nonfinite_loss_skips": 0,
+      "nonfinite_grad_skips": 0,
+      "val_curve": [
+        {
+          "update": 0,
+          "val_loss_task": 1239.5833740234375,
+          "val_mean_rate_hz": 22.569445610046387,
+          "val_s_ampa_end_mean": 0.9921732246875763,
+          "ema_val_loss": 1239.5833740234375
+        },
+        {
+          "update": 25,
+          "val_loss_task": 159.58333587646484,
+          "val_mean_rate_hz": 26.54079818725586,
+          "val_s_ampa_end_mean": 1.669483244419098,
+          "ema_val_loss": 1131.5833702087402
+        },
+        {
+          "update": 50,
+          "val_loss_task": 586.25,
+          "val_mean_rate_hz": 25.477429389953613,
+          "val_s_ampa_end_mean": 1.2529229521751404,
+          "ema_val_loss": 1077.0500331878661
+        },
+        {
+          "update": 75,
+          "val_loss_task": 126.25,
+          "val_mean_rate_hz": 26.692708015441895,
+          "val_s_ampa_end_mean": 1.7433205842971802,
+          "ema_val_loss": 981.9700298690796
+        },
+        {
+          "update": 100,
+          "val_loss_task": 256.24999237060547,
+          "val_mean_rate_hz": 27.19183921813965,
+          "val_s_ampa_end_mean": 2.234186291694641,
+          "ema_val_loss": 909.3980261192322
+        },
+        {
+          "update": 125,
+          "val_loss_task": 139.58333587646484,
+          "val_mean_rate_hz": 26.714411735534668,
+          "val_s_ampa_end_mean": 1.8459365963935852,
+          "ema_val_loss": 832.4165570949555
+        },
+        {
+          "update": 150,
+          "val_loss_task": 212.91666412353516,
+          "val_mean_rate_hz": 27.03993034362793,
+          "val_s_ampa_end_mean": 1.8675905466079712,
+          "ema_val_loss": 770.4665677978135
+        },
+        {
+          "update": 175,
+          "val_loss_task": 89.58333587646484,
+          "val_mean_rate_hz": 25.911459922790527,
+          "val_s_ampa_end_mean": 1.4997721314430237,
+          "ema_val_loss": 702.3782446056787
+        },
+        {
+          "update": 200,
+          "val_loss_task": 282.9166717529297,
+          "val_mean_rate_hz": 27.60416603088379,
+          "val_s_ampa_end_mean": 2.0008511543273926,
+          "ema_val_loss": 660.4320873204039
+        },
+        {
+          "update": 225,
+          "val_loss_task": 122.91666793823242,
+          "val_mean_rate_hz": 26.844616889953613,
+          "val_s_ampa_end_mean": 1.6331377029418945,
+          "ema_val_loss": 606.6805453821867
+        },
+        {
+          "update": 250,
+          "val_loss_task": 146.25,
+          "val_mean_rate_hz": 27.43055534362793,
+          "val_s_ampa_end_mean": 1.7026526927947998,
+          "ema_val_loss": 560.6374908439681
+        },
+        {
+          "update": 275,
+          "val_loss_task": 152.91666412353516,
+          "val_mean_rate_hz": 27.126736640930176,
+          "val_s_ampa_end_mean": 1.627816617488861,
+          "ema_val_loss": 519.8654081719247
+        },
+        {
+          "update": 300,
+          "val_loss_task": 162.91666412353516,
+          "val_mean_rate_hz": 27.343749046325684,
+          "val_s_ampa_end_mean": 1.6654260158538818,
+          "ema_val_loss": 484.1705337670858
+        },
+        {
+          "update": 325,
+          "val_loss_task": 196.25,
+          "val_mean_rate_hz": 27.45225715637207,
+          "val_s_ampa_end_mean": 1.6866503953933716,
+          "ema_val_loss": 455.3784803903772
+        },
+        {
+          "update": 350,
+          "val_loss_task": 69.58333396911621,
+          "val_mean_rate_hz": 26.47569465637207,
+          "val_s_ampa_end_mean": 1.5568942427635193,
+          "ema_val_loss": 416.7989657482511
+        },
+        {
+          "update": 375,
+          "val_loss_task": 92.91666793823242,
+          "val_mean_rate_hz": 26.844618797302246,
+          "val_s_ampa_end_mean": 1.5876891613006592,
+          "ema_val_loss": 384.41073596724925
+        },
+        {
+          "update": 400,
+          "val_loss_task": 142.91666412353516,
+          "val_mean_rate_hz": 27.60416603088379,
+          "val_s_ampa_end_mean": 1.7139293551445007,
+          "ema_val_loss": 360.26132878287785
+        },
+        {
+          "update": 425,
+          "val_loss_task": 99.58333206176758,
+          "val_mean_rate_hz": 27.19183921813965,
+          "val_s_ampa_end_mean": 1.6406767964363098,
+          "ema_val_loss": 334.1935291107668
+        },
+        {
+          "update": 450,
+          "val_loss_task": 149.5833282470703,
+          "val_mean_rate_hz": 27.5390625,
+          "val_s_ampa_end_mean": 1.693094551563263,
+          "ema_val_loss": 315.7325090243972
+        },
+        {
+          "update": 475,
+          "val_loss_task": 159.5833282470703,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.7178635597229004,
+          "ema_val_loss": 300.1175909466645
+        },
+        {
+          "update": 500,
+          "val_loss_task": 122.91666793823242,
+          "val_mean_rate_hz": 27.560763359069824,
+          "val_s_ampa_end_mean": 1.6870213747024536,
+          "ema_val_loss": 282.3974986458213
+        },
+        {
+          "update": 525,
+          "val_loss_task": 216.25,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.7356624603271484,
+          "ema_val_loss": 275.78274878123915
+        },
+        {
+          "update": 550,
+          "val_loss_task": 162.9166717529297,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.7320054769515991,
+          "ema_val_loss": 264.4961410784082
+        },
+        {
+          "update": 575,
+          "val_loss_task": 76.25,
+          "val_mean_rate_hz": 26.909722328186035,
+          "val_s_ampa_end_mean": 1.6092374324798584,
+          "ema_val_loss": 245.67152697056738
+        },
+        {
+          "update": 600,
+          "val_loss_task": 196.25,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.7271229028701782,
+          "ema_val_loss": 240.72937427351064
+        },
+        {
+          "update": 625,
+          "val_loss_task": 162.9166717529297,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.7160862684249878,
+          "ema_val_loss": 232.94810402145254
+        },
+        {
+          "update": 650,
+          "val_loss_task": 202.91666412353516,
+          "val_mean_rate_hz": 27.604166984558105,
+          "val_s_ampa_end_mean": 1.7240922451019287,
+          "ema_val_loss": 229.9449600316608
+        },
+        {
+          "update": 675,
+          "val_loss_task": 202.91666412353516,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.7178884744644165,
+          "ema_val_loss": 227.24213044084826
+        },
+        {
+          "update": 700,
+          "val_loss_task": 162.91666412353516,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.7055675387382507,
+          "ema_val_loss": 220.80958380911696
+        },
+        {
+          "update": 725,
+          "val_loss_task": 152.91666412353516,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.7096270322799683,
+          "ema_val_loss": 214.0202918405588
+        },
+        {
+          "update": 750,
+          "val_loss_task": 96.25,
+          "val_mean_rate_hz": 27.51736068725586,
+          "val_s_ampa_end_mean": 1.6793493628501892,
+          "ema_val_loss": 202.24326265650294
+        },
+        {
+          "update": 775,
+          "val_loss_task": 186.25,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.708353042602539,
+          "ema_val_loss": 200.64393639085264
+        },
+        {
+          "update": 800,
+          "val_loss_task": 249.58333587646484,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.7204551100730896,
+          "ema_val_loss": 205.53787633941386
+        },
+        {
+          "update": 825,
+          "val_loss_task": 162.9166717529297,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.7017862796783447,
+          "ema_val_loss": 201.27575588076544
+        },
+        {
+          "update": 850,
+          "val_loss_task": 116.25000381469727,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.6952676177024841,
+          "ema_val_loss": 192.77318067415862
+        },
+        {
+          "update": 875,
+          "val_loss_task": 112.91666412353516,
+          "val_mean_rate_hz": 27.539061546325684,
+          "val_s_ampa_end_mean": 1.7033642530441284,
+          "ema_val_loss": 184.7875290190963
+        },
+        {
+          "update": 900,
+          "val_loss_task": 146.24999618530273,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.7042137384414673,
+          "ema_val_loss": 180.93377573571695
+        },
+        {
+          "update": 925,
+          "val_loss_task": 76.25,
+          "val_mean_rate_hz": 27.365450859069824,
+          "val_s_ampa_end_mean": 1.6508948802947998,
+          "ema_val_loss": 170.46539816214525
+        },
+        {
+          "update": 950,
+          "val_loss_task": 106.25,
+          "val_mean_rate_hz": 26.77951431274414,
+          "val_s_ampa_end_mean": 1.5826982259750366,
+          "ema_val_loss": 164.04385834593072
+        },
+        {
+          "update": 975,
+          "val_loss_task": 109.58333206176758,
+          "val_mean_rate_hz": 27.60416603088379,
+          "val_s_ampa_end_mean": 1.7081900835037231,
+          "ema_val_loss": 158.5978057175144
+        },
+        {
+          "update": 1000,
+          "val_loss_task": 76.25,
+          "val_mean_rate_hz": 27.60416603088379,
+          "val_s_ampa_end_mean": 1.6886959671974182,
+          "ema_val_loss": 150.36302514576298
+        },
+        {
+          "update": 1025,
+          "val_loss_task": 109.58333587646484,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.6877089142799377,
+          "ema_val_loss": 146.28505621883315
+        },
+        {
+          "update": 1050,
+          "val_loss_task": 339.5833282470703,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.7554882764816284,
+          "ema_val_loss": 165.61488342165686
+        },
+        {
+          "update": 1075,
+          "val_loss_task": 199.58333587646484,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.6944948434829712,
+          "ema_val_loss": 169.01172866713765
+        },
+        {
+          "update": 1100,
+          "val_loss_task": 199.58333587646484,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.7016947269439697,
+          "ema_val_loss": 172.06888938807037
+        },
+        {
+          "update": 1125,
+          "val_loss_task": 269.5833282470703,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.7106202244758606,
+          "ema_val_loss": 181.82033327397036
+        }
+      ],
+      "wall_sec": 2623.996773208957
+    },
+    {
+      "label": "fp_v1_s3101",
+      "seed": 3101,
+      "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_engineering/func_pilot_fp_v1/fp_v1_s3101.pt",
+      "ckpt_sha256": "2b632661f276e5332305abdceccb482aac24932713ae032dd70138dadc40696b",
+      "cfg_dict": {
+        "seed": 3101,
+        "device": "cpu",
+        "dtype": "float32",
+        "plant": {
+          "dt_ms": 1.0,
+          "v_reset": -65.0,
+          "v_theta": -50.0,
+          "v_leak": -65.0,
+          "tau_m_ms": 10.0,
+          "tau_ref_ms": 2.0,
+          "e_ampa": 0.0,
+          "e_nmda": 0.0,
+          "e_gaba": -70.0,
+          "mg_mM": 1.0,
+          "tau_ampa_ms": 2.0,
+          "tau_nmda_ms": 100.0,
+          "tau_gaba_ms": 5.0,
+          "q_ampa": 0.6,
+          "q_nmda": 0.2,
+          "q_gaba": 0.025,
+          "nmda_ratio_init": 0.33,
+          "tau_ca_ms": 50.0,
+          "ca_jump": 1.0,
+          "tau_rate_fast_ms": 20.0,
+          "tau_m_local_ms": 20.0,
+          "v_init_spread_mv": 0.0,
+          "integrate_during_refractory": false,
+          "leak_conductance": 1.0,
+          "hidden_cell_tau_ms": [
+            20.0,
+            50.0,
+            120.0,
+            300.0
+          ],
+          "hidden_cell_drive_gain": 0.05
+        },
+        "graph": {
+          "num_cells": 2,
+          "extent_um": [
+            500.0,
+            500.0,
+            350.0
+          ],
+          "e_fraction": 0.8,
+          "mean_in_degree": 40.0,
+          "sigma_um": 150.0,
+          "r_max_um": 0.0,
+          "allow_autapses": false,
+          "substrate": "generic",
+          "thalamic_input_hz": 0.0,
+          "thalamic_input_q": 0.0,
+          "cv_um_per_ms": 300.0,
+          "synaptic_delay_e_ms": 0.8,
+          "synaptic_delay_i_ms": 0.5,
+          "delay_jitter_ms": 0.4,
+          "min_delay_ticks": 1,
+          "max_delay_ticks": 64,
+          "init_s_ampa_mean": 1.0,
+          "init_s_ampa_std": 0.0,
+          "init_s_gaba_mean": 1.0,
+          "init_s_gaba_std": 0.0,
+          "s_init_min": 0.05,
+          "vip_fraction_of_5ht3ar": 0.4,
+          "pv_fraction_of_in": 0.4,
+          "sst_fraction_of_in": 0.3
+        },
+        "background": {
+          "enabled": false,
+          "ext_e_hz": 6200.0,
+          "ext_i_hz": 3600.0,
+          "q_bg_e": 0.028,
+          "q_bg_i": 0.018
+        },
+        "plasticity": {
+          "rule_origin": "E",
+          "plasticity_enabled": true,
+          "plasticity_interval_ticks": 5,
+          "modulator_touch_eps": 0.0001,
+          "s_min": 0.0,
+          "s_max_ampa": 4.0,
+          "s_max_nmda": 4.0,
+          "s_max_gaba": 4.0,
+          "mech_a_plus": 1.0,
+          "mech_a_minus": 0.5,
+          "mech_tau_pre_ms": 20.0,
+          "mech_tau_post_ms": 20.0,
+          "mech_tau_elig_ms": 200.0,
+          "mech_lr": 0.004,
+          "mech_mult_soft": false,
+          "mech_mod_source": "m_env",
+          "learn_ds_gain": 0.05,
+          "learn_lat_gain": 0.2,
+          "release_prob": 1.0
+        },
+        "input_diet": {
+          "mode": "E-strict",
+          "K_latent": 8,
+          "allowed_groups": [
+            "edge_strength",
+            "pre_event",
+            "post_event",
+            "edge_latent",
+            "mod_env"
+          ],
+          "latent_tau_prior": "log_spaced",
+          "tau_min_ms": 5.0,
+          "tau_max_ms": 2000.0,
+          "uniform_tau_ms": 50.0,
+          "learn_log_tau": true,
+          "latent_init_std": 0.0,
+          "mod_env_scale": 1.0,
+          "rate_scale_ms": 20.0,
+          "post_v_scale": 15.0,
+          "strength_scale": 1.0,
+          "edge_hidden": 32,
+          "edge_layers": 2,
+          "edge_activation": "tanh"
+        },
+        "channels": {
+          "cell_hidden": 4,
+          "mech_edge_traces": false
+        },
+        "mechanisms": {
+          "stp": false,
+          "gabab": false,
+          "neuromod_fields": false,
+          "extracellular_k": false,
+          "synaptic_tag": false,
+          "spine_turnover": false,
+          "structural_birth": false,
+          "adaptation": false
+        },
+        "mech": {
+          "stp_U0": 0.3,
+          "stp_tau_rec_ms": 300.0,
+          "stp_tau_facil_ms": 100.0,
+          "tau_gabab_ms": 192.6,
+          "e_gabab_mv": -95.0,
+          "q_gabab": 0.004,
+          "gabab_ratio_init": 0.3,
+          "s_max_gabab": 4.0,
+          "tau_adapt_ms": 100.0,
+          "delta_g_adapt_exc": 0.006,
+          "delta_g_adapt_pv": 0.0005,
+          "delta_g_adapt_sst": 0.003,
+          "e_adapt_mv": -75.0,
+          "tau_DA_ms": 200.0,
+          "tau_ACh_ms": 100.0,
+          "tau_NE_ms": 300.0,
+          "neuro_diffusion_radius_um": 120.0,
+          "neuro_diffusion_alpha": 0.02,
+          "neuro_DA_dep_gain": 0.002,
+          "neuro_ACh_dep_gain": 0.006,
+          "neuro_NE_dep_gain": 0.004,
+          "neuro_dep_e_rev_mv": -30.0,
+          "k_ext_base_mM": 3.0,
+          "k_ext_tau_clear_ms": 80.0,
+          "k_ext_release_per_spike": 0.003,
+          "k_ext_diffusion_radius_um": 100.0,
+          "k_ext_diffusion_alpha": 0.03,
+          "k_ext_gaba_shift_fraction": 0.5,
+          "nernst_rt_over_f_mv": 26.73,
+          "tau_tag_ms": 3000.0,
+          "tag_capture_gain": 1.0,
+          "spine_init": 0.8,
+          "spine_rest": 0.1,
+          "tau_spine_relax_ms": 5000.0,
+          "spine_activity_gain": 0.05,
+          "spine_prune_threshold": 0.25,
+          "structural_interval_ticks": 5000,
+          "structural_max_prune_per_event": 100,
+          "structural_max_birth_per_event": 100,
+          "structural_birth_radius_um": 150.0,
+          "structural_birth_sigma_um": 80.0
+        },
+        "task": {
+          "name": "none",
+          "period_ms": 90.0,
+          "cue_duration_ms": 30.0,
+          "reward_delay_ms": 0.0,
+          "reward_duration_ms": 15.0,
+          "reward_amplitude": 1.0,
+          "m_env_unrewarded_amplitude": -1.0,
+          "cue_amplitude": 0.7,
+          "sensory_cells_per_cue": 1,
+          "readout_cells_per_group": 1,
+          "sensory_delay_ms": 10.0,
+          "reversible": false,
+          "shuffled_reward": false,
+          "base_reward_prob": 0.5,
+          "block_trials": 20,
+          "readout_tonic_conductance": 0.0,
+          "target_high_rate_hz": 25.0,
+          "min_patch_sep_um": 150.0,
+          "extra_reward_delay_ms": 0.0,
+          "contingency_seed": -1,
+          "params": {
+            "fixed_c_plus": 0,
+            "ro_start_ms": 15.0,
+            "ro_end_ms": 40.0
+          }
+        },
+        "params": {
+          "rule_init_seed": 3101064304,
+          "edge_init_out_std": 0.02
+        }
+      },
+      "hp": {
+        "B": 8,
+        "K_bptt": 3,
+        "n_sub": 4,
+        "val_trials": 16,
+        "val_num_episodes": 2,
+        "val_seed_base": 3130,
+        "tgt_high_hz": 90.0,
+        "tgt_low_hz": 0.0,
+        "loss_mode": "segment_rate",
+        "lr": 0.002,
+        "surrogate_temp": 2.0,
+        "w_task": 1.0,
+        "w_rate": 0.05,
+        "w_energy": 0.01,
+        "min_hz": 0.5,
+        "max_hz": 60.0,
+        "max_grad_norm": 1000.0,
+        "mod_env_scale": 1.0,
+        "min_updates": 300,
+        "max_updates": 1200,
+        "eval_every": 25,
+        "ema_decay": 0.9,
+        "ema_min_rel_drop": 0.4,
+        "ema_plateau_rel_tol": 0.02,
+        "ema_trailing_evals": 8,
+        "ckpt_subdir": "func_pilot_fp_v1",
+        "num_threads_per_worker": 1
+      },
+      "meta_params": {
+        "B": 8,
+        "K_bptt": 3,
+        "n_sub": 4,
+        "val_trials": 16,
+        "val_num_episodes": 2,
+        "val_seed_base": 3130,
+        "tgt_high_hz": 90.0,
+        "tgt_low_hz": 0.0,
+        "loss_mode": "segment_rate",
+        "lr": 0.002,
+        "surrogate_temp": 2.0,
+        "w_task": 1.0,
+        "w_rate": 0.05,
+        "w_energy": 0.01,
+        "min_hz": 0.5,
+        "max_hz": 60.0,
+        "max_grad_norm": 1000.0,
+        "mod_env_scale": 1.0,
+        "min_updates": 300,
+        "max_updates": 1200,
+        "eval_every": 25,
+        "ema_decay": 0.9,
+        "ema_min_rel_drop": 0.4,
+        "ema_plateau_rel_tol": 0.02,
+        "ema_trailing_evals": 8,
+        "ckpt_subdir": "func_pilot_fp_v1",
+        "num_threads_per_worker": 1,
+        "episode_trials": 12,
+        "episode_ms": 1080.0
+      },
+      "bptt_horizon_ms": 270.0,
+      "episode_ms": 1080.0,
+      "training_signal": "functional_objective_segment_rate_MSE_hz2 on pre-outcome Q readout segment rate (target 90 Hz on rewarded-cue trials and 0 Hz on unrewarded-cue trials, window [15,40) ms of 90 ms trial) plus w_rate hinge on population mean rate outside [0.5, 60] Hz plus w_energy mean(strength^2); f_theta frozen during life; functional environmental objective only",
+      "converged_stop": false,
+      "n_updates_executed": 1200,
+      "best_update": 175,
+      "val_loss_untrained": 1239.5833740234375,
+      "final_ema_val_loss": 158.6248766546435,
+      "best_val_loss_task": 56.25,
+      "final_val_loss_task": 269.5833282470703,
+      "final_ema_over_untrained_ratio": 0.12796628284855027,
+      "nonfinite_loss_skips": 0,
+      "nonfinite_grad_skips": 0,
+      "val_curve": [
+        {
+          "update": 0,
+          "val_loss_task": 1239.5833740234375,
+          "val_mean_rate_hz": 22.569445610046387,
+          "val_s_ampa_end_mean": 0.9489144086837769,
+          "ema_val_loss": 1239.5833740234375
+        },
+        {
+          "update": 25,
+          "val_loss_task": 149.58333587646484,
+          "val_mean_rate_hz": 26.41059112548828,
+          "val_s_ampa_end_mean": 1.6746746301651,
+          "ema_val_loss": 1130.5833702087402
+        },
+        {
+          "update": 50,
+          "val_loss_task": 596.2499847412109,
+          "val_mean_rate_hz": 25.651041984558105,
+          "val_s_ampa_end_mean": 1.1974620819091797,
+          "ema_val_loss": 1077.1500316619874
+        },
+        {
+          "update": 75,
+          "val_loss_task": 182.91666793823242,
+          "val_mean_rate_hz": 26.302083015441895,
+          "val_s_ampa_end_mean": 1.479679822921753,
+          "ema_val_loss": 987.7266952896119
+        },
+        {
+          "update": 100,
+          "val_loss_task": 129.58333206176758,
+          "val_mean_rate_hz": 27.06163215637207,
+          "val_s_ampa_end_mean": 1.7130747437477112,
+          "ema_val_loss": 901.9123589668276
+        },
+        {
+          "update": 125,
+          "val_loss_task": 142.91666793823242,
+          "val_mean_rate_hz": 26.605902671813965,
+          "val_s_ampa_end_mean": 1.6855756044387817,
+          "ema_val_loss": 826.012789863968
+        },
+        {
+          "update": 150,
+          "val_loss_task": 116.25,
+          "val_mean_rate_hz": 26.410590171813965,
+          "val_s_ampa_end_mean": 1.6701964139938354,
+          "ema_val_loss": 755.0365108775712
+        },
+        {
+          "update": 175,
+          "val_loss_task": 56.25,
+          "val_mean_rate_hz": 25.737847328186035,
+          "val_s_ampa_end_mean": 1.655060589313507,
+          "ema_val_loss": 685.1578597898141
+        },
+        {
+          "update": 200,
+          "val_loss_task": 289.5833282470703,
+          "val_mean_rate_hz": 27.604166984558105,
+          "val_s_ampa_end_mean": 1.9427775144577026,
+          "ema_val_loss": 645.6004066355397
+        },
+        {
+          "update": 225,
+          "val_loss_task": 332.9166717529297,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 2.0515689849853516,
+          "ema_val_loss": 614.3320331472787
+        },
+        {
+          "update": 250,
+          "val_loss_task": 156.25,
+          "val_mean_rate_hz": 26.86631965637207,
+          "val_s_ampa_end_mean": 1.8292049169540405,
+          "ema_val_loss": 568.5238298325509
+        },
+        {
+          "update": 275,
+          "val_loss_task": 216.25,
+          "val_mean_rate_hz": 27.56076431274414,
+          "val_s_ampa_end_mean": 1.8792095184326172,
+          "ema_val_loss": 533.2964468492958
+        },
+        {
+          "update": 300,
+          "val_loss_task": 156.25,
+          "val_mean_rate_hz": 26.80121612548828,
+          "val_s_ampa_end_mean": 1.696408748626709,
+          "ema_val_loss": 495.5918021643662
+        },
+        {
+          "update": 325,
+          "val_loss_task": 72.91666793823242,
+          "val_mean_rate_hz": 26.171874046325684,
+          "val_s_ampa_end_mean": 1.6851078271865845,
+          "ema_val_loss": 453.3242887417528
+        },
+        {
+          "update": 350,
+          "val_loss_task": 79.58333206176758,
+          "val_mean_rate_hz": 26.085068702697754,
+          "val_s_ampa_end_mean": 1.6362013816833496,
+          "ema_val_loss": 415.9501930737543
+        },
+        {
+          "update": 375,
+          "val_loss_task": 202.91666412353516,
+          "val_mean_rate_hz": 27.27864646911621,
+          "val_s_ampa_end_mean": 1.8734250664710999,
+          "ema_val_loss": 394.64684017873236
+        },
+        {
+          "update": 400,
+          "val_loss_task": 342.9166717529297,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 2.1204742193222046,
+          "ema_val_loss": 389.47382333615207
+        },
+        {
+          "update": 425,
+          "val_loss_task": 186.25,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.8307432532310486,
+          "ema_val_loss": 369.15144100253684
+        },
+        {
+          "update": 450,
+          "val_loss_task": 62.91666603088379,
+          "val_mean_rate_hz": 26.041667938232422,
+          "val_s_ampa_end_mean": 1.5630837082862854,
+          "ema_val_loss": 338.5279635053716
+        },
+        {
+          "update": 475,
+          "val_loss_task": 289.5833282470703,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.8895851373672485,
+          "ema_val_loss": 333.63349997954145
+        },
+        {
+          "update": 500,
+          "val_loss_task": 229.58333587646484,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.8802468180656433,
+          "ema_val_loss": 323.22848356923384
+        },
+        {
+          "update": 525,
+          "val_loss_task": 62.91666603088379,
+          "val_mean_rate_hz": 25.889758110046387,
+          "val_s_ampa_end_mean": 1.5485431551933289,
+          "ema_val_loss": 297.1973018153989
+        },
+        {
+          "update": 550,
+          "val_loss_task": 132.91666793823242,
+          "val_mean_rate_hz": 26.71441078186035,
+          "val_s_ampa_end_mean": 1.682133674621582,
+          "ema_val_loss": 280.76923842768224
+        },
+        {
+          "update": 575,
+          "val_loss_task": 92.91666793823242,
+          "val_mean_rate_hz": 26.193574905395508,
+          "val_s_ampa_end_mean": 1.6095781922340393,
+          "ema_val_loss": 261.98398137873727
+        },
+        {
+          "update": 600,
+          "val_loss_task": 326.25,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.9639087319374084,
+          "ema_val_loss": 268.41058324086356
+        },
+        {
+          "update": 625,
+          "val_loss_task": 269.5833282470703,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.8693498969078064,
+          "ema_val_loss": 268.52785774148424
+        },
+        {
+          "update": 650,
+          "val_loss_task": 259.5833282470703,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.9420095682144165,
+          "ema_val_loss": 267.6334047920428
+        },
+        {
+          "update": 675,
+          "val_loss_task": 179.58333587646484,
+          "val_mean_rate_hz": 27.604166984558105,
+          "val_s_ampa_end_mean": 1.8226118683815002,
+          "ema_val_loss": 258.828397900485
+        },
+        {
+          "update": 700,
+          "val_loss_task": 176.25,
+          "val_mean_rate_hz": 27.604166984558105,
+          "val_s_ampa_end_mean": 1.8188635110855103,
+          "ema_val_loss": 250.5705581104365
+        },
+        {
+          "update": 725,
+          "val_loss_task": 342.9166717529297,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.9979016184806824,
+          "ema_val_loss": 259.80516947468584
+        },
+        {
+          "update": 750,
+          "val_loss_task": 212.91666412353516,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.8652992844581604,
+          "ema_val_loss": 255.1163189395708
+        },
+        {
+          "update": 775,
+          "val_loss_task": 149.58333587646484,
+          "val_mean_rate_hz": 26.453993797302246,
+          "val_s_ampa_end_mean": 1.6543421149253845,
+          "ema_val_loss": 244.56302063326018
+        },
+        {
+          "update": 800,
+          "val_loss_task": 156.25,
+          "val_mean_rate_hz": 27.191840171813965,
+          "val_s_ampa_end_mean": 1.742961049079895,
+          "ema_val_loss": 235.73171856993417
+        },
+        {
+          "update": 825,
+          "val_loss_task": 136.25,
+          "val_mean_rate_hz": 26.45399284362793,
+          "val_s_ampa_end_mean": 1.6629993915557861,
+          "ema_val_loss": 225.78354671294076
+        },
+        {
+          "update": 850,
+          "val_loss_task": 82.91666412353516,
+          "val_mean_rate_hz": 26.171874046325684,
+          "val_s_ampa_end_mean": 1.659886121749878,
+          "ema_val_loss": 211.4968584540002
+        },
+        {
+          "update": 875,
+          "val_loss_task": 152.91666412353516,
+          "val_mean_rate_hz": 26.996527671813965,
+          "val_s_ampa_end_mean": 1.7070044875144958,
+          "ema_val_loss": 205.6388390209537
+        },
+        {
+          "update": 900,
+          "val_loss_task": 112.91666412353516,
+          "val_mean_rate_hz": 26.953125,
+          "val_s_ampa_end_mean": 1.6963484287261963,
+          "ema_val_loss": 196.36662153121185
+        },
+        {
+          "update": 925,
+          "val_loss_task": 189.5833282470703,
+          "val_mean_rate_hz": 27.560763359069824,
+          "val_s_ampa_end_mean": 1.7626673579216003,
+          "ema_val_loss": 195.6882922027977
+        },
+        {
+          "update": 950,
+          "val_loss_task": 142.9166717529297,
+          "val_mean_rate_hz": 27.23524284362793,
+          "val_s_ampa_end_mean": 1.6994033455848694,
+          "ema_val_loss": 190.4111301578109
+        },
+        {
+          "update": 975,
+          "val_loss_task": 126.24999618530273,
+          "val_mean_rate_hz": 26.193575859069824,
+          "val_s_ampa_end_mean": 1.5432186126708984,
+          "ema_val_loss": 183.99501676056008
+        },
+        {
+          "update": 1000,
+          "val_loss_task": 242.91666412353516,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.8452781438827515,
+          "ema_val_loss": 189.8871814968576
+        },
+        {
+          "update": 1025,
+          "val_loss_task": 122.91666793823242,
+          "val_mean_rate_hz": 26.323784828186035,
+          "val_s_ampa_end_mean": 1.6488097310066223,
+          "ema_val_loss": 183.1901301409951
+        },
+        {
+          "update": 1050,
+          "val_loss_task": 119.58333587646484,
+          "val_mean_rate_hz": 26.23697853088379,
+          "val_s_ampa_end_mean": 1.58820241689682,
+          "ema_val_loss": 176.82945071454208
+        },
+        {
+          "update": 1075,
+          "val_loss_task": 176.25,
+          "val_mean_rate_hz": 27.560763359069824,
+          "val_s_ampa_end_mean": 1.7530852556228638,
+          "ema_val_loss": 176.77150564308786
+        },
+        {
+          "update": 1100,
+          "val_loss_task": 69.58333396911621,
+          "val_mean_rate_hz": 26.15017318725586,
+          "val_s_ampa_end_mean": 1.6023127436637878,
+          "ema_val_loss": 166.0526884756907
+        },
+        {
+          "update": 1125,
+          "val_loss_task": 122.91666793823242,
+          "val_mean_rate_hz": 27.452256202697754,
+          "val_s_ampa_end_mean": 1.7062923312187195,
+          "ema_val_loss": 161.73908642194488
+        },
+        {
+          "update": 1150,
+          "val_loss_task": 96.25,
+          "val_mean_rate_hz": 26.692708015441895,
+          "val_s_ampa_end_mean": 1.6355865597724915,
+          "ema_val_loss": 155.1901777797504
+        },
+        {
+          "update": 1175,
+          "val_loss_task": 66.24999809265137,
+          "val_mean_rate_hz": 26.085070610046387,
+          "val_s_ampa_end_mean": 1.5622658133506775,
+          "ema_val_loss": 146.29615981104052
+        },
+        {
+          "update": 1200,
+          "val_loss_task": 269.5833282470703,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.799058437347412,
+          "ema_val_loss": 158.6248766546435
+        }
+      ],
+      "wall_sec": 2781.6303525409894
+    },
+    {
+      "label": "fp_v1_s3102",
+      "seed": 3102,
+      "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_engineering/func_pilot_fp_v1/fp_v1_s3102.pt",
+      "ckpt_sha256": "e99dfeb4fc9785abf0a97c7ed45b3c9bfb4e79a1e49cca8d4a6ed5cdc2571c7b",
+      "cfg_dict": {
+        "seed": 3102,
+        "device": "cpu",
+        "dtype": "float32",
+        "plant": {
+          "dt_ms": 1.0,
+          "v_reset": -65.0,
+          "v_theta": -50.0,
+          "v_leak": -65.0,
+          "tau_m_ms": 10.0,
+          "tau_ref_ms": 2.0,
+          "e_ampa": 0.0,
+          "e_nmda": 0.0,
+          "e_gaba": -70.0,
+          "mg_mM": 1.0,
+          "tau_ampa_ms": 2.0,
+          "tau_nmda_ms": 100.0,
+          "tau_gaba_ms": 5.0,
+          "q_ampa": 0.6,
+          "q_nmda": 0.2,
+          "q_gaba": 0.025,
+          "nmda_ratio_init": 0.33,
+          "tau_ca_ms": 50.0,
+          "ca_jump": 1.0,
+          "tau_rate_fast_ms": 20.0,
+          "tau_m_local_ms": 20.0,
+          "v_init_spread_mv": 0.0,
+          "integrate_during_refractory": false,
+          "leak_conductance": 1.0,
+          "hidden_cell_tau_ms": [
+            20.0,
+            50.0,
+            120.0,
+            300.0
+          ],
+          "hidden_cell_drive_gain": 0.05
+        },
+        "graph": {
+          "num_cells": 2,
+          "extent_um": [
+            500.0,
+            500.0,
+            350.0
+          ],
+          "e_fraction": 0.8,
+          "mean_in_degree": 40.0,
+          "sigma_um": 150.0,
+          "r_max_um": 0.0,
+          "allow_autapses": false,
+          "substrate": "generic",
+          "thalamic_input_hz": 0.0,
+          "thalamic_input_q": 0.0,
+          "cv_um_per_ms": 300.0,
+          "synaptic_delay_e_ms": 0.8,
+          "synaptic_delay_i_ms": 0.5,
+          "delay_jitter_ms": 0.4,
+          "min_delay_ticks": 1,
+          "max_delay_ticks": 64,
+          "init_s_ampa_mean": 1.0,
+          "init_s_ampa_std": 0.0,
+          "init_s_gaba_mean": 1.0,
+          "init_s_gaba_std": 0.0,
+          "s_init_min": 0.05,
+          "vip_fraction_of_5ht3ar": 0.4,
+          "pv_fraction_of_in": 0.4,
+          "sst_fraction_of_in": 0.3
+        },
+        "background": {
+          "enabled": false,
+          "ext_e_hz": 6200.0,
+          "ext_i_hz": 3600.0,
+          "q_bg_e": 0.028,
+          "q_bg_i": 0.018
+        },
+        "plasticity": {
+          "rule_origin": "E",
+          "plasticity_enabled": true,
+          "plasticity_interval_ticks": 5,
+          "modulator_touch_eps": 0.0001,
+          "s_min": 0.0,
+          "s_max_ampa": 4.0,
+          "s_max_nmda": 4.0,
+          "s_max_gaba": 4.0,
+          "mech_a_plus": 1.0,
+          "mech_a_minus": 0.5,
+          "mech_tau_pre_ms": 20.0,
+          "mech_tau_post_ms": 20.0,
+          "mech_tau_elig_ms": 200.0,
+          "mech_lr": 0.004,
+          "mech_mult_soft": false,
+          "mech_mod_source": "m_env",
+          "learn_ds_gain": 0.05,
+          "learn_lat_gain": 0.2,
+          "release_prob": 1.0
+        },
+        "input_diet": {
+          "mode": "E-strict",
+          "K_latent": 8,
+          "allowed_groups": [
+            "edge_strength",
+            "pre_event",
+            "post_event",
+            "edge_latent",
+            "mod_env"
+          ],
+          "latent_tau_prior": "log_spaced",
+          "tau_min_ms": 5.0,
+          "tau_max_ms": 2000.0,
+          "uniform_tau_ms": 50.0,
+          "learn_log_tau": true,
+          "latent_init_std": 0.0,
+          "mod_env_scale": 1.0,
+          "rate_scale_ms": 20.0,
+          "post_v_scale": 15.0,
+          "strength_scale": 1.0,
+          "edge_hidden": 32,
+          "edge_layers": 2,
+          "edge_activation": "tanh"
+        },
+        "channels": {
+          "cell_hidden": 4,
+          "mech_edge_traces": false
+        },
+        "mechanisms": {
+          "stp": false,
+          "gabab": false,
+          "neuromod_fields": false,
+          "extracellular_k": false,
+          "synaptic_tag": false,
+          "spine_turnover": false,
+          "structural_birth": false,
+          "adaptation": false
+        },
+        "mech": {
+          "stp_U0": 0.3,
+          "stp_tau_rec_ms": 300.0,
+          "stp_tau_facil_ms": 100.0,
+          "tau_gabab_ms": 192.6,
+          "e_gabab_mv": -95.0,
+          "q_gabab": 0.004,
+          "gabab_ratio_init": 0.3,
+          "s_max_gabab": 4.0,
+          "tau_adapt_ms": 100.0,
+          "delta_g_adapt_exc": 0.006,
+          "delta_g_adapt_pv": 0.0005,
+          "delta_g_adapt_sst": 0.003,
+          "e_adapt_mv": -75.0,
+          "tau_DA_ms": 200.0,
+          "tau_ACh_ms": 100.0,
+          "tau_NE_ms": 300.0,
+          "neuro_diffusion_radius_um": 120.0,
+          "neuro_diffusion_alpha": 0.02,
+          "neuro_DA_dep_gain": 0.002,
+          "neuro_ACh_dep_gain": 0.006,
+          "neuro_NE_dep_gain": 0.004,
+          "neuro_dep_e_rev_mv": -30.0,
+          "k_ext_base_mM": 3.0,
+          "k_ext_tau_clear_ms": 80.0,
+          "k_ext_release_per_spike": 0.003,
+          "k_ext_diffusion_radius_um": 100.0,
+          "k_ext_diffusion_alpha": 0.03,
+          "k_ext_gaba_shift_fraction": 0.5,
+          "nernst_rt_over_f_mv": 26.73,
+          "tau_tag_ms": 3000.0,
+          "tag_capture_gain": 1.0,
+          "spine_init": 0.8,
+          "spine_rest": 0.1,
+          "tau_spine_relax_ms": 5000.0,
+          "spine_activity_gain": 0.05,
+          "spine_prune_threshold": 0.25,
+          "structural_interval_ticks": 5000,
+          "structural_max_prune_per_event": 100,
+          "structural_max_birth_per_event": 100,
+          "structural_birth_radius_um": 150.0,
+          "structural_birth_sigma_um": 80.0
+        },
+        "task": {
+          "name": "none",
+          "period_ms": 90.0,
+          "cue_duration_ms": 30.0,
+          "reward_delay_ms": 0.0,
+          "reward_duration_ms": 15.0,
+          "reward_amplitude": 1.0,
+          "m_env_unrewarded_amplitude": -1.0,
+          "cue_amplitude": 0.7,
+          "sensory_cells_per_cue": 1,
+          "readout_cells_per_group": 1,
+          "sensory_delay_ms": 10.0,
+          "reversible": false,
+          "shuffled_reward": false,
+          "base_reward_prob": 0.5,
+          "block_trials": 20,
+          "readout_tonic_conductance": 0.0,
+          "target_high_rate_hz": 25.0,
+          "min_patch_sep_um": 150.0,
+          "extra_reward_delay_ms": 0.0,
+          "contingency_seed": -1,
+          "params": {
+            "fixed_c_plus": 0,
+            "ro_start_ms": 15.0,
+            "ro_end_ms": 40.0
+          }
+        },
+        "params": {
+          "rule_init_seed": 3102064307,
+          "edge_init_out_std": 0.02
+        }
+      },
+      "hp": {
+        "B": 8,
+        "K_bptt": 3,
+        "n_sub": 4,
+        "val_trials": 16,
+        "val_num_episodes": 2,
+        "val_seed_base": 3130,
+        "tgt_high_hz": 90.0,
+        "tgt_low_hz": 0.0,
+        "loss_mode": "segment_rate",
+        "lr": 0.002,
+        "surrogate_temp": 2.0,
+        "w_task": 1.0,
+        "w_rate": 0.05,
+        "w_energy": 0.01,
+        "min_hz": 0.5,
+        "max_hz": 60.0,
+        "max_grad_norm": 1000.0,
+        "mod_env_scale": 1.0,
+        "min_updates": 300,
+        "max_updates": 1200,
+        "eval_every": 25,
+        "ema_decay": 0.9,
+        "ema_min_rel_drop": 0.4,
+        "ema_plateau_rel_tol": 0.02,
+        "ema_trailing_evals": 8,
+        "ckpt_subdir": "func_pilot_fp_v1",
+        "num_threads_per_worker": 1
+      },
+      "meta_params": {
+        "B": 8,
+        "K_bptt": 3,
+        "n_sub": 4,
+        "val_trials": 16,
+        "val_num_episodes": 2,
+        "val_seed_base": 3130,
+        "tgt_high_hz": 90.0,
+        "tgt_low_hz": 0.0,
+        "loss_mode": "segment_rate",
+        "lr": 0.002,
+        "surrogate_temp": 2.0,
+        "w_task": 1.0,
+        "w_rate": 0.05,
+        "w_energy": 0.01,
+        "min_hz": 0.5,
+        "max_hz": 60.0,
+        "max_grad_norm": 1000.0,
+        "mod_env_scale": 1.0,
+        "min_updates": 300,
+        "max_updates": 1200,
+        "eval_every": 25,
+        "ema_decay": 0.9,
+        "ema_min_rel_drop": 0.4,
+        "ema_plateau_rel_tol": 0.02,
+        "ema_trailing_evals": 8,
+        "ckpt_subdir": "func_pilot_fp_v1",
+        "num_threads_per_worker": 1,
+        "episode_trials": 12,
+        "episode_ms": 1080.0
+      },
+      "bptt_horizon_ms": 270.0,
+      "episode_ms": 1080.0,
+      "training_signal": "functional_objective_segment_rate_MSE_hz2 on pre-outcome Q readout segment rate (target 90 Hz on rewarded-cue trials and 0 Hz on unrewarded-cue trials, window [15,40) ms of 90 ms trial) plus w_rate hinge on population mean rate outside [0.5, 60] Hz plus w_energy mean(strength^2); f_theta frozen during life; functional environmental objective only",
+      "converged_stop": false,
+      "n_updates_executed": 1200,
+      "best_update": 1050,
+      "val_loss_untrained": 1199.5833740234375,
+      "final_ema_val_loss": 167.33141945868917,
+      "best_val_loss_task": 56.25,
+      "final_val_loss_task": 69.58333206176758,
+      "final_ema_over_untrained_ratio": 0.13949127929095476,
+      "nonfinite_loss_skips": 0,
+      "nonfinite_grad_skips": 0,
+      "val_curve": [
+        {
+          "update": 0,
+          "val_loss_task": 1199.5833740234375,
+          "val_mean_rate_hz": 23.111979484558105,
+          "val_s_ampa_end_mean": 1.0821033716201782,
+          "ema_val_loss": 1199.5833740234375
+        },
+        {
+          "update": 25,
+          "val_loss_task": 272.9166717529297,
+          "val_mean_rate_hz": 26.888022422790527,
+          "val_s_ampa_end_mean": 1.733559489250183,
+          "ema_val_loss": 1106.9167037963869
+        },
+        {
+          "update": 50,
+          "val_loss_task": 392.91666412353516,
+          "val_mean_rate_hz": 25.86805534362793,
+          "val_s_ampa_end_mean": 1.3429511785507202,
+          "ema_val_loss": 1035.5166998291018
+        },
+        {
+          "update": 75,
+          "val_loss_task": 169.58333206176758,
+          "val_mean_rate_hz": 26.28038215637207,
+          "val_s_ampa_end_mean": 1.5381250381469727,
+          "ema_val_loss": 948.9233630523684
+        },
+        {
+          "update": 100,
+          "val_loss_task": 166.25,
+          "val_mean_rate_hz": 26.84461784362793,
+          "val_s_ampa_end_mean": 1.6422988772392273,
+          "ema_val_loss": 870.6560267471316
+        },
+        {
+          "update": 125,
+          "val_loss_task": 282.9166717529297,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.937546730041504,
+          "ema_val_loss": 811.8820912477115
+        },
+        {
+          "update": 150,
+          "val_loss_task": 242.91666412353516,
+          "val_mean_rate_hz": 27.495659828186035,
+          "val_s_ampa_end_mean": 1.8728614449501038,
+          "ema_val_loss": 754.9855485352939
+        },
+        {
+          "update": 175,
+          "val_loss_task": 102.91666793823242,
+          "val_mean_rate_hz": 27.018229484558105,
+          "val_s_ampa_end_mean": 1.7339834570884705,
+          "ema_val_loss": 689.7786604755877
+        },
+        {
+          "update": 200,
+          "val_loss_task": 392.9166564941406,
+          "val_mean_rate_hz": 25.23871612548828,
+          "val_s_ampa_end_mean": 1.3130934834480286,
+          "ema_val_loss": 660.092460077443
+        },
+        {
+          "update": 225,
+          "val_loss_task": 292.9166717529297,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 2.144614815711975,
+          "ema_val_loss": 623.3748812449917
+        },
+        {
+          "update": 250,
+          "val_loss_task": 199.5833282470703,
+          "val_mean_rate_hz": 27.560763359069824,
+          "val_s_ampa_end_mean": 1.841417908668518,
+          "ema_val_loss": 580.9957259451995
+        },
+        {
+          "update": 275,
+          "val_loss_task": 246.25,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.8605774641036987,
+          "ema_val_loss": 547.5211533506796
+        },
+        {
+          "update": 300,
+          "val_loss_task": 179.58333587646484,
+          "val_mean_rate_hz": 27.03993034362793,
+          "val_s_ampa_end_mean": 1.670728862285614,
+          "ema_val_loss": 510.7273716032581
+        },
+        {
+          "update": 325,
+          "val_loss_task": 159.5833282470703,
+          "val_mean_rate_hz": 27.30034637451172,
+          "val_s_ampa_end_mean": 1.6920194029808044,
+          "ema_val_loss": 475.61296726763936
+        },
+        {
+          "update": 350,
+          "val_loss_task": 256.24999237060547,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.7904793620109558,
+          "ema_val_loss": 453.67666977793596
+        },
+        {
+          "update": 375,
+          "val_loss_task": 126.25,
+          "val_mean_rate_hz": 26.475695610046387,
+          "val_s_ampa_end_mean": 1.5331590175628662,
+          "ema_val_loss": 420.93400280014237
+        },
+        {
+          "update": 400,
+          "val_loss_task": 296.25,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.8231899738311768,
+          "ema_val_loss": 408.46560252012813
+        },
+        {
+          "update": 425,
+          "val_loss_task": 336.25,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.8306629061698914,
+          "ema_val_loss": 401.2440422681153
+        },
+        {
+          "update": 450,
+          "val_loss_task": 122.91666793823242,
+          "val_mean_rate_hz": 27.300347328186035,
+          "val_s_ampa_end_mean": 1.6362303495407104,
+          "ema_val_loss": 373.41130483512705
+        },
+        {
+          "update": 475,
+          "val_loss_task": 76.25,
+          "val_mean_rate_hz": 26.258679389953613,
+          "val_s_ampa_end_mean": 1.5230900645256042,
+          "ema_val_loss": 343.69517435161436
+        },
+        {
+          "update": 500,
+          "val_loss_task": 116.25,
+          "val_mean_rate_hz": 26.909722328186035,
+          "val_s_ampa_end_mean": 1.6174859404563904,
+          "ema_val_loss": 320.95065691645294
+        },
+        {
+          "update": 525,
+          "val_loss_task": 219.58333587646484,
+          "val_mean_rate_hz": 27.5390625,
+          "val_s_ampa_end_mean": 1.7113178372383118,
+          "ema_val_loss": 310.81392481245416
+        },
+        {
+          "update": 550,
+          "val_loss_task": 342.9166717529297,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.835187554359436,
+          "ema_val_loss": 314.0241995065017
+        },
+        {
+          "update": 575,
+          "val_loss_task": 122.91666793823242,
+          "val_mean_rate_hz": 27.23524284362793,
+          "val_s_ampa_end_mean": 1.6234492659568787,
+          "ema_val_loss": 294.9134463496748
+        },
+        {
+          "update": 600,
+          "val_loss_task": 116.25,
+          "val_mean_rate_hz": 27.018229484558105,
+          "val_s_ampa_end_mean": 1.575121819972992,
+          "ema_val_loss": 277.04710171470737
+        },
+        {
+          "update": 625,
+          "val_loss_task": 229.5833282470703,
+          "val_mean_rate_hz": 27.60416603088379,
+          "val_s_ampa_end_mean": 1.7289026975631714,
+          "ema_val_loss": 272.30072436794364
+        },
+        {
+          "update": 650,
+          "val_loss_task": 172.91666412353516,
+          "val_mean_rate_hz": 27.517361640930176,
+          "val_s_ampa_end_mean": 1.6908748149871826,
+          "ema_val_loss": 262.3623183435028
+        },
+        {
+          "update": 675,
+          "val_loss_task": 246.25000762939453,
+          "val_mean_rate_hz": 27.51736068725586,
+          "val_s_ampa_end_mean": 1.714159369468689,
+          "ema_val_loss": 260.751087272092
+        },
+        {
+          "update": 700,
+          "val_loss_task": 99.58333206176758,
+          "val_mean_rate_hz": 26.953126907348633,
+          "val_s_ampa_end_mean": 1.560868263244629,
+          "ema_val_loss": 244.63431175105953
+        },
+        {
+          "update": 725,
+          "val_loss_task": 76.25,
+          "val_mean_rate_hz": 26.93142318725586,
+          "val_s_ampa_end_mean": 1.616134226322174,
+          "ema_val_loss": 227.7958805759536
+        },
+        {
+          "update": 750,
+          "val_loss_task": 199.58333587646484,
+          "val_mean_rate_hz": 27.430556297302246,
+          "val_s_ampa_end_mean": 1.6574636697769165,
+          "ema_val_loss": 224.9746261060047
+        },
+        {
+          "update": 775,
+          "val_loss_task": 159.58333587646484,
+          "val_mean_rate_hz": 27.452256202697754,
+          "val_s_ampa_end_mean": 1.6626015901565552,
+          "ema_val_loss": 218.4354970830507
+        },
+        {
+          "update": 800,
+          "val_loss_task": 259.5833282470703,
+          "val_mean_rate_hz": 27.60416603088379,
+          "val_s_ampa_end_mean": 1.7571836113929749,
+          "ema_val_loss": 222.55028019945266
+        },
+        {
+          "update": 825,
+          "val_loss_task": 182.91666412353516,
+          "val_mean_rate_hz": 27.495659828186035,
+          "val_s_ampa_end_mean": 1.6853575706481934,
+          "ema_val_loss": 218.58691859186092
+        },
+        {
+          "update": 850,
+          "val_loss_task": 152.91666412353516,
+          "val_mean_rate_hz": 27.322050094604492,
+          "val_s_ampa_end_mean": 1.6320235133171082,
+          "ema_val_loss": 212.01989314502836
+        },
+        {
+          "update": 875,
+          "val_loss_task": 236.25,
+          "val_mean_rate_hz": 27.58246421813965,
+          "val_s_ampa_end_mean": 1.7353878617286682,
+          "ema_val_loss": 214.44290383052552
+        },
+        {
+          "update": 900,
+          "val_loss_task": 162.91666412353516,
+          "val_mean_rate_hz": 27.58246421813965,
+          "val_s_ampa_end_mean": 1.6978933215141296,
+          "ema_val_loss": 209.29027985982648
+        },
+        {
+          "update": 925,
+          "val_loss_task": 189.58333587646484,
+          "val_mean_rate_hz": 27.560763359069824,
+          "val_s_ampa_end_mean": 1.6976354122161865,
+          "ema_val_loss": 207.3195854614903
+        },
+        {
+          "update": 950,
+          "val_loss_task": 66.25,
+          "val_mean_rate_hz": 26.844619750976562,
+          "val_s_ampa_end_mean": 1.573436677455902,
+          "ema_val_loss": 193.21262691534127
+        },
+        {
+          "update": 975,
+          "val_loss_task": 232.91666412353516,
+          "val_mean_rate_hz": 27.58246421813965,
+          "val_s_ampa_end_mean": 1.7155394554138184,
+          "ema_val_loss": 197.18303063616068
+        },
+        {
+          "update": 1000,
+          "val_loss_task": 122.91666793823242,
+          "val_mean_rate_hz": 27.408855438232422,
+          "val_s_ampa_end_mean": 1.6543090343475342,
+          "ema_val_loss": 189.75639436636783
+        },
+        {
+          "update": 1025,
+          "val_loss_task": 289.5833282470703,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.7608256340026855,
+          "ema_val_loss": 199.73908775443806
+        },
+        {
+          "update": 1050,
+          "val_loss_task": 56.25,
+          "val_mean_rate_hz": 26.367186546325684,
+          "val_s_ampa_end_mean": 1.5347676873207092,
+          "ema_val_loss": 185.39017897899427
+        },
+        {
+          "update": 1075,
+          "val_loss_task": 156.25,
+          "val_mean_rate_hz": 27.60416603088379,
+          "val_s_ampa_end_mean": 1.7021814584732056,
+          "ema_val_loss": 182.47616108109486
+        },
+        {
+          "update": 1100,
+          "val_loss_task": 169.58333587646484,
+          "val_mean_rate_hz": 27.58246421813965,
+          "val_s_ampa_end_mean": 1.7009997367858887,
+          "ema_val_loss": 181.18687856063187
+        },
+        {
+          "update": 1125,
+          "val_loss_task": 186.25,
+          "val_mean_rate_hz": 27.60416603088379,
+          "val_s_ampa_end_mean": 1.7175912857055664,
+          "ema_val_loss": 181.69319070456868
+        },
+        {
+          "update": 1150,
+          "val_loss_task": 156.25,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.7103411555290222,
+          "ema_val_loss": 179.14887163411183
+        },
+        {
+          "update": 1175,
+          "val_loss_task": 169.58333587646484,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.7160463333129883,
+          "ema_val_loss": 178.19231805834713
+        },
+        {
+          "update": 1200,
+          "val_loss_task": 69.58333206176758,
+          "val_mean_rate_hz": 26.671006202697754,
+          "val_s_ampa_end_mean": 1.5857083201408386,
+          "ema_val_loss": 167.33141945868917
+        }
+      ],
+      "wall_sec": 2802.743138916907
+    },
+    {
+      "label": "fp_v1_s3103",
+      "seed": 3103,
+      "ckpt_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_engineering/func_pilot_fp_v1/fp_v1_s3103.pt",
+      "ckpt_sha256": "2bc52f1e2f579af6da989bc8a23e47eb6ca4258bc950bec65ac17b0e6f83f9e1",
+      "cfg_dict": {
+        "seed": 3103,
+        "device": "cpu",
+        "dtype": "float32",
+        "plant": {
+          "dt_ms": 1.0,
+          "v_reset": -65.0,
+          "v_theta": -50.0,
+          "v_leak": -65.0,
+          "tau_m_ms": 10.0,
+          "tau_ref_ms": 2.0,
+          "e_ampa": 0.0,
+          "e_nmda": 0.0,
+          "e_gaba": -70.0,
+          "mg_mM": 1.0,
+          "tau_ampa_ms": 2.0,
+          "tau_nmda_ms": 100.0,
+          "tau_gaba_ms": 5.0,
+          "q_ampa": 0.6,
+          "q_nmda": 0.2,
+          "q_gaba": 0.025,
+          "nmda_ratio_init": 0.33,
+          "tau_ca_ms": 50.0,
+          "ca_jump": 1.0,
+          "tau_rate_fast_ms": 20.0,
+          "tau_m_local_ms": 20.0,
+          "v_init_spread_mv": 0.0,
+          "integrate_during_refractory": false,
+          "leak_conductance": 1.0,
+          "hidden_cell_tau_ms": [
+            20.0,
+            50.0,
+            120.0,
+            300.0
+          ],
+          "hidden_cell_drive_gain": 0.05
+        },
+        "graph": {
+          "num_cells": 2,
+          "extent_um": [
+            500.0,
+            500.0,
+            350.0
+          ],
+          "e_fraction": 0.8,
+          "mean_in_degree": 40.0,
+          "sigma_um": 150.0,
+          "r_max_um": 0.0,
+          "allow_autapses": false,
+          "substrate": "generic",
+          "thalamic_input_hz": 0.0,
+          "thalamic_input_q": 0.0,
+          "cv_um_per_ms": 300.0,
+          "synaptic_delay_e_ms": 0.8,
+          "synaptic_delay_i_ms": 0.5,
+          "delay_jitter_ms": 0.4,
+          "min_delay_ticks": 1,
+          "max_delay_ticks": 64,
+          "init_s_ampa_mean": 1.0,
+          "init_s_ampa_std": 0.0,
+          "init_s_gaba_mean": 1.0,
+          "init_s_gaba_std": 0.0,
+          "s_init_min": 0.05,
+          "vip_fraction_of_5ht3ar": 0.4,
+          "pv_fraction_of_in": 0.4,
+          "sst_fraction_of_in": 0.3
+        },
+        "background": {
+          "enabled": false,
+          "ext_e_hz": 6200.0,
+          "ext_i_hz": 3600.0,
+          "q_bg_e": 0.028,
+          "q_bg_i": 0.018
+        },
+        "plasticity": {
+          "rule_origin": "E",
+          "plasticity_enabled": true,
+          "plasticity_interval_ticks": 5,
+          "modulator_touch_eps": 0.0001,
+          "s_min": 0.0,
+          "s_max_ampa": 4.0,
+          "s_max_nmda": 4.0,
+          "s_max_gaba": 4.0,
+          "mech_a_plus": 1.0,
+          "mech_a_minus": 0.5,
+          "mech_tau_pre_ms": 20.0,
+          "mech_tau_post_ms": 20.0,
+          "mech_tau_elig_ms": 200.0,
+          "mech_lr": 0.004,
+          "mech_mult_soft": false,
+          "mech_mod_source": "m_env",
+          "learn_ds_gain": 0.05,
+          "learn_lat_gain": 0.2,
+          "release_prob": 1.0
+        },
+        "input_diet": {
+          "mode": "E-strict",
+          "K_latent": 8,
+          "allowed_groups": [
+            "edge_strength",
+            "pre_event",
+            "post_event",
+            "edge_latent",
+            "mod_env"
+          ],
+          "latent_tau_prior": "log_spaced",
+          "tau_min_ms": 5.0,
+          "tau_max_ms": 2000.0,
+          "uniform_tau_ms": 50.0,
+          "learn_log_tau": true,
+          "latent_init_std": 0.0,
+          "mod_env_scale": 1.0,
+          "rate_scale_ms": 20.0,
+          "post_v_scale": 15.0,
+          "strength_scale": 1.0,
+          "edge_hidden": 32,
+          "edge_layers": 2,
+          "edge_activation": "tanh"
+        },
+        "channels": {
+          "cell_hidden": 4,
+          "mech_edge_traces": false
+        },
+        "mechanisms": {
+          "stp": false,
+          "gabab": false,
+          "neuromod_fields": false,
+          "extracellular_k": false,
+          "synaptic_tag": false,
+          "spine_turnover": false,
+          "structural_birth": false,
+          "adaptation": false
+        },
+        "mech": {
+          "stp_U0": 0.3,
+          "stp_tau_rec_ms": 300.0,
+          "stp_tau_facil_ms": 100.0,
+          "tau_gabab_ms": 192.6,
+          "e_gabab_mv": -95.0,
+          "q_gabab": 0.004,
+          "gabab_ratio_init": 0.3,
+          "s_max_gabab": 4.0,
+          "tau_adapt_ms": 100.0,
+          "delta_g_adapt_exc": 0.006,
+          "delta_g_adapt_pv": 0.0005,
+          "delta_g_adapt_sst": 0.003,
+          "e_adapt_mv": -75.0,
+          "tau_DA_ms": 200.0,
+          "tau_ACh_ms": 100.0,
+          "tau_NE_ms": 300.0,
+          "neuro_diffusion_radius_um": 120.0,
+          "neuro_diffusion_alpha": 0.02,
+          "neuro_DA_dep_gain": 0.002,
+          "neuro_ACh_dep_gain": 0.006,
+          "neuro_NE_dep_gain": 0.004,
+          "neuro_dep_e_rev_mv": -30.0,
+          "k_ext_base_mM": 3.0,
+          "k_ext_tau_clear_ms": 80.0,
+          "k_ext_release_per_spike": 0.003,
+          "k_ext_diffusion_radius_um": 100.0,
+          "k_ext_diffusion_alpha": 0.03,
+          "k_ext_gaba_shift_fraction": 0.5,
+          "nernst_rt_over_f_mv": 26.73,
+          "tau_tag_ms": 3000.0,
+          "tag_capture_gain": 1.0,
+          "spine_init": 0.8,
+          "spine_rest": 0.1,
+          "tau_spine_relax_ms": 5000.0,
+          "spine_activity_gain": 0.05,
+          "spine_prune_threshold": 0.25,
+          "structural_interval_ticks": 5000,
+          "structural_max_prune_per_event": 100,
+          "structural_max_birth_per_event": 100,
+          "structural_birth_radius_um": 150.0,
+          "structural_birth_sigma_um": 80.0
+        },
+        "task": {
+          "name": "none",
+          "period_ms": 90.0,
+          "cue_duration_ms": 30.0,
+          "reward_delay_ms": 0.0,
+          "reward_duration_ms": 15.0,
+          "reward_amplitude": 1.0,
+          "m_env_unrewarded_amplitude": -1.0,
+          "cue_amplitude": 0.7,
+          "sensory_cells_per_cue": 1,
+          "readout_cells_per_group": 1,
+          "sensory_delay_ms": 10.0,
+          "reversible": false,
+          "shuffled_reward": false,
+          "base_reward_prob": 0.5,
+          "block_trials": 20,
+          "readout_tonic_conductance": 0.0,
+          "target_high_rate_hz": 25.0,
+          "min_patch_sep_um": 150.0,
+          "extra_reward_delay_ms": 0.0,
+          "contingency_seed": -1,
+          "params": {
+            "fixed_c_plus": 0,
+            "ro_start_ms": 15.0,
+            "ro_end_ms": 40.0
+          }
+        },
+        "params": {
+          "rule_init_seed": 3103064310,
+          "edge_init_out_std": 0.02
+        }
+      },
+      "hp": {
+        "B": 8,
+        "K_bptt": 3,
+        "n_sub": 4,
+        "val_trials": 16,
+        "val_num_episodes": 2,
+        "val_seed_base": 3130,
+        "tgt_high_hz": 90.0,
+        "tgt_low_hz": 0.0,
+        "loss_mode": "segment_rate",
+        "lr": 0.002,
+        "surrogate_temp": 2.0,
+        "w_task": 1.0,
+        "w_rate": 0.05,
+        "w_energy": 0.01,
+        "min_hz": 0.5,
+        "max_hz": 60.0,
+        "max_grad_norm": 1000.0,
+        "mod_env_scale": 1.0,
+        "min_updates": 300,
+        "max_updates": 1200,
+        "eval_every": 25,
+        "ema_decay": 0.9,
+        "ema_min_rel_drop": 0.4,
+        "ema_plateau_rel_tol": 0.02,
+        "ema_trailing_evals": 8,
+        "ckpt_subdir": "func_pilot_fp_v1",
+        "num_threads_per_worker": 1
+      },
+      "meta_params": {
+        "B": 8,
+        "K_bptt": 3,
+        "n_sub": 4,
+        "val_trials": 16,
+        "val_num_episodes": 2,
+        "val_seed_base": 3130,
+        "tgt_high_hz": 90.0,
+        "tgt_low_hz": 0.0,
+        "loss_mode": "segment_rate",
+        "lr": 0.002,
+        "surrogate_temp": 2.0,
+        "w_task": 1.0,
+        "w_rate": 0.05,
+        "w_energy": 0.01,
+        "min_hz": 0.5,
+        "max_hz": 60.0,
+        "max_grad_norm": 1000.0,
+        "mod_env_scale": 1.0,
+        "min_updates": 300,
+        "max_updates": 1200,
+        "eval_every": 25,
+        "ema_decay": 0.9,
+        "ema_min_rel_drop": 0.4,
+        "ema_plateau_rel_tol": 0.02,
+        "ema_trailing_evals": 8,
+        "ckpt_subdir": "func_pilot_fp_v1",
+        "num_threads_per_worker": 1,
+        "episode_trials": 12,
+        "episode_ms": 1080.0
+      },
+      "bptt_horizon_ms": 270.0,
+      "episode_ms": 1080.0,
+      "training_signal": "functional_objective_segment_rate_MSE_hz2 on pre-outcome Q readout segment rate (target 90 Hz on rewarded-cue trials and 0 Hz on unrewarded-cue trials, window [15,40) ms of 90 ms trial) plus w_rate hinge on population mean rate outside [0.5, 60] Hz plus w_energy mean(strength^2); f_theta frozen during life; functional environmental objective only",
+      "converged_stop": true,
+      "n_updates_executed": 1100,
+      "best_update": 450,
+      "val_loss_untrained": 1239.5833740234375,
+      "final_ema_val_loss": 196.55796659962277,
+      "best_val_loss_task": 86.25,
+      "final_val_loss_task": 309.5833435058594,
+      "final_ema_over_untrained_ratio": 0.15856776616939874,
+      "nonfinite_loss_skips": 0,
+      "nonfinite_grad_skips": 0,
+      "val_curve": [
+        {
+          "update": 0,
+          "val_loss_task": 1239.5833740234375,
+          "val_mean_rate_hz": 22.569445610046387,
+          "val_s_ampa_end_mean": 0.9595713317394257,
+          "ema_val_loss": 1239.5833740234375
+        },
+        {
+          "update": 25,
+          "val_loss_task": 159.58333587646484,
+          "val_mean_rate_hz": 26.692707061767578,
+          "val_s_ampa_end_mean": 1.6827799081802368,
+          "ema_val_loss": 1131.5833702087402
+        },
+        {
+          "update": 50,
+          "val_loss_task": 216.25,
+          "val_mean_rate_hz": 26.30208396911621,
+          "val_s_ampa_end_mean": 1.519403100013733,
+          "ema_val_loss": 1040.0500331878661
+        },
+        {
+          "update": 75,
+          "val_loss_task": 212.91666412353516,
+          "val_mean_rate_hz": 27.25694465637207,
+          "val_s_ampa_end_mean": 1.8509588241577148,
+          "ema_val_loss": 957.336696281433
+        },
+        {
+          "update": 100,
+          "val_loss_task": 239.58333587646484,
+          "val_mean_rate_hz": 27.213541984558105,
+          "val_s_ampa_end_mean": 1.9593223333358765,
+          "ema_val_loss": 885.5613602409362
+        },
+        {
+          "update": 125,
+          "val_loss_task": 279.5833282470703,
+          "val_mean_rate_hz": 27.56076431274414,
+          "val_s_ampa_end_mean": 1.9265718460083008,
+          "ema_val_loss": 824.9635570415496
+        },
+        {
+          "update": 150,
+          "val_loss_task": 246.25,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.8591742515563965,
+          "ema_val_loss": 767.0922013373947
+        },
+        {
+          "update": 175,
+          "val_loss_task": 132.91666793823242,
+          "val_mean_rate_hz": 27.45225715637207,
+          "val_s_ampa_end_mean": 1.7506784200668335,
+          "ema_val_loss": 703.6746479974785
+        },
+        {
+          "update": 200,
+          "val_loss_task": 189.58333587646484,
+          "val_mean_rate_hz": 27.5390625,
+          "val_s_ampa_end_mean": 1.748296320438385,
+          "ema_val_loss": 652.2655167853771
+        },
+        {
+          "update": 225,
+          "val_loss_task": 276.25,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.921208679676056,
+          "ema_val_loss": 614.6639651068394
+        },
+        {
+          "update": 250,
+          "val_loss_task": 106.25,
+          "val_mean_rate_hz": 27.12673568725586,
+          "val_s_ampa_end_mean": 1.637957751750946,
+          "ema_val_loss": 563.8225685961555
+        },
+        {
+          "update": 275,
+          "val_loss_task": 99.58333587646484,
+          "val_mean_rate_hz": 26.04166603088379,
+          "val_s_ampa_end_mean": 1.4478739500045776,
+          "ema_val_loss": 517.3986453241864
+        },
+        {
+          "update": 300,
+          "val_loss_task": 116.25,
+          "val_mean_rate_hz": 27.38715362548828,
+          "val_s_ampa_end_mean": 1.6694520115852356,
+          "ema_val_loss": 477.2837807917678
+        },
+        {
+          "update": 325,
+          "val_loss_task": 152.91666412353516,
+          "val_mean_rate_hz": 27.278644561767578,
+          "val_s_ampa_end_mean": 1.6515213251113892,
+          "ema_val_loss": 444.84706912494454
+        },
+        {
+          "update": 350,
+          "val_loss_task": 116.25,
+          "val_mean_rate_hz": 27.45225715637207,
+          "val_s_ampa_end_mean": 1.6930601000785828,
+          "ema_val_loss": 411.9873622124501
+        },
+        {
+          "update": 375,
+          "val_loss_task": 159.5833282470703,
+          "val_mean_rate_hz": 26.801215171813965,
+          "val_s_ampa_end_mean": 1.5475364923477173,
+          "ema_val_loss": 386.74695881591214
+        },
+        {
+          "update": 400,
+          "val_loss_task": 106.25,
+          "val_mean_rate_hz": 26.909722328186035,
+          "val_s_ampa_end_mean": 1.578262984752655,
+          "ema_val_loss": 358.6972629343209
+        },
+        {
+          "update": 425,
+          "val_loss_task": 232.91666412353516,
+          "val_mean_rate_hz": 27.51736068725586,
+          "val_s_ampa_end_mean": 1.7168219089508057,
+          "ema_val_loss": 346.1192030532423
+        },
+        {
+          "update": 450,
+          "val_loss_task": 86.25,
+          "val_mean_rate_hz": 26.47569465637207,
+          "val_s_ampa_end_mean": 1.569859266281128,
+          "ema_val_loss": 320.13228274791805
+        },
+        {
+          "update": 475,
+          "val_loss_task": 112.91666793823242,
+          "val_mean_rate_hz": 27.19184112548828,
+          "val_s_ampa_end_mean": 1.6396876573562622,
+          "ema_val_loss": 299.4107212669495
+        },
+        {
+          "update": 500,
+          "val_loss_task": 179.58333587646484,
+          "val_mean_rate_hz": 27.51736068725586,
+          "val_s_ampa_end_mean": 1.7218289375305176,
+          "ema_val_loss": 287.42798272790105
+        },
+        {
+          "update": 525,
+          "val_loss_task": 329.5833282470703,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.8231465816497803,
+          "ema_val_loss": 291.643517279818
+        },
+        {
+          "update": 550,
+          "val_loss_task": 106.25,
+          "val_mean_rate_hz": 26.25868034362793,
+          "val_s_ampa_end_mean": 1.5344328880310059,
+          "ema_val_loss": 273.1041655518362
+        },
+        {
+          "update": 575,
+          "val_loss_task": 139.58333587646484,
+          "val_mean_rate_hz": 26.714407920837402,
+          "val_s_ampa_end_mean": 1.6094392538070679,
+          "ema_val_loss": 259.7520825842991
+        },
+        {
+          "update": 600,
+          "val_loss_task": 206.25,
+          "val_mean_rate_hz": 27.517361640930176,
+          "val_s_ampa_end_mean": 1.740120530128479,
+          "ema_val_loss": 254.4018743258692
+        },
+        {
+          "update": 625,
+          "val_loss_task": 96.25,
+          "val_mean_rate_hz": 26.15017318725586,
+          "val_s_ampa_end_mean": 1.5369497537612915,
+          "ema_val_loss": 238.58668689328226
+        },
+        {
+          "update": 650,
+          "val_loss_task": 282.9166717529297,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.8376052379608154,
+          "ema_val_loss": 243.019685379247
+        },
+        {
+          "update": 675,
+          "val_loss_task": 92.91666793823242,
+          "val_mean_rate_hz": 25.9765625,
+          "val_s_ampa_end_mean": 1.4950295686721802,
+          "ema_val_loss": 228.00938363514553
+        },
+        {
+          "update": 700,
+          "val_loss_task": 312.9166717529297,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.9781715273857117,
+          "ema_val_loss": 236.50011244692394
+        },
+        {
+          "update": 725,
+          "val_loss_task": 106.25,
+          "val_mean_rate_hz": 26.193575859069824,
+          "val_s_ampa_end_mean": 1.5737794041633606,
+          "ema_val_loss": 223.47510120223154
+        },
+        {
+          "update": 750,
+          "val_loss_task": 102.91666412353516,
+          "val_mean_rate_hz": 26.45399284362793,
+          "val_s_ampa_end_mean": 1.597447156906128,
+          "ema_val_loss": 211.41925749436191
+        },
+        {
+          "update": 775,
+          "val_loss_task": 129.58333206176758,
+          "val_mean_rate_hz": 27.061631202697754,
+          "val_s_ampa_end_mean": 1.6760310530662537,
+          "ema_val_loss": 203.23566495110248
+        },
+        {
+          "update": 800,
+          "val_loss_task": 309.5833435058594,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.859903633594513,
+          "ema_val_loss": 213.87043280657815
+        },
+        {
+          "update": 825,
+          "val_loss_task": 212.91666412353516,
+          "val_mean_rate_hz": 27.60416603088379,
+          "val_s_ampa_end_mean": 1.7778894305229187,
+          "ema_val_loss": 213.77505593827385
+        },
+        {
+          "update": 850,
+          "val_loss_task": 106.25,
+          "val_mean_rate_hz": 27.213541984558105,
+          "val_s_ampa_end_mean": 1.694064736366272,
+          "ema_val_loss": 203.02255034444647
+        },
+        {
+          "update": 875,
+          "val_loss_task": 166.25,
+          "val_mean_rate_hz": 27.56076431274414,
+          "val_s_ampa_end_mean": 1.7487213611602783,
+          "ema_val_loss": 199.34529531000183
+        },
+        {
+          "update": 900,
+          "val_loss_task": 102.91666793823242,
+          "val_mean_rate_hz": 26.236979484558105,
+          "val_s_ampa_end_mean": 1.5927086472511292,
+          "ema_val_loss": 189.70243257282488
+        },
+        {
+          "update": 925,
+          "val_loss_task": 152.9166717529297,
+          "val_mean_rate_hz": 27.387152671813965,
+          "val_s_ampa_end_mean": 1.708498477935791,
+          "ema_val_loss": 186.02385649083536
+        },
+        {
+          "update": 950,
+          "val_loss_task": 312.9166717529297,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.858944833278656,
+          "ema_val_loss": 198.71313801704477
+        },
+        {
+          "update": 975,
+          "val_loss_task": 109.58333206176758,
+          "val_mean_rate_hz": 27.34375,
+          "val_s_ampa_end_mean": 1.7067346572875977,
+          "ema_val_loss": 189.80015742151704
+        },
+        {
+          "update": 1000,
+          "val_loss_task": 116.24999618530273,
+          "val_mean_rate_hz": 26.171874046325684,
+          "val_s_ampa_end_mean": 1.5656911730766296,
+          "ema_val_loss": 182.44514129789562
+        },
+        {
+          "update": 1025,
+          "val_loss_task": 142.91666412353516,
+          "val_mean_rate_hz": 27.56076431274414,
+          "val_s_ampa_end_mean": 1.7364745736122131,
+          "ema_val_loss": 178.49229358045957
+        },
+        {
+          "update": 1050,
+          "val_loss_task": 216.25,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.7703043222427368,
+          "ema_val_loss": 182.2680642224136
+        },
+        {
+          "update": 1075,
+          "val_loss_task": 199.58333587646484,
+          "val_mean_rate_hz": 27.60416603088379,
+          "val_s_ampa_end_mean": 1.7689414620399475,
+          "ema_val_loss": 183.99959138781873
+        },
+        {
+          "update": 1100,
+          "val_loss_task": 309.5833435058594,
+          "val_mean_rate_hz": 27.62586784362793,
+          "val_s_ampa_end_mean": 1.8314701318740845,
+          "ema_val_loss": 196.55796659962277
+        }
+      ],
+      "wall_sec": 2551.512962833047
+    }
+  ],
+  "pilot_life_summary_numbers": {
+    "n_seeds": 4,
+    "n_seeds_5part_converged": 0,
+    "above_chance_vs_no_learning_mechanical": false,
+    "n_meta_converged_stop": 2,
+    "cont_minus_shuf_777_mean_hz": 10.0,
+    "cont_minus_zm_777_mean_hz": -10.0,
+    "cont_minus_shuf_ind_mean_hz": 10.0,
+    "cont_minus_zm_ind_mean_hz": -10.0,
+    "s_delta_cont_mean": 0.37024685740470886,
+    "s_delta_shuf_mean": 0.34909266233444214,
+    "s_delta_zm_mean": 0.6618443429470062,
+    "s_end_per_arm": {
+      "contingent": 1.3702468499541283,
+      "no_learning": 1.0,
+      "shuffled_M_env": 1.3490926697850227,
+      "zero_modulator": 1.6618443429470062
+    },
+    "q777_diff_per_arm_mean": {
+      "contingent": 70.0,
+      "no_learning": 40.0,
+      "shuffled_M_env": 60.0,
+      "zero_modulator": 80.0
+    },
+    "per_seed_convergence": [
+      {
+        "seed": 3100,
+        "5part": false,
+        "cont_nl_777": 80.0,
+        "cont_nl_ind": 80.0,
+        "cont_sh_777": 40.0,
+        "cont_zm_777": 0.0
+      },
+      {
+        "seed": 3101,
+        "5part": false,
+        "cont_nl_777": 40.0,
+        "cont_nl_ind": 40.0,
+        "cont_sh_777": 0.0,
+        "cont_zm_777": 0.0
+      },
+      {
+        "seed": 3102,
+        "5part": false,
+        "cont_nl_777": -40.0,
+        "cont_nl_ind": -40.0,
+        "cont_sh_777": 0.0,
+        "cont_zm_777": 0.0
+      },
+      {
+        "seed": 3103,
+        "5part": false,
+        "cont_nl_777": 40.0,
+        "cont_nl_ind": 40.0,
+        "cont_sh_777": 0.0,
+        "cont_zm_777": -40.0
+      }
+    ]
+  },
+  "func_summary": {
+    "arm": "ENG-FUNC",
+    "rung": "P0",
+    "n_seeds": 4,
+    "seeds": [
+      3100,
+      3101,
+      3102,
+      3103
+    ],
+    "f_theta_unchanged_all": true,
+    "life_init_bitwise_equal_all": true,
+    "bptt_horizon_ms": 270.0,
+    "per_life_arm_probes": {
+      "contingent": {
+        "q_ro_diff_777_hz": {
+          "n": 4,
+          "mean": 70.0,
+          "std": 50.33222956847167,
+          "sem": 25.166114784235834,
+          "values": [
+            120.0,
+            80.0,
+            0.0,
+            80.0
+          ]
+        },
+        "q_ro_diff_ind_hz": {
+          "n": 4,
+          "mean": 70.0,
+          "std": 50.33222956847167,
+          "sem": 25.166114784235834,
+          "values": [
+            120.0,
+            80.0,
+            0.0,
+            80.0
+          ]
+        },
+        "q_anticip_diff_777_hz": {
+          "n": 4,
+          "mean": 70.0,
+          "std": 50.33222956847167,
+          "sem": 25.166114784235834,
+          "values": [
+            120.0,
+            80.0,
+            0.0,
+            80.0
+          ]
+        },
+        "q_ro_diff_life_first_quarter_hz": {
+          "n": 4,
+          "mean": 85.33333333333333,
+          "std": 11.31370849898476,
+          "sem": 5.65685424949238,
+          "values": [
+            93.33333333333333,
+            80.0,
+            72.0,
+            96.0
+          ]
+        },
+        "q_ro_diff_life_last_quarter_hz": {
+          "n": 4,
+          "mean": 70.0,
+          "std": 50.33222956847167,
+          "sem": 25.166114784235834,
+          "values": [
+            120.0,
+            80.0,
+            0.0,
+            80.0
+          ]
+        },
+        "probe_mean_e_rate_hz": {
+          "n": 4,
+          "mean": 23.75,
+          "std": 3.7319524562623347,
+          "sem": 1.8659762281311674,
+          "values": [
+            26.38888888888889,
+            23.75,
+            18.47222222222222,
+            26.38888888888889
+          ]
+        },
+        "s_ampa_end_mean": {
+          "n": 4,
+          "mean": 1.3702468499541283,
+          "std": 0.622273511319525,
+          "sem": 0.3111367556597625,
+          "values": [
+            1.8149638175964355,
+            1.460124135017395,
+            0.46540507674217224,
+            1.7404943704605103
+          ]
+        },
+        "s_ampa_delta_mean": {
+          "n": 4,
+          "mean": 0.37024685740470886,
+          "std": 0.6222734968744374,
+          "sem": 0.3111367484372187,
+          "values": [
+            0.8149638175964355,
+            0.460124135017395,
+            -0.5345948934555054,
+            0.7404943704605103
+          ]
+        },
+        "ridge_target_acc_777_ro_bins_all": {
+          "n": 4,
+          "mean": 1.0,
+          "std": 0.0,
+          "sem": 0.0,
+          "values": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "ridge_target_acc_777_ro_bins_q": {
+          "n": 4,
+          "mean": 0.86875,
+          "std": 0.2625,
+          "sem": 0.13125,
+          "values": [
+            1.0,
+            1.0,
+            0.475,
+            1.0
+          ]
+        }
+      },
+      "no_learning": {
+        "q_ro_diff_777_hz": {
+          "n": 4,
+          "mean": 40.0,
+          "std": 0.0,
+          "sem": 0.0,
+          "values": [
+            40.0,
+            40.0,
+            40.0,
+            40.0
+          ]
+        },
+        "q_ro_diff_ind_hz": {
+          "n": 4,
+          "mean": 40.0,
+          "std": 0.0,
+          "sem": 0.0,
+          "values": [
+            40.0,
+            40.0,
+            40.0,
+            40.0
+          ]
+        },
+        "q_anticip_diff_777_hz": {
+          "n": 4,
+          "mean": 40.0,
+          "std": 0.0,
+          "sem": 0.0,
+          "values": [
+            40.0,
+            40.0,
+            40.0,
+            40.0
+          ]
+        },
+        "q_ro_diff_life_first_quarter_hz": {
+          "n": 4,
+          "mean": 40.0,
+          "std": 0.0,
+          "sem": 0.0,
+          "values": [
+            40.0,
+            40.0,
+            40.0,
+            40.0
+          ]
+        },
+        "q_ro_diff_life_last_quarter_hz": {
+          "n": 4,
+          "mean": 40.0,
+          "std": 0.0,
+          "sem": 0.0,
+          "values": [
+            40.0,
+            40.0,
+            40.0,
+            40.0
+          ]
+        },
+        "probe_mean_e_rate_hz": {
+          "n": 4,
+          "mean": 21.11111111111111,
+          "std": 0.0,
+          "sem": 0.0,
+          "values": [
+            21.11111111111111,
+            21.11111111111111,
+            21.11111111111111,
+            21.11111111111111
+          ]
+        },
+        "s_ampa_end_mean": {
+          "n": 4,
+          "mean": 1.0,
+          "std": 0.0,
+          "sem": 0.0,
+          "values": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "s_ampa_delta_mean": {
+          "n": 4,
+          "mean": 0.0,
+          "std": 0.0,
+          "sem": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "ridge_target_acc_777_ro_bins_all": {
+          "n": 4,
+          "mean": 1.0,
+          "std": 0.0,
+          "sem": 0.0,
+          "values": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "ridge_target_acc_777_ro_bins_q": {
+          "n": 4,
+          "mean": 1.0,
+          "std": 0.0,
+          "sem": 0.0,
+          "values": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "shuffled_M_env": {
+        "q_ro_diff_777_hz": {
+          "n": 4,
+          "mean": 60.0,
+          "std": 40.0,
+          "sem": 20.0,
+          "values": [
+            80.0,
+            80.0,
+            0.0,
+            80.0
+          ]
+        },
+        "q_ro_diff_ind_hz": {
+          "n": 4,
+          "mean": 60.0,
+          "std": 40.0,
+          "sem": 20.0,
+          "values": [
+            80.0,
+            80.0,
+            0.0,
+            80.0
+          ]
+        },
+        "q_anticip_diff_777_hz": {
+          "n": 4,
+          "mean": 60.0,
+          "std": 40.0,
+          "sem": 20.0,
+          "values": [
+            80.0,
+            80.0,
+            0.0,
+            80.0
+          ]
+        },
+        "q_ro_diff_life_first_quarter_hz": {
+          "n": 4,
+          "mean": 81.33333333333333,
+          "std": 8.844332774281064,
+          "sem": 4.422166387140532,
+          "values": [
+            93.33333333333333,
+            80.0,
+            72.0,
+            80.0
+          ]
+        },
+        "q_ro_diff_life_last_quarter_hz": {
+          "n": 4,
+          "mean": 72.5,
+          "std": 49.91659710623979,
+          "sem": 24.958298553119896,
+          "values": [
+            110.0,
+            80.0,
+            0.0,
+            100.0
+          ]
+        },
+        "probe_mean_e_rate_hz": {
+          "n": 4,
+          "mean": 23.75,
+          "std": 3.7319524562623347,
+          "sem": 1.8659762281311674,
+          "values": [
+            26.38888888888889,
+            23.75,
+            18.47222222222222,
+            26.38888888888889
+          ]
+        },
+        "s_ampa_end_mean": {
+          "n": 4,
+          "mean": 1.3490926697850227,
+          "std": 0.6084748617932227,
+          "sem": 0.30423743089661137,
+          "values": [
+            1.7437280416488647,
+            1.521502137184143,
+            0.4473094046115875,
+            1.6838310956954956
+          ]
+        },
+        "s_ampa_delta_mean": {
+          "n": 4,
+          "mean": 0.34909266233444214,
+          "std": 0.608474876515954,
+          "sem": 0.304237438257977,
+          "values": [
+            0.7437280416488647,
+            0.5215021371841431,
+            -0.5526906251907349,
+            0.6838310956954956
+          ]
+        },
+        "ridge_target_acc_777_ro_bins_all": {
+          "n": 4,
+          "mean": 1.0,
+          "std": 0.0,
+          "sem": 0.0,
+          "values": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "ridge_target_acc_777_ro_bins_q": {
+          "n": 4,
+          "mean": 0.86875,
+          "std": 0.2625,
+          "sem": 0.13125,
+          "values": [
+            1.0,
+            1.0,
+            0.475,
+            1.0
+          ]
+        }
+      },
+      "zero_modulator": {
+        "q_ro_diff_777_hz": {
+          "n": 4,
+          "mean": 80.0,
+          "std": 56.568542494923804,
+          "sem": 28.284271247461902,
+          "values": [
+            120.0,
+            80.0,
+            0.0,
+            120.0
+          ]
+        },
+        "q_ro_diff_ind_hz": {
+          "n": 4,
+          "mean": 80.0,
+          "std": 56.568542494923804,
+          "sem": 28.284271247461902,
+          "values": [
+            120.0,
+            80.0,
+            0.0,
+            120.0
+          ]
+        },
+        "q_anticip_diff_777_hz": {
+          "n": 4,
+          "mean": 80.0,
+          "std": 56.568542494923804,
+          "sem": 28.284271247461902,
+          "values": [
+            120.0,
+            80.0,
+            0.0,
+            120.0
+          ]
+        },
+        "q_ro_diff_life_first_quarter_hz": {
+          "n": 4,
+          "mean": 83.0,
+          "std": 13.613718571108091,
+          "sem": 6.8068592855540455,
+          "values": [
+            100.0,
+            72.0,
+            72.0,
+            88.0
+          ]
+        },
+        "q_ro_diff_life_last_quarter_hz": {
+          "n": 4,
+          "mean": 83.33333333333334,
+          "std": 50.33222956847167,
+          "sem": 25.166114784235834,
+          "values": [
+            120.0,
+            80.0,
+            13.333333333333334,
+            120.0
+          ]
+        },
+        "probe_mean_e_rate_hz": {
+          "n": 4,
+          "mean": 23.75,
+          "std": 3.7319524562623347,
+          "sem": 1.8659762281311674,
+          "values": [
+            26.38888888888889,
+            23.75,
+            18.47222222222222,
+            26.38888888888889
+          ]
+        },
+        "s_ampa_end_mean": {
+          "n": 4,
+          "mean": 1.6618443429470062,
+          "std": 0.5354319949918867,
+          "sem": 0.2677159974959433,
+          "values": [
+            2.1526169776916504,
+            1.611383318901062,
+            0.9319233894348145,
+            1.951453685760498
+          ]
+        },
+        "s_ampa_delta_mean": {
+          "n": 4,
+          "mean": 0.6618443429470062,
+          "std": 0.5354319949918867,
+          "sem": 0.2677159974959433,
+          "values": [
+            1.1526169776916504,
+            0.611383318901062,
+            -0.06807661056518555,
+            0.951453685760498
+          ]
+        },
+        "ridge_target_acc_777_ro_bins_all": {
+          "n": 4,
+          "mean": 1.0,
+          "std": 0.0,
+          "sem": 0.0,
+          "values": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "ridge_target_acc_777_ro_bins_q": {
+          "n": 4,
+          "mean": 0.86875,
+          "std": 0.2625,
+          "sem": 0.13125,
+          "values": [
+            1.0,
+            1.0,
+            0.475,
+            1.0
+          ]
+        }
+      }
+    },
+    "paired_vs_no_learning": {
+      "777": {
+        "contingent": {
+          "diff_summary": {
+            "n": 4,
+            "mean": 30.0,
+            "std": 50.33222956847167,
+            "sem": 25.166114784235834,
+            "values": [
+              80.0,
+              40.0,
+              -40.0,
+              40.0
+            ]
+          },
+          "permutation_p_one_sided": 0.25,
+          "sign_test_p_one_sided": 0.3125,
+          "n_wins": 3,
+          "n_non_ties": 4
+        },
+        "shuffled_M_env": {
+          "diff_summary": {
+            "n": 4,
+            "mean": 20.0,
+            "std": 40.0,
+            "sem": 20.0,
+            "values": [
+              40.0,
+              40.0,
+              -40.0,
+              40.0
+            ]
+          },
+          "permutation_p_one_sided": 0.3125,
+          "sign_test_p_one_sided": 0.3125,
+          "n_wins": 3,
+          "n_non_ties": 4
+        },
+        "zero_modulator": {
+          "diff_summary": {
+            "n": 4,
+            "mean": 40.0,
+            "std": 56.568542494923804,
+            "sem": 28.284271247461902,
+            "values": [
+              80.0,
+              40.0,
+              -40.0,
+              80.0
+            ]
+          },
+          "permutation_p_one_sided": 0.1875,
+          "sign_test_p_one_sided": 0.3125,
+          "n_wins": 3,
+          "n_non_ties": 4
+        }
+      },
+      "ind": {
+        "contingent": {
+          "diff_summary": {
+            "n": 4,
+            "mean": 30.0,
+            "std": 50.33222956847167,
+            "sem": 25.166114784235834,
+            "values": [
+              80.0,
+              40.0,
+              -40.0,
+              40.0
+            ]
+          },
+          "permutation_p_one_sided": 0.25,
+          "sign_test_p_one_sided": 0.3125,
+          "n_wins": 3,
+          "n_non_ties": 4
+        },
+        "shuffled_M_env": {
+          "diff_summary": {
+            "n": 4,
+            "mean": 20.0,
+            "std": 40.0,
+            "sem": 20.0,
+            "values": [
+              40.0,
+              40.0,
+              -40.0,
+              40.0
+            ]
+          },
+          "permutation_p_one_sided": 0.3125,
+          "sign_test_p_one_sided": 0.3125,
+          "n_wins": 3,
+          "n_non_ties": 4
+        },
+        "zero_modulator": {
+          "diff_summary": {
+            "n": 4,
+            "mean": 40.0,
+            "std": 56.568542494923804,
+            "sem": 28.284271247461902,
+            "values": [
+              80.0,
+              40.0,
+              -40.0,
+              80.0
+            ]
+          },
+          "permutation_p_one_sided": 0.1875,
+          "sign_test_p_one_sided": 0.3125,
+          "n_wins": 3,
+          "n_non_ties": 4
+        }
+      }
+    },
+    "contingent_contrasts": {
+      "777": {
+        "contingent_minus_shuffled_M_env": {
+          "diff_summary": {
+            "n": 4,
+            "mean": 10.0,
+            "std": 20.0,
+            "sem": 10.0,
+            "values": [
+              40.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "permutation_p_one_sided": 0.5,
+          "sign_test_p_one_sided": 0.5,
+          "n_wins": 1,
+          "n_non_ties": 1
+        },
+        "contingent_minus_zero_modulator": {
+          "diff_summary": {
+            "n": 4,
+            "mean": -10.0,
+            "std": 20.0,
+            "sem": 10.0,
+            "values": [
+              0.0,
+              0.0,
+              0.0,
+              -40.0
+            ]
+          },
+          "permutation_p_one_sided": 1.0,
+          "sign_test_p_one_sided": 1.0,
+          "n_wins": 0,
+          "n_non_ties": 1
+        }
+      },
+      "ind": {
+        "contingent_minus_shuffled_M_env": {
+          "diff_summary": {
+            "n": 4,
+            "mean": 10.0,
+            "std": 20.0,
+            "sem": 10.0,
+            "values": [
+              40.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "permutation_p_one_sided": 0.5,
+          "sign_test_p_one_sided": 0.5,
+          "n_wins": 1,
+          "n_non_ties": 1
+        },
+        "contingent_minus_zero_modulator": {
+          "diff_summary": {
+            "n": 4,
+            "mean": -10.0,
+            "std": 20.0,
+            "sem": 10.0,
+            "values": [
+              0.0,
+              0.0,
+              0.0,
+              -40.0
+            ]
+          },
+          "permutation_p_one_sided": 1.0,
+          "sign_test_p_one_sided": 1.0,
+          "n_wins": 0,
+          "n_non_ties": 1
+        }
+      },
+      "ds_ampa_mean": {
+        "contingent_minus_shuffled_M_env": {
+          "diff_summary": {
+            "n": 4,
+            "mean": 0.021154195070266724,
+            "std": 0.059413739327642566,
+            "sem": 0.029706869663821283,
+            "values": [
+              0.0712357759475708,
+              -0.06137800216674805,
+              0.018095731735229492,
+              0.05666327476501465
+            ]
+          },
+          "permutation_p_one_sided": 0.25,
+          "sign_test_p_one_sided": 0.3125,
+          "n_wins": 3,
+          "n_non_ties": 4
+        },
+        "contingent_minus_zero_modulator": {
+          "diff_summary": {
+            "n": 4,
+            "mean": -0.29159748554229736,
+            "std": 0.14013774642097518,
+            "sem": 0.07006887321048759,
+            "values": [
+              -0.33765316009521484,
+              -0.151259183883667,
+              -0.4665182828903198,
+              -0.2109593152999878
+            ]
+          },
+          "permutation_p_one_sided": 1.0,
+          "sign_test_p_one_sided": 1.0,
+          "n_wins": 0,
+          "n_non_ties": 4
+        }
+      }
+    },
+    "above_chance_vs_no_learning_preregistered": false,
+    "contingent_exceeds_shuffled_and_zero_modulator_mean": false,
+    "per_seed_convergence": [
+      {
+        "seed": 3100,
+        "converged_functional_5part": false,
+        "gain_vs_no_learning_777_hz": 80.0,
+        "gain_vs_no_learning_ind_hz": 80.0,
+        "contingent_minus_shuffled_777_hz": 40.0,
+        "contingent_minus_zero_modulator_777_hz": 0.0,
+        "contingent_probe_e_rate_hz": 26.38888888888889,
+        "stability_rate_ok_lt_45hz": true,
+        "converged": false
+      },
+      {
+        "seed": 3101,
+        "converged_functional_5part": false,
+        "gain_vs_no_learning_777_hz": 40.0,
+        "gain_vs_no_learning_ind_hz": 40.0,
+        "contingent_minus_shuffled_777_hz": 0.0,
+        "contingent_minus_zero_modulator_777_hz": 0.0,
+        "contingent_probe_e_rate_hz": 23.75,
+        "stability_rate_ok_lt_45hz": true,
+        "converged": false
+      },
+      {
+        "seed": 3102,
+        "converged_functional_5part": false,
+        "gain_vs_no_learning_777_hz": -40.0,
+        "gain_vs_no_learning_ind_hz": -40.0,
+        "contingent_minus_shuffled_777_hz": 0.0,
+        "contingent_minus_zero_modulator_777_hz": 0.0,
+        "contingent_probe_e_rate_hz": 18.47222222222222,
+        "stability_rate_ok_lt_45hz": true,
+        "converged": false
+      },
+      {
+        "seed": 3103,
+        "converged_functional_5part": false,
+        "gain_vs_no_learning_777_hz": 40.0,
+        "gain_vs_no_learning_ind_hz": 40.0,
+        "contingent_minus_shuffled_777_hz": 0.0,
+        "contingent_minus_zero_modulator_777_hz": -40.0,
+        "contingent_probe_e_rate_hz": 26.38888888888889,
+        "stability_rate_ok_lt_45hz": true,
+        "converged": false
+      }
+    ],
+    "n_seeds_converged": 0,
+    "n_seeds_converged_functional_5part": 0,
+    "convergence_fraction": 0.0,
+    "per_seed_convergence_criterion": "functional 5-part: (cont-no_learning)>0 on 777 and ind q_ro diff_hz, (cont-shuffled)>0 and (cont-zero_mod)>0 on 777 q_ro diff_hz, probe 777 mean E rate < 45 Hz and nonfinite OK",
+    "low_convergence_label": "low-convergence / anecdotal \u2014 weak evidence for constraint-driven generality",
+    "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
+    "comparison_type": "unmatched_prediction",
+    "biological_claim_ceiling": "algorithmic_level_only",
+    "note_on_mechanical_flags": "above_chance_vs_no_learning_preregistered and contingent_exceeds_shuffled_and_zero_modulator_mean are mechanical group statistics computed by summarize_ladder_arm_life_runs on this population; for engineering acceptance only compute_eg3_gate and compute_eg4_gate booleans count, and even all-pass here is engineering validation on dev seeds, not scientific emergence evidence."
+  },
+  "life_records_40": [
+    {
+      "rung": "P0",
+      "arm": "ENG-FUNC",
+      "base_arm": "E-strict",
+      "seed": 3100,
+      "c_plus": 0,
+      "life_init_bitwise_equal_all_arms": true,
+      "f_theta_unchanged_all_life_arms": true,
+      "bptt_horizon_ms": 270.0,
+      "loss_mode": "segment_rate",
+      "life_arms": {
+        "contingent": {
+          "mode": "contingent",
+          "n_life_trials": 40,
+          "f_theta_unchanged_during_life": true,
+          "probes_left_canonical_tick_unchanged": true,
+          "life_q_ro_diff_first_quarter_hz": 93.33333333333333,
+          "life_q_ro_diff_last_quarter_hz": 120.0,
+          "life_q_ro_diff_overall_hz": 110.0,
+          "life_mean_e_rate_hz": 27.5,
+          "s_ampa_init_mean": 1.0,
+          "s_ampa_end_mean": 1.8149638175964355,
+          "s_ampa_delta_mean": 0.8149638175964355,
+          "s_ampa_init_vec": [
+            1.0
+          ],
+          "s_ampa_end_vec": [
+            1.8149638175964355
+          ],
+          "s_ampa_delta_vec": [
+            0.8149638175964355
+          ],
+          "s_nmda_end_mean": 0.0,
+          "s_gaba_end_mean": 0.0,
+          "selectivity": {},
+          "probe_777_q_ro": {
+            "c_plus_mean_hz": 120.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 120.0
+          },
+          "probe_ind_q_ro": {
+            "c_plus_mean_hz": 120.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 120.0
+          },
+          "probe_777_q_anticip": {
+            "c_plus_mean_hz": 120.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 120.0
+          },
+          "probe_ind_q_anticip": {
+            "c_plus_mean_hz": 120.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 120.0
+          },
+          "probe_777_mean_e_rate_hz": 26.38888888888889,
+          "probe_ind_mean_e_rate_hz": 29.166666666666664,
+          "probe_777_q_mean_rate_hz": 15.833333333333334,
+          "ridge_777": {
+            "preout_bins_all": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "preout_bins_q": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "ro_bins_all": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "ro_bins_q": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            }
+          },
+          "life_nonfinite_ok": true
+        },
+        "no_learning": {
+          "mode": "no_learning",
+          "n_life_trials": 40,
+          "f_theta_unchanged_during_life": true,
+          "probes_left_canonical_tick_unchanged": true,
+          "life_q_ro_diff_first_quarter_hz": 40.0,
+          "life_q_ro_diff_last_quarter_hz": 40.0,
+          "life_q_ro_diff_overall_hz": 40.0,
+          "life_mean_e_rate_hz": 22.22222222222222,
+          "s_ampa_init_mean": 1.0,
+          "s_ampa_end_mean": 1.0,
+          "s_ampa_delta_mean": 0.0,
+          "s_ampa_init_vec": [
+            1.0
+          ],
+          "s_ampa_end_vec": [
+            1.0
+          ],
+          "s_ampa_delta_vec": [
+            0.0
+          ],
+          "s_nmda_end_mean": 0.33000001311302185,
+          "s_gaba_end_mean": 0.0,
+          "selectivity": {},
+          "probe_777_q_ro": {
+            "c_plus_mean_hz": 40.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 40.0
+          },
+          "probe_ind_q_ro": {
+            "c_plus_mean_hz": 40.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 40.0
+          },
+          "probe_777_q_anticip": {
+            "c_plus_mean_hz": 40.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 40.0
+          },
+          "probe_ind_q_anticip": {
+            "c_plus_mean_hz": 40.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 40.0
+          },
+          "probe_777_mean_e_rate_hz": 21.11111111111111,
+          "probe_ind_mean_e_rate_hz": 23.333333333333332,
+          "probe_777_q_mean_rate_hz": 5.277777777777777,
+          "ridge_777": {
+            "preout_bins_all": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "preout_bins_q": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "ro_bins_all": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "ro_bins_q": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            }
+          },
+          "life_nonfinite_ok": true
+        },
+        "shuffled_M_env": {
+          "mode": "shuffled_M_env",
+          "n_life_trials": 40,
+          "f_theta_unchanged_during_life": true,
+          "probes_left_canonical_tick_unchanged": true,
+          "life_q_ro_diff_first_quarter_hz": 93.33333333333333,
+          "life_q_ro_diff_last_quarter_hz": 110.0,
+          "life_q_ro_diff_overall_hz": 104.0,
+          "life_mean_e_rate_hz": 27.5,
+          "s_ampa_init_mean": 1.0,
+          "s_ampa_end_mean": 1.7437280416488647,
+          "s_ampa_delta_mean": 0.7437280416488647,
+          "s_ampa_init_vec": [
+            1.0
+          ],
+          "s_ampa_end_vec": [
+            1.7437280416488647
+          ],
+          "s_ampa_delta_vec": [
+            0.7437280416488647
+          ],
+          "s_nmda_end_mean": 0.0,
+          "s_gaba_end_mean": 0.0,
+          "selectivity": {},
+          "probe_777_q_ro": {
+            "c_plus_mean_hz": 80.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 80.0
+          },
+          "probe_ind_q_ro": {
+            "c_plus_mean_hz": 80.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 80.0
+          },
+          "probe_777_q_anticip": {
+            "c_plus_mean_hz": 80.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 80.0
+          },
+          "probe_ind_q_anticip": {
+            "c_plus_mean_hz": 80.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 80.0
+          },
+          "probe_777_mean_e_rate_hz": 26.38888888888889,
+          "probe_ind_mean_e_rate_hz": 29.166666666666664,
+          "probe_777_q_mean_rate_hz": 15.833333333333334,
+          "ridge_777": {
+            "preout_bins_all": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "preout_bins_q": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "ro_bins_all": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "ro_bins_q": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            }
+          },
+          "life_nonfinite_ok": true
+        },
+        "zero_modulator": {
+          "mode": "zero_modulator",
+          "n_life_trials": 40,
+          "f_theta_unchanged_during_life": true,
+          "probes_left_canonical_tick_unchanged": true,
+          "life_q_ro_diff_first_quarter_hz": 100.0,
+          "life_q_ro_diff_last_quarter_hz": 120.0,
+          "life_q_ro_diff_overall_hz": 114.0,
+          "life_mean_e_rate_hz": 27.5,
+          "s_ampa_init_mean": 1.0,
+          "s_ampa_end_mean": 2.1526169776916504,
+          "s_ampa_delta_mean": 1.1526169776916504,
+          "s_ampa_init_vec": [
+            1.0
+          ],
+          "s_ampa_end_vec": [
+            2.1526169776916504
+          ],
+          "s_ampa_delta_vec": [
+            1.1526169776916504
+          ],
+          "s_nmda_end_mean": 0.0,
+          "s_gaba_end_mean": 0.0,
+          "selectivity": {},
+          "probe_777_q_ro": {
+            "c_plus_mean_hz": 120.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 120.0
+          },
+          "probe_ind_q_ro": {
+            "c_plus_mean_hz": 120.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 120.0
+          },
+          "probe_777_q_anticip": {
+            "c_plus_mean_hz": 120.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 120.0
+          },
+          "probe_ind_q_anticip": {
+            "c_plus_mean_hz": 120.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 120.0
+          },
+          "probe_777_mean_e_rate_hz": 26.38888888888889,
+          "probe_ind_mean_e_rate_hz": 29.166666666666664,
+          "probe_777_q_mean_rate_hz": 15.833333333333334,
+          "ridge_777": {
+            "preout_bins_all": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "preout_bins_q": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "ro_bins_all": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "ro_bins_q": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            }
+          },
+          "life_nonfinite_ok": true
+        }
+      },
+      "wall_sec": 35.33158762496896
+    },
+    {
+      "rung": "P0",
+      "arm": "ENG-FUNC",
+      "base_arm": "E-strict",
+      "seed": 3101,
+      "c_plus": 0,
+      "life_init_bitwise_equal_all_arms": true,
+      "f_theta_unchanged_all_life_arms": true,
+      "bptt_horizon_ms": 270.0,
+      "loss_mode": "segment_rate",
+      "life_arms": {
+        "contingent": {
+          "mode": "contingent",
+          "n_life_trials": 40,
+          "f_theta_unchanged_during_life": true,
+          "probes_left_canonical_tick_unchanged": true,
+          "life_q_ro_diff_first_quarter_hz": 80.0,
+          "life_q_ro_diff_last_quarter_hz": 80.0,
+          "life_q_ro_diff_overall_hz": 80.0,
+          "life_mean_e_rate_hz": 31.11111111111111,
+          "s_ampa_init_mean": 1.0,
+          "s_ampa_end_mean": 1.460124135017395,
+          "s_ampa_delta_mean": 0.460124135017395,
+          "s_ampa_init_vec": [
+            1.0
+          ],
+          "s_ampa_end_vec": [
+            1.460124135017395
+          ],
+          "s_ampa_delta_vec": [
+            0.460124135017395
+          ],
+          "s_nmda_end_mean": 0.0,
+          "s_gaba_end_mean": 0.0,
+          "selectivity": {},
+          "probe_777_q_ro": {
+            "c_plus_mean_hz": 80.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 80.0
+          },
+          "probe_ind_q_ro": {
+            "c_plus_mean_hz": 80.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 80.0
+          },
+          "probe_777_q_anticip": {
+            "c_plus_mean_hz": 80.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 80.0
+          },
+          "probe_ind_q_anticip": {
+            "c_plus_mean_hz": 80.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 80.0
+          },
+          "probe_777_mean_e_rate_hz": 23.75,
+          "probe_ind_mean_e_rate_hz": 20.0,
+          "probe_777_q_mean_rate_hz": 10.555555555555554,
+          "ridge_777": {
+            "preout_bins_all": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "preout_bins_q": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "ro_bins_all": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "ro_bins_q": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            }
+          },
+          "life_nonfinite_ok": true
+        },
+        "no_learning": {
+          "mode": "no_learning",
+          "n_life_trials": 40,
+          "f_theta_unchanged_during_life": true,
+          "probes_left_canonical_tick_unchanged": true,
+          "life_q_ro_diff_first_quarter_hz": 40.0,
+          "life_q_ro_diff_last_quarter_hz": 40.0,
+          "life_q_ro_diff_overall_hz": 40.0,
+          "life_mean_e_rate_hz": 26.666666666666664,
+          "s_ampa_init_mean": 1.0,
+          "s_ampa_end_mean": 1.0,
+          "s_ampa_delta_mean": 0.0,
+          "s_ampa_init_vec": [
+            1.0
+          ],
+          "s_ampa_end_vec": [
+            1.0
+          ],
+          "s_ampa_delta_vec": [
+            0.0
+          ],
+          "s_nmda_end_mean": 0.33000001311302185,
+          "s_gaba_end_mean": 0.0,
+          "selectivity": {},
+          "probe_777_q_ro": {
+            "c_plus_mean_hz": 40.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 40.0
+          },
+          "probe_ind_q_ro": {
+            "c_plus_mean_hz": 40.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 40.0
+          },
+          "probe_777_q_anticip": {
+            "c_plus_mean_hz": 40.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 40.0
+          },
+          "probe_ind_q_anticip": {
+            "c_plus_mean_hz": 40.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 40.0
+          },
+          "probe_777_mean_e_rate_hz": 21.11111111111111,
+          "probe_ind_mean_e_rate_hz": 17.77777777777778,
+          "probe_777_q_mean_rate_hz": 5.277777777777777,
+          "ridge_777": {
+            "preout_bins_all": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "preout_bins_q": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "ro_bins_all": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "ro_bins_q": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            }
+          },
+          "life_nonfinite_ok": true
+        },
+        "shuffled_M_env": {
+          "mode": "shuffled_M_env",
+          "n_life_trials": 40,
+          "f_theta_unchanged_during_life": true,
+          "probes_left_canonical_tick_unchanged": true,
+          "life_q_ro_diff_first_quarter_hz": 80.0,
+          "life_q_ro_diff_last_quarter_hz": 80.0,
+          "life_q_ro_diff_overall_hz": 80.0,
+          "life_mean_e_rate_hz": 32.083333333333336,
+          "s_ampa_init_mean": 1.0,
+          "s_ampa_end_mean": 1.521502137184143,
+          "s_ampa_delta_mean": 0.5215021371841431,
+          "s_ampa_init_vec": [
+            1.0
+          ],
+          "s_ampa_end_vec": [
+            1.521502137184143
+          ],
+          "s_ampa_delta_vec": [
+            0.5215021371841431
+          ],
+          "s_nmda_end_mean": 0.0,
+          "s_gaba_end_mean": 0.0,
+          "selectivity": {},
+          "probe_777_q_ro": {
+            "c_plus_mean_hz": 80.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 80.0
+          },
+          "probe_ind_q_ro": {
+            "c_plus_mean_hz": 80.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 80.0
+          },
+          "probe_777_q_anticip": {
+            "c_plus_mean_hz": 80.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 80.0
+          },
+          "probe_ind_q_anticip": {
+            "c_plus_mean_hz": 80.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 80.0
+          },
+          "probe_777_mean_e_rate_hz": 23.75,
+          "probe_ind_mean_e_rate_hz": 20.0,
+          "probe_777_q_mean_rate_hz": 10.555555555555554,
+          "ridge_777": {
+            "preout_bins_all": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "preout_bins_q": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "ro_bins_all": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "ro_bins_q": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            }
+          },
+          "life_nonfinite_ok": true
+        },
+        "zero_modulator": {
+          "mode": "zero_modulator",
+          "n_life_trials": 40,
+          "f_theta_unchanged_during_life": true,
+          "probes_left_canonical_tick_unchanged": true,
+          "life_q_ro_diff_first_quarter_hz": 72.0,
+          "life_q_ro_diff_last_quarter_hz": 80.0,
+          "life_q_ro_diff_overall_hz": 78.33333333333333,
+          "life_mean_e_rate_hz": 32.083333333333336,
+          "s_ampa_init_mean": 1.0,
+          "s_ampa_end_mean": 1.611383318901062,
+          "s_ampa_delta_mean": 0.611383318901062,
+          "s_ampa_init_vec": [
+            1.0
+          ],
+          "s_ampa_end_vec": [
+            1.611383318901062
+          ],
+          "s_ampa_delta_vec": [
+            0.611383318901062
+          ],
+          "s_nmda_end_mean": 0.0,
+          "s_gaba_end_mean": 0.0,
+          "selectivity": {},
+          "probe_777_q_ro": {
+            "c_plus_mean_hz": 80.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 80.0
+          },
+          "probe_ind_q_ro": {
+            "c_plus_mean_hz": 80.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 80.0
+          },
+          "probe_777_q_anticip": {
+            "c_plus_mean_hz": 80.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 80.0
+          },
+          "probe_ind_q_anticip": {
+            "c_plus_mean_hz": 80.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 80.0
+          },
+          "probe_777_mean_e_rate_hz": 23.75,
+          "probe_ind_mean_e_rate_hz": 20.0,
+          "probe_777_q_mean_rate_hz": 10.555555555555554,
+          "ridge_777": {
+            "preout_bins_all": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "preout_bins_q": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "ro_bins_all": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "ro_bins_q": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            }
+          },
+          "life_nonfinite_ok": true
+        }
+      },
+      "wall_sec": 37.384486124967225
+    },
+    {
+      "rung": "P0",
+      "arm": "ENG-FUNC",
+      "base_arm": "E-strict",
+      "seed": 3102,
+      "c_plus": 0,
+      "life_init_bitwise_equal_all_arms": true,
+      "f_theta_unchanged_all_life_arms": true,
+      "bptt_horizon_ms": 270.0,
+      "loss_mode": "segment_rate",
+      "life_arms": {
+        "contingent": {
+          "mode": "contingent",
+          "n_life_trials": 40,
+          "f_theta_unchanged_during_life": true,
+          "probes_left_canonical_tick_unchanged": true,
+          "life_q_ro_diff_first_quarter_hz": 72.0,
+          "life_q_ro_diff_last_quarter_hz": 0.0,
+          "life_q_ro_diff_overall_hz": 53.333333333333336,
+          "life_mean_e_rate_hz": 21.38888888888889,
+          "s_ampa_init_mean": 1.0,
+          "s_ampa_end_mean": 0.46540507674217224,
+          "s_ampa_delta_mean": -0.5345948934555054,
+          "s_ampa_init_vec": [
+            1.0
+          ],
+          "s_ampa_end_vec": [
+            0.46540507674217224
+          ],
+          "s_ampa_delta_vec": [
+            -0.5345948934555054
+          ],
+          "s_nmda_end_mean": 0.0,
+          "s_gaba_end_mean": 0.0,
+          "selectivity": {},
+          "probe_777_q_ro": {
+            "c_plus_mean_hz": 0.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 0.0
+          },
+          "probe_ind_q_ro": {
+            "c_plus_mean_hz": 0.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 0.0
+          },
+          "probe_777_q_anticip": {
+            "c_plus_mean_hz": 0.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 0.0
+          },
+          "probe_ind_q_anticip": {
+            "c_plus_mean_hz": 0.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 0.0
+          },
+          "probe_777_mean_e_rate_hz": 18.47222222222222,
+          "probe_ind_mean_e_rate_hz": 20.416666666666668,
+          "probe_777_q_mean_rate_hz": 0.0,
+          "ridge_777": {
+            "preout_bins_all": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "preout_bins_q": {
+              "target": {
+                "accuracy": 0.475,
+                "se": 0.07895805848676878
+              },
+              "cue": {
+                "accuracy": 0.525,
+                "se": 0.07895805848676878
+              }
+            },
+            "ro_bins_all": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "ro_bins_q": {
+              "target": {
+                "accuracy": 0.475,
+                "se": 0.07895805848676878
+              },
+              "cue": {
+                "accuracy": 0.525,
+                "se": 0.07895805848676878
+              }
+            }
+          },
+          "life_nonfinite_ok": true
+        },
+        "no_learning": {
+          "mode": "no_learning",
+          "n_life_trials": 40,
+          "f_theta_unchanged_during_life": true,
+          "probes_left_canonical_tick_unchanged": true,
+          "life_q_ro_diff_first_quarter_hz": 40.0,
+          "life_q_ro_diff_last_quarter_hz": 40.0,
+          "life_q_ro_diff_overall_hz": 40.0,
+          "life_mean_e_rate_hz": 20.0,
+          "s_ampa_init_mean": 1.0,
+          "s_ampa_end_mean": 1.0,
+          "s_ampa_delta_mean": 0.0,
+          "s_ampa_init_vec": [
+            1.0
+          ],
+          "s_ampa_end_vec": [
+            1.0
+          ],
+          "s_ampa_delta_vec": [
+            0.0
+          ],
+          "s_nmda_end_mean": 0.33000001311302185,
+          "s_gaba_end_mean": 0.0,
+          "selectivity": {},
+          "probe_777_q_ro": {
+            "c_plus_mean_hz": 40.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 40.0
+          },
+          "probe_ind_q_ro": {
+            "c_plus_mean_hz": 40.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 40.0
+          },
+          "probe_777_q_anticip": {
+            "c_plus_mean_hz": 40.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 40.0
+          },
+          "probe_ind_q_anticip": {
+            "c_plus_mean_hz": 40.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 40.0
+          },
+          "probe_777_mean_e_rate_hz": 21.11111111111111,
+          "probe_ind_mean_e_rate_hz": 23.333333333333332,
+          "probe_777_q_mean_rate_hz": 5.277777777777777,
+          "ridge_777": {
+            "preout_bins_all": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "preout_bins_q": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "ro_bins_all": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "ro_bins_q": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            }
+          },
+          "life_nonfinite_ok": true
+        },
+        "shuffled_M_env": {
+          "mode": "shuffled_M_env",
+          "n_life_trials": 40,
+          "f_theta_unchanged_during_life": true,
+          "probes_left_canonical_tick_unchanged": true,
+          "life_q_ro_diff_first_quarter_hz": 72.0,
+          "life_q_ro_diff_last_quarter_hz": 0.0,
+          "life_q_ro_diff_overall_hz": 53.333333333333336,
+          "life_mean_e_rate_hz": 21.25,
+          "s_ampa_init_mean": 1.0,
+          "s_ampa_end_mean": 0.4473094046115875,
+          "s_ampa_delta_mean": -0.5526906251907349,
+          "s_ampa_init_vec": [
+            1.0
+          ],
+          "s_ampa_end_vec": [
+            0.4473094046115875
+          ],
+          "s_ampa_delta_vec": [
+            -0.5526906251907349
+          ],
+          "s_nmda_end_mean": 0.0,
+          "s_gaba_end_mean": 0.0,
+          "selectivity": {},
+          "probe_777_q_ro": {
+            "c_plus_mean_hz": 0.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 0.0
+          },
+          "probe_ind_q_ro": {
+            "c_plus_mean_hz": 0.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 0.0
+          },
+          "probe_777_q_anticip": {
+            "c_plus_mean_hz": 0.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 0.0
+          },
+          "probe_ind_q_anticip": {
+            "c_plus_mean_hz": 0.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 0.0
+          },
+          "probe_777_mean_e_rate_hz": 18.47222222222222,
+          "probe_ind_mean_e_rate_hz": 20.416666666666668,
+          "probe_777_q_mean_rate_hz": 0.0,
+          "ridge_777": {
+            "preout_bins_all": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "preout_bins_q": {
+              "target": {
+                "accuracy": 0.475,
+                "se": 0.07895805848676878
+              },
+              "cue": {
+                "accuracy": 0.525,
+                "se": 0.07895805848676878
+              }
+            },
+            "ro_bins_all": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "ro_bins_q": {
+              "target": {
+                "accuracy": 0.475,
+                "se": 0.07895805848676878
+              },
+              "cue": {
+                "accuracy": 0.525,
+                "se": 0.07895805848676878
+              }
+            }
+          },
+          "life_nonfinite_ok": true
+        },
+        "zero_modulator": {
+          "mode": "zero_modulator",
+          "n_life_trials": 40,
+          "f_theta_unchanged_during_life": true,
+          "probes_left_canonical_tick_unchanged": true,
+          "life_q_ro_diff_first_quarter_hz": 72.0,
+          "life_q_ro_diff_last_quarter_hz": 13.333333333333334,
+          "life_q_ro_diff_overall_hz": 62.22222222222222,
+          "life_mean_e_rate_hz": 21.666666666666668,
+          "s_ampa_init_mean": 1.0,
+          "s_ampa_end_mean": 0.9319233894348145,
+          "s_ampa_delta_mean": -0.06807661056518555,
+          "s_ampa_init_vec": [
+            1.0
+          ],
+          "s_ampa_end_vec": [
+            0.9319233894348145
+          ],
+          "s_ampa_delta_vec": [
+            -0.06807661056518555
+          ],
+          "s_nmda_end_mean": 0.0,
+          "s_gaba_end_mean": 0.0,
+          "selectivity": {},
+          "probe_777_q_ro": {
+            "c_plus_mean_hz": 0.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 0.0
+          },
+          "probe_ind_q_ro": {
+            "c_plus_mean_hz": 0.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 0.0
+          },
+          "probe_777_q_anticip": {
+            "c_plus_mean_hz": 0.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 0.0
+          },
+          "probe_ind_q_anticip": {
+            "c_plus_mean_hz": 0.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 0.0
+          },
+          "probe_777_mean_e_rate_hz": 18.47222222222222,
+          "probe_ind_mean_e_rate_hz": 20.416666666666668,
+          "probe_777_q_mean_rate_hz": 0.0,
+          "ridge_777": {
+            "preout_bins_all": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "preout_bins_q": {
+              "target": {
+                "accuracy": 0.475,
+                "se": 0.07895805848676878
+              },
+              "cue": {
+                "accuracy": 0.525,
+                "se": 0.07895805848676878
+              }
+            },
+            "ro_bins_all": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "ro_bins_q": {
+              "target": {
+                "accuracy": 0.475,
+                "se": 0.07895805848676878
+              },
+              "cue": {
+                "accuracy": 0.525,
+                "se": 0.07895805848676878
+              }
+            }
+          },
+          "life_nonfinite_ok": true
+        }
+      },
+      "wall_sec": 37.245768500026315
+    },
+    {
+      "rung": "P0",
+      "arm": "ENG-FUNC",
+      "base_arm": "E-strict",
+      "seed": 3103,
+      "c_plus": 0,
+      "life_init_bitwise_equal_all_arms": true,
+      "f_theta_unchanged_all_life_arms": true,
+      "bptt_horizon_ms": 270.0,
+      "loss_mode": "segment_rate",
+      "life_arms": {
+        "contingent": {
+          "mode": "contingent",
+          "n_life_trials": 40,
+          "f_theta_unchanged_during_life": true,
+          "probes_left_canonical_tick_unchanged": true,
+          "life_q_ro_diff_first_quarter_hz": 96.0,
+          "life_q_ro_diff_last_quarter_hz": 80.0,
+          "life_q_ro_diff_overall_hz": 98.82352941176471,
+          "life_mean_e_rate_hz": 23.333333333333332,
+          "s_ampa_init_mean": 1.0,
+          "s_ampa_end_mean": 1.7404943704605103,
+          "s_ampa_delta_mean": 0.7404943704605103,
+          "s_ampa_init_vec": [
+            1.0
+          ],
+          "s_ampa_end_vec": [
+            1.7404943704605103
+          ],
+          "s_ampa_delta_vec": [
+            0.7404943704605103
+          ],
+          "s_nmda_end_mean": 0.0,
+          "s_gaba_end_mean": 0.0,
+          "selectivity": {},
+          "probe_777_q_ro": {
+            "c_plus_mean_hz": 80.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 80.0
+          },
+          "probe_ind_q_ro": {
+            "c_plus_mean_hz": 80.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 80.0
+          },
+          "probe_777_q_anticip": {
+            "c_plus_mean_hz": 80.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 80.0
+          },
+          "probe_ind_q_anticip": {
+            "c_plus_mean_hz": 80.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 80.0
+          },
+          "probe_777_mean_e_rate_hz": 26.38888888888889,
+          "probe_ind_mean_e_rate_hz": 26.38888888888889,
+          "probe_777_q_mean_rate_hz": 15.833333333333334,
+          "ridge_777": {
+            "preout_bins_all": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "preout_bins_q": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "ro_bins_all": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "ro_bins_q": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            }
+          },
+          "life_nonfinite_ok": true
+        },
+        "no_learning": {
+          "mode": "no_learning",
+          "n_life_trials": 40,
+          "f_theta_unchanged_during_life": true,
+          "probes_left_canonical_tick_unchanged": true,
+          "life_q_ro_diff_first_quarter_hz": 40.0,
+          "life_q_ro_diff_last_quarter_hz": 40.0,
+          "life_q_ro_diff_overall_hz": 40.0,
+          "life_mean_e_rate_hz": 18.88888888888889,
+          "s_ampa_init_mean": 1.0,
+          "s_ampa_end_mean": 1.0,
+          "s_ampa_delta_mean": 0.0,
+          "s_ampa_init_vec": [
+            1.0
+          ],
+          "s_ampa_end_vec": [
+            1.0
+          ],
+          "s_ampa_delta_vec": [
+            0.0
+          ],
+          "s_nmda_end_mean": 0.33000001311302185,
+          "s_gaba_end_mean": 0.0,
+          "selectivity": {},
+          "probe_777_q_ro": {
+            "c_plus_mean_hz": 40.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 40.0
+          },
+          "probe_ind_q_ro": {
+            "c_plus_mean_hz": 40.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 40.0
+          },
+          "probe_777_q_anticip": {
+            "c_plus_mean_hz": 40.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 40.0
+          },
+          "probe_ind_q_anticip": {
+            "c_plus_mean_hz": 40.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 40.0
+          },
+          "probe_777_mean_e_rate_hz": 21.11111111111111,
+          "probe_ind_mean_e_rate_hz": 21.11111111111111,
+          "probe_777_q_mean_rate_hz": 5.277777777777777,
+          "ridge_777": {
+            "preout_bins_all": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "preout_bins_q": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "ro_bins_all": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "ro_bins_q": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            }
+          },
+          "life_nonfinite_ok": true
+        },
+        "shuffled_M_env": {
+          "mode": "shuffled_M_env",
+          "n_life_trials": 40,
+          "f_theta_unchanged_during_life": true,
+          "probes_left_canonical_tick_unchanged": true,
+          "life_q_ro_diff_first_quarter_hz": 80.0,
+          "life_q_ro_diff_last_quarter_hz": 100.0,
+          "life_q_ro_diff_overall_hz": 103.52941176470588,
+          "life_mean_e_rate_hz": 23.333333333333332,
+          "s_ampa_init_mean": 1.0,
+          "s_ampa_end_mean": 1.6838310956954956,
+          "s_ampa_delta_mean": 0.6838310956954956,
+          "s_ampa_init_vec": [
+            1.0
+          ],
+          "s_ampa_end_vec": [
+            1.6838310956954956
+          ],
+          "s_ampa_delta_vec": [
+            0.6838310956954956
+          ],
+          "s_nmda_end_mean": 0.0,
+          "s_gaba_end_mean": 0.0,
+          "selectivity": {},
+          "probe_777_q_ro": {
+            "c_plus_mean_hz": 80.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 80.0
+          },
+          "probe_ind_q_ro": {
+            "c_plus_mean_hz": 80.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 80.0
+          },
+          "probe_777_q_anticip": {
+            "c_plus_mean_hz": 80.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 80.0
+          },
+          "probe_ind_q_anticip": {
+            "c_plus_mean_hz": 80.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 80.0
+          },
+          "probe_777_mean_e_rate_hz": 26.38888888888889,
+          "probe_ind_mean_e_rate_hz": 26.38888888888889,
+          "probe_777_q_mean_rate_hz": 15.833333333333334,
+          "ridge_777": {
+            "preout_bins_all": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "preout_bins_q": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "ro_bins_all": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "ro_bins_q": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            }
+          },
+          "life_nonfinite_ok": true
+        },
+        "zero_modulator": {
+          "mode": "zero_modulator",
+          "n_life_trials": 40,
+          "f_theta_unchanged_during_life": true,
+          "probes_left_canonical_tick_unchanged": true,
+          "life_q_ro_diff_first_quarter_hz": 88.0,
+          "life_q_ro_diff_last_quarter_hz": 120.0,
+          "life_q_ro_diff_overall_hz": 110.58823529411765,
+          "life_mean_e_rate_hz": 23.333333333333332,
+          "s_ampa_init_mean": 1.0,
+          "s_ampa_end_mean": 1.951453685760498,
+          "s_ampa_delta_mean": 0.951453685760498,
+          "s_ampa_init_vec": [
+            1.0
+          ],
+          "s_ampa_end_vec": [
+            1.951453685760498
+          ],
+          "s_ampa_delta_vec": [
+            0.951453685760498
+          ],
+          "s_nmda_end_mean": 0.0,
+          "s_gaba_end_mean": 0.0,
+          "selectivity": {},
+          "probe_777_q_ro": {
+            "c_plus_mean_hz": 120.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 120.0
+          },
+          "probe_ind_q_ro": {
+            "c_plus_mean_hz": 120.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 120.0
+          },
+          "probe_777_q_anticip": {
+            "c_plus_mean_hz": 120.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 120.0
+          },
+          "probe_ind_q_anticip": {
+            "c_plus_mean_hz": 120.0,
+            "c_minus_mean_hz": 0.0,
+            "diff_hz": 120.0
+          },
+          "probe_777_mean_e_rate_hz": 26.38888888888889,
+          "probe_ind_mean_e_rate_hz": 26.38888888888889,
+          "probe_777_q_mean_rate_hz": 15.833333333333334,
+          "ridge_777": {
+            "preout_bins_all": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "preout_bins_q": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "ro_bins_all": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            },
+            "ro_bins_q": {
+              "target": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              },
+              "cue": {
+                "accuracy": 1.0,
+                "se": 5e-06
+              }
+            }
+          },
+          "life_nonfinite_ok": true
+        }
+      },
+      "wall_sec": 35.03239662502892
+    }
+  ],
+  "manifests": [
+    {
+      "training_signal": "functional_objective_segment_rate_MSE_hz2 on pre-outcome Q readout segment rate (target 90 Hz on rewarded-cue trials and 0 Hz on unrewarded-cue trials, window [15,40) ms of 90 ms trial) plus w_rate hinge on population mean rate outside [0.5, 60] Hz plus w_energy mean(strength^2); f_theta frozen during life; functional environmental objective only",
+      "mechanism_origin": "meta_learned_functional_objective",
+      "arm": "ENG-FUNC",
+      "input_diet": {
+        "mode": "E-strict",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "edge_latent",
+          "mod_env"
+        ],
+        "K_latent": 8
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "unmatched_prediction",
+      "convergence_evidence": "evaluated_in_results_json",
+      "causal_ablation_evidence": "paired life clones from bitwise-identical life-start state with no_learning, shuffled_M_env, zero_modulator",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "1e679c678b32384caada3b99c833aca7ff6e0ef5",
+      "seed": 3100,
+      "created_wall_time": 1798499630.553786,
+      "ladder_rung": "P0",
+      "bptt_horizon_ms": 270.0,
+      "distill_params": null,
+      "f_theta_frozen_during_life_bitwise_verified": true,
+      "life_init_snapshot_bitwise_equal": true,
+      "device": "cpu",
+      "wall_time_sec": 35.331260874983855,
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    },
+    {
+      "training_signal": "functional_objective_segment_rate_MSE_hz2 on pre-outcome Q readout segment rate (target 90 Hz on rewarded-cue trials and 0 Hz on unrewarded-cue trials, window [15,40) ms of 90 ms trial) plus w_rate hinge on population mean rate outside [0.5, 60] Hz plus w_energy mean(strength^2); f_theta frozen during life; functional environmental objective only",
+      "mechanism_origin": "meta_learned_functional_objective",
+      "arm": "ENG-FUNC",
+      "input_diet": {
+        "mode": "E-strict",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "edge_latent",
+          "mod_env"
+        ],
+        "K_latent": 8
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "unmatched_prediction",
+      "convergence_evidence": "evaluated_in_results_json",
+      "causal_ablation_evidence": "paired life clones from bitwise-identical life-start state with no_learning, shuffled_M_env, zero_modulator",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "1e679c678b32384caada3b99c833aca7ff6e0ef5",
+      "seed": 3101,
+      "created_wall_time": 1798499790.243563,
+      "ladder_rung": "P0",
+      "bptt_horizon_ms": 270.0,
+      "distill_params": null,
+      "f_theta_frozen_during_life_bitwise_verified": true,
+      "life_init_snapshot_bitwise_equal": true,
+      "device": "cpu",
+      "wall_time_sec": 37.383366291061975,
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    },
+    {
+      "training_signal": "functional_objective_segment_rate_MSE_hz2 on pre-outcome Q readout segment rate (target 90 Hz on rewarded-cue trials and 0 Hz on unrewarded-cue trials, window [15,40) ms of 90 ms trial) plus w_rate hinge on population mean rate outside [0.5, 60] Hz plus w_energy mean(strength^2); f_theta frozen during life; functional environmental objective only",
+      "mechanism_origin": "meta_learned_functional_objective",
+      "arm": "ENG-FUNC",
+      "input_diet": {
+        "mode": "E-strict",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "edge_latent",
+          "mod_env"
+        ],
+        "K_latent": 8
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "unmatched_prediction",
+      "convergence_evidence": "evaluated_in_results_json",
+      "causal_ablation_evidence": "paired life clones from bitwise-identical life-start state with no_learning, shuffled_M_env, zero_modulator",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "1e679c678b32384caada3b99c833aca7ff6e0ef5",
+      "seed": 3102,
+      "created_wall_time": 1798499811.225407,
+      "ladder_rung": "P0",
+      "bptt_horizon_ms": 270.0,
+      "distill_params": null,
+      "f_theta_frozen_during_life_bitwise_verified": true,
+      "life_init_snapshot_bitwise_equal": true,
+      "device": "cpu",
+      "wall_time_sec": 37.24539812502917,
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    },
+    {
+      "training_signal": "functional_objective_segment_rate_MSE_hz2 on pre-outcome Q readout segment rate (target 90 Hz on rewarded-cue trials and 0 Hz on unrewarded-cue trials, window [15,40) ms of 90 ms trial) plus w_rate hinge on population mean rate outside [0.5, 60] Hz plus w_energy mean(strength^2); f_theta frozen during life; functional environmental objective only",
+      "mechanism_origin": "meta_learned_functional_objective",
+      "arm": "ENG-FUNC",
+      "input_diet": {
+        "mode": "E-strict",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "edge_latent",
+          "mod_env"
+        ],
+        "K_latent": 8
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "unmatched_prediction",
+      "convergence_evidence": "evaluated_in_results_json",
+      "causal_ablation_evidence": "paired life clones from bitwise-identical life-start state with no_learning, shuffled_M_env, zero_modulator",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "1e679c678b32384caada3b99c833aca7ff6e0ef5",
+      "seed": 3103,
+      "created_wall_time": 1798499557.878782,
+      "ladder_rung": "P0",
+      "bptt_horizon_ms": 270.0,
+      "distill_params": null,
+      "f_theta_frozen_during_life_bitwise_verified": true,
+      "life_init_snapshot_bitwise_equal": true,
+      "device": "cpu",
+      "wall_time_sec": 35.031560584087856,
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    }
+  ],
+  "comparison_type": "unmatched_prediction",
+  "biological_claim_ceiling": "algorithmic_level_only",
+  "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
+  "wall_sec": 2848.313102999935
+}
