@@ -31,6 +31,8 @@ from ncalive_brain.microcircuit.of_task import (
     OF_M_NORM_HZ,
     OF_M_SCALE_BLANK,
     OF_OLD_RESERVED_UNTOUCHED_SEEDS,
+    OF_Q_EMA_ALPHA,
+    OF_Q_EMA_INIT_HZ,
     OF_RETIRED_SCI_CANDIDATE_SEEDS,
     OF_R_TARGET_HI_HZ,
     OF_R_TARGET_LO_HZ,
@@ -49,13 +51,13 @@ from ncalive_brain.microcircuit.state import MicrocircuitState
 from ncalive_brain.rng import RngBundle
 
 OF_FUNC_TRAIN_SIGNAL = (
-    "functional_objective_segment_rate_MSE_hz2 on pre-outcome Q readout segment mean rate over [15,40) ms "
-    "of each 90 ms trial (target is block R_target in {40,120} Hz on y_target==1 active-cue segments "
-    "and tgt_low_hz 0 Hz on y_target==0 blank-cue segments) plus w_rate hinge on population mean rate outside "
-    "[0.5, 60] Hz plus w_energy mean(strength^2); environment feedback M_env is signed post-readout outcome "
-    "rate error (R_target - Q_obs_ro)/m_norm_hz on active trials and residual calcium baseline error on blank "
-    "trials, delivered at [40,55) ms and reaching plasticity only through mod_env input; f_theta frozen in life; "
-    "functional objective only"
+    "functional_objective_segment_rate_MSE_hz2 on pre-outcome Q readout segment mean rate over target-block "
+    "groups of [15,40) ms ro windows (per-tick target is block R_target in {40,120} Hz on y_target==1 active-cue "
+    "ticks and tgt_low_hz 0 Hz on y_target==0 blank-cue ticks; bin_ids group ro ticks by target block) plus "
+    "w_rate hinge on population mean rate outside [0.5, 60] Hz plus w_energy mean(strength^2); environment "
+    "feedback M_env is signed post-readout smoothed rate error (R_target - Q_ema)/m_norm_hz on active trials "
+    "and residual calcium baseline error on blank trials, delivered at [40,55) ms and reaching plasticity "
+    "only through mod_env input; f_theta frozen in life; functional objective only"
 )
 
 assert "teacher" not in OF_FUNC_TRAIN_SIGNAL.lower() and "distill" not in OF_FUNC_TRAIN_SIGNAL.lower()
@@ -85,6 +87,8 @@ def build_of_e_cfg_for_meta(
         c_lo_blank=float(hp.get("of_c_lo_blank", OF_C_LO_BLANK)),
         m_scale_blank=float(hp.get("of_m_scale_blank", OF_M_SCALE_BLANK)),
         shuf_mag_probs=hp.get("of_shuf_mag_probs", OF_SHUF_MAG_PROBS),
+        q_ema_alpha=float(hp.get("of_q_ema_alpha", OF_Q_EMA_ALPHA)),
+        q_ema_init_hz=float(hp.get("of_q_ema_init_hz", OF_Q_EMA_INIT_HZ)),
         mod_env_scale=float(hp.get("mod_env_scale", 1.0)),
         tau_min_ms=float(hp.get("tau_min_ms", 25.0)),
         tau_max_ms=float(hp.get("tau_max_ms", 250.0)),
@@ -229,7 +233,7 @@ def objective_alignment_precondition_of(
         a_cp = float(pr_a[hi_m].mean().item())
         a_cm = float(pr_a[lo_m].mean().item())
 
-    # Exact identity check: M_env at out_start on active trials equals (R_target - measured Q ro Hz) / m_norm_hz.
+    # Exact identity check: M_env at out_start on active trials equals (R_target - updated Q_ema Hz) / m_norm_hz.
     fb_errors: list[float] = []
     active_m_seen: list[float] = []
     e_fb = make_of_engine(c_e, B=8, topology=topo)
@@ -245,6 +249,7 @@ def objective_alignment_precondition_of(
     n_ro_ticks = float(ee.task.ro_end_ticks - ee.task.ro_start_ticks)
     ro_dur_s = n_ro_ticks * float(c_e.plant.dt_ms) / 1000.0
     q_spk_ro = np.zeros((20, 8), dtype=np.float64)
+    ema_track = np.full(8, float(ee.task.q_ema_init_hz), dtype=np.float64)
     with torch.no_grad():
         for tick in range(20 * period_ticks):
             rel = tick % period_ticks
@@ -254,6 +259,7 @@ def objective_alignment_precondition_of(
                 q_spk_ro[tr_i] += spk_t[:, int(e_fb.task.q_index)].cpu().numpy()
             if rel == ee.task.out_start_ticks:
                 m_now = e_fb.state.m_env.detach().cpu().numpy().copy()
+                ema_track = (1.0 - float(ee.task.q_ema_alpha)) * ema_track + float(ee.task.q_ema_alpha) * (q_spk_ro[tr_i] / ro_dur_s)
                 for b in range(8):
                     ss_b = fss[b]
                     cs_b = int(e_fb.task.contingency_seed)
@@ -261,8 +267,7 @@ def objective_alignment_precondition_of(
                     cp = e_fb.task.rewarded_cue_in_block(tr_i // max(1, e_fb.task.block_trials), contingency_seed=cs_b)
                     if c == cp:
                         rt = e_fb.task.block_target_rate_hz(tr_i, ss_b)
-                        q_obs_hz = q_spk_ro[tr_i, b] / ro_dur_s
-                        expected_m = (rt - q_obs_hz) / m_norm_hz
+                        expected_m = (rt - ema_track[b]) / m_norm_hz
                         fb_errors.append(abs(float(m_now[b]) - float(expected_m)))
                         active_m_seen.append(float(m_now[b]))
     max_fb_err = float(max(fb_errors)) if fb_errors else 999.0
@@ -275,7 +280,7 @@ def objective_alignment_precondition_of(
         "mean_tgt_high_near_A_conditioned_cp_le_15Hz": bool(abs(float(tgt_high_hz) - a_cp) <= 15.0),
         "tgt_low_near_untrained_cm_le_5Hz": bool(abs(float(tgt_low_hz) - untrained_cm) <= 5.0),
         "ro_ticks_strictly_before_m_env_onset": bool(ee.task.ro_end_ticks <= ee.task.out_start_ticks),
-        "m_env_active_exact_normalized_target_minus_observed_rate": bool(max_fb_err < 1e-4 and len(fb_errors) > 20),
+        "m_env_active_exact_normalized_target_minus_smoothed_observed_rate": bool(max_fb_err < 1e-4 and len(fb_errors) > 20),
     }
     return {
         "pass": bool(all(checks.values())), "checks": checks,
@@ -392,7 +397,7 @@ def train_of_func_worker(job: dict[str, Any]) -> dict[str, Any]:
                     task = fresh_of_episode(eng_m, cfg, rb, vss, vcs)
                     spk, v = rollout_window(eng_m, T_val, surrogate=False)
                     th, bids = task.loss_target_rate_hz_and_bins(0, T_val, B, tgt_hi, tgt_lo, first_scored_trial=1)
-                    assert int(bids.max().item()) == int(hp["val_trials"]) - 2, "val bin_ids must be contiguous 0..val_trials-2"
+                    assert int(bids.max().item()) >= 0 and sorted(int(x) for x in bids[bids >= 0].unique().tolist()) == list(range(int(bids.max().item()) + 1)), "val bin_ids must be contiguous non-empty 0..n_seg-1 with >=1 segment"
                     _, parts = functional_objective_loss(
                         spk, v, eng_m.state, th, task.readout_mask,
                         w_task=float(hp["w_task"]), w_rate=float(hp["w_rate"]), w_energy=float(hp["w_energy"]),
@@ -454,7 +459,7 @@ def train_of_func_worker(job: dict[str, Any]) -> dict[str, Any]:
             assert st_tick % period_ticks == 0, f"window start tick {st_tick} not trial-aligned"
             start_tr = st_tick // period_ticks
             th, bids = task.loss_target_rate_hz_and_bins(st_tick, T_win, B, tgt_hi, tgt_lo, first_scored_trial=start_tr)
-            assert int(bids.max().item()) == K_bptt - 1, f"train bin_ids not contiguous 0..{K_bptt-1}: max={int(bids.max())}"
+            assert int(bids.max().item()) >= 0 and sorted(int(x) for x in bids[bids >= 0].unique().tolist()) == list(range(int(bids.max().item()) + 1)), f"train bin_ids must be contiguous non-empty 0..n_seg-1 with >=1 segment, max={int(bids.max())}"
             spk, v = rollout_window(eng_m, T_win, surrogate=True, surrogate_temp=float(hp["surrogate_temp"]))
             loss_w, parts_w = functional_objective_loss(
                 spk, v, eng_m.state, th, task.readout_mask,

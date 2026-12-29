@@ -81,9 +81,7 @@ def prepare_of_engine_from_life_init(
     e.task.m_env_override = None
     e.task._compute_schedule()
     e.task._rebuild_sens_template()
-    e.task._ca_acc = torch.zeros(1, dtype=torch.float32)
-    e.task._m_cur = torch.zeros(1, dtype=torch.float32)
-    e.task._ca_trial_idx = -1
+    e.task.reset_observation_state(1)
 
     e.plasticity_enabled = bool(mode != "no_learning")
     e.modulator_gain = 1.0
@@ -125,9 +123,7 @@ def build_of_life_init_snapshot(
     life_eng.task.m_env_override = None
     life_eng.task._compute_schedule()
     life_eng.task._rebuild_sens_template()
-    life_eng.task._ca_acc = torch.zeros(1, dtype=torch.float32)
-    life_eng.task._m_cur = torch.zeros(1, dtype=torch.float32)
-    life_eng.task._ca_trial_idx = -1
+    life_eng.task.reset_observation_state(1)
 
     life_state = MicrocircuitState(
         cfg_b1, life_eng.reg, life_eng.topo, 1, life_eng.device, life_eng.dtype,
@@ -228,9 +224,7 @@ def run_one_of_life_arm(
     eng.task.phase_origin_tick = 0
     eng.task._compute_schedule()
     eng.task._rebuild_sens_template()
-    eng.task._ca_acc = torch.zeros(1, dtype=torch.float32)
-    eng.task._m_cur = torch.zeros(1, dtype=torch.float32)
-    eng.task._ca_trial_idx = -1
+    eng.task.reset_observation_state(1)
 
     r_sd0 = copy.deepcopy(eng.rule.state_dict())
     req_grad_any = any(bool(p.requires_grad) for p in eng.rule.parameters())

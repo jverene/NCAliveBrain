@@ -38,9 +38,7 @@ def measure_long_rollout(eng: Any, n_ticks: int, stream_seed: int) -> dict[str, 
     task.m_env_override = None
     task._compute_schedule()
     task._rebuild_sens_template()
-    task._ca_acc = torch.zeros(1, dtype=torch.float32)
-    task._m_cur = torch.zeros(1, dtype=torch.float32)
-    task._ca_trial_idx = -1
+    task.reset_observation_state(1)
 
     r_sd0 = copy.deepcopy(eng.rule.state_dict())
     req_grad_all_false = bool(all(not p.requires_grad for p in eng.rule.parameters()))

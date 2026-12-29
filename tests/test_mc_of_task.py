@@ -88,7 +88,7 @@ def test_block_target_independence_from_cue_and_feedback_truth_table() -> None:
     t_life = make_of_engine(cd, B=1, task_kwargs={"stream_seed": 55501}).task
     assert t_life.stream_seeds is None
     life_targets = [t_life.block_target_rate_hz(k, t_life.stream_seed) for k in range(40)]
-    expected_alt = [OF_R_TARGET_LO_HZ if (k // t_life.target_block_trials) % 2 == 0 else OF_R_TARGET_HI_HZ for k in range(40)]
+    expected_alt = [OF_R_TARGET_LO_HZ if (k // t_life.target_block_trials) in (0, 2, 4) else OF_R_TARGET_HI_HZ for k in range(40)]
     assert life_targets == expected_alt
     assert life_targets[-1] == OF_R_TARGET_HI_HZ
 
@@ -135,11 +135,13 @@ def test_block_target_independence_from_cue_and_feedback_truth_table() -> None:
     lo = drive(ss0, q_spikes_ro=0, ca_ro=0.4)
     hi = drive(ss0, q_spikes_ro=5, ca_ro=2.6)
     rt0 = t0.block_target_rate_hz(0, ss0)
+    ema_lo = (1.0 - t0.q_ema_alpha) * t0.q_ema_init_hz + t0.q_ema_alpha * 0.0
+    ema_hi = (1.0 - t0.q_ema_alpha) * t0.q_ema_init_hz + t0.q_ema_alpha * 200.0
     for a, b in zip(lo, hi):
         assert np.array_equal(a["sens"], b["sens"])
         if 40 <= a["rel"] < 55:
-            assert abs(a["m"] - (rt0 - 0.0) / OF_M_NORM_HZ) < 1e-5
-            assert abs(b["m"] - (rt0 - 200.0) / OF_M_NORM_HZ) < 1e-5
+            assert abs(a["m"] - (rt0 - ema_lo) / OF_M_NORM_HZ) < 1e-5
+            assert abs(b["m"] - (rt0 - ema_hi) / OF_M_NORM_HZ) < 1e-5
     assert lo[40]["m"] > 0.0 and hi[40]["m"] < 0.0
 
     b1 = drive(ss1, q_spikes_ro=0, ca_ro=0.05)
@@ -175,14 +177,15 @@ def test_m_env_active_equals_loss_target_minus_observed_on_real_rollout() -> Non
     th, _ = t.loss_target_rate_hz_and_bins(0, T, 2, OF_TGT_HIGH_HZ, OF_TGT_LOW_HZ, first_scored_trial=0)
     ro_dur_s = (t.ro_end_ticks - t.ro_start_ticks) * float(t.dt_ms) / 1000.0
     n_checked = 0
+    ema_exp = np.full(2, t.q_ema_init_hz, dtype=np.float64)
     for tri in range(12):
+        ema_exp = (1.0 - t.q_ema_alpha) * ema_exp + t.q_ema_alpha * (q_spk[tri] / ro_dur_s)
         for b in range(2):
             inf = t.trial_info_at_tick(tri * period, stream_seed=ss_b[b])
             if int(inf["y_target"]) == 1:
                 target_hz = float(th[tri * period + t.ro_start_ticks, b])
                 assert target_hz == t.block_target_rate_hz(tri, ss_b[b])
-                q_obs_hz = q_spk[tri, b] / ro_dur_s
-                expected_m = (target_hz - q_obs_hz) / OF_M_NORM_HZ
+                expected_m = (target_hz - ema_exp[b]) / OF_M_NORM_HZ
                 assert abs(float(m_at_out[tri][b]) - expected_m) < 1e-4
                 n_checked += 1
     assert n_checked >= 5
@@ -273,6 +276,7 @@ def test_checkpoint_resume_bitwise_mid_outcome_and_clone_independence(tmp_path: 
     assert torch.equal(e2.task._ca_acc, e.task._ca_acc)
     assert torch.equal(e2.task._q_spk_acc, e.task._q_spk_acc)
     assert torch.equal(e2.task._m_cur, e.task._m_cur)
+    assert torch.equal(e2.task._q_rate_ema, e.task._q_rate_ema)
 
     n_rem = 30 * period - stop_tick
     with torch.no_grad():
@@ -284,6 +288,7 @@ def test_checkpoint_resume_bitwise_mid_outcome_and_clone_independence(tmp_path: 
     assert torch.equal(e.rng_release.torch.get_state(), e2.rng_release.torch.get_state())
     assert torch.equal(e.task._ca_acc, e2.task._ca_acc)
     assert torch.equal(e.task._q_spk_acc, e2.task._q_spk_acc)
+    assert torch.equal(e.task._q_rate_ema, e2.task._q_rate_ema)
 
     p0 = probe_ladder_frozen_clone(e, 10, stream_seed=777)
     p1 = probe_ladder_frozen_clone(e2, 10, stream_seed=777)
@@ -316,7 +321,9 @@ def test_cfg_strict_e_targets_and_no_reserved_files() -> None:
     t = e.task
     T = 8 * t.period_ticks
     th, bids = t.loss_target_rate_hz_and_bins(0, T, 1, OF_TGT_HIGH_HZ, OF_TGT_LOW_HZ, first_scored_trial=0)
-    assert int(bids.max()) == 7 and sorted(int(x) for x in bids[bids >= 0].unique().tolist()) == list(range(8))
+    assert int(bids.max()) == 1 and sorted(int(x) for x in bids[bids >= 0].unique().tolist()) == [0, 1]
+    # bin_ids group by target block (trials 0-3 -> bin 0, trials 4-7 -> bin 1) while per-tick th stays exact
+    assert int(bids[t.ro_start_ticks]) == 0 and int(bids[4 * t.period_ticks + t.ro_start_ticks]) == 1
     for tick in range(T):
         rel = tick % t.period_ticks
         tr_i = tick // t.period_ticks

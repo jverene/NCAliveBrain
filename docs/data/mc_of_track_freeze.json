@@ -23,7 +23,7 @@
     "ncalive_brain/microcircuit/eng_func.py": "3124cbe1b466e906b18b885382e99651d86d15d1044741278ead21b74624a92a",
     "ncalive_brain/microcircuit/eng_integ.py": "c18214ffcc9d87136d7a90880b877b585a5e190a868b9fc225d69ca8585bc099",
     "ncalive_brain/microcircuit/eng.py": "808a00c701d1101fedb95a8738d2e18502b90712f047db4e84c0307a304b17b5",
-    "ncalive_brain/microcircuit/of_task.py": "f3c4441f7b3a3fe401a46cd52ebfd3a988dd3b00023df5346dcc55d917a75b01"
+    "ncalive_brain/microcircuit/of_task.py": "49eec3e48e88804d4edc0695cfd6deada152976a0c1728d60c5c011c93fdef46"
   },
   "frozen_scientific_files_sha256": {
     "docs/data/mc_e_diagnostic_budget.json": "4b0d6a75203b05edcffdbcae8821d6cd6ac2169394f047ad7598ec103b7221e0",
@@ -139,8 +139,11 @@
     "mean_target_reference_hz": 80.0,
     "tgt_low_hz": 0.0,
     "mech_lr": 0.004,
-    "life_target_mode": "alternating r_lo even blocks / r_hi odd blocks (stream_seeds None)",
-    "batch_target_mode": "hash salt 43 pseudo-random per block (stream_seeds list provided)"
+    "life_target_mode": "r_lo on blocks {0,2,4}, r_hi on others (stream_seeds None), last 4 blocks all r_hi",
+    "batch_target_mode": "hash salt 43 pseudo-random per block (stream_seeds list provided)",
+    "q_ema_alpha": 0.5,
+    "q_ema_init_hz": 40.0,
+    "loss_bin_ids": "target-block grouped contiguous non-empty segments (th per-tick values unchanged)"
   },
   "pilot_meta_run_cap": 20,
   "amendments": [
@@ -157,6 +160,10 @@
     {
       "id": "OF-A3",
       "summary": "After ofp_v2 (8/20 pilot slots) failed via target-blind pre/post homeostat on adjacent quanta 80/120, move active targets to two-quanta-separated {40,120} Hz with salt-43 random blocks in batched training/val and fixed alternating blocks ending r_hi in single-stream life. ofp_v3 uses unchanged K_bptt=12 n_sub=1 (1080 ms) and pre-declared triage rule."
+    },
+    {
+      "id": "OF-A4",
+      "summary": "After ofp_v3 (12/20 pilot slots) showed learned linear ds~M_env coupling but cancelling M_env integrals and m_env==0 residual drift, add alpha=0.5 Q-rate EMA in active M_env, target-block bin_ids for unchanged functional_objective_loss (th unchanged), and pre-declared life target schedule r_lo on {0,2,4} else r_hi. A reference n5=8/8, cont d7=115 vs shuf 42.6/zm 40/nl 40, precond ratio 0.6225."
     }
   ]
 }
