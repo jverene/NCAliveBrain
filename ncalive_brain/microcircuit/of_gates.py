@@ -63,3 +63,43 @@ def compute_of_dod(gates: dict[str, bool]) -> tuple[bool, str, dict[str, bool]]:
     ok = all(clean.values())
     conc = "engineering_of_dod_passed_on_dev_seeds_not_a_scientific_emergence_result" if ok else "engineering_not_ready_or_in_progress"
     return bool(ok), conc, clean
+
+
+PILOT_NON_PERM_EG4_KEYS_EXCLUDED = ("cont_minus_shuf_777_perm_p_lt_0p05", "cont_minus_zm_777_perm_p_lt_0p05")
+
+
+def compute_of_pilot_advance(
+    func_summary: dict[str, Any],
+    train_summaries: list[dict[str, Any]],
+    eg4_checks: dict[str, bool],
+    precond_pass: bool,
+) -> tuple[bool, dict[str, bool]]:
+    """Pre-declared 4-seed pilot triage rule (OF-A2) — NEVER used for official acceptance or fresh science.
+
+    Exact sign-flip permutation p < 0.05 is mathematically impossible at n=4 (minimum p = 0.0625 for all 4
+    positive, or p = 0.125 for 3 positive + 1 zero tie). Pilot triage therefore requires:
+    - precondition pass;
+    - >= 75% of pilot seeds meta-converged (`>= ceil(0.75*n_pilot)`);
+    - above-chance direction: cont-nl mean > 0 on 777 and ind and cont-nl 777 perm p <= 0.125;
+    - all non-777-perm EG4 checks pass (from unchanged compute_eg4_gate) AND cont-shuf / cont-zm 777 perm p <= 0.125.
+    Official dev acceptance on 3300-3307 and fresh science on 3700-3707 use UNCHANGED full EG3/EG4 gates.
+    """
+    n_p = len(train_summaries)
+    min_meta_conv = int(-(-3 * n_p // 4))
+    pl777 = func_summary["paired_vs_no_learning"]["777"]["contingent"]
+    plind = func_summary["paired_vs_no_learning"]["ind"]["contingent"]
+    cs777 = func_summary["contingent_contrasts"]["777"]["contingent_minus_shuffled_M_env"]
+    cz777 = func_summary["contingent_contrasts"]["777"]["contingent_minus_zero_modulator"]
+    non_perm_eg4_ok = all(
+        bool(v) for k, v in eg4_checks.items() if k not in PILOT_NON_PERM_EG4_KEYS_EXCLUDED
+    )
+    checks = {
+        "precond_pass": bool(precond_pass),
+        "meta_converged_stop_ge_75pct": int(sum(1 for t in train_summaries if t["converged_stop"])) >= min_meta_conv,
+        "cont_nl_777_and_ind_mean_pos": bool(pl777["diff_summary"]["mean"] > 0.0 and plind["diff_summary"]["mean"] > 0.0),
+        "cont_nl_777_perm_p_le_0p125": bool(pl777["permutation_p_one_sided"] <= 0.125 + 1e-12),
+        "eg4_all_non_perm_777_checks_pass": non_perm_eg4_ok,
+        "cont_shuf_777_perm_p_le_0p125": bool(cs777["permutation_p_one_sided"] <= 0.125 + 1e-12),
+        "cont_zm_777_perm_p_le_0p125": bool(cz777["permutation_p_one_sided"] <= 0.125 + 1e-12),
+    }
+    return bool(all(checks.values())), checks

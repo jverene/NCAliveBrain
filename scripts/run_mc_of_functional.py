@@ -38,10 +38,7 @@ for _p in (str(ROOT), str(ROOT / "scripts")):
 from ncalive_brain.checkpoint import code_version
 from ncalive_brain.microcircuit import eng, of_cl, of_func, of_gates, of_life, of_ledger
 from ncalive_brain.microcircuit.of_task import (
-    OF_C_HI,
-    OF_C_LO,
     OF_DEV_ACCEPT_META_SEEDS,
-    OF_M_SCALE,
     OF_PILOT_META_SEEDS,
     OF_RUNG,
     build_of_cfg_dict,
@@ -75,6 +72,9 @@ def _build_pilot_hp(args: argparse.Namespace) -> dict[str, Any]:
     hp["latent_tau_prior"] = str(args.latent_tau_prior)
     hp["max_updates"] = int(args.max_updates)
     hp["min_updates"] = min(300, int(args.max_updates))
+    hp["K_bptt"] = int(args.k_bptt)
+    hp["n_sub"] = int(args.n_sub)
+    hp["val_trials"] = int(args.val_trials)
     hp["ckpt_subdir"] = f"of_pilot_{args.label}"
     return hp
 
@@ -195,12 +195,15 @@ def mode_run_pilot(args: argparse.Namespace) -> None:
     life = _run_life_for_trained(train_outs, int(args.cl_workers))
     n_conv_stop = sum(1 for t in train_outs if t["converged_stop"])
     gs = _gate_summaries(life["e40"], life["a40"], life["e80"], life["a80"], n_conv_stop, bool(precond["pass"]), len(jobs))
+    adv_ok, adv_checks = of_gates.compute_of_pilot_advance(gs["func_summary"], train_outs, gs["eg4_checks"], bool(precond["pass"]))
 
     fs = gs["func_summary"]
     cc = fs["contingent_contrasts"]
     pp = fs["per_life_arm_probes"]
     pl = fs["paired_vs_no_learning"]
     summary_print = {
+        "pilot_advance_pass_predeclared_4seed_rule": bool(adv_ok),
+        "pilot_advance_checks": adv_checks,
         "n_seeds": len(jobs),
         "n_meta_converged_stop": int(n_conv_stop),
         "n_seeds_5part_converged": int(fs["n_seeds_converged_functional_5part"]),
@@ -242,6 +245,7 @@ def mode_run_pilot(args: argparse.Namespace) -> None:
         "n_meta_converged_stop": int(n_conv_stop),
         **gs,
         "pilot_life_summary_numbers": summary_print,
+        "pilot_advance_pass": bool(adv_ok), "pilot_advance_checks": adv_checks,
         "life_records_40": life["e40"], "life_records_A_40": life["a40"],
         "life_records_ext80": life["e80"], "life_records_A_ext80": life["a80"],
         "manifests": life["manifests"],
@@ -269,6 +273,7 @@ def mode_run_pilot(args: argparse.Namespace) -> None:
 
     _append_spec_log(
         f"- **Pilot `{args.label}` measured (engineering only, `is_scientific_result=False`, 0 sci budget)**: "
+        f"`pilot_advance_pass(OF-A2 4-seed rule)={bool(adv_ok)}` (failed `{[k for k, v in adv_checks.items() if not v]}`), "
         f"`meta_converged_stop={n_conv_stop}/{len(jobs)}`, `n_5part={fs['n_seeds_converged_functional_5part']}`, "
         f"`above_chance={fs['above_chance_vs_no_learning_preregistered']}`, `EG3(all-pilot-seeds formula)={gs['EG3_pass']}`, "
         f"`EG4={gs['EG4_pass']}`; `cont-shuf` 777 mean `{summary_print['cont_minus_shuf_777_mean_hz']:.2f}` Hz, "
@@ -416,6 +421,9 @@ def main() -> None:
     ap.add_argument("--tau-max-ms", type=float, default=250.0)
     ap.add_argument("--latent-tau-prior", type=str, default="log_spaced")
     ap.add_argument("--max-updates", type=int, default=2500)
+    ap.add_argument("--k-bptt", type=int, default=3)
+    ap.add_argument("--n-sub", type=int, default=4)
+    ap.add_argument("--val-trials", type=int, default=16)
     args = ap.parse_args()
 
     if args.mode == "prepare-pilot":

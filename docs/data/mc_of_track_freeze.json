@@ -23,7 +23,7 @@
     "ncalive_brain/microcircuit/eng_func.py": "3124cbe1b466e906b18b885382e99651d86d15d1044741278ead21b74624a92a",
     "ncalive_brain/microcircuit/eng_integ.py": "c18214ffcc9d87136d7a90880b877b585a5e190a868b9fc225d69ca8585bc099",
     "ncalive_brain/microcircuit/eng.py": "808a00c701d1101fedb95a8738d2e18502b90712f047db4e84c0307a304b17b5",
-    "ncalive_brain/microcircuit/of_task.py": "662f53d77587f7bbd34d48ef2c9c21271b18abba8fc4e9fadc486c35bae3cded"
+    "ncalive_brain/microcircuit/of_task.py": "aee8fa8a53bf9ba27bb93a5ef229682ceb8dcdd21dcc11f61e3cc5c07337f9f7"
   },
   "frozen_scientific_files_sha256": {
     "docs/data/mc_e_diagnostic_budget.json": "4b0d6a75203b05edcffdbcae8821d6cd6ac2169394f047ad7598ec103b7221e0",
@@ -112,46 +112,33 @@
     ]
   },
   "feedback_constants": {
-    "c_hi": 1.8,
-    "c_lo": 0.1,
-    "m_scale": 1.0,
-    "tgt_high_hz": 90.0,
-    "tgt_low_hz": 0.0,
-    "mech_lr": 0.004,
-    "obs_ref_probs": [
+    "r_lo_hz": 80.0,
+    "r_hi_hz": 120.0,
+    "target_block_trials": 4,
+    "m_norm_hz": 40.0,
+    "c_lo_blank": 0.1,
+    "m_scale_blank": 1.0,
+    "shuf_mag_probs": [
       [
-        0.05,
-        0.08
-      ],
-      [
-        0.15,
-        0.12
+        0.1,
+        0.25
       ],
       [
         0.3,
-        0.12
+        0.25
       ],
       [
-        0.5,
-        0.12
-      ],
-      [
-        0.8,
-        0.12
+        0.6,
+        0.25
       ],
       [
         1.2,
-        0.14
-      ],
-      [
-        1.7,
-        0.15
-      ],
-      [
-        2.4,
-        0.15
+        0.25
       ]
-    ]
+    ],
+    "mean_target_reference_hz": 100.0,
+    "tgt_low_hz": 0.0,
+    "mech_lr": 0.004
   },
   "pilot_meta_run_cap": 20,
   "amendments": [
@@ -159,6 +146,11 @@
       "id": "OF-A1",
       "summary": "Retire 3600-3607 permanently before any OF pilot after accidental 1-update smoke on 3600 via permissive is_scientific_run flag; fresh sci seeds moved to 3700-3707; scientific runs gated on prereg/freeze/budget files and pre-reserved budget entry hashes.",
       "accidental_smoke_artifact_sha256_deleted": "9671b09acb7d38a6f055e4b15d5dee6725b5ba39bee833e4caf51ae943b902be"
+    },
+    {
+      "id": "OF-A2",
+      "summary": "After ofp_v1 (4/20 pilot slots) failed modulator gating via m_env==0 pre/post homeostasis, switch active target to exogenous block-varying R_target in {80,120} Hz (4-trial blocks, salt 43) with active M_env=(R_target-Q_obs_ro)/40 and matched zero-mean shuf; ofp_v2 uses unbroken 12-trial BPTT K_bptt=12 n_sub=1 (1080 ms) and pre-declared 4-seed pilot triage rule (full EG3/EG4 unchanged for official/science).",
+      "committed_before_pilot": "ofp_v2"
     }
   ]
 }

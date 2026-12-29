@@ -26,14 +26,17 @@ from ncalive_brain.microcircuit.ladder import balanced_contingency_seeds_ladder,
 from ncalive_brain.microcircuit.meta import functional_objective_loss, rollout_window, tbptt_detach
 from ncalive_brain.microcircuit.of_life import build_of_life_init_snapshot, eval_of_trained_seed_worker
 from ncalive_brain.microcircuit.of_task import (
-    OF_C_HI,
-    OF_C_LO,
+    OF_C_LO_BLANK,
     OF_FRESH_SCI_SEEDS,
-    OF_M_SCALE,
-    OF_OBS_REF_PROBS,
+    OF_M_NORM_HZ,
+    OF_M_SCALE_BLANK,
     OF_OLD_RESERVED_UNTOUCHED_SEEDS,
     OF_RETIRED_SCI_CANDIDATE_SEEDS,
+    OF_R_TARGET_HI_HZ,
+    OF_R_TARGET_LO_HZ,
     OF_RUNG,
+    OF_SHUF_MAG_PROBS,
+    OF_TARGET_BLOCK_TRIALS,
     OF_TGT_HIGH_HZ,
     OF_TGT_LOW_HZ,
     build_of_cfg_dict,
@@ -47,10 +50,12 @@ from ncalive_brain.rng import RngBundle
 
 OF_FUNC_TRAIN_SIGNAL = (
     "functional_objective_segment_rate_MSE_hz2 on pre-outcome Q readout segment mean rate over [15,40) ms "
-    "of each 90 ms trial (target 90 Hz on y_target==1 cue-0 segments and 0 Hz on y_target==0 cue-1 segments) "
-    "plus w_rate hinge on population mean rate outside [0.5, 60] Hz plus w_energy mean(strength^2); "
-    "environment feedback M_env is signed post-readout outcome error delivered at [40,55) ms and reaches "
-    "plasticity only through the mod_env input group; f_theta frozen during life; functional objective only"
+    "of each 90 ms trial (target is exogenous per-block R_target in {80,120} Hz on y_target==1 active-cue segments "
+    "and tgt_low_hz 0 Hz on y_target==0 blank-cue segments) plus w_rate hinge on population mean rate outside "
+    "[0.5, 60] Hz plus w_energy mean(strength^2); environment feedback M_env is signed post-readout outcome "
+    "rate error (R_target - Q_obs_ro)/m_norm_hz on active trials and residual calcium baseline error on blank "
+    "trials, delivered at [40,55) ms and reaching plasticity only through mod_env input; f_theta frozen in life; "
+    "functional objective only"
 )
 
 assert "teacher" not in OF_FUNC_TRAIN_SIGNAL.lower() and "distill" not in OF_FUNC_TRAIN_SIGNAL.lower()
@@ -59,7 +64,7 @@ assert "teacher" not in OF_FUNC_TRAIN_SIGNAL.lower() and "distill" not in OF_FUN
 def official_of_meta_hp(num_threads: int = 1) -> dict[str, Any]:
     hp = dict(eng_func.official_meta_hp(num_threads=num_threads))
     hp["val_seed_base"] = 3400
-    hp["tgt_high_hz"] = OF_TGT_HIGH_HZ
+    hp["tgt_high_hz"] = OF_TGT_HIGH_HZ  # 100.0 mean block target reference (active target is block schedule)
     hp["tgt_low_hz"] = OF_TGT_LOW_HZ
     hp["ckpt_subdir"] = "of_func"
     assert hp["min_updates"] == 300 and hp["max_updates"] == 2500 and hp["eval_every"] == 25
@@ -69,15 +74,17 @@ def official_of_meta_hp(num_threads: int = 1) -> dict[str, Any]:
 def build_of_e_cfg_for_meta(
     meta_seed: int,
     hp: dict[str, Any],
-    c_hi: float = OF_C_HI,
-    c_lo: float = OF_C_LO,
-    m_scale: float = OF_M_SCALE,
-    obs_ref_probs: Any = OF_OBS_REF_PROBS,
 ) -> dict[str, Any]:
     cd = build_of_cfg_dict(
         int(meta_seed),
         "E-strict",
-        c_hi=float(c_hi), c_lo=float(c_lo), m_scale=float(m_scale), obs_ref_probs=obs_ref_probs,
+        r_lo=float(hp.get("of_r_target_lo_hz", OF_R_TARGET_LO_HZ)),
+        r_hi=float(hp.get("of_r_target_hi_hz", OF_R_TARGET_HI_HZ)),
+        target_block_trials=int(hp.get("of_target_block_trials", OF_TARGET_BLOCK_TRIALS)),
+        m_norm_hz=float(hp.get("of_m_norm_hz", OF_M_NORM_HZ)),
+        c_lo_blank=float(hp.get("of_c_lo_blank", OF_C_LO_BLANK)),
+        m_scale_blank=float(hp.get("of_m_scale_blank", OF_M_SCALE_BLANK)),
+        shuf_mag_probs=hp.get("of_shuf_mag_probs", OF_SHUF_MAG_PROBS),
         mod_env_scale=float(hp.get("mod_env_scale", 1.0)),
         tau_min_ms=float(hp.get("tau_min_ms", 25.0)),
         tau_max_ms=float(hp.get("tau_max_ms", 250.0)),
@@ -126,15 +133,21 @@ def objective_alignment_precondition_of(
     tgt_high_hz: float = OF_TGT_HIGH_HZ,
     tgt_low_hz: float = OF_TGT_LOW_HZ,
     val_trials: int = 16,
-    c_hi: float = OF_C_HI,
-    c_lo: float = OF_C_LO,
-    m_scale: float = OF_M_SCALE,
+    r_lo: float = OF_R_TARGET_LO_HZ,
+    r_hi: float = OF_R_TARGET_HI_HZ,
+    target_block_trials: int = OF_TARGET_BLOCK_TRIALS,
+    m_norm_hz: float = OF_M_NORM_HZ,
 ) -> dict[str, Any]:
-    """Pre-declared objective-alignment precondition on B=32 dev organisms with fixed post-life A weights on OF task."""
+    """Pre-declared objective-alignment precondition on B=32 dev organisms with fixed post-life A weights on OF block task.
+
+    Reference active target for matching checks is mean block target tgt_high_hz (`0.5*(r_lo+r_hi)` default
+    `100 Hz`); loss_task itself uses exact per-trial block target `th` returned by `loss_target_rate_hz_and_bins`.
+    Also verifies exact feedback identity M_env_active * m_norm_hz == th_active - Q_obs_ro_hz on active trials.
+    """
     B32 = 32
     topo = build_ladder_topology(OF_RUNG)
-    cd_a = build_of_cfg_dict(3120, "A", c_hi=c_hi, c_lo=c_lo, m_scale=m_scale)
-    cd_e = build_of_cfg_dict(3120, "E-strict", c_hi=c_hi, c_lo=c_lo, m_scale=m_scale)
+    cd_a = build_of_cfg_dict(3120, "A", r_lo=r_lo, r_hi=r_hi, target_block_trials=target_block_trials, m_norm_hz=m_norm_hz)
+    cd_e = build_of_cfg_dict(3120, "E-strict", r_lo=r_lo, r_hi=r_hi, target_block_trials=target_block_trials, m_norm_hz=m_norm_hz)
     c_a = MicrocircuitConfig.from_dict(cd_a)
     c_e = MicrocircuitConfig.from_dict(cd_e)
     ea = make_of_engine(c_a, B=B32, topology=topo)
@@ -181,33 +194,96 @@ def objective_alignment_precondition_of(
         hp = official_of_meta_hp(1)
         _, pa = eng_func._loss_task_from_spikes(spk_a, v_a, ee.state, th, ee.task.readout_mask, bids, hp)
         _, pnl = eng_func._loss_task_from_spikes(spk_nl, v_nl, ee.state, th, ee.task.readout_mask, bids, hp)
-        expected_th = torch.where(
-            ref_th == 999.0, torch.tensor(float(tgt_high_hz)),
-            torch.where(ref_th == 111.0, torch.tensor(float(tgt_low_hz)), torch.tensor(0.0)),
-        ).to(dtype=th.dtype)
+        exp_np = np.zeros((T, B32), dtype=np.float32)
+        ro_s, ro_e = int(ee.task.ro_start_ticks), int(ee.task.ro_end_ticks)
+        for ti in range(T):
+            rel = ti % period_ticks
+            tri = ti // period_ticks
+            for b in range(B32):
+                if ro_s <= rel < ro_e and tri >= 1:
+                    ss_b = int(ee.task.stream_seeds[b])
+                    cs_b = int(ee.task.contingency_seeds[b])
+                    c = ee.task.cue_at_trial(tri, stream_seed=ss_b)
+                    cp = ee.task.rewarded_cue_in_block(tri // max(1, ee.task.block_trials), contingency_seed=cs_b)
+                    exp_np[ti, b] = float(ee.task.block_target_rate_hz(tri, ss_b)) if c == cp else float(tgt_low_hz)
+        expected_th = torch.from_numpy(exp_np)
         th_exact_match = bool(torch.equal(th, expected_th))
         pr_a = spk_a[:, :, ee.task.readout_mask].mean(dim=-1) * (1000.0 / float(c_e.plant.dt_ms))
         pr_nl = spk_nl[:, :, ee.task.readout_mask].mean(dim=-1) * (1000.0 / float(c_e.plant.dt_ms))
-        hi_m = ref_th == 999.0
-        lo_m = ref_th == 111.0
+        # Active masks from y_target (not from th value equality since block targets may equal other constants)
+        hi_tb = np.zeros((T, B32), dtype=bool)
+        lo_tb = np.zeros((T, B32), dtype=bool)
+        for b in range(B32):
+            for tri in range(1, int(val_trials)):
+                ss_b = int(ee.task.stream_seeds[b])
+                cs_b = int(ee.task.contingency_seeds[b])
+                inf = ee.task.trial_info_at_tick(tri * period_ticks, stream_seed=ss_b, contingency_seed=cs_b)
+                if int(inf["y_target"]) == 1:
+                    hi_tb[tri * period_ticks + ro_s:tri * period_ticks + ro_e, b] = True
+                else:
+                    lo_tb[tri * period_ticks + ro_s:tri * period_ticks + ro_e, b] = True
+        hi_m = torch.from_numpy(hi_tb)
+        lo_m = torch.from_numpy(lo_tb)
         untrained_cp = float(pr_nl[hi_m].mean().item())
         untrained_cm = float(pr_nl[lo_m].mean().item())
         a_cp = float(pr_a[hi_m].mean().item())
         a_cm = float(pr_a[lo_m].mean().item())
 
+    # Exact identity check: M_env at out_start on active trials equals (R_target - measured Q ro Hz) / m_norm_hz.
+    fb_errors: list[float] = []
+    active_m_seen: list[float] = []
+    e_fb = make_of_engine(c_e, B=8, topology=topo)
+    fss = [3120 * 977 + b * 53 for b in range(8)]
+    e_fb.set_task(ee.task.__class__(
+        c_e.task, float(c_e.plant.dt_ms), OF_RUNG, topo.positions,
+        torch.tensor(topo.phenotype_cell["is_exc"], dtype=torch.float32),
+        stream_seed=fss[0], stream_seeds=fss, phase_origin_tick=0, reversible=False,
+    ))
+    eng.reset_engine_state_fresh(e_fb, 8, 77123)
+    e_fb.plasticity_enabled = True
+    e_fb.rule.set_frozen(True)
+    n_ro_ticks = float(ee.task.ro_end_ticks - ee.task.ro_start_ticks)
+    ro_dur_s = n_ro_ticks * float(c_e.plant.dt_ms) / 1000.0
+    q_spk_ro = np.zeros((20, 8), dtype=np.float64)
+    with torch.no_grad():
+        for tick in range(20 * period_ticks):
+            rel = tick % period_ticks
+            tr_i = tick // period_ticks
+            spk_t = e_fb.step_one(surrogate=False).detach()
+            if ee.task.ro_start_ticks <= rel < ee.task.ro_end_ticks:
+                q_spk_ro[tr_i] += spk_t[:, int(e_fb.task.q_index)].cpu().numpy()
+            if rel == ee.task.out_start_ticks:
+                m_now = e_fb.state.m_env.detach().cpu().numpy().copy()
+                for b in range(8):
+                    ss_b = fss[b]
+                    cs_b = int(e_fb.task.contingency_seed)
+                    c = e_fb.task.cue_at_trial(tr_i, stream_seed=ss_b)
+                    cp = e_fb.task.rewarded_cue_in_block(tr_i // max(1, e_fb.task.block_trials), contingency_seed=cs_b)
+                    if c == cp:
+                        rt = e_fb.task.block_target_rate_hz(tr_i, ss_b)
+                        q_obs_hz = q_spk_ro[tr_i, b] / ro_dur_s
+                        expected_m = (rt - q_obs_hz) / m_norm_hz
+                        fb_errors.append(abs(float(m_now[b]) - float(expected_m)))
+                        active_m_seen.append(float(m_now[b]))
+    max_fb_err = float(max(fb_errors)) if fb_errors else 999.0
+
     ratio = float(pa["loss_task"] / max(pnl["loss_task"], 1e-12))
     checks = {
         "target_hz_exact_helper_output": th_exact_match,
         "ratio_lt_0p75": bool(ratio < 0.75),
-        "tgt_high_above_untrained_cp": bool(tgt_high_hz > untrained_cp + 1.0),
-        "tgt_high_near_A_conditioned_cp_le_15Hz": bool(abs(float(tgt_high_hz) - a_cp) <= 15.0),
+        "mean_tgt_high_above_untrained_cp": bool(tgt_high_hz > untrained_cp + 1.0),
+        "mean_tgt_high_near_A_conditioned_cp_le_15Hz": bool(abs(float(tgt_high_hz) - a_cp) <= 15.0),
         "tgt_low_near_untrained_cm_le_5Hz": bool(abs(float(tgt_low_hz) - untrained_cm) <= 5.0),
         "ro_ticks_strictly_before_m_env_onset": bool(ee.task.ro_end_ticks <= ee.task.out_start_ticks),
+        "m_env_active_exact_normalized_target_minus_observed_rate": bool(max_fb_err < 1e-4 and len(fb_errors) > 20),
     }
     return {
         "pass": bool(all(checks.values())), "checks": checks,
+        "m_env_active_identity_max_abs_err": max_fb_err,
+        "m_env_active_n_values_checked": len(fb_errors),
+        "m_env_active_distinct_values": sorted({round(x, 4) for x in active_m_seen}),
         "tgt_high_hz": float(tgt_high_hz), "tgt_low_hz": float(tgt_low_hz),
-        "c_hi": float(c_hi), "c_lo": float(c_lo), "m_scale": float(m_scale),
+        "r_lo": float(r_lo), "r_hi": float(r_hi), "target_block_trials": int(target_block_trials), "m_norm_hz": float(m_norm_hz),
         "B": B32, "window_ticks": int(T), "first_scored_trial": 1,
         "loss_task_A_fixed_postlife_s": float(pa["loss_task"]), "loss_task_no_learning": float(pnl["loss_task"]),
         "ratio_A_over_nl": ratio,
@@ -235,10 +311,7 @@ def train_of_func_worker(job: dict[str, Any]) -> dict[str, Any]:
     torch.set_num_threads(int(hp.get("num_threads_per_worker", 1)))
 
     rung = OF_RUNG
-    c_hi = float(hp.get("of_c_hi", OF_C_HI))
-    c_lo = float(hp.get("of_c_lo", OF_C_LO))
-    m_scale = float(hp.get("of_m_scale", OF_M_SCALE))
-    cfg_d = build_of_e_cfg_for_meta(seed, hp, c_hi=c_hi, c_lo=c_lo, m_scale=m_scale)
+    cfg_d = build_of_e_cfg_for_meta(seed, hp)
 
     if is_sci:
         root = Path(__file__).resolve().parents[2]
@@ -252,7 +325,14 @@ def train_of_func_worker(job: dict[str, Any]) -> dict[str, Any]:
         budget_doc = json.loads(budget_p.read_text(encoding="utf-8"))
         if budget_doc.get("prereg_sha256") != hashlib.sha256(prereg_p.read_bytes()).hexdigest():
             raise RuntimeError("scientific budget ledger prereg_sha256 does not match current prereg document")
+        if budget_doc.get("freeze_json_sha256") != hashlib.sha256(freeze_p.read_bytes()).hexdigest():
+            raise RuntimeError("scientific budget ledger freeze_json_sha256 mismatch")
+        for rel_f, sha_f in budget_doc.get("frozen_files_sha256", {}).items():
+            if hashlib.sha256((root / rel_f).read_bytes()).hexdigest() != sha_f:
+                raise RuntimeError(f"frozen scientific code file modified: {rel_f}")
         hp_sha = hashlib.sha256(json.dumps(hp, sort_keys=True).encode("utf-8")).hexdigest()
+        if budget_doc.get("hp_sha256") != hp_sha:
+            raise RuntimeError("scientific request hp differs from ledger-wide locked hp_sha256")
         cfg_sha = of_config_sha256(cfg_d)
         eid = job.get("sci_budget_entry_id")
         if eid is None:
@@ -489,7 +569,7 @@ def train_of_func_worker(job: dict[str, Any]) -> dict[str, Any]:
         "meta_stream_seeds_sha256": hashlib.sha256(json.dumps(sorted_meta_streams, sort_keys=True).encode("utf-8")).hexdigest(),
         "val_stream_seeds_flat": list(val_stream_seeds_flat),
         "stream_disjoint_verified": bool(stream_disjoint_ok),
-        "feedback_constants": {"c_hi": c_hi, "c_lo": c_lo, "m_scale": m_scale},
+        "feedback_constants": dict(cfg_d["task"]["params"]),
         "wall_sec": float(time.perf_counter() - t0),
     }
     save_checkpoint_file(ckpt, str(ck_path))

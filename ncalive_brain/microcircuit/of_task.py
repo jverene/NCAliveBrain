@@ -1,38 +1,24 @@
-"""Outcome-contingent feedback track (OF) on frozen P0: wrapper task, constants, config builder.
+"""Outcome-contingent feedback track (OF) on frozen P0: block-target wrapper task, constants, config builder.
 
-Opened after D92 per mentor directive (Option 1: outcome-contingent feedback on existing P0 plant first;
-E-strict interface unchanged; separate wrapper without modifying protected P0 LadderTask implementation
-or reusing reserved scientific seeds; keep in engineering mode until all DoD checks including a direct
-counterfactual feedback check pass, then freeze and run fresh science).
-
-No existing file in ncalive_brain/microcircuit/ is modified. OutcomeFeedbackTask subclasses LadderTask
-and overrides ONLY M_env delivery (plus state_dict / load_state_dict / clone to persist its feedback
-observation accumulator bitwise).
-
-Feedback observation model (lives OUTSIDE the brain, like the GCaMP observation model):
-- Observed readout signal: mean intracellular calcium channel `ca` of readout cell Q (`q_index`) over the
-  pre-outcome readout window `ro = [ro_start_ticks, ro_end_ticks)` = `[15, 40)` ticks (25 ticks at dt=1 ms).
-  Accumulated from detached `engine.state.cell_ch` of COMPLETED ticks (`t_rel - 1` in `[ro_start, ro_end)`),
-  so at `t_rel == out_start_ticks` (`40`, after `ro` has ended and before tick 40 plant physics / plasticity)
-  the complete trial `ro` calcium mean is available.
-- Why calcium rather than per-trial spike count on frozen P0: on P0 `release_prob = 1.0`, membrane substep
-  is deterministic, background is disabled, and cue 1 delivers zero sensory drive, so BOTH `P` and `Q`
-  have zero spikes on every blank trial (`cue 1`). A per-trial `Q` spike-count function on blank trials is
-  therefore identically `0` on every blank-trial occurrence (constant per-cue feedback). `Q` calcium
-  (`tau_ca_ms = 50 ms`) integrates recent `Q` spike history, is history-dependent on blank trials, and
-  varies with `s_ampa` and behaviour on active trials.
-- Contingent feedback (`shuffled_reward=False`), for `t_rel` in `[out_start_ticks, out_end_ticks)` (`[40,55)`):
-      M_env = (Q_target_fb(cue) - Ca_ro_mean) / m_scale
-  with `Q_target_fb = c_hi` (`1.8`) on `cue == c_plus` (pinned `fixed_c_plus = 0` -> active cue 0) and
-  `c_lo` (`0.1`) on the blank cue (`cue 1`), `m_scale = 1.0`. Computed once at `t_rel == out_start_ticks`
-  and held constant over `[40,55)`; `0.0` on every tick outside `[40,55)`. Never enters `sens` or membrane
-  conductance (verified by bitwise non-plastic twin test with `M_env` forced to `+5` vs `-5`).
-- Shuffled-modulator control (`shuffled_reward=True`): `M_env` uses hash salt `71` for pseudo-target from
-  `{c_hi, c_lo}` and salt `53` for pseudo-observed calcium from `OF_OBS_REF_PROBS`, divided by `m_scale`.
-  Salts `71` and `53` differ from cue salt `17`, so control `M_env` is independent of current `cue` and
-  current `Ca_ro` while sharing units, scale, and pulse window. `zero_modulator` sets `modulator_gain=0`
-  (unchanged engine semantics: head `m_env` input is `0` and M_env rising-edge touches do not fire);
-  `no_learning` sets `plasticity_enabled=False`.
+Amendment OF-A2 (pre-declared after pilot ofp_v1, before any ofp_v2 training; full rationale in
+docs/OUTCOME_FEEDBACK_TRACK.md §8):
+- Active-cue target readout rate R_target(block) is exogenous and block-varying: for block b_idx =
+  trial_idx // target_block_trials (`4`), R_target is `r_hi` (`120 Hz`) if `_hash_uniform_int(ss, b_idx, 43, 2) == 1`
+  else `r_lo` (`80 Hz`). Salt `43` differs from cue salt `17` and shuf salts `71`/`53`, so R_target is
+  independent of cue identity and of all E-strict local event inputs until M_env is delivered post-readout.
+- loss_target_rate_hz_and_bins returns R_target(trial) on `y_target == 1` `ro` segments and `tgt_low_hz`
+  (`0 Hz`) on `y_target == 0` `ro` segments (`bin_ids` and timing identical to LadderTask; `tgt_high_hz` arg
+  is nominal mean target reference only). M_env on active trials is the exact normalized per-trial rate
+  error: M_env = (R_target(block) - Q_ro_rate_hz) / m_norm_hz (`m_norm_hz = 40 Hz`).
+- On blank trials (`cue != c_plus`), M_env = (c_lo_blank - Ca_ro_mean) / m_scale_blank (`c_lo_blank = 0.1`,
+  `m_scale_blank = 1.0`): residual `Q` calcium relative to baseline, varying in value and sign across blank
+  occurrences (on P0 blank trials have zero spikes of `P` and `Q` due to zero sensory drive, deterministic
+  LIF, and `release_prob = 1`, so per-trial spike-count-only blank feedback would be constant `0`).
+- Shuffled-modulator control (`shuffled_reward=True`): zero-mean signed draw `sgn * mag` with `sgn = ±1`
+  equiprobable via salt `71` and `mag` from `OF_SHUF_MAG_PROBS` via salt `53` (mean `|M_shuf| ≈ 0.55` matched
+  to `cont` mean `|M_env| ≈ 0.50`; mean `0` so no tonic potentiation bias; independent of `cue` and `Q_obs`).
+- M_env is held constant for `t_rel` in `[out_start_ticks, out_end_ticks)` (`[40,55)` ms) and `0.0` elsewhere.
+  Sensory drive is `LadderTask.prepare_tick` unchanged and `M_env` never enters membrane conductance.
 """
 
 from __future__ import annotations
@@ -53,20 +39,19 @@ from ncalive_brain.microcircuit.ladder import LadderTask, build_ladder_topology
 from ncalive_brain.microcircuit.tasks import _hash_uniform_int
 
 OF_RUNG = "P0"
-OF_C_HI = 1.8
-OF_C_LO = 0.1
-OF_M_SCALE = 1.0
-OF_OBS_REF_PROBS: tuple[tuple[float, float], ...] = (
-    (0.05, 0.08),
-    (0.15, 0.12),
-    (0.30, 0.12),
-    (0.50, 0.12),
-    (0.80, 0.12),
-    (1.20, 0.14),
-    (1.70, 0.15),
-    (2.40, 0.15),
+OF_R_TARGET_LO_HZ = 80.0
+OF_R_TARGET_HI_HZ = 120.0
+OF_TARGET_BLOCK_TRIALS = 4
+OF_M_NORM_HZ = 40.0
+OF_C_LO_BLANK = 0.1
+OF_M_SCALE_BLANK = 1.0
+OF_SHUF_MAG_PROBS: tuple[tuple[float, float], ...] = (
+    (0.10, 0.25),
+    (0.30, 0.25),
+    (0.60, 0.25),
+    (1.20, 0.25),
 )
-OF_TGT_HIGH_HZ = 90.0
+OF_TGT_HIGH_HZ = OF_R_TARGET_LO_HZ * 0.5 + OF_R_TARGET_HI_HZ * 0.5  # 100.0 mean active target reference
 OF_TGT_LOW_HZ = 0.0
 OF_MECH_LR = 0.004
 
@@ -83,19 +68,17 @@ OF_ENG_LEDGER_REL = "docs/data/mc_of_eng_ledger.json"
 OF_PILOT_RUN_CAP = 20
 
 
-def _norm_ref_probs(raw: Any) -> tuple[tuple[float, float], ...]:
+def _norm_mag_probs(raw: Any) -> tuple[tuple[float, float], ...]:
     out = tuple((float(v), float(p)) for v, p in raw)
-    if len(out) == 0:
-        raise ValueError("obs_ref_probs must be non-empty")
-    if any(v < 0 or p <= 0 for v, p in out):
-        raise ValueError("obs_ref_probs values must be >=0 and probabilities >0")
+    if len(out) == 0 or any(v <= 0 or p <= 0 for v, p in out):
+        raise ValueError("shuf_mag_probs requires positive magnitudes and positive probabilities")
     if abs(sum(p for _v, p in out) - 1.0) > 1e-6:
-        raise ValueError(f"obs_ref_probs probabilities must sum to 1, got {sum(p for _v, p in out)}")
+        raise ValueError("shuf_mag_probs probabilities must sum to 1")
     return out
 
 
 class OutcomeFeedbackTask(LadderTask):
-    """P0 LadderTask subclass replacing ONLY post-readout M_env with outcome-contingent feedback."""
+    """P0 LadderTask subclass with exogenous block target rate and post-readout outcome-error M_env."""
 
     def __init__(
         self,
@@ -104,10 +87,13 @@ class OutcomeFeedbackTask(LadderTask):
         rung: str = "P0",
         positions: torch.Tensor | None = None,
         is_exc: torch.Tensor | None = None,
-        c_hi: float | None = None,
-        c_lo: float | None = None,
-        m_scale: float | None = None,
-        obs_ref_probs: Any | None = None,
+        r_lo: float | None = None,
+        r_hi: float | None = None,
+        target_block_trials: int | None = None,
+        m_norm_hz: float | None = None,
+        c_lo_blank: float | None = None,
+        m_scale_blank: float | None = None,
+        shuf_mag_probs: Any | None = None,
         m_env_override: float | None = None,
         **kw: Any,
     ):
@@ -116,15 +102,25 @@ class OutcomeFeedbackTask(LadderTask):
         params = dict(getattr(cfg_task, "params", None) or {})
         super().__init__(cfg_task, dt_ms, OF_RUNG, positions, is_exc, **kw)
         self.cfg = TaskConfig(**asdict(self.cfg))
-        self.name = "of_P0_outcome_feedback"
+        self.name = "of_P0_block_target_outcome_feedback"
 
-        self.c_hi = float(params.get("of_c_hi", OF_C_HI) if c_hi is None else c_hi)
-        self.c_lo = float(params.get("of_c_lo", OF_C_LO) if c_lo is None else c_lo)
-        self.m_scale = float(params.get("of_m_scale", OF_M_SCALE) if m_scale is None else m_scale)
-        raw_probs = obs_ref_probs if obs_ref_probs is not None else params.get("of_obs_ref_probs", OF_OBS_REF_PROBS)
-        self.obs_ref_probs = _norm_ref_probs(raw_probs)
-        if not (self.m_scale > 0.0):
-            raise ValueError(f"m_scale must be > 0, got {self.m_scale}")
+        self.r_lo = float(params.get("of_r_target_lo_hz", OF_R_TARGET_LO_HZ) if r_lo is None else r_lo)
+        self.r_hi = float(params.get("of_r_target_hi_hz", OF_R_TARGET_HI_HZ) if r_hi is None else r_hi)
+        self.target_block_trials = int(
+            params.get("of_target_block_trials", OF_TARGET_BLOCK_TRIALS) if target_block_trials is None else target_block_trials
+        )
+        self.m_norm_hz = float(params.get("of_m_norm_hz", OF_M_NORM_HZ) if m_norm_hz is None else m_norm_hz)
+        self.c_lo_blank = float(params.get("of_c_lo_blank", OF_C_LO_BLANK) if c_lo_blank is None else c_lo_blank)
+        self.m_scale_blank = float(params.get("of_m_scale_blank", OF_M_SCALE_BLANK) if m_scale_blank is None else m_scale_blank)
+        raw_mp = shuf_mag_probs if shuf_mag_probs is not None else params.get("of_shuf_mag_probs", OF_SHUF_MAG_PROBS)
+        self.shuf_mag_probs = _norm_mag_probs(raw_mp)
+
+        if not (self.r_hi > self.r_lo >= 0.0):
+            raise ValueError(f"require r_hi > r_lo >= 0, got {self.r_lo}, {self.r_hi}")
+        if self.target_block_trials < 1:
+            raise ValueError("target_block_trials must be >= 1")
+        if not (self.m_norm_hz > 0.0 and self.m_scale_blank > 0.0):
+            raise ValueError("m_norm_hz and m_scale_blank must be > 0")
         if int(self.cfg.params.get("fixed_c_plus", 0)) != 0:
             raise ValueError("OutcomeFeedbackTask requires fixed_c_plus == 0 on P0")
         if self.ro_end_ticks > self.out_start_ticks:
@@ -132,6 +128,7 @@ class OutcomeFeedbackTask(LadderTask):
 
         self.m_env_override = None if m_env_override is None else float(m_env_override)
         self._ca_acc: torch.Tensor | None = None
+        self._q_spk_acc: torch.Tensor | None = None
         self._m_cur: torch.Tensor | None = None
         self._ca_trial_idx: int = -1
 
@@ -140,34 +137,42 @@ class OutcomeFeedbackTask(LadderTask):
 
     def _feedback_params_dict(self) -> dict[str, Any]:
         return {
-            "of_c_hi": float(self.c_hi),
-            "of_c_lo": float(self.c_lo),
-            "of_m_scale": float(self.m_scale),
-            "of_obs_ref_probs": [[float(v), float(p)] for v, p in self.obs_ref_probs],
+            "of_r_target_lo_hz": float(self.r_lo),
+            "of_r_target_hi_hz": float(self.r_hi),
+            "of_target_block_trials": int(self.target_block_trials),
+            "of_m_norm_hz": float(self.m_norm_hz),
+            "of_c_lo_blank": float(self.c_lo_blank),
+            "of_m_scale_blank": float(self.m_scale_blank),
+            "of_shuf_mag_probs": [[float(v), float(p)] for v, p in self.shuf_mag_probs],
         }
 
     def _ensure_buffers(self, B: int) -> None:
-        if self._ca_acc is None or int(self._ca_acc.shape[0]) != int(B):
+        if self._ca_acc is None or int(self._ca_acc.shape[0]) != int(B) or self._q_spk_acc is None:
             self._ca_acc = torch.zeros(int(B), dtype=torch.float32)
+            self._q_spk_acc = torch.zeros(int(B), dtype=torch.float32)
             self._ca_trial_idx = -1
         if self._m_cur is None or int(self._m_cur.shape[0]) != int(B):
             self._m_cur = torch.zeros(int(B), dtype=torch.float32)
 
+    def block_target_rate_hz(self, trial_idx: int, stream_seed: int) -> float:
+        b_idx = int(trial_idx) // int(self.target_block_trials)
+        u = _hash_uniform_int(int(stream_seed), b_idx, 43, 2)
+        return float(self.r_hi if u == 1 else self.r_lo)
+
     def _shuffled_feedback_value(self, ss: int, trial_idx: int) -> float:
-        t_idx = _hash_uniform_int(int(ss), int(trial_idx), 71, 2)
-        tgt_fake = self.c_hi if t_idx == 0 else self.c_lo
+        sgn = 1.0 if _hash_uniform_int(int(ss), int(trial_idx), 71, 2) == 1 else -1.0
         u = _hash_uniform_int(int(ss), int(trial_idx), 53, 100000) / 100000.0
         acc = 0.0
-        obs_fake = self.obs_ref_probs[-1][0]
-        for val, pr in self.obs_ref_probs:
+        mag = self.shuf_mag_probs[-1][0]
+        for val, pr in self.shuf_mag_probs:
             acc += float(pr)
             if u < acc:
-                obs_fake = float(val)
+                mag = float(val)
                 break
-        return float((tgt_fake - obs_fake) / self.m_scale)
+        return float(sgn * mag)
 
     def prepare_tick(self, engine: Any) -> torch.Tensor:
-        sens = super().prepare_tick(engine)
+        sens = LadderTask.prepare_tick(self, engine)
         B = int(engine.B)
         dev = engine.device
         dtype = engine.dtype
@@ -179,18 +184,21 @@ class OutcomeFeedbackTask(LadderTask):
 
         if self._ca_trial_idx != trial_idx:
             self._ca_acc.zero_()
+            self._q_spk_acc.zero_()
             self._ca_trial_idx = int(trial_idx)
 
         prev_rel = t_rel - 1
         if t_rel >= 1 and self.ro_start_ticks <= prev_rel < self.ro_end_ticks and (t_local - 1) // self.period_ticks == trial_idx:
             ca_idx = int(engine.reg.c_idx("ca"))
-            ca_prev = engine.state.cell_ch[:, int(self.q_index), ca_idx].detach().to(device="cpu", dtype=torch.float32)
-            self._ca_acc = self._ca_acc + ca_prev
+            self._ca_acc = self._ca_acc + engine.state.cell_ch[:, int(self.q_index), ca_idx].detach().to(device="cpu", dtype=torch.float32)
+            self._q_spk_acc = self._q_spk_acc + engine.state.spike_now[:, int(self.q_index)].detach().to(device="cpu", dtype=torch.float32)
 
         m_np = np.zeros(B, dtype=np.float32)
         if self.out_start_ticks <= t_rel < self.out_end_ticks:
             if t_rel == self.out_start_ticks or self._m_cur is None:
                 ca_mean = (self._ca_acc / float(self.ro_end_ticks - self.ro_start_ticks)).cpu().numpy()
+                ro_dur_s = float(self.ro_end_ticks - self.ro_start_ticks) * float(self.dt_ms) / 1000.0
+                q_rate_hz = self._q_spk_acc.cpu().numpy() / ro_dur_s
                 ss_arr = self.stream_seeds if self.stream_seeds is not None else [self.stream_seed] * B
                 cp_seeds = self.contingency_seeds if self.contingency_seeds is not None else None
                 for b in range(B):
@@ -203,8 +211,11 @@ class OutcomeFeedbackTask(LadderTask):
                         cs_b = int(cp_seeds[b]) if cp_seeds is not None else int(self.contingency_seed)
                         c_plus_b = self.rewarded_cue_in_block(trial_idx // max(1, self.block_trials), contingency_seed=cs_b)
                         c_b = self.cue_at_trial(trial_idx, stream_seed=ss)
-                        ct = self.c_hi if int(c_b) == int(c_plus_b) else self.c_lo
-                        m_np[b] = (ct - float(ca_mean[b])) / self.m_scale
+                        if int(c_b) == int(c_plus_b):
+                            rt = self.block_target_rate_hz(trial_idx, ss)
+                            m_np[b] = (rt - float(q_rate_hz[b])) / self.m_norm_hz
+                        else:
+                            m_np[b] = (self.c_lo_blank - float(ca_mean[b])) / self.m_scale_blank
                 self._m_cur = torch.from_numpy(m_np.copy())
             else:
                 m_np = self._m_cur.detach().cpu().numpy().astype(np.float32).copy()
@@ -212,11 +223,49 @@ class OutcomeFeedbackTask(LadderTask):
         engine.state.m_env = torch.from_numpy(m_np).to(device=dev, dtype=dtype)
         return sens
 
+    def loss_target_rate_hz_and_bins(
+        self,
+        start_tick: int,
+        T: int,
+        B: int,
+        tgt_high_hz: float,
+        tgt_low_hz: float,
+        first_scored_trial: int = 1,
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        """Segment targets: block_target_rate_hz on y_target==1 `ro` ticks, tgt_low_hz on y_target==0 `ro` ticks.
+
+        `tgt_high_hz` argument is nominal mean target reference only (active target is block schedule).
+        `bin_ids` and timing masks are identical to LadderTask.loss_target_rate_hz_and_bins.
+        """
+        offsets = np.arange(int(T), dtype=np.int64)
+        ticks = int(start_tick) + offsets - int(self.phase_origin_tick)
+        rel = np.mod(ticks, self.period_ticks)
+        trial_idx = np.floor_divide(ticks, self.period_ticks)
+        in_ro = (rel >= self.ro_start_ticks) & (rel < self.ro_end_ticks) & (trial_idx >= int(first_scored_trial))
+        min_seg = int(first_scored_trial)
+        seg_num = np.where(in_ro, trial_idx - min_seg, -1).astype(np.int64)
+
+        tgt_cols = []
+        for b in range(int(B)):
+            ss, cs = self._ss_cs_for_b(b)
+            vals = np.zeros(int(T), dtype=np.float64)
+            uniq_trials = np.unique(trial_idx[in_ro]) if np.any(in_ro) else np.array([], dtype=np.int64)
+            for k in uniq_trials:
+                k_i = int(k)
+                c = self.cue_at_trial(k_i, stream_seed=ss)
+                cp = self.rewarded_cue_in_block(k_i // max(1, self.block_trials), contingency_seed=cs)
+                tval = self.block_target_rate_hz(k_i, ss) if int(c) == int(cp) else float(tgt_low_hz)
+                vals[in_ro & (trial_idx == k_i)] = tval
+            tgt_cols.append(vals.astype(np.float32))
+        target_hz = torch.from_numpy(np.stack(tgt_cols, axis=1).copy())
+        return target_hz, torch.from_numpy(seg_num)
+
     def state_dict(self) -> dict[str, Any]:
         d = super().state_dict()
         d["name"] = self.name
         d["of_feedback_params"] = self._feedback_params_dict()
         d["of_ca_acc"] = self._ca_acc.detach().cpu().clone() if self._ca_acc is not None else None
+        d["of_q_spk_acc"] = self._q_spk_acc.detach().cpu().clone() if self._q_spk_acc is not None else None
         d["of_m_cur"] = self._m_cur.detach().cpu().clone() if self._m_cur is not None else None
         d["of_ca_trial_idx"] = int(self._ca_trial_idx)
         d["of_m_env_override"] = self.m_env_override
@@ -224,20 +273,26 @@ class OutcomeFeedbackTask(LadderTask):
 
     def load_state_dict(self, sd: dict[str, Any]) -> None:
         super().load_state_dict(sd)
-        self.name = str(sd.get("name", "of_P0_outcome_feedback"))
+        self.name = str(sd.get("name", "of_P0_block_target_outcome_feedback"))
         fp = sd.get("of_feedback_params") or {}
-        self.c_hi = float(fp.get("of_c_hi", self.cfg.params.get("of_c_hi", OF_C_HI)))
-        self.c_lo = float(fp.get("of_c_lo", self.cfg.params.get("of_c_lo", OF_C_LO)))
-        self.m_scale = float(fp.get("of_m_scale", self.cfg.params.get("of_m_scale", OF_M_SCALE)))
-        raw_probs = fp.get("of_obs_ref_probs", self.cfg.params.get("of_obs_ref_probs", OF_OBS_REF_PROBS))
-        self.obs_ref_probs = _norm_ref_probs(raw_probs)
-        self.cfg.params = dict(self.cfg.params or {})
+        pms = self.cfg.params or {}
+        self.r_lo = float(fp.get("of_r_target_lo_hz", pms.get("of_r_target_lo_hz", OF_R_TARGET_LO_HZ)))
+        self.r_hi = float(fp.get("of_r_target_hi_hz", pms.get("of_r_target_hi_hz", OF_R_TARGET_HI_HZ)))
+        self.target_block_trials = int(fp.get("of_target_block_trials", pms.get("of_target_block_trials", OF_TARGET_BLOCK_TRIALS)))
+        self.m_norm_hz = float(fp.get("of_m_norm_hz", pms.get("of_m_norm_hz", OF_M_NORM_HZ)))
+        self.c_lo_blank = float(fp.get("of_c_lo_blank", pms.get("of_c_lo_blank", OF_C_LO_BLANK)))
+        self.m_scale_blank = float(fp.get("of_m_scale_blank", pms.get("of_m_scale_blank", OF_M_SCALE_BLANK)))
+        raw_mp = fp.get("of_shuf_mag_probs", pms.get("of_shuf_mag_probs", OF_SHUF_MAG_PROBS))
+        self.shuf_mag_probs = _norm_mag_probs(raw_mp)
+        self.cfg.params = dict(pms)
         self.cfg.params.update(self._feedback_params_dict())
         self.m_env_override = sd.get("of_m_env_override")
         self.m_env_override = None if self.m_env_override is None else float(self.m_env_override)
         ca_acc = sd.get("of_ca_acc")
+        q_spk_acc = sd.get("of_q_spk_acc")
         m_cur = sd.get("of_m_cur")
         self._ca_acc = ca_acc.detach().to(device="cpu", dtype=torch.float32).clone() if isinstance(ca_acc, torch.Tensor) else None
+        self._q_spk_acc = q_spk_acc.detach().to(device="cpu", dtype=torch.float32).clone() if isinstance(q_spk_acc, torch.Tensor) else None
         self._m_cur = m_cur.detach().to(device="cpu", dtype=torch.float32).clone() if isinstance(m_cur, torch.Tensor) else None
         self._ca_trial_idx = int(sd.get("of_ca_trial_idx", -1))
 
@@ -250,6 +305,7 @@ class OutcomeFeedbackTask(LadderTask):
         t.cue_drive_pre_ids = [x.clone() for x in self.cue_drive_pre_ids]
         t._sens_template_np = self._sens_template_np.copy()
         t._ca_acc = self._ca_acc.clone() if self._ca_acc is not None else None
+        t._q_spk_acc = self._q_spk_acc.clone() if self._q_spk_acc is not None else None
         t._m_cur = self._m_cur.clone() if self._m_cur is not None else None
         return t
 
@@ -258,10 +314,13 @@ def build_of_cfg_dict(
     seed: int,
     arm: str = "E-strict",
     mech_lr: float = OF_MECH_LR,
-    c_hi: float = OF_C_HI,
-    c_lo: float = OF_C_LO,
-    m_scale: float = OF_M_SCALE,
-    obs_ref_probs: Any = OF_OBS_REF_PROBS,
+    r_lo: float = OF_R_TARGET_LO_HZ,
+    r_hi: float = OF_R_TARGET_HI_HZ,
+    target_block_trials: int = OF_TARGET_BLOCK_TRIALS,
+    m_norm_hz: float = OF_M_NORM_HZ,
+    c_lo_blank: float = OF_C_LO_BLANK,
+    m_scale_blank: float = OF_M_SCALE_BLANK,
+    shuf_mag_probs: Any = OF_SHUF_MAG_PROBS,
     mod_env_scale: float = 1.0,
     tau_min_ms: float = 25.0,
     tau_max_ms: float = 250.0,
@@ -289,10 +348,13 @@ def build_of_cfg_dict(
         "fixed_c_plus": 0,
         "ro_start_ms": 15.0,
         "ro_end_ms": 40.0,
-        "of_c_hi": float(c_hi),
-        "of_c_lo": float(c_lo),
-        "of_m_scale": float(m_scale),
-        "of_obs_ref_probs": [[float(v), float(p)] for v, p in _norm_ref_probs(obs_ref_probs)],
+        "of_r_target_lo_hz": float(r_lo),
+        "of_r_target_hi_hz": float(r_hi),
+        "of_target_block_trials": int(target_block_trials),
+        "of_m_norm_hz": float(m_norm_hz),
+        "of_c_lo_blank": float(c_lo_blank),
+        "of_m_scale_blank": float(m_scale_blank),
+        "of_shuf_mag_probs": [[float(v), float(p)] for v, p in _norm_mag_probs(shuf_mag_probs)],
     })
     for k, expected in (
         ("period_ms", 90.0), ("sensory_delay_ms", 10.0), ("cue_duration_ms", 30.0),

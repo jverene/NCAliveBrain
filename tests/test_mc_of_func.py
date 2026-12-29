@@ -49,7 +49,7 @@ def test_symtable_and_config_and_signal_and_hp() -> None:
 
     hp = of_func.official_of_meta_hp()
     assert hp["min_updates"] == 300 and hp["max_updates"] == 2500 and hp["eval_every"] == 25
-    assert hp["tgt_high_hz"] == 90.0 and hp["tgt_low_hz"] == 0.0 and hp["val_seed_base"] == 3400
+    assert hp["tgt_high_hz"] == 100.0 and hp["tgt_low_hz"] == 0.0 and hp["val_seed_base"] == 3400
     cfg_d = of_func.build_of_e_cfg_for_meta(3200, hp)
     validate_strict_e_cfg_dict(cfg_d)
     e = of_life.make_of_engine(cfg_d, B=1)
@@ -200,6 +200,26 @@ def test_pure_gates_eg3_eg4_cl_long_and_dod() -> None:
     assert ok2 is False and conc2 == "engineering_not_ready_or_in_progress"
     with pytest.raises(ValueError):
         of_gates.compute_of_dod({"EG3": True})
+
+    # Pre-declared 4-seed pilot triage gate: pass on strong synthetic contrasts, fail when shuf/zm perm p = 0.5
+    p_recs = [
+        _syn_rec(3200 + i, c7=140.0, sh7=42.0, zm7=41.0, nl7=40.0, ci=120.0, shi=38.0, zmi=37.0, nli=40.0)
+        for i in range(4)
+    ]
+    ps = of_life.summarize_of_life_records(p_recs, "P0")
+    eg4_ok, eg4_checks, _ = of_gates.compute_eg4_gate(ps, p_recs)
+    # Full EG4 perm p<0.05 is False at n=4 (min p=0.0625); pilot triage must still pass via pre-declared floor.
+    assert eg4_ok is False
+    adv, ac = of_gates.compute_of_pilot_advance(ps, [{"converged_stop": True}] * 4, eg4_checks, True)
+    assert adv is True, ac
+    bad_p = [
+        _syn_rec(3200 + i, c7=140.0 if i < 2 else 30.0, sh7=42.0, zm7=41.0, nl7=40.0, ci=120.0 if i < 2 else 30.0, shi=38.0, zmi=37.0, nli=40.0)
+        for i in range(4)
+    ]
+    bps = of_life.summarize_of_life_records(bad_p, "P0")
+    _, bec4, _ = of_gates.compute_eg4_gate(bps, bad_p)
+    bad_adv, bad_ac = of_gates.compute_of_pilot_advance(bps, [{"converged_stop": True}] * 4, bec4, True)
+    assert bad_adv is False and bad_ac["cont_shuf_777_perm_p_le_0p125"] is False
 
 
 def test_long_rollout_measure_smoke_and_official_once_reservation(tmp_path: Path) -> None:
