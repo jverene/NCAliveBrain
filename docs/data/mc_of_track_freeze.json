@@ -1,0 +1,147 @@
+{
+  "record_type": "of_track_pre_run_freeze_manifest",
+  "is_scientific_result": false,
+  "engineering_mode": true,
+  "baseline_commit": "af8edffe9e9b512e20c4c1a08f38969fb343d8ef",
+  "spec_doc": "docs/OUTCOME_FEEDBACK_TRACK.md",
+  "protected_and_prior_code_sha256": {
+    "ncalive_brain/microcircuit/engine.py": "68952966242b0ee270da28bae61ab36c11571a946a57d0a0462ec551970a46db",
+    "ncalive_brain/microcircuit/plant.py": "de5fda7a7c853dc28be810db1e7137480f2374bc36fd72ae7250adf48a8be1ab",
+    "ncalive_brain/microcircuit/plasticity.py": "41a64ae46fa33e5604da94016e1e280f7732768e4f280ae96d22c904371249d3",
+    "ncalive_brain/microcircuit/state.py": "3031cdb7f98cfe115061b5bf189f54e93f9679d8469da7bb135fea84af818099",
+    "ncalive_brain/microcircuit/delivery.py": "a58084c8dfafed0d6ddcc5bdb62797e9ee85389e21902735fac478e938370d47",
+    "ncalive_brain/microcircuit/channels.py": "523dc2eb75344b84c57b378005901aeb865ac2091a1a09f2a90f711bac9c2c3e",
+    "ncalive_brain/microcircuit/config.py": "1e723677187e869af1fd51b87be30e0c60be2cf425c8318980330fe7b3f879dc",
+    "ncalive_brain/microcircuit/meta.py": "09def7c2e59768bc91f9139aae7392a0d8b4eb416925d2ebb3cd275aa3c9bd14",
+    "ncalive_brain/microcircuit/diagnostic_budget.py": "3a82aa506ed052332ba9c06a7655546c8693dc7f600ee64f8ab54f9b1529ab0e",
+    "ncalive_brain/microcircuit/provenance.py": "36e84ed9e062414718a2c224c48dd978ceef3a781e387cfbe7fd5f84e65a8f82",
+    "ncalive_brain/microcircuit/evaluation.py": "e01075cd892e6d57db53732d171f0ad842e2ac790a2c1e1e92527b4b2331d29c",
+    "ncalive_brain/microcircuit/tasks.py": "0fec87c56b34e8d3a7f5b454988be12250344a906a2ac7858022d881bcea7101",
+    "ncalive_brain/microcircuit/interventions.py": "31ba183c84c780adce264b50cf28586c89cf81d5ebf2a39b693926f3a7e98433",
+    "ncalive_brain/microcircuit/ladder.py": "658722ad207d6fad5e8f32d8395e6464569bdb03d45abfad7c57c0427c1a157f",
+    "ncalive_brain/microcircuit/ladder_run.py": "a83f9b30cd25fac24bf0c840501f1411b4e6b987c1a2c762fd753bfd238e9d12",
+    "ncalive_brain/microcircuit/eng_func.py": "3124cbe1b466e906b18b885382e99651d86d15d1044741278ead21b74624a92a",
+    "ncalive_brain/microcircuit/eng_integ.py": "c18214ffcc9d87136d7a90880b877b585a5e190a868b9fc225d69ca8585bc099",
+    "ncalive_brain/microcircuit/eng.py": "808a00c701d1101fedb95a8738d2e18502b90712f047db4e84c0307a304b17b5",
+    "ncalive_brain/microcircuit/of_task.py": "a4e233c4d9714a60a1e888748e24ff6b441347e1314c94f0b4735b36beb5743c"
+  },
+  "frozen_scientific_files_sha256": {
+    "docs/data/mc_e_diagnostic_budget.json": "4b0d6a75203b05edcffdbcae8821d6cd6ac2169394f047ad7598ec103b7221e0",
+    "docs/data/mc_ladder_budget.json": "6c8f6babce57eeae778a6a8f31eb729f88c7ee7d2e2338bae8a6c851355a98e9",
+    "docs/data/mc_ladder_summary.json": "057b9841ecaea23609ed376ef53d36b1f2576b8782a8a750b07208c4bf64e650",
+    "docs/data/mc_ladder_calib.json": "d8b295a2f13ad2697c7b2b6c64b5e18bd157ebf69095a95bea7ab3763527f859",
+    "docs/data/mc_ladder_calib_amendment_a1.json": "ee56162cede196eefefa75771f9f33feeac573a959b095383f29eb70fbac61fd",
+    "docs/data/mc_ladder_official_gates.json": "a7dc0249c2321447135d3848d869fc6494c05d5905f24f52461081507d245125",
+    "docs/data/mc_ladder_update_timing.json": "5b752b3b3dfc1bc20d45875a8f4b04e1a581619aa67b6c7e7cf8d1911d86658a",
+    "docs/data/mc_ladder_baseline_freeze.json": "6ea0eb27e7e7e4bd4b60957436cde329bf3704f44347cca1dd43f51b06d1c8f1",
+    "docs/data/mc_d1_summary.json": "0e11b1df2cf3db1145396570b15a097e2264bef87dea5bc4b286997d14c3c562",
+    "docs/data/mc_d3_convergence.json": "6aa2009aa735c1db8512c870878d879bc6b094127ae902fb26bd6ba10cc4975c"
+  },
+  "scientific_budgets_sha256": {
+    "docs/data/mc_e_diagnostic_budget.json": "4b0d6a75203b05edcffdbcae8821d6cd6ac2169394f047ad7598ec103b7221e0",
+    "docs/data/mc_ladder_budget.json": "6c8f6babce57eeae778a6a8f31eb729f88c7ee7d2e2338bae8a6c851355a98e9"
+  },
+  "prior_dev_seeds": [
+    3100,
+    3101,
+    3102,
+    3103,
+    3104,
+    3105,
+    3106,
+    3107,
+    3110,
+    3111,
+    3112,
+    3113,
+    3120,
+    3121,
+    3122,
+    3123,
+    3130,
+    3131,
+    3132,
+    3133
+  ],
+  "of_seed_sets": {
+    "pilot_meta": [
+      3200,
+      3201,
+      3202,
+      3203
+    ],
+    "dev_accept_meta": [
+      3300,
+      3301,
+      3302,
+      3303,
+      3304,
+      3305,
+      3306,
+      3307
+    ],
+    "fresh_sci_of": [
+      3600,
+      3601,
+      3602,
+      3603,
+      3604,
+      3605,
+      3606,
+      3607
+    ],
+    "old_reserved_untouched": [
+      7000,
+      7001,
+      7002,
+      7003,
+      7004,
+      7005,
+      7006,
+      7007
+    ]
+  },
+  "feedback_constants": {
+    "c_hi": 1.8,
+    "c_lo": 0.1,
+    "m_scale": 1.0,
+    "tgt_high_hz": 90.0,
+    "tgt_low_hz": 0.0,
+    "mech_lr": 0.004,
+    "obs_ref_probs": [
+      [
+        0.05,
+        0.08
+      ],
+      [
+        0.15,
+        0.12
+      ],
+      [
+        0.3,
+        0.12
+      ],
+      [
+        0.5,
+        0.12
+      ],
+      [
+        0.8,
+        0.12
+      ],
+      [
+        1.2,
+        0.14
+      ],
+      [
+        1.7,
+        0.15
+      ],
+      [
+        2.4,
+        0.15
+      ]
+    ]
+  },
+  "pilot_meta_run_cap": 20
+}
