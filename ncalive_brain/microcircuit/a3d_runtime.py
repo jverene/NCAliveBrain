@@ -53,12 +53,13 @@ A3D_COMMAND_TYPES = {
     "select_task", "set_plasticity", "set_structural_plasticity", "set_online_learning",
     "apply_lesion", "create_snapshot", "resume_checkpoint", "save_checkpoint",
     "request_cell_details", "request_pathways", "evaluate_snapshot", "report_viewer_metrics",
-    "set_runtime_condition", "set_curriculum_stage", "branch_experiment",
+    "set_runtime_condition", "set_curriculum_stage", "branch_experiment", "step",
 }
 
 ALLOWED_COMMAND_KEYS: dict[str, set[str]] = {
     "start": {"type", "request_id", "speed"},
     "pause": {"type", "request_id"},
+    "step": {"type", "request_id", "n", "ticks", "steps"},
     "set_speed": {"type", "request_id", "speed"},
     "stimulate": {"type", "request_id", "cell_ids", "region", "center", "radius", "fraction", "value", "duration", "duration_ms", "kind"},
     "reward_pulse": {"type", "request_id", "amplitude", "value", "duration_ms", "duration"},
@@ -125,16 +126,98 @@ def permute_pathway_strengths_inplace(
 
 
 class A3DEventBus(EventBus):
-    """EventBus that also closes attached rotating JSONL loggers on `close()`."""
+    """EventBus that also closes attached rotating JSONL loggers and optional bounded summary sink on `close()`."""
 
     def __init__(self, capacity: int = 20_000):
         super().__init__(capacity=capacity)
         self._extra_closers: list[Any] = []
+        self._sink_lock = threading.Lock()
+        self._summary_sink_logger = None
+        self._summary_sink_closed = False
+        self._summary_sink_error_count = 0
+        self._summary_sink_closer_registered = False
 
     def add_closer(self, fn: Any) -> None:
         self._extra_closers.append(fn)
 
+    def attach_summary_sink_logger(self, lg: Any) -> None:
+        with self._sink_lock:
+            self._summary_sink_logger = lg
+            self._summary_sink_closed = False
+            if not self._summary_sink_closer_registered:
+                self.add_closer(self._close_summary_sink)
+                self._summary_sink_closer_registered = True
+
+    def _close_summary_sink(self) -> None:
+        with self._sink_lock:
+            self._summary_sink_closed = True
+            lg = self._summary_sink_logger
+            if lg is not None:
+                try:
+                    lg.close()
+                except Exception:
+                    pass
+
+    def summary_sink_status(self) -> dict[str, Any]:
+        with self._sink_lock:
+            lg = self._summary_sink_logger
+            if lg is None:
+                return {"enabled": False, "error_count": int(self._summary_sink_error_count), "closed": bool(self._summary_sink_closed)}
+            d = dict(lg.summary())
+            d["enabled"] = bool(d.get("enabled", True)) and not self._summary_sink_closed
+            d["logger_enabled_flag"] = bool(d.get("enabled", True))
+            d["error_count"] = int(self._summary_sink_error_count)
+            d["closed"] = bool(self._summary_sink_closed)
+            return d
+
+    def emit(
+        self,
+        step: int,
+        event_type: str,
+        cause: str,
+        ids: dict[str, Any] | None = None,
+        values: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        ev = super().emit(step, event_type, cause, ids=ids, values=values)
+        if self._summary_sink_logger is not None and not self._summary_sink_closed:
+            try:
+                vals_raw = ev.get("values") or {}
+                vals_small: dict[str, Any] = {}
+                if isinstance(vals_raw, dict):
+                    for k, v in vals_raw.items():
+                        if v is None or isinstance(v, (bool, int, str)):
+                            vals_small[str(k)[:64]] = v
+                        elif isinstance(v, float) and math.isfinite(v):
+                            vals_small[str(k)[:64]] = float(v)
+                        if len(vals_small) >= 24:
+                            break
+                ids_raw = ev.get("ids") or {}
+                n_ids_count = None
+                if isinstance(ids_raw, dict):
+                    ic = ids_raw.get("count")
+                    if isinstance(ic, int):
+                        n_ids_count = int(ic)
+                rec = {
+                    "seq": int(ev["seq"]),
+                    "tick": int(ev["step"]),
+                    "type": str(ev["type"]),
+                    "cause": str(ev["cause"]),
+                    "ids_count": n_ids_count,
+                    "values": vals_small,
+                }
+                with self._sink_lock:
+                    lg = self._summary_sink_logger
+                    if lg is not None and not self._summary_sink_closed and lg.enabled:
+                        lg.write_record(rec)
+                        self._summary_sink_written_count = int(getattr(self, "_summary_sink_written_count", 0)) + 1
+                        if self._summary_sink_written_count % 8 == 0:
+                            lg.flush()
+            except Exception:
+                self._summary_sink_error_count += 1
+        return ev
+
     def close(self) -> None:
+        self._summary_sink_closed = True
         super().close()
         for fn in list(self._extra_closers):
             try:
@@ -218,6 +301,8 @@ class A3DRuntime:
         condition: str | None = None,
         enable_logging: bool | None = None,
         log_dir: str | Path | None = None,
+        enable_summary_log_sink: bool = False,
+        summary_log_dir: str | Path | None = None,
     ):
         if organism is not None:
             self.organism = organism
@@ -260,16 +345,356 @@ class A3DRuntime:
         self._metrics_history: deque[dict[str, Any]] = deque(maxlen=400)
         self.metrics = SimpleNamespace(latest={}, history=self._metrics_history)
         self.state = SimpleNamespace(phase="mature", geometry_version=1)
+        self._auto_ckpt_interval_override: int | None = None
+        self._auto_ckpt_keep_last_override: int | None = None
+        self._auto_ckpt_dir_override: str | None = None
+        self._auto_ckpt_busy = False
+        self._auto_ckpt_closing = False
+        self._auto_ckpt_thread: threading.Thread | None = None
+        self._auto_ckpt_last_step = int(self.lifetime_step)
+        self._auto_ckpt_last_info: dict[str, Any] = {}
+        self._auto_ckpt_verified_total = 0
+        self._auto_ckpt_deleted_total = 0
+        self._auto_ckpt_failed_total = 0
+        self._auto_ckpt_last_error: str | None = None
+        self._auto_ckpt_last_verify_ms = 0.0
+        self._last_frozen_probe_scores: dict[str, dict[str, Any]] = {}
+        self._dash_prev_rates: tuple[int, int, int] | None = None
 
         # Wrap engine EventBus in A3DEventBus so server `service.stop()` closes rotating logs too.
         old_bus = self.organism.engine.events
         bus = A3DEventBus(capacity=int(old_bus.capacity))
         bus.load_state_dict(old_bus.state_dict())
+        bus.add_closer(self._join_auto_ckpt_thread)
         bus.add_closer(self.close_logs)
         self.organism.engine.events = bus
 
         self._build_views_and_caches()
+        if enable_summary_log_sink or summary_log_dir is not None:
+            self.enable_summary_log_sink(summary_log_dir)
         self._refresh_metrics(force=True)
+
+    # ------------------------------------------------------------------ Step 7 hardening helpers (additive)
+
+    @staticmethod
+    def _atomic_json_write(path: Path, obj: dict[str, Any]) -> None:
+        import json as _json
+        import os as _os
+
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(path.name + f".tmp.{_os.getpid()}.{threading.get_ident()}")
+        tmp.write_text(_json.dumps(obj, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        _os.replace(str(tmp), str(path))
+
+    def _effective_auto_ckpt_interval(self) -> int:
+        if self._auto_ckpt_interval_override is not None:
+            return int(self._auto_ckpt_interval_override)
+        return int(self.a3d_cfg.runtime.auto_checkpoint_interval_ticks)
+
+    def _effective_auto_ckpt_keep_last(self) -> int:
+        if self._auto_ckpt_keep_last_override is not None:
+            return int(self._auto_ckpt_keep_last_override)
+        return int(self.a3d_cfg.runtime.auto_checkpoint_keep_last)
+
+    def _effective_auto_ckpt_dir(self) -> str:
+        if self._auto_ckpt_dir_override:
+            return str(self._auto_ckpt_dir_override)
+        return str(Path(self.a3d_cfg.runtime.checkpoints_dir) / "auto_verified")
+
+    def configure_auto_checkpoints(
+        self,
+        interval_ticks: int | None = None,
+        keep_last: int | None = None,
+        directory: str | Path | None = None,
+    ) -> dict[str, Any]:
+        if interval_ticks is not None and int(interval_ticks) < 0:
+            raise ValueError("interval_ticks must be >= 0 (0 disables auto checkpoints)")
+        if keep_last is not None and int(keep_last) < 1:
+            raise ValueError("keep_last must be >= 1")
+        self._auto_ckpt_interval_override = (int(interval_ticks) if interval_ticks is not None else None)
+        self._auto_ckpt_keep_last_override = (int(keep_last) if keep_last is not None else None)
+        self._auto_ckpt_dir_override = (str(directory) if directory is not None else None)
+        self._auto_ckpt_last_step = int(self.lifetime_step)
+        if hasattr(self, "_cfg_view"):
+            with self.lock:
+                self._refresh_metrics(force=True)
+        return self.auto_checkpoint_status_snapshot()
+
+    def wait_for_auto_checkpoints(self, timeout_s: float = 15.0) -> bool:
+        end = time.time() + float(timeout_s)
+        while time.time() < end:
+            with self.lock:
+                busy = bool(self._auto_ckpt_busy)
+            if not busy:
+                return True
+            time.sleep(0.02)
+        with self.lock:
+            return not bool(self._auto_ckpt_busy)
+
+    def _join_auto_ckpt_thread(self, timeout_s: float = 15.0) -> bool:
+        with self.lock:
+            self._auto_ckpt_closing = True
+            th = self._auto_ckpt_thread
+        if th is not None and th.is_alive() and th is not threading.current_thread():
+            th.join(timeout=float(timeout_s))
+        return not (th is not None and th.is_alive())
+
+    def auto_checkpoint_status_snapshot(self) -> dict[str, Any]:
+        info = dict(self._auto_ckpt_last_info)
+        return {
+            "enabled": bool(self._effective_auto_ckpt_interval() > 0),
+            "interval_ticks": int(self._effective_auto_ckpt_interval()),
+            "keep_last": int(self._effective_auto_ckpt_keep_last()),
+            "directory": str(self._effective_auto_ckpt_dir()),
+            "busy": bool(self._auto_ckpt_busy),
+            "closing": bool(self._auto_ckpt_closing),
+            "last_verified_tick": info.get("tick") if info.get("verified") else None,
+            "verified_total": int(self._auto_ckpt_verified_total),
+            "deleted_rotated_total": int(self._auto_ckpt_deleted_total),
+            "failed_total": int(self._auto_ckpt_failed_total),
+            "last_error": self._auto_ckpt_last_error,
+            "last_verify_ms": float(self._auto_ckpt_last_verify_ms),
+            "latest_verified": info if info else None,
+            "n_auto_ckpt_files_retained": int(info.get("n_auto_ckpt_files_retained", 0)) if info else 0,
+        }
+
+    def _maybe_schedule_auto_checkpoint(self) -> None:
+        if self._auto_ckpt_closing:
+            return
+        interval = self._effective_auto_ckpt_interval()
+        if interval <= 0:
+            return
+        org = self.organism
+        if org.diverged:
+            return
+        t_now = int(org.lifetime_step)
+        with self.lock:
+            if self._auto_ckpt_closing or self._auto_ckpt_busy:
+                return
+            if t_now - int(self._auto_ckpt_last_step) < interval:
+                return
+            sd_snap = cpu_clone_tree(org.state_dict())
+            keep_last = int(self._effective_auto_ckpt_keep_last())
+            out_dir = Path(self._effective_auto_ckpt_dir())
+            out_dir.mkdir(parents=True, exist_ok=True)
+            self._auto_ckpt_busy = True
+            self._auto_ckpt_last_step = t_now
+            th = threading.Thread(
+                target=self._auto_ckpt_worker_main,
+                args=(sd_snap, t_now, str(out_dir), keep_last),
+                name="a3d-auto-checkpoint",
+                daemon=True,
+            )
+            self._auto_ckpt_thread = th
+            th.start()
+
+    def _auto_ckpt_worker_main(self, sd_snap: dict[str, Any], t_now: int, out_dir_s: str, keep_last: int) -> None:
+        from ncalive_brain.microcircuit.a3d_hashes import sha256_file
+
+        p_info: dict[str, Any] = {"tick": int(t_now), "verified": False}
+        ev_cause = "auto_checkpoint_verify_failed"
+        ev_vals: dict[str, Any] = {}
+        err_msg: str | None = None
+        try:
+            out_dir = Path(out_dir_s)
+            out_dir.mkdir(parents=True, exist_ok=True)
+            p = out_dir / f"ckpt_step_{int(t_now):09d}.pt"
+            save_ms = float(save_checkpoint_file(sd_snap, str(p)))
+            t_ver0 = time.perf_counter()
+            reloaded = load_checkpoint_file(str(p), map_location="cpu")
+            kind_ok = isinstance(reloaded, dict) and reloaded.get("kind") == "mc_a3d_organism"
+            tick_ok = bool(kind_ok and int(reloaded["engine_sd"]["state"]["tick"]) == int(t_now))
+            st_a = sd_snap["engine_sd"]["state"]
+            st_b = reloaded["engine_sd"]["state"]
+            cell_ok = bool(torch.equal(st_a["cell_ch"], st_b["cell_ch"]))
+            edge_ok = bool(torch.equal(st_a["edge_ch"], st_b["edge_ch"]))
+            src_ok = bool(torch.equal(sd_snap["engine_sd"]["state"]["topology"]["edge_src"], reloaded["engine_sd"]["state"]["topology"]["edge_src"]))
+            dst_ok = bool(torch.equal(sd_snap["engine_sd"]["state"]["topology"]["edge_dst"], reloaded["engine_sd"]["state"]["topology"]["edge_dst"]))
+            verified = bool(kind_ok and tick_ok and cell_ok and edge_ok and src_ok and dst_ok)
+            fsha = sha256_file(str(p))
+            verify_ms = float((time.perf_counter() - t_ver0) * 1000.0)
+            sidecar = Path(str(p) + ".sha256.json")
+            side_obj = {
+                "file": p.name,
+                "tick": int(t_now),
+                "file_sha256": fsha,
+                "verified": bool(verified),
+                "save_ms": float(save_ms),
+                "verify_ms": float(verify_ms),
+                "reload_tick_matches": bool(tick_ok),
+                "reload_cell_ch_edge_ch_src_dst_bitwise_equal": bool(cell_ok and edge_ok and src_ok and dst_ok),
+                "verification_method": "atomic_save_then_reload_from_disk_and_full_tensor_bitwise_compare_plus_sha256_file",
+            }
+            self._atomic_json_write(sidecar, side_obj)
+
+            deleted_now = 0
+            n_files_after = 0
+            pointer_ok = False
+            if verified:
+                pointer = {
+                    "tick": int(t_now),
+                    "path": str(p.resolve()),
+                    "file_sha256": fsha,
+                    "sidecar_path": str(sidecar.resolve()),
+                    "verified": True,
+                    "save_ms": float(save_ms),
+                    "verify_ms": float(verify_ms),
+                    "keep_last": int(keep_last),
+                }
+                ptr_path = out_dir / "latest_verified_checkpoint.json"
+                self._atomic_json_write(ptr_path, pointer)
+                import json as _json
+                back = _json.loads(ptr_path.read_text(encoding="utf-8"))
+                pointer_ok = bool(back.get("file_sha256") == fsha and int(back.get("tick")) == int(t_now) and back.get("verified") is True)
+                if pointer_ok:
+                    files = sorted(out_dir.glob("ckpt_step_*.pt"), key=lambda x: x.name)
+                    while len(files) > int(keep_last):
+                        victim = files.pop(0)
+                        if victim.resolve() == p.resolve():
+                            break
+                        try:
+                            vtick = int(victim.stem.split("_")[-1])
+                        except Exception:
+                            vtick = -1
+                        if vtick < 0 or vtick >= int(t_now):
+                            continue
+                        try:
+                            victim.unlink()
+                        except FileNotFoundError:
+                            pass
+                        vs = Path(str(victim) + ".sha256.json")
+                        try:
+                            vs.unlink()
+                        except FileNotFoundError:
+                            pass
+                        deleted_now += 1
+                    n_files_after = len(list(out_dir.glob("ckpt_step_*.pt")))
+                    pointer["n_auto_ckpt_files_retained"] = int(n_files_after)
+                    pointer["rotation_pointer_verified_before_delete"] = True
+                    p_info = dict(pointer)
+                else:
+                    p_info = {**pointer, "pointer_readback_ok": False}
+                    err_msg = "latest_verified_checkpoint pointer readback mismatch"
+            else:
+                p_info = {
+                    "tick": int(t_now),
+                    "path": str(p.resolve()),
+                    "verified": False,
+                    "save_ms": float(save_ms),
+                    "verify_ms": float(verify_ms),
+                    "reload_flags": [kind_ok, tick_ok, cell_ok, edge_ok, src_ok, dst_ok],
+                }
+                err_msg = "reload tensor verification failed"
+
+            with self.lock:
+                self._auto_ckpt_last_info = dict(p_info)
+                if verified and pointer_ok:
+                    self._auto_ckpt_verified_total += 1
+                    self._auto_ckpt_deleted_total += int(deleted_now)
+                    self._auto_ckpt_last_verify_ms = float(verify_ms)
+                    self._auto_ckpt_last_error = None
+                    ev_cause = "auto_checkpoint_verified"
+                    ev_vals = {"tick": int(t_now), "path": str(p.resolve()), "file_sha256": fsha, "verify_ms": float(verify_ms), "verified": True, "n_deleted_rotated": int(deleted_now)}
+                else:
+                    self._auto_ckpt_failed_total += 1
+                    self._auto_ckpt_last_error = err_msg
+                    ev_cause = "auto_checkpoint_verify_failed"
+                    ev_vals = {"tick": int(t_now), "path": str(p.resolve()), "verified": False, "error": str(err_msg)}
+                self._auto_ckpt_busy = False
+                self.events.emit(int(t_now), "checkpoint", ev_cause, values=ev_vals)
+                self._refresh_metrics(force=True)
+        except Exception as exc:
+            with self.lock:
+                self._auto_ckpt_failed_total += 1
+                self._auto_ckpt_last_error = f"{type(exc).__name__}: {exc}"
+                self._auto_ckpt_busy = False
+                try:
+                    self.events.emit(int(t_now), "checkpoint", "auto_checkpoint_exception", values={"tick": int(t_now), "error": str(self._auto_ckpt_last_error)[:300]})
+                except Exception:
+                    pass
+                try:
+                    self._refresh_metrics(force=True)
+                except Exception:
+                    pass
+        finally:
+            del sd_snap
+
+    def enable_summary_log_sink(
+        self,
+        directory: str | Path | None = None,
+        max_bytes_per_file: int | None = None,
+        max_files: int | None = None,
+    ) -> dict[str, Any]:
+        from ncalive_brain.microcircuit.a3d_logging import RotatingJsonlLogger
+
+        d = Path(directory) if directory is not None else Path(self.a3d_cfg.runtime.event_log_dir) / "summary_eventbus"
+        mb = int(max_bytes_per_file) if max_bytes_per_file is not None else int(self.a3d_cfg.runtime.event_log_max_bytes_per_file)
+        mf = int(max_files) if max_files is not None else int(self.a3d_cfg.runtime.event_log_max_files)
+        lg = RotatingJsonlLogger(d, prefix="eventbus_summary", max_bytes_per_file=mb, max_files=mf, enabled=True, resume_existing=True)
+        bus = self.events
+        if not isinstance(bus, A3DEventBus):
+            lg.close()
+            raise RuntimeError("summary sink requires A3DEventBus on runtime organism")
+        bus.attach_summary_sink_logger(lg)
+        with self.lock:
+            if hasattr(self, "_cfg_view"):
+                self._refresh_metrics(force=True)
+        return bus.summary_sink_status()
+
+    def _summary_sink_status_snapshot(self) -> dict[str, Any]:
+        bus = self.events
+        if isinstance(bus, A3DEventBus):
+            return bus.summary_sink_status()
+        return {"enabled": False}
+
+    def _build_curriculum_dashboard(self, latest: dict[str, Any]) -> dict[str, Any]:
+        org = self.organism
+        t_now = int(org.lifetime_step)
+        born = int(org.synapses_created_total)
+        prun = int(org.synapses_pruned_total)
+        rate_b = 0.0
+        rate_p = 0.0
+        if self._dash_prev_rates is not None:
+            pt, pb, pp = self._dash_prev_rates
+            if t_now > int(pt):
+                dt = float(t_now - int(pt))
+                rate_b = max(0.0, float(born - int(pb))) * 1000.0 / dt
+                rate_p = max(0.0, float(prun - int(pp))) * 1000.0 / dt
+        self._dash_prev_rates = (int(t_now), int(born), int(prun))
+        lc = self._auto_ckpt_last_info.get("tick") if self._auto_ckpt_last_info.get("verified") else None
+        age_ck = (int(t_now) - int(lc)) if lc is not None else None
+        bus = self.events
+        q_len = len(getattr(bus, "_events", ()))
+        return {
+            "lifetime_step": int(t_now),
+            "tick": int(org.tick),
+            "curriculum_phase": str(latest.get("curriculum_phase", getattr(org, "curriculum_stage_name", ""))),
+            "curriculum_stage_index": int(getattr(org, "curriculum_stage_index", -1)),
+            "curriculum_stage_name": str(getattr(org, "curriculum_stage_name", "")),
+            "edge_count": int(org.engine.E),
+            "mean_s_ampa": float(latest.get("mean_s_ampa", 0.0)),
+            "synapses_created_total": int(born),
+            "synapses_pruned_total": int(prun),
+            "creation_rate_per_1k_ticks_since_prev_metrics": float(rate_b),
+            "prune_rate_per_1k_ticks_since_prev_metrics": float(rate_p),
+            "online_o_ro_ewma_diff_hz": float(org.o_ro_ewma_t1 - org.o_ro_ewma_t0),
+            "online_o_ro_ewma_count": int(org.o_ro_ewma_count),
+            "sim_steps_per_sec_ema": float(self._sim_sps_ema),
+            "rss_mb": float(self._rss_mb),
+            "last_verified_checkpoint_tick": (int(lc) if lc is not None else None),
+            "last_verified_checkpoint_age_ticks": age_ck,
+            "auto_checkpoint_busy": bool(self._auto_ckpt_busy),
+            "auto_checkpoint_verified_total": int(self._auto_ckpt_verified_total),
+            "event_queue_size": int(q_len),
+            "event_bus_capacity": int(getattr(bus, "capacity", 0)),
+            "saved_snapshots_count": int(len(self.saved_snapshots)),
+            "saved_snapshots_cap": int(self.max_saved_snapshots),
+            "branch_results_count": int(len(self.branch_results)),
+            "branch_results_cap": int(self.max_branch_results),
+            "last_frozen_probe_o_ro_diff_hz_by_task": {k: float(v["o_ro_diff_hz"]) for k, v in self._last_frozen_probe_scores.items()},
+            "diverged": bool(org.diverged),
+            "running": bool(org.running),
+        }
 
     # ------------------------------------------------------------------ properties expected by server.py
 
@@ -344,6 +769,7 @@ class A3DRuntime:
 
     def close(self) -> None:
         self.running = False
+        self._join_auto_ckpt_thread()
         try:
             self.events.close()
         except Exception:
@@ -466,6 +892,8 @@ class A3DRuntime:
             inst = done / dt_w
             self._sim_sps_ema = 0.9 * self._sim_sps_ema + 0.1 * inst if self._sim_sps_ema > 0 else inst
         self.state.geometry_version = 1
+        if done > 0:
+            self._maybe_schedule_auto_checkpoint()
         return done
 
     def step(self, n: int = 1) -> dict[str, Any]:
@@ -735,6 +1163,9 @@ class A3DRuntime:
             "config_sha256": str(org.a3d_cfg.config_sha256()),
             "curriculum_dashboard": self._curriculum_dashboard(),
         }
+        latest["curriculum_dashboard"] = self._build_curriculum_dashboard(latest)
+        latest["auto_checkpoint"] = self.auto_checkpoint_status_snapshot()
+        latest["summary_log_sink"] = self._summary_sink_status_snapshot()
         self.metrics.latest = latest
         if not self._metrics_history or self._metrics_history[-1]["step"] != t_step:
             if not self._metrics_history or (t_step - self._metrics_history[-1]["step"]) >= 10 or force:
@@ -1348,7 +1779,24 @@ class A3DRuntime:
         if ctype == "pause":
             org.running = False
             self.events.emit(self.lifetime_step, "control", "pause", values={})
+            self._refresh_metrics(force=True)
             return self._ok(ctype, {"running": False})
+
+        if ctype == "step":
+            raw_n = cmd.get("n", cmd.get("ticks", cmd.get("steps")))
+            if isinstance(raw_n, bool) or not isinstance(raw_n, (int, float)):
+                raise ValueError("step requires numeric integer n")
+            n_i = int(raw_n)
+            if n_i != float(raw_n) or n_i < 0 or n_i > 200_000:
+                raise ValueError("step n must be integer in [0, 200000]")
+            org.running = False
+            done = self._step_chunk(n_i)
+            self._refresh_metrics(force=True)
+            self.events.emit(
+                self.lifetime_step, "control", "step_command",
+                values={"requested_ticks": int(n_i), "stepped_ticks": int(done), "diverged": bool(org.diverged), "checkpoint_auto_restored": False},
+            )
+            return self._ok(ctype, {"requested_ticks": int(n_i), "stepped_ticks": int(done), "lifetime_step": self.lifetime_step, "diverged": bool(org.diverged), "running": bool(org.running), "checkpoint_auto_restored": False})
 
         if ctype == "set_speed":
             sp = _fnum(cmd.get("speed", self.speed_steps_per_sec), "speed", 0.0, 1e7)
@@ -1828,7 +2276,11 @@ class A3DRuntime:
                     res_fields["retention_old_mean_accuracy"] = acc
                     res_fields["current_mapping_probe_accuracy"] = acc
                 with self.lock:
+                    self._last_frozen_probe_scores[str(tname)] = {"o_ro_diff_hz": float(res_fields["o_ro_diff_hz"]), "o_anticip_diff_hz": float(res_fields["o_anticip_diff_hz"]), "ridge_accuracy": float(acc), "tick": int(self.lifetime_step)}
+                    while len(self._last_frozen_probe_scores) > 16:
+                        self._last_frozen_probe_scores.pop(next(iter(self._last_frozen_probe_scores.keys())))
                     self.events.emit(self.lifetime_step, "eval", "evaluate_snapshot", values={"accuracy": acc, "o_ro_diff_hz": res_fields["o_ro_diff_hz"], "snapshot_name": cmd.get("snapshot_name")})
+                self._refresh_metrics(force=True)
                 return self._ok(ctype, res_fields)
             except Exception as exc:
                 res = self._err(ctype, f"{type(exc).__name__}: {exc}")

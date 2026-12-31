@@ -108,6 +108,11 @@ def main(argv: list[str] | None = None) -> int:
     p_serve_a3d.add_argument("--condition", default=None, choices=["no_learning", "weight_only", "weight_plus_structure"])
     p_serve_a3d.add_argument("--log-dir", default=None)
     p_serve_a3d.add_argument("--curriculum-lock", default=None, help="Optional A3D Step 4 curriculum lock JSON path (additive controller attach)")
+    p_serve_a3d.add_argument("--auto-checkpoint-interval", type=int, default=None, help="Additive Step 7 auto-checkpoint interval in ticks (0 disables; overrides instance setting only, YAML unchanged)")
+    p_serve_a3d.add_argument("--auto-checkpoint-keep-last", type=int, default=None, help="Additive Step 7 verified auto-checkpoint rotation keep_last")
+    p_serve_a3d.add_argument("--auto-checkpoint-dir", default=None, help="Additive Step 7 verified auto-checkpoint directory")
+    p_serve_a3d.add_argument("--summary-log-dir", default=None, help="Optional Step 7 bounded rotating EventBus summary JSONL directory")
+    p_serve_a3d.add_argument("--summary-log-max-files", type=int, default=None, help="Optional summary sink max retained files cap")
 
     p_head_a3d = sub.add_parser("headless-a3d", help="Run A3D arm A persistent 3D organism headless (additive)")
     p_head_a3d.add_argument("--config", default="configs/microcircuit/a3d_fixed_4k.yaml")
@@ -302,6 +307,14 @@ def main(argv: list[str] | None = None) -> int:
                     raise SystemExit(f"Failed to resume A3D checkpoint: {res.get('error')}")
             if getattr(args, "curriculum_lock", None):
                 _apply_a3d_curriculum_lock(rt, str(args.curriculum_lock), args.condition, bool(args.resume))
+            if any(v is not None for v in (args.auto_checkpoint_interval, args.auto_checkpoint_keep_last, args.auto_checkpoint_dir)):
+                rt.configure_auto_checkpoints(
+                    interval_ticks=args.auto_checkpoint_interval,
+                    keep_last=args.auto_checkpoint_keep_last,
+                    directory=args.auto_checkpoint_dir,
+                )
+            if getattr(args, "summary_log_dir", None):
+                rt.enable_summary_log_sink(str(args.summary_log_dir), max_files=(int(args.summary_log_max_files) if args.summary_log_max_files else None))
             rt.speed_steps_per_sec = float(args.speed)
             if args.autostart:
                 rt.running = True

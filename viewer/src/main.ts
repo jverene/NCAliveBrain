@@ -418,6 +418,21 @@ function syncControlFlags(plas: boolean, struct: boolean, online: boolean, runni
       cb.textContent = '';
       cb.classList.add('hidden');
     }
+    const mRec = m as unknown as Record<string, unknown>;
+    const dash = mRec.curriculum_dashboard as Record<string, unknown> | undefined;
+    const db = $('longrun-dash-badge');
+    if (dash && typeof dash === 'object') {
+      const ckTick = dash.last_verified_checkpoint_tick;
+      const eCnt = dash.edge_count;
+      const bTot = dash.synapses_created_total;
+      const pTot = dash.synapses_pruned_total;
+      const ckTxt = typeof ckTick === 'number' ? `ckpt ${ckTick}` : 'no auto ckpt';
+      db.textContent = `life E ${typeof eCnt === 'number' ? eCnt : 0} · +${typeof bTot === 'number' ? bTot : 0}/-${typeof pTot === 'number' ? pTot : 0} · ${ckTxt}`;
+      db.classList.remove('hidden');
+    } else {
+      db.textContent = '';
+      db.classList.add('hidden');
+    }
   }
 }
 
