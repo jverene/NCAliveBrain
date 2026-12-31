@@ -69,7 +69,7 @@ from ncalive_brain.microcircuit.a3d_seeds import (
 )
 from ncalive_brain.microcircuit.a3d_step2_workers import (
     _validate_reused_l0_rows,
-    compare_org_payloads_bitwise,
+    evaluate_longrun_summaries,
     worker_step2_dispatch,
 )
 from ncalive_brain.microcircuit.pool_context import make_spawn_context
@@ -766,82 +766,59 @@ def part_longrun(args: argparse.Namespace) -> dict[str, Any]:
     dt_exact = float(build_mc_config(cfg, organism_seed=seed_lr).plant.dt_ms)
     lr_init_path = _ensure_init_org_sd_path(cfg, seed_lr, topo, f"longrunwo_{cfg.config_sha256()[:10]}")
     ck_dir = SCRATCH_DIR / "longrun_ckpts" / f"cfg_{cfg.config_sha256()[:12]}"
+    if not is_official and args.out_json:
+        ck_dir = SCRATCH_DIR / "longrun_smoke_ckpts"
     ck_dir.mkdir(parents=True, exist_ok=True)
+
+    scaling_n_values = [int(x) for x in str(args.scaling_n_values).split(",") if x.strip()] if args.scaling_n_values else [1000, 2000, 4000]
 
     jobs = [
         {
             "kind": "longrun_u", "dispatch": "longrun_u", "a3d_cfg_dict": cfg.to_dict(), "seed": seed_lr,
             "topo_path": str(topo_path), "init_org_sd_path": str(lr_init_path),
             "total_ticks": total_ticks, "window_ticks": int(args.longrun_window_ticks),
+            "split_tick": split_tick, "u_periodic_ckpt_ticks": [t for t in (20000, 40000, 60000, 80000) if t < total_ticks],
+            "probe_trials": int(args.longrun_probe_trials), "probe_fit_trials": int(args.longrun_probe_fit_trials),
             "ckpt_dir": str(ck_dir / "U"), "num_threads": 1,
         },
         {
             "kind": "longrun_r", "dispatch": "longrun_r", "a3d_cfg_dict": cfg.to_dict(), "seed": seed_lr,
             "topo_path": str(topo_path), "init_org_sd_path": str(lr_init_path),
             "total_ticks": total_ticks, "window_ticks": int(args.longrun_window_ticks),
-            "split_tick": split_tick, "ckpt_dir": str(ck_dir / "R"), "num_threads": 1,
+            "split_tick": split_tick, "ckpt_dir": str(ck_dir / "R"),
+            "probe_trials": int(args.longrun_probe_trials), "probe_fit_trials": int(args.longrun_probe_fit_trials),
+            "num_threads": 1,
         },
         {
             "kind": "sparse_scaling", "dispatch": "sparse_scaling", "a3d_cfg_dict": cfg.to_dict(),
-            "seed": seed_lr, "timed_ticks": int(args.scaling_timed_ticks), "num_threads": 1,
+            "seed": seed_lr, "timed_ticks": int(args.scaling_timed_ticks), "scaling_n_values": scaling_n_values,
+            "num_threads": 1,
         },
         {
             "kind": "extra_resume_audit", "dispatch": "extra_resume_audit", "a3d_cfg_dict": cfg.to_dict(),
-            "init_org_sd_path": str(lr_init_path), "num_threads": 1,
+            "init_org_sd_path": str(lr_init_path), "extra_resume_total_ticks": int(args.extra_resume_total_ticks),
+            "num_threads": 1,
         },
     ]
 
-    raw = _run_pool_jobs(jobs, args.workers, SCRATCH_DIR / "longrun_jobs_results.jsonl", "longrun_and_scaling")
+    raw = _run_pool_jobs(jobs, args.workers, SCRATCH_DIR / ("longrun_jobs_results.jsonl" if is_official else "longrun_smoke_jobs_results.jsonl"), "longrun_and_scaling")
     by_kind = {str(r["kind"]): r for r in raw}
     u = by_kind["longrun_u"]
     r = by_kind["longrun_r"]
     sc = by_kind["sparse_scaling"]
     extra_res = by_kind["extra_resume_audit"]
 
-    # Load saved final and mid .pt checkpoints from disk for exact payload bitwise comparison.
     u_fin_sd = load_checkpoint_file(u["final_checkpoint_path"], map_location="cpu")
     r_fin_sd = load_checkpoint_file(r["final_checkpoint_path"], map_location="cpu")
-    fin_cmp = compare_org_payloads_bitwise(u_fin_sd, r_fin_sd)
-
     u_mid_path = Path(u["final_checkpoint_path"]).parent / f"U_step_{split_tick}.pt"
     r_mid_path = r["mid_checkpoint_path"]
-    mid_cmp = {"checked": False}
-    if u_mid_path.exists():
-        u_mid_sd = load_checkpoint_file(str(u_mid_path), map_location="cpu")
-        r_mid_sd = load_checkpoint_file(str(r_mid_path), map_location="cpu")
-        mid_cmp = compare_org_payloads_bitwise(u_mid_sd, r_mid_sd)
-        mid_cmp["checked"] = True
+    u_mid_sd = load_checkpoint_file(str(u_mid_path), map_location="cpu") if u_mid_path.exists() else None
+    r_mid_sd = load_checkpoint_file(str(r_mid_path), map_location="cpu") if Path(r_mid_path).exists() else None
 
-    probe_keys = ("o_anticip_diff_hz", "o_ro_diff_hz", "o_postcue_diff_hz", "mean_e_rate_hz", "ridge_acc")
-    probe_identical = bool(all(abs(float(u["probe_777"][k]) - float(r["probe_777"][k])) == 0.0 for k in probe_keys))
-
-    def _stab_pass(s: dict[str, Any]) -> tuple[bool, dict[str, bool]]:
-        chk = {
-            "nonfinite_ok": bool(s["nonfinite_ok"]) and not bool(s["diverged"]),
-            "lifetime_step_end_matches_target": int(s["lifetime_step_end"]) == total_ticks and bool(s["tick_monotonic_expected"]),
-            "zero_episodic_resets": int(s["n_episodic_resets"]) == 0,
-            "mean_e_rate_overall_in_0_5_to_45": 0.5 <= float(s["mean_e_rate_hz_overall"]) <= 45.0,
-            "spatial_index_rebuild_count_is_1": int(s["spatial_index_rebuild_count"]) == 1,
-            "zero_dense_all_edge_passes": int(s["dense_all_edge_passes_delta"]) == 0,
-        }
-        if s["role"] == "U_uninterrupted":
-            chk["last_10k_e_rate_in_0_5_to_45"] = 0.5 <= float(s["last_10k_e_rate_hz"]) <= 45.0
-            chk["last_to_first_10k_ratio_in_bounds"] = 0.25 <= float(s["last_to_first_10k_e_rate_ratio"]) <= 4.0
-            chk["s_ampa_means_within_bounds_not_saturated"] = bool(s["s_ampa_mean_within_bounds"])
-            chk["edge_materialization_fraction_lt_0_05"] = float(s["edge_rows_materialized_fraction_of_edge_ticks"]) < 0.05
-            chk["tensor_state_bytes_constant"] = bool(s["tensor_state_bytes_constant"])
-            chk["topology_unchanged_weight_only"] = bool(s["topology_unchanged_weight_only"])
-        return bool(all(chk.values())), chk
-
-    stab_u_ok, stab_u_chk = _stab_pass(u)
-    stab_r_ok, stab_r_chk = _stab_pass(r)
-
-    resume_ok = bool(
-        r["resume_tick_restored_exact_not_zero"] and r["running_false_after_resume"]
-        and mid_cmp.get("all_bitwise", False) and fin_cmp["all_bitwise"] and probe_identical
+    ev = evaluate_longrun_summaries(
+        u, r, sc, extra_res, u_mid_sd, r_mid_sd, u_fin_sd, r_fin_sd, total_ticks, split_tick
     )
-    scaling_ok = bool(sc["linear_in_E_bytes_check_ok"] and sc["all_no_dense_node_pair_tensors"] and sc["all_spatial_rebuild_once"] and sc["E_over_N_spread_frac"] < 0.05)
-    longrun_pass = bool(stab_u_ok and stab_r_ok and resume_ok and scaling_ok and extra_res["all_pass"])
+    longrun_pass = bool(ev["step2_longrun_pass"])
 
     summary_manifests = [
         _parent_summary_manifest(
@@ -869,16 +846,8 @@ def part_longrun(args: argparse.Namespace) -> dict[str, Any]:
         "split_tick": split_tick,
         "longrun_u": {k: v for k, v in u.items() if k != "windows"},
         "longrun_r": {k: v for k, v in r.items() if k != "windows"},
-        "stability_u_checks": stab_u_chk,
-        "stability_r_checks": stab_r_chk,
-        "stability_u_pass": stab_u_ok,
-        "stability_r_pass": stab_r_ok,
-        "mid_40k_checkpoint_bitwise_comparison": mid_cmp,
-        "final_100k_checkpoint_bitwise_comparison": fin_cmp,
-        "final_frozen_probe_777_metrics_identical_U_vs_R": probe_identical,
-        "resume_and_continuation_bitwise_pass": resume_ok,
+        **ev,
         "sparse_scaling": sc,
-        "sparse_scaling_pass": scaling_ok,
         "extra_resume_audit": extra_res,
         "step2_longrun_pass": longrun_pass,
         "summary_manifests": summary_manifests,
@@ -909,6 +878,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--longrun-window-ticks", type=int, default=10000)
     ap.add_argument("--scaling-timed-ticks", type=int, default=2000)
     ap.add_argument("--reuse-l0", action="store_true", help="Validate and reuse persisted calib_l0_results.jsonl rows matching exact expected job config/topology hashes (for resuming after post-L0 non-L0 failure)")
+    ap.add_argument("--scaling-n-values", default=None, help="Comma-separated N list for sparse scaling job (default 1000,2000,4000)")
+    ap.add_argument("--longrun-probe-trials", type=int, default=40)
+    ap.add_argument("--longrun-probe-fit-trials", type=int, default=24)
+    ap.add_argument("--extra-resume-total-ticks", type=int, default=9000)
     ap.add_argument("--gate-raw", default=None, help="Path to persisted gate_results.jsonl for --part assemble (zero gate simulation)")
     args = ap.parse_args(argv)
 

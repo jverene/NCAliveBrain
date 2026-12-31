@@ -495,6 +495,61 @@ def test_run_one_life_and_probes_end_to_end_and_reuse_guard(tmp_path):
         _validate_reused_l0_rows(rows_ok, runner_jobs, "topo_OTHER")
 
 
+def test_longrun_workers_and_pure_parent_evaluator_tiny_n(tmp_path):
+    from ncalive_brain.checkpoint import save_checkpoint_file
+    from ncalive_brain.microcircuit.a3d_step2_workers import (
+        evaluate_longrun_summaries,
+        worker_extra_resume_audit,
+        worker_longrun_r,
+        worker_longrun_u,
+        worker_sparse_scaling,
+    )
+
+    prev_threads = torch.get_num_threads()
+    try:
+        cfg = _small_cfg(360, sensory_cells_per_cue=6, readout_cells_per_group=8)
+        seed = int(A3D_LIFE_SEEDS[0])
+        org = A3DOrganism(cfg, seed=seed, condition="weight_only", enable_logging=False)
+        init_sd = org.state_dict()
+        org.close_logs()
+        init_p = tmp_path / "init_lr.pt"
+        save_checkpoint_file(init_sd, str(init_p))
+
+        u_job = {
+            "kind": "longrun_u", "a3d_cfg_dict": cfg.to_dict(), "seed": seed,
+            "init_org_sd_path": str(init_p), "total_ticks": 600, "window_ticks": 200, "split_tick": 200,
+            "u_periodic_ckpt_ticks": [], "probe_trials": 4, "probe_fit_trials": 4,
+            "ckpt_dir": str(tmp_path / "U"), "num_threads": 1,
+        }
+        r_job = {
+            "kind": "longrun_r", "a3d_cfg_dict": cfg.to_dict(), "seed": seed,
+            "init_org_sd_path": str(init_p), "total_ticks": 600, "window_ticks": 200, "split_tick": 200,
+            "probe_trials": 4, "probe_fit_trials": 4,
+            "ckpt_dir": str(tmp_path / "R"), "num_threads": 1,
+        }
+        u = worker_longrun_u(u_job)
+        r = worker_longrun_r(r_job)
+        u_fin = load_checkpoint_payload(Path(u["final_checkpoint_path"]))
+        r_fin = load_checkpoint_payload(Path(r["final_checkpoint_path"]))
+        u_mid = load_checkpoint_payload(tmp_path / "U" / "U_step_200.pt")
+        r_mid = load_checkpoint_payload(Path(r["mid_checkpoint_path"]))
+        ev = evaluate_longrun_summaries(u, r, {"linear_in_E_bytes_check_ok": True, "all_no_dense_node_pair_tensors": True, "all_spatial_rebuild_once": True, "E_over_N_spread_frac": 0.01}, {"all_pass": True}, u_mid, r_mid, u_fin, r_fin, 600, 200)
+        assert ev["resume_and_continuation_bitwise_pass"] is True
+        assert ev["mid_split_checkpoint_bitwise_comparison"]["all_bitwise"] and ev["final_checkpoint_bitwise_comparison"]["all_bitwise"]
+        assert ev["stability_u_pass"] and ev["stability_r_pass"] and ev["step2_longrun_pass"] is True
+        json.dumps(ev, allow_nan=False)
+
+        cfg_s = _small_cfg(800, sensory_cells_per_cue=8, readout_cells_per_group=10)
+        sc = worker_sparse_scaling({"a3d_cfg_dict": cfg_s.to_dict(), "seed": seed, "timed_ticks": 60, "scaling_n_values": [400, 600, 800], "num_threads": 1})
+        assert len(sc["rows"]) == 3 and sc["all_no_dense_node_pair_tensors"] and sc["all_spatial_rebuild_once"]
+        assert abs(sc["mean_in_degree_held_fixed"] - cfg_s.scaffold.mean_in_degree) < 1e-9
+
+        ex = worker_extra_resume_audit({"a3d_cfg_dict": cfg.to_dict(), "init_org_sd_path": str(init_p), "extra_resume_total_ticks": 400, "num_threads": 1})
+        assert ex["all_pass"] and len(ex["cases"]) == 3
+    finally:
+        torch.set_num_threads(prev_threads)
+
+
 def test_rotating_logger_caps_and_resume_and_major_weight_jsonl(tmp_path):
     # Logger rotation caps: plain .jsonl segments, bounded count & bytes, exact cumulative counters, resume continuation.
     np_state_before = np.random.get_state()[1].copy()

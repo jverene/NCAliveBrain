@@ -75,3 +75,55 @@ All numbers in this document are read directly from committed measured JSONs und
 ### Full combined pytest verification on clean Step 1 commit
 
 Run on clean committed `4747dbcce8fae5ef74e9b69124ca98156a0ad62e` (`taskpolicy -a caffeinate -dimsu .venv/bin/python -u -m pytest -q -p no:warnings`, single sequential run, no concurrent pools): **exit code `0`, `319` tests passed** (`309` prior suite tests + `10` new Step 1 tests, `100%` progress dots, zero failures/errors; full wall `4m 31s`). Original A tests and all legacy tests pass unchanged.
+
+## A3D Step 2 — Fixed 4,000-cell 3D scaffold and arm A official L0/L1 gates (2026-12-31, Amendment A1 / D96–D97)
+
+All model records on this page use mechanistic arm A (`MechanisticRule` via `InstrumentedMechanisticRule`, `K_latent=0`, all `mechanisms` flags `False`, `bptt_horizon_ms = 0.0`, zero runtime parameters on A rule) and coarse spatial region labels only (no anatomical or biological necessity claim).
+
+### Step 2 scaffold and fixed prior (scaffold seed `1,000,010`, certified in `docs/data/mc_a3d_step2_scaffold.json`)
+
+- `N = 4000`, `E = 127937` (`mean_in_degree` realized `31.9842`), sparse fraction of all ordered pairs `0.00800`; off-lattice positions inside 4-ellipsoid union (`non_integer_position_fraction = 1.0`, all inside volume `True`).
+- Coarse region cell counts `sens, assc, outp, vis2, subc, cerb` = `[757, 928, 817, 523, 411, 564]`, exc counts `[599, 743, 663, 417, 333, 445]` (all prototype centers inside outer volume `True`).
+- Direct sensory-patch-to-`O` prior `1440` synapses (`sensory_readout_direct_per_o = 12` per `O`, uniform initial `s_ampa` distribution, all present `True`); `O` mean in-degree `31.8833`; mean per-patch direct in-degree per `O` matrix `[[1.8333333333333333, 1.625], [1.5833333333333333, 1.5333333333333334], [1.6666666666666667, 1.6083333333333334], [1.6666666666666667, 1.525]]`.
+- Hard projection bans respected (`forbidden_projection_edges_present = 0`), no duplicates `True`, no autapses `True`, degree max in/out `51`/`68` (`caps 72/72`), total wiring `37784323.9 µm` (`<= 45000000` cap), mean wiring `295.34 µm`.
+- Distance-dependent delays `1..14` ticks across `14` distinct values, `Pearson r = 0.9868`, fixed `ring_L = 24`; geometric index separate from synaptic graph (`geometric_edges_equal_synaptic_edges = False`), spatial index rebuild count `1`.
+- `topology_sha256 = e6945ada7ea22b0b1d92aa87c250fd0f8b338852826f7742f3cbb23466175aa8`, pre-calib `config_sha256 = cedc1ffd2e3e388f41e09be3964db20f4d4f600b9d9e3dba11ffa8b0ee3c802e`, scaffold `stage_pass = True`.
+
+### Step 2 calibration on `A3D_CALIB_SEEDS` (`1,000,101–1,000,103`, never gate seeds)
+
+Frozen selected values after calibration and D1 selection rules: `cue_amplitude = 6.0`, `readout_tonic_conductance = 0.01`, `mech_lr = 0.03`, `period_ms = 120.0`, `frozen_config_sha256 = cd6b0d3423feaa4fc077f7dd20c485d5853404f874f3cf704c0a8a220c804c58`. L0/L1 initial physical-state SHA identical per calib seed (`True`). `12/12` L0 rows persisted from clean `b2ee1e5` Pool and reused after a post-L0 variable-name fix (`reused_persisted_l0_rows = True`, no L0 re-simulation); L1 Pool wall `979.0 s` on clean `d74fd77`.
+
+| L0 `grid_index` | `cue_amplitude` | `tonic` | Calib mean `o_preout_bins` target acc | `n_seeds_pass` (`k/3`) | `Claim scope` |
+|---:|---:|---:|---:|---:|---|
+| 0 | 3.0 | 0.005 | 0.6250 | 1/3 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 1 | 3.0 | 0.010 | 0.6583 | 1/3 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 2 | 6.0 | 0.005 | 0.6500 | 1/3 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 3 | 6.0 | 0.010 | 0.6583 | 2/3 | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+
+| `mech_lr` candidate | Calib mean `o_anticip` gain `777` Hz | Calib mean `o_anticip` gain `ind` Hz | `perm_p` (`n=3`, min `0.125`) | Mean `cont` probe E rate Hz | D1 selected | `Claim scope` |
+|---:|---:|---:|---:|---:|---|---|
+| 0.005 | +1.327 | +1.322 | 0.1250 | 8.49 | no | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 0.015 | +5.050 | +4.952 | 0.1250 | 14.06 | no | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| 0.03 | +7.337 | +7.417 | 0.1250 | 15.59 | yes | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+
+Selected calib L1 group: `3/3` seeds positive on `777` and on `ind`, all pairing/immutability/nonfinite controls `True`, verbatim low-convergence label not triggered (`None`).
+
+### Official Step 2 L0 and L1 gates on fresh untouched `A3D_GATE_SEEDS` (`1,000,201–1,000,206`, `n=6`) at frozen `config_sha256`
+
+Pool ran once on clean pushed commit `0cff37c9c725db191f227c4b303ea8f2e1e32191` (`0` failures in all 12 worker jobs; Pool wall `1,074.8 s`; raw rows persisted incrementally). Parent assembly then hit a pure post-Pool type-conversion bug (`float(hex_sha_string)` instead of string equality). Fixed parent check with unit tests and assembled via `--part assemble` from **unchanged persisted raw JSONL rows with zero gate re-simulation** (`raw_jsonl_sha256` recorded in `mc_a3d_step2_gates.json` `assembly_provenance`, `is_official = True`, official gate JSON never overwritten).
+
+| Official gate | Measured value | Gate criterion | Pass | `Claim scope` |
+|---|---|---|---|---|
+| Official L0 mean `o_preout_bins` target acc (`life_stream` fit `24` trials, `777` test `40` trials on never-plastic clones) | `0.6833` | `>= 0.55` | `True` | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| Official L0 `n_seeds_pass` (`acc>=0.55`, `ci95_low>0.5`, `acc>majority`, weights frozen) | `4/6` (min required `4`) | `>= ceil(0.6*n) = 4` and all weights frozen | `True` | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| Official L1 `cont - no_learning` `o_anticip` gain on `777` mean ± sd | `+6.6139 ± 1.1322` Hz (values `[7.799, 4.763, 6.406, 6.346, 6.548, 7.822]`) | `mean > 0` and exact one-sided perm `p < 0.05` | `True` | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| Official L1 `cont - no_learning` `o_anticip` gain on `ind` mean ± sd | `+5.6037 ± 1.4516` Hz | `mean > 0` | `True` | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| Official L1 exact one-sided sign-flip perm `p` (`777` / `ind`) | `777 p = 0.015625`, `ind p = 0.015625` (minimum possible at `n=6` is `1/64`) | `p_777 < 0.05` | `True` | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| Official L1 control contrasts on `777` `o_anticip` | `cont - shuffled_M_env` mean `+6.523 Hz`, `cont - zero_modulator` mean `+6.652 Hz`; `nl` mean `o_anticip` `0.152 Hz` vs `cont` `6.766 Hz` | reported alongside | `True` | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| Official L1 weight controls | `no_learning` `s_ampa` bitwise unchanged all seeds `True`; `zero_modulator` `s_ampa` bitwise unchanged all seeds `True` | both True | `True` | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| Official L1 rate / nonfinite / secondary `o_ro` | Mean `cont` `777` probe E rate `20.343 Hz` (`< 45`); `o_ro` mean `cont 7.277` vs `nl 0.279` Hz | mean E rate `< 45 Hz`, all nonfinite True | `True` | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| Official L1 per-seed 5-part convergence | `k_converged_5part = 6/6` (`fraction = 1.00`), verbatim low-convergence label `None` | pre-declared reporting + rule 16 label if `<0.5` | `True` | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+| Official L1 mid-life checkpoint bitwise check (seed `1,000,201`) | file save -> fresh load -> `+200` ticks bitwise identical `True` | True | `True` | Model prediction without corresponding biological perturbation measurement — falsifiable hypothesis only / Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim) |
+
+**`step2_l0_l1_pass = true`** and `is_official = true`. All 19 pinned `.py` files, budgets, and append-only prefixes remain unchanged (`verify_repo_freezes.all_pins_ok = True`). Long uninterrupted `100,000`-tick `weight_only` stability + bitwise mid-life resume at `40,000` and browser viewer E2E are run next to close Step 2's full advance gate.
+

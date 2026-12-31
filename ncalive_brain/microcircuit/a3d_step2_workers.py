@@ -463,25 +463,6 @@ def _window_life_stats(org: A3DOrganism, prev_e_cum: float, window_start_tick: i
     }
 
 
-def _pure_compute_stats(org: A3DOrganism, tick_start: int, tick_end: int, step_wall_s: float, step_cpu_s: float, save_ms: float, probe_wall_s: float) -> dict[str, Any]:
-    st = org.engine.state
-    n_t = int(tick_end) - int(tick_start)
-    e_rows = int(st.counters.get("edge_rows_materialized", 0))
-    dense_passes = int(st.counters.get("dense_all_edge_passes", 0))
-    e_mean = int(org.engine.E)
-    return {
-        "pure_step_wall_s": float(step_wall_s),
-        "pure_step_cpu_s": float(step_cpu_s),
-        "ticks_per_wall_s_pure": float(n_t / max(1e-9, step_wall_s)),
-        "ticks_per_cpu_s": float(n_t / max(1e-9, step_cpu_s)),
-        "checkpoint_save_ms_total": float(save_ms),
-        "probe_wall_s": float(probe_wall_s),
-        "dense_all_edge_passes_cum": dense_passes,
-        "edge_rows_materialized_cum": e_rows,
-        "E_end": int(org.engine.E),
-    }
-
-
 def worker_longrun_u(job: dict[str, Any]) -> dict[str, Any]:
     _setup_worker(int(job.get("num_threads", 1)))
     a3d_cfg = A3DConfig.from_dict(job["a3d_cfg_dict"])
@@ -493,6 +474,11 @@ def worker_longrun_u(job: dict[str, Any]) -> dict[str, Any]:
 
     total_ticks = int(job.get("total_ticks", 100000))
     window = int(job.get("window_ticks", 10000))
+    u_ckpt_ticks = {int(x) for x in job.get("u_periodic_ckpt_ticks", [20000, 40000, 60000, 80000])}
+    u_ckpt_ticks.add(int(job.get("split_tick", 40000)))
+    u_ckpt_ticks = {t for t in u_ckpt_ticks if 0 < t <= total_ticks}
+    probe_trials = int(job.get("probe_trials", 40))
+    probe_fit_trials = int(job.get("probe_fit_trials", 24))
     ckpt_dir = Path(job["ckpt_dir"])
     ckpt_dir.mkdir(parents=True, exist_ok=True)
 
@@ -523,7 +509,7 @@ def worker_longrun_u(job: dict[str, Any]) -> dict[str, Any]:
         prev_e = float(org.e_spikes_cum)
         windows.append(w)
         n_done += chunk
-        if int(org.engine.tick) in (20000, 40000, 60000, 80000):
+        if int(org.engine.tick) in u_ckpt_ticks:
             ms_ck = org.save_checkpoint(str(ckpt_dir / f"U_step_{int(org.engine.tick)}.pt"))["ms"]
             save_ms_total += float(ms_ck)
         if org.diverged:
@@ -536,7 +522,7 @@ def worker_longrun_u(job: dict[str, Any]) -> dict[str, Any]:
 
     acq_c_plus = int(org.task.rewarded_cue_in_block(0))
     tp = time.perf_counter()
-    pr = probe_a3d_frozen_clone(org.engine, n_trials=40, stream_seed=777, n_fit_trials=24, fit_stream_seed=778, probe_c_plus_override=acq_c_plus, phase_origin_tick=int(org.engine.tick))
+    pr = probe_a3d_frozen_clone(org.engine, n_trials=probe_trials, stream_seed=777, n_fit_trials=probe_fit_trials, fit_stream_seed=778, probe_c_plus_override=acq_c_plus, phase_origin_tick=int(org.engine.tick))
     probe_wall = time.perf_counter() - tp
 
     st = org.engine.state
@@ -618,6 +604,8 @@ def worker_longrun_r(job: dict[str, Any]) -> dict[str, Any]:
     step_cpu = 0.0
     save_ms_total = 0.0
     prev_e = float(org_r.e_spikes_cum)
+    probe_trials = int(job.get("probe_trials", 40))
+    probe_fit_trials = int(job.get("probe_fit_trials", 24))
 
     def run_to(target_tick: int) -> None:
         nonlocal step_wall, step_cpu, prev_e
@@ -656,7 +644,7 @@ def worker_longrun_r(job: dict[str, Any]) -> dict[str, Any]:
 
     acq_c_plus = int(org_r.task.rewarded_cue_in_block(0))
     tp = time.perf_counter()
-    pr = probe_a3d_frozen_clone(org_r.engine, n_trials=40, stream_seed=777, n_fit_trials=24, fit_stream_seed=778, probe_c_plus_override=acq_c_plus, phase_origin_tick=int(org_r.engine.tick))
+    pr = probe_a3d_frozen_clone(org_r.engine, n_trials=probe_trials, stream_seed=777, n_fit_trials=probe_fit_trials, fit_stream_seed=778, probe_c_plus_override=acq_c_plus, phase_origin_tick=int(org_r.engine.tick))
     probe_wall = time.perf_counter() - tp
 
     st = org_r.engine.state
@@ -679,6 +667,10 @@ def worker_longrun_r(job: dict[str, Any]) -> dict[str, Any]:
         "window_e_rates_hz": [float(w["window_e_rate_hz"]) for w in windows],
         "window_s_ampa_means": [float(w["s_ampa_mean"]) for w in windows],
         "spatial_index_rebuild_count": int(org_r.spatial.rebuild_count),
+        "s_min_bound": float(org_r.mc_cfg.plasticity.s_min),
+        "s_max_ampa": float(org_r.mc_cfg.plasticity.s_max_ampa),
+        "s_ampa_window_min_of_means": min(float(w["s_ampa_mean"]) for w in windows) if windows else 0.0,
+        "s_ampa_window_max_of_means": max(float(w["s_ampa_mean"]) for w in windows) if windows else 0.0,
         "dense_all_edge_passes_delta": int(st.counters.get("dense_all_edge_passes", 0)) - dense0,
         "edge_rows_materialized_delta": int(st.counters.get("edge_rows_materialized", 0)) - erows0,
         "E_end": int(org_r.engine.E),
@@ -755,13 +747,21 @@ def worker_extra_resume_audit(job: dict[str, Any]) -> dict[str, Any]:
     _setup_worker(int(job.get("num_threads", 1)))
     a3d_cfg = A3DConfig.from_dict(job["a3d_cfg_dict"])
     init_org_sd = load_checkpoint_file(str(job["init_org_sd_path"]), map_location="cpu")
+    end_total = int(job.get("extra_resume_total_ticks", 9000))
+    mc_cfg_e = build_mc_config(a3d_cfg, organism_seed=int(init_org_sd["organism_seed"]))
+    dt_ms = float(mc_cfg_e.plant.dt_ms)
+    period_ticks = max(1, int(round(float(a3d_cfg.task.period_ms) / dt_ms)))
+    out_start_ticks = int(round((float(a3d_cfg.task.sensory_delay_ms) + float(a3d_cfg.task.cue_duration_ms) + float(a3d_cfg.task.reward_delay_ms)) / dt_ms))
+    onset_after_tick = min(max(10, period_ticks + out_start_ticks + 1), max(12, end_total - 20))
+    case_specs = (
+        ("off_trial_tick", min(4321, max(10, end_total // 3)), False),
+        ("post_m_env_onset_consolidation_tick", onset_after_tick, False),
+        ("manual_reward_pulse_active", min(5123, max(10, end_total // 2)), True),
+    )
     out_cases = []
     with tempfile.TemporaryDirectory(prefix="a3d_extra_resume_") as td:
-        for label, split_t, pulse_before_save in (
-            ("off_trial_tick", 4321, False),
-            ("post_m_env_onset_tick", int(round(a3d_cfg.task.period_ms)) + int(round(a3d_cfg.task.sensory_delay_ms)) + int(round(a3d_cfg.task.cue_duration_ms)) + int(round(a3d_cfg.task.reward_delay_ms)) + 2, False),
-            ("manual_reward_pulse_active", 5123, True),
-        ):
+        for label, split_t_raw, pulse_before_save in case_specs:
+            split_t = int(min(int(split_t_raw), max(5, end_total - 10)))
             u = A3DOrganism.from_state_dict(init_org_sd, enable_logging=False)
             r = A3DOrganism.from_state_dict(init_org_sd, enable_logging=False)
             if pulse_before_save:
@@ -774,7 +774,7 @@ def worker_extra_resume_audit(job: dict[str, Any]) -> dict[str, Any]:
             r_fresh = A3DOrganism.from_checkpoint(ck_path, enable_logging=False)
             # Also compare direct load_state_dict into second prebuilt organism.
             r.load_state_dict(load_checkpoint_file(ck_path, map_location="cpu"))
-            rem = max(0, 9000 - split_t)
+            rem = max(0, end_total - split_t)
             u.step_ticks(rem)
             r.step_ticks(rem)
             r_fresh.step_ticks(rem)
@@ -839,21 +839,20 @@ def worker_step2_dispatch(job: dict[str, Any]) -> dict[str, Any]:
 
 
 def worker_sparse_scaling(job: dict[str, Any]) -> dict[str, Any]:
+    from ncalive_brain.microcircuit.a3d_config import scale_a3d_scaffold_size
+
     _setup_worker(int(job.get("num_threads", 1)))
-    base_d = copy.deepcopy(job["a3d_cfg_dict"])
+    base_cfg = A3DConfig.from_dict(job["a3d_cfg_dict"])
     seed = int(job.get("seed", 1000301))
     rows: list[dict[str, Any]] = []
-    sizes = [(1000, 70, 20, 30, 52.0), (2000, 150, 40, 60, 66.0), (4000, 300, 80, 120, 130.0)]
-    for n_cells, min_reg, n_sens, n_o, sep_um in sizes:
+    n_values = [int(x) for x in job.get("scaling_n_values", [1000, 2000, 4000])]
+    base_n = int(base_cfg.scaffold.num_cells)
+    base_mean_in_deg = float(base_cfg.scaffold.mean_in_degree)
+    for n_cells in n_values:
         gc.collect()
-        d = copy.deepcopy(base_d)
-        d["scaffold"]["num_cells"] = int(n_cells)
-        d["scaffold"]["min_region_cells"] = int(min_reg)
-        d["task"]["sensory_cells_per_cue"] = int(n_sens)
-        d["task"]["readout_cells_per_group"] = int(n_o)
-        d["task"]["min_patch_sep_um"] = float(sep_um)
-        d["scaffold"]["min_patch_sep_um"] = float(sep_um)
-        cfg = A3DConfig.from_dict(d)
+        cfg = scale_a3d_scaffold_size(base_cfg, n_cells) if n_cells != base_n else A3DConfig.from_dict(base_cfg.to_dict())
+        cfg.scaffold.mean_in_degree = base_mean_in_deg  # mean_in_degree prior held fixed across N (charter Step 2 scaling rule)
+        cfg.validate()
         tb0 = time.perf_counter()
         org = A3DOrganism(a3d_cfg=cfg, seed=seed, condition="weight_only", enable_logging=False, major_weight_logging=False)
         build_s = time.perf_counter() - tb0
@@ -910,26 +909,97 @@ def worker_sparse_scaling(job: dict[str, Any]) -> dict[str, Any]:
         del org
         gc.collect()
 
-    by_n = {int(r["N"]): r for r in rows}
-    r4 = by_n.get(4000)
-    r1 = by_n.get(1000)
+    rows_sorted = sorted(rows, key=lambda r: int(r["N"]))
+    r_min = rows_sorted[0] if rows_sorted else None
+    r_max = rows_sorted[-1] if rows_sorted else None
     ratios = {}
-    if r4 is not None and r1 is not None:
+    if r_min is not None and r_max is not None and r_max["N"] != r_min["N"]:
         ratios = {
-            "E_4000_over_E_1000": float(r4["E"] / max(1, r1["E"])),
-            "state_bytes_4000_over_1000": float(r4["cell_edge_state_tensor_bytes"] / max(1, r1["cell_edge_state_tensor_bytes"])),
-            "state_bytes_per_edge_ratio_4000_to_1000": float(r4["state_tensor_bytes_per_edge"] / max(1e-9, r1["state_tensor_bytes_per_edge"])),
-            "topo_bytes_per_edge_ratio_4000_to_1000": float(r4["topo_bytes_per_edge"] / max(1e-9, r1["topo_bytes_per_edge"])),
-            "rss_ratio_4000_to_1000": float(r4["rss_mb"] / max(1e-9, r1["rss_mb"])) if r1["rss_mb"] > 0 else None,
+            "n_min": int(r_min["N"]), "n_max": int(r_max["N"]),
+            "E_max_over_E_min": float(r_max["E"] / max(1, r_min["E"])),
+            "state_bytes_max_over_min": float(r_max["cell_edge_state_tensor_bytes"] / max(1, r_min["cell_edge_state_tensor_bytes"])),
+            "state_bytes_per_edge_ratio_max_to_min": float(r_max["state_tensor_bytes_per_edge"] / max(1e-9, r_min["state_tensor_bytes_per_edge"])),
+            "topo_bytes_per_edge_ratio_max_to_min": float(r_max["topo_bytes_per_edge"] / max(1e-9, r_min["topo_bytes_per_edge"])),
+            "rss_ratio_max_to_min": float(r_max["rss_mb"] / max(1e-9, r_min["rss_mb"])) if r_min["rss_mb"] > 0 else None,
         }
-    e_over_n_vals = [float(r["E_over_N"]) for r in rows]
+    e_over_n_vals = [float(r["E_over_N"]) for r in rows_sorted]
     return {
         "kind": "sparse_scaling",
-        "rows": rows,
-        "ratios_4000_vs_1000": ratios,
-        "mean_in_degree_held_fixed": 32.0,
+        "rows": rows_sorted,
+        "ratios_max_vs_min": ratios,
+        "mean_in_degree_held_fixed": float(base_mean_in_deg),
         "E_over_N_spread_frac": float((max(e_over_n_vals) - min(e_over_n_vals)) / max(1e-9, sum(e_over_n_vals) / len(e_over_n_vals))) if e_over_n_vals else 1.0,
         "all_no_dense_node_pair_tensors": bool(all(r["no_dense_node_pair_tensors"] for r in rows)),
         "all_spatial_rebuild_once": bool(all(r["spatial_index_rebuild_count"] == 1 for r in rows)),
-        "linear_in_E_bytes_check_ok": bool(ratios and abs(ratios["state_bytes_per_edge_ratio_4000_to_1000"] - 1.0) < 0.05 and abs(ratios["topo_bytes_per_edge_ratio_4000_to_1000"] - 1.0) < 0.20),
+        "linear_in_E_bytes_check_ok": bool(ratios and abs(ratios["state_bytes_per_edge_ratio_max_to_min"] - 1.0) < 0.05 and abs(ratios["topo_bytes_per_edge_ratio_max_to_min"] - 1.0) < 0.20),
+    }
+
+
+def evaluate_longrun_summaries(
+    u: dict[str, Any],
+    r: dict[str, Any],
+    sc: dict[str, Any],
+    extra_res: dict[str, Any],
+    u_mid_sd: dict[str, Any] | None,
+    r_mid_sd: dict[str, Any] | None,
+    u_fin_sd: dict[str, Any],
+    r_fin_sd: dict[str, Any],
+    total_ticks: int,
+    split_tick: int,
+) -> dict[str, Any]:
+    """Pure parent aggregation of Step 2 longrun Pool results (unit-tested in-process on tiny N)."""
+    fin_cmp = compare_org_payloads_bitwise(u_fin_sd, r_fin_sd)
+    mid_cmp = {"checked": False, "all_bitwise": False}
+    if u_mid_sd is not None and r_mid_sd is not None:
+        mid_cmp = compare_org_payloads_bitwise(u_mid_sd, r_mid_sd)
+        mid_cmp["checked"] = True
+
+    probe_keys = ("o_anticip_diff_hz", "o_ro_diff_hz", "o_postcue_diff_hz", "mean_e_rate_hz", "ridge_acc")
+    probe_identical = bool(all(float(u["probe_777"][k]) == float(r["probe_777"][k]) for k in probe_keys))
+
+    def _stab_pass(s: dict[str, Any]) -> tuple[bool, dict[str, bool]]:
+        smin, smax = float(s["s_min_bound"]), float(s["s_max_ampa"])
+        win_means = list(s["window_s_ampa_means"])
+        chk = {
+            "nonfinite_ok": bool(s["nonfinite_ok"]) and not bool(s["diverged"]),
+            "lifetime_step_end_matches_target": int(s["lifetime_step_end"]) == int(total_ticks) and bool(s["tick_monotonic_expected"]),
+            "zero_episodic_resets": int(s["n_episodic_resets"]) == 0,
+            "mean_e_rate_overall_in_0_5_to_45": 0.5 <= float(s["mean_e_rate_hz_overall"]) <= 45.0,
+            "last_window_e_rate_in_0_5_to_45": 0.5 <= float(s["window_e_rates_hz"][-1]) <= 45.0,
+            "spatial_index_rebuild_count_is_1": int(s["spatial_index_rebuild_count"]) == 1,
+            "zero_dense_all_edge_passes": int(s["dense_all_edge_passes_delta"]) == 0,
+            "s_ampa_window_means_within_bounds_not_saturated": bool(win_means) and all(smin <= m <= smax and m < 0.98 * smax for m in win_means),
+        }
+        if s["role"] == "U_uninterrupted":
+            chk["last_10k_e_rate_in_0_5_to_45"] = 0.5 <= float(s["last_10k_e_rate_hz"]) <= 45.0
+            chk["last_to_first_10k_ratio_in_bounds"] = 0.25 <= float(s["last_to_first_10k_e_rate_ratio"]) <= 4.0
+            chk["s_ampa_means_within_bounds_not_saturated"] = bool(s["s_ampa_mean_within_bounds"])
+            chk["edge_materialization_fraction_lt_0_05"] = float(s["edge_rows_materialized_fraction_of_edge_ticks"]) < 0.05
+            chk["tensor_state_bytes_constant"] = bool(s["tensor_state_bytes_constant"])
+            chk["topology_unchanged_weight_only"] = bool(s["topology_unchanged_weight_only"])
+        return bool(all(chk.values())), chk
+
+    stab_u_ok, stab_u_chk = _stab_pass(u)
+    stab_r_ok, stab_r_chk = _stab_pass(r)
+    resume_ok = bool(
+        r["resume_tick_restored_exact_not_zero"] and r["running_false_after_resume"]
+        and bool(mid_cmp.get("checked")) and bool(mid_cmp.get("all_bitwise"))
+        and fin_cmp["all_bitwise"] and probe_identical
+    )
+    scaling_ok = bool(
+        sc["linear_in_E_bytes_check_ok"] and sc["all_no_dense_node_pair_tensors"]
+        and sc["all_spatial_rebuild_once"] and float(sc["E_over_N_spread_frac"]) < 0.05
+    )
+    longrun_pass = bool(stab_u_ok and stab_r_ok and resume_ok and scaling_ok and extra_res["all_pass"])
+    return {
+        "stability_u_checks": stab_u_chk,
+        "stability_r_checks": stab_r_chk,
+        "stability_u_pass": stab_u_ok,
+        "stability_r_pass": stab_r_ok,
+        "mid_split_checkpoint_bitwise_comparison": mid_cmp,
+        "final_checkpoint_bitwise_comparison": fin_cmp,
+        "final_frozen_probe_777_metrics_identical_U_vs_R": probe_identical,
+        "resume_and_continuation_bitwise_pass": resume_ok,
+        "sparse_scaling_pass": scaling_ok,
+        "step2_longrun_pass": longrun_pass,
     }
