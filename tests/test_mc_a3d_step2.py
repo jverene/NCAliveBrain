@@ -222,6 +222,28 @@ def test_calib_artifact_integrity_and_frozen_yaml():
         validate_manifest(m)
 
 
+def test_official_gates_artifact_integrity():
+    from ncalive_brain.microcircuit.provenance import _contains_forbidden, validate_manifest
+
+    p = Path("docs/data/mc_a3d_step2_gates.json")
+    assert p.exists(), "committed official Step 2 gates artifact must exist"
+    doc = json.loads(p.read_text(encoding="utf-8"))
+    assert doc["is_official"] is True
+    assert doc["step2_l0_l1_pass"] is True and doc["official_l0"]["passed"] is True and doc["official_l1"]["passed"] is True
+    assert doc["gate_seeds"] == list(A3D_GATE_SEEDS) and doc["gate_seeds_count"] == 6
+    assert doc["frozen_config_sha256"] == A3DConfig.from_yaml("configs/microcircuit/a3d_fixed_4k.yaml").config_sha256()
+    assert doc["frozen_config_sha_all_match"] and doc["topology_sha_all_match"] and doc["l0_l1_initial_physical_state_bitwise_identical_per_seed"]
+    assert doc["assembly_provenance"]["no_simulation_rerun"] is True
+    assert len(doc["l1_ckpt_bitwise_checks"]) == 1 and next(iter(doc["l1_ckpt_bitwise_checks"].values()))["all_bitwise_after_200_more_ticks"]
+    assert doc["official_l1"]["summary"]["low_convergence_label_5part"] is None
+    assert _contains_forbidden(doc) is None
+    for m in doc["summary_manifests"]:
+        validate_manifest(m)
+    for r in doc["l0_per_seed_records"]:
+        if "manifest" in r:
+            validate_manifest(r["manifest"])
+
+
 def test_freeze_pins_unchanged():
     fz = verify_repo_freezes()
     assert fz["all_pins_ok"] and fz["expected_19_code_files_pinned"] and fz["code_pins_ok"] and fz["append_only_prefixes_ok"]
