@@ -1,0 +1,374 @@
+{
+  "artifact": "mc_a3d_step7_acceptance",
+  "step": 7,
+  "is_official": true,
+  "all_passed": true,
+  "step7_acceptance_pass": true,
+  "passed": 26,
+  "total_checks": 26,
+  "checks": [
+    {
+      "name": "serve-a3d live server healthy with Step 4 curriculum lock and Step 7 flags",
+      "passed": true,
+      "detail": "poll=None"
+    },
+    {
+      "name": "Initial status step=0, s0_assoc_A_c1, curriculum_dashboard/auto_checkpoint/summary_log_sink populated",
+      "passed": true,
+      "detail": "step=0 phase=s0_assoc_A_c1 dash_E=128298"
+    },
+    {
+      "name": "Real headless Chrome viewer connected to live A3D server (nAlloc=4000, connected)",
+      "passed": true,
+      "detail": "ready=True"
+    },
+    {
+      "name": "HTTP start command accepted while paused and sets running=True",
+      "passed": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "Branch lesion launched and completed on branch clone while canonical running=True; canonical advanced monotonically and branch stepped exact ticks (canonical_topology_unchanged_by_branch cross-time field reported in detail)",
+      "passed": true,
+      "detail": "canonical_topology_unchanged_by_branch_cross_time=False (canonical rewires own synapses while running on wps), branch_E 128798->121570"
+    },
+    {
+      "name": "Canonical clone-isolation proof while canonical paused: branch lesion (600 branch ticks, probe off) leaves canonical full engine physics SHA and tick bitwise unchanged",
+      "passed": true,
+      "detail": "h_eq=True tick 8005->8005"
+    },
+    {
+      "name": "Live non-reset segment crossed stage transition (s0 -> s1) while Python WS received snapshot+delta asynchronously and monotonic steps",
+      "passed": true,
+      "detail": "n_deltas=655 phases=['s0_assoc_A_c1', 's1_reverse_A_c1'] step_end=8005"
+    },
+    {
+      "name": "HTTP lock responsiveness during running + branch (A6 locked bounds): max status < 800.0 ms, p95 status < 200.0 ms, max cell < 800.0 ms",
+      "passed": true,
+      "detail": "p95_ms=58.9 max_ms=340.5 cell_max_ms=58.8"
+    },
+    {
+      "name": "Browser #curriculum-badge tracks later stage and additive #longrun-dash-badge visible with live life stats",
+      "passed": true,
+      "detail": "cb='s1_reverse_A_c1 \u00b7 delay' db='life E 129298 \u00b7 +3500/-2500 \u00b7 ckpt 8000'"
+    },
+    {
+      "name": "Browser screenshot captured during live curriculum with dashboard badge",
+      "passed": true,
+      "detail": "bytes=396871"
+    },
+    {
+      "name": "Periodic verified auto-checkpoints: reload-verified sidecars and latest_verified_checkpoint.json match disk files bitwise SHA",
+      "passed": true,
+      "detail": "verified_total=4 last_tick=8000 retained_files=3"
+    },
+    {
+      "name": "Auto-checkpoint rotation bounded by keep_last and never deletes latest verified file",
+      "passed": true,
+      "detail": "retained=3 verified_total=4 deleted_rotated=1"
+    },
+    {
+      "name": "Long-run dashboard fields populated and consistent with runtime caps and counters",
+      "passed": true,
+      "detail": "dash_keys=28 last_probe_keys=[]"
+    },
+    {
+      "name": "Bounded rotating EventBus summary JSONL sink active with >0 records, 0 errors and within file cap",
+      "passed": true,
+      "detail": "files=1 error_count=0 lines=24"
+    },
+    {
+      "name": "History inspectable via /api/events: start, auto_checkpoint_verified, synapse_creation, synapse_pruning, branch events with causes",
+      "passed": true,
+      "detail": "types_sample=['checkpoint', 'control', 'lesion', 'synapse_creation', 'synapse_pruning'] n_events_retained=33"
+    },
+    {
+      "name": "evaluate_snapshot HTTP probe runs outside canonical step clock and populates dashboard last frozen probe scores",
+      "passed": true,
+      "detail": "probe_task_keys=['cue_response']"
+    },
+    {
+      "name": "Deterministic paused step HTTP commands reach exact tick t_c with no auto start/reset",
+      "passed": true,
+      "detail": "target_t_c=8160 actual=8160"
+    },
+    {
+      "name": "Operator save_checkpoint HTTP writes loadable checkpoint at exact t_c",
+      "passed": true,
+      "detail": "tick_in_ck=8160"
+    },
+    {
+      "name": "Canonical non-reset continuation advanced monotonically from t_c to t_end without checkpoint restore (first trajectory)",
+      "passed": true,
+      "detail": "step_end1=10560 h_changed=True"
+    },
+    {
+      "name": "Explicit operator resume_checkpoint HTTP restores clock to t_c, pauses running, bumps epoch and logs checkpoint_resumed event",
+      "passed": true,
+      "detail": "step_after_resume=8160 n_resume_events=1"
+    },
+    {
+      "name": "Post-resume continuation to t_end reproduces first trajectory BITWISE (physics SHA and tensors equal)",
+      "passed": true,
+      "detail": "h1=1df66ac547908f59 h2=1df66ac547908f59"
+    },
+    {
+      "name": "Headless Chrome closed cleanly after live session",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Python WS reader thread terminated cleanly on close",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Server subprocess terminated cleanly on SIGTERM (no SIGKILL needed) and Chrome dead",
+      "passed": true,
+      "detail": "srv_poll=-15 killed_with_sigkill=False"
+    },
+    {
+      "name": "All organism and summary JSONL log files complete after clean shutdown (every line newline-terminated & valid JSON, file caps respected)",
+      "passed": true,
+      "detail": "org_log_files=2 org_lines=54093 sum_log_files=1 sum_lines=66"
+    },
+    {
+      "name": "Server stderr contains no fatal unhandled Traceback on clean shutdown",
+      "passed": true,
+      "detail": "stderr_tail= complete. INFO:     Uvicorn running on http://127.0.0.1:41249 (Press CTRL+C to quit) INFO:     127.0.0.1:47578 - \"WebSocket /ws\" [accepted] INFO:     connection open INFO:     127.0.0.1:47602 - \"WebSocket /ws\" [accepted] INFO:     connection open INFO:     Shutting down INFO:     Waiting for application shutdown. INFO:     Application shutdown complete. INFO:     Finished server process [771345] "
+    }
+  ],
+  "git_head_at_start": "58822be90e5384228132e937c91fc449437cfa41",
+  "git_head_at_end": "58822be90e5384228132e937c91fc449437cfa41",
+  "clean_working_tree_at_end": true,
+  "code_version_at_start": "58822be90e5384228132e937c91fc449437cfa41",
+  "manual_runtime_repairs_count": 0,
+  "processes_cleanly_terminated": true,
+  "measurements": {
+    "paused_canonical_branch_isolation": {
+      "h_before": "70b686178e27d5a129e9703b09952026a256371fb1a832adc62d8849d06f9f95",
+      "h_after": "70b686178e27d5a129e9703b09952026a256371fb1a832adc62d8849d06f9f95",
+      "tick_before": 8005,
+      "tick_after": 8005,
+      "h_physics_sha_equal_bitwise": true,
+      "live_run_canonical_topology_unchanged_cross_time_field": false
+    },
+    "live_http_latency_ms": {
+      "status_max_ms": 340.533628128469,
+      "status_p95_ms": 58.94833896309137,
+      "cell_max_ms": 58.837927877902985,
+      "n_status_queries": 275,
+      "note": "Measured via HTTP /api/status and /api/cell/10 while canonical running=True and branch lesion running concurrently."
+    },
+    "resume_reproducibility": {
+      "t_c": 8160,
+      "t_end": 10560,
+      "h_at_c": "85b65d3eb2643bc3d03de234741342dbc8adeca5e6e5c927c6eab3929c7e5253",
+      "h_first_end": "1df66ac547908f5912a2fa9d71ba1afe239be05e3ce049d692ae626003b1b1be",
+      "h_resumed_end": "1df66ac547908f5912a2fa9d71ba1afe239be05e3ce049d692ae626003b1b1be",
+      "bitwise_physics_sha_equal": true
+    },
+    "curriculum_dashboard_final_live_sample": {
+      "lifetime_step": 8005,
+      "tick": 8005,
+      "curriculum_phase": "s1_reverse_A_c1",
+      "curriculum_stage_index": 1,
+      "curriculum_stage_name": "s1_reverse_A_c1",
+      "edge_count": 129298,
+      "mean_s_ampa": 0.5907736068108049,
+      "synapses_created_total": 3500,
+      "synapses_pruned_total": 2500,
+      "creation_rate_per_1k_ticks_since_prev_metrics": 0.0,
+      "prune_rate_per_1k_ticks_since_prev_metrics": 0.0,
+      "online_o_ro_ewma_diff_hz": 0.6272896184320054,
+      "online_o_ro_ewma_count": 66,
+      "sim_steps_per_sec_ema": 265.83954572334727,
+      "rss_mb": 1160.046875,
+      "last_verified_checkpoint_tick": 8000,
+      "last_verified_checkpoint_age_ticks": 5,
+      "auto_checkpoint_busy": false,
+      "auto_checkpoint_verified_total": 4,
+      "event_queue_size": 30,
+      "event_bus_capacity": 20000,
+      "saved_snapshots_count": 0,
+      "saved_snapshots_cap": 32,
+      "branch_results_count": 1,
+      "branch_results_cap": 64,
+      "last_frozen_probe_o_ro_diff_hz_by_task": {},
+      "diverged": false,
+      "running": false
+    },
+    "auto_checkpoint_final": {
+      "enabled": true,
+      "interval_ticks": 2000,
+      "keep_last": 3,
+      "directory": "/root/Brain/results/mc_a3d/step7/acceptance/auto_ckpts",
+      "busy": false,
+      "closing": false,
+      "last_verified_tick": 8000,
+      "verified_total": 4,
+      "deleted_rotated_total": 1,
+      "failed_total": 0,
+      "last_error": null,
+      "last_verify_ms": 30.37033323198557,
+      "latest_verified": {
+        "tick": 8000,
+        "path": "/root/Brain/results/mc_a3d/step7/acceptance/auto_ckpts/ckpt_step_000008000.pt",
+        "file_sha256": "fc9d649aef988269e089f422b7ec5779cd22e15cff8e73420e84e902ed8ff3fe",
+        "sidecar_path": "/root/Brain/results/mc_a3d/step7/acceptance/auto_ckpts/ckpt_step_000008000.pt.sha256.json",
+        "verified": true,
+        "save_ms": 23.333312943577766,
+        "verify_ms": 30.37033323198557,
+        "keep_last": 3,
+        "n_auto_ckpt_files_retained": 3,
+        "rotation_pointer_verified_before_delete": true
+      },
+      "n_auto_ckpt_files_retained": 3
+    },
+    "summary_log_sink_final": {
+      "enabled": true,
+      "directory": "/root/Brain/results/mc_a3d/step7/acceptance/summary_eventbus",
+      "prefix": "eventbus_summary",
+      "n_retained_files": 1,
+      "max_files": 16,
+      "max_bytes_per_file": 16777216,
+      "total_retained_bytes": 4315,
+      "records_written_total": 28,
+      "bytes_written_total": 4315,
+      "segments_dropped_total": 0,
+      "records_dropped_oldest_total": 0,
+      "current_segment_index": 0,
+      "current_segment_bytes": 4315,
+      "max_total_log_bytes_bound": 268435456,
+      "logger_enabled_flag": true,
+      "error_count": 0,
+      "closed": false
+    },
+    "branch_lesion_live_result_summary": {
+      "branch_id": "acc_live_lesion_branch",
+      "kind": "lesion",
+      "branch_ticks_stepped": 3000,
+      "branch_E_start": 128798,
+      "branch_E_end": 121570,
+      "canonical_lifetime_step_before_branch": 2307,
+      "canonical_lifetime_step_after_branch": 5957,
+      "canonical_clock_never_rolled_back": true,
+      "canonical_topology_unchanged_by_branch": false,
+      "comparison_type": "in_silico_model_reliance_only",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "exact_lost_edge_reformation_fraction": 0.0010351966873706005,
+      "frozen_probe_777": {
+        "o_ro_diff_hz": 1.8666666666666671,
+        "ridge_accuracy": 0.3125,
+        "ci95_low": 0.08537892133269531,
+        "mean_e_rate_hz": 7.66845703125
+      }
+    },
+    "post_shutdown_log_file_integrity": {
+      "org_event_log_file_count": 2,
+      "org_event_log_total_lines_retained": 54093,
+      "summary_log_file_count": 1,
+      "summary_log_total_lines_retained": 66,
+      "org_max_files_cfg": 96,
+      "summary_max_files_cap": 16
+    }
+  },
+  "freeze_all_pins_ok": true,
+  "r1_structural_birth_admission_used_as_evidence": false,
+  "e_experiments_run": 0,
+  "new_biological_mechanisms_added": false,
+  "mps_available": false,
+  "cuda_tested": false,
+  "cuda_tested_scope_note": "This field reports only whether the acceptance script itself ran CUDA steps; the acceptance script steps on CPU only by design. CUDA consistency and CUDA profiling results (tested=True on Vast RTX 3070) are recorded in mc_a3d_step7_hardening.json and mc_a3d_step7_profile.json and never fabricated here.",
+  "summary_manifests": [
+    {
+      "training_signal": "none_mechanistic_local_equations",
+      "mechanism_origin": "mechanistic_teacher",
+      "arm": "A",
+      "input_diet": {
+        "mode": "mechanistic",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "mod_env",
+          "pre_trace",
+          "post_trace",
+          "elig"
+        ],
+        "K_latent": 0
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "unmatched_prediction",
+      "convergence_evidence": {
+        "step7_acceptance_not_D3_convergence_gate": true,
+        "canonical_clock_monotonic_except_explicit_operator_resume": true
+      },
+      "causal_ablation_evidence": {
+        "operator_resume_explicit_only_auto_restore_zero": true
+      },
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "58822be90e5384228132e937c91fc449437cfa41",
+      "seed": 1000301,
+      "created_wall_time": 1798759512.0094612,
+      "bptt_horizon_ms": 0.0,
+      "step": 7,
+      "is_official": true,
+      "scope": "acceptance_engineering_reproducibility",
+      "device": "cpu",
+      "torch_version": "2.16.0+cu132",
+      "dt_ms": 1.0,
+      "topology_sha256_step2": "e6945ada7ea22b0b1d92aa87c250fd0f8b338852826f7742f3cbb23466175aa8",
+      "config_sha256": "844a81c47ad923dab9c9aeaaa7c5b23c4daaf50be0bb66ee221038a7ac1719c5",
+      "r1_structural_birth_admission_used_as_evidence": false,
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    },
+    {
+      "training_signal": "none_mechanistic_local_equations",
+      "mechanism_origin": "mechanistic_teacher",
+      "arm": "A",
+      "input_diet": {
+        "mode": "mechanistic",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "mod_env",
+          "pre_trace",
+          "post_trace",
+          "elig"
+        ],
+        "K_latent": 0
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "in_silico_model_reliance_only",
+      "convergence_evidence": {
+        "step7_acceptance_not_D3_convergence_gate": true,
+        "canonical_clock_monotonic_except_explicit_operator_resume": true
+      },
+      "causal_ablation_evidence": {
+        "branch_lesion_ran_on_clone_only": true,
+        "canonical_topology_unchanged_by_branch_verified": true
+      },
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "58822be90e5384228132e937c91fc449437cfa41",
+      "seed": 1000301,
+      "created_wall_time": 1798759512.013446,
+      "bptt_horizon_ms": 0.0,
+      "step": 7,
+      "is_official": true,
+      "scope": "acceptance_branch_lesion_insilico",
+      "device": "cpu",
+      "torch_version": "2.16.0+cu132",
+      "dt_ms": 1.0,
+      "topology_sha256_step2": "e6945ada7ea22b0b1d92aa87c250fd0f8b338852826f7742f3cbb23466175aa8",
+      "config_sha256": "844a81c47ad923dab9c9aeaaa7c5b23c4daaf50be0bb66ee221038a7ac1719c5",
+      "r1_structural_birth_admission_used_as_evidence": false,
+      "claim_scope": "In-silico lesion/intervention on model only \u2014 shows what the model relies on, not biological necessity | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    }
+  ],
+  "comparison_type": "unmatched_prediction",
+  "biological_claim_ceiling": "algorithmic_level_only",
+  "bptt_horizon_ms": 0.0,
+  "wall_time_sec_note": "Wall time recorded per command/branch segments in measurements; total script wall tracked externally by runner shell."
+}
