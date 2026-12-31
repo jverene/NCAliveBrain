@@ -1,0 +1,51 @@
+{
+  "artifact": "mc_a3d_step4_curriculum_lock",
+  "step": 4,
+  "config_sha256": "a7aff87917b497210b1c2cd66b7e6dd2b9bef6eccb697bddf0ce44f8ebbb3306",
+  "step4_config_sha256_constant": "a7aff87917b497210b1c2cd66b7e6dd2b9bef6eccb697bddf0ce44f8ebbb3306",
+  "curriculum_spec_sha256": "a0916d4d5f6892a2dd4190b4936466097fd4221f703f9ed7119406e06bbdb8e4",
+  "spec_params": {
+    "variant": "fallback_routing",
+    "n_stages": 12,
+    "n_experiences": 6,
+    "stage_trials": 40,
+    "episode_reset_ticks": 1200,
+    "c_A": 0,
+    "c_B": 1,
+    "c_plus_seq": 0,
+    "seq_cue_set": 3
+  },
+  "sequence_variant_used": false,
+  "expected_seeds": [
+    1000301,
+    1000302,
+    1000303,
+    1000304,
+    1000305,
+    1000306
+  ],
+  "default_arm_label": "weight_plus_structure",
+  "sequence_calib_decision": {
+    "sequence_variant_used": false,
+    "variant": "fallback_routing",
+    "l0_mean_acc": 0.48888888888888893,
+    "l0_accs": [
+      0.5666666666666667,
+      0.38333333333333336,
+      0.5166666666666667
+    ],
+    "l1_mean_gain_ro_777": 0.03807303807303756,
+    "l1_gains_ro_777": [
+      -0.28671328671328666,
+      0.03846153846153655,
+      0.3624708624708628
+    ],
+    "n_l1_seeds_gain_positive": 2,
+    "n_l1_pos_required": 2,
+    "n_calib_seeds": 3,
+    "rule": "keep iff l0_mean_acc >= 0.55 and l1_mean_gain_ro_777 > 0 and n_l1_pos >= ceil(2/3*n)"
+  },
+  "calib_life_sanity": null,
+  "calib_adjustments": [],
+  "note": "Deterministic pure content fields only; committed and pushed before official Pool runs."
+}

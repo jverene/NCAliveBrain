@@ -1,0 +1,450 @@
+{
+  "artifact": "mc_a3d_step4_seq_calib",
+  "step": 4,
+  "is_official": false,
+  "calib_artifact": true,
+  "seeds_used": [
+    1000101,
+    1000102,
+    1000103
+  ],
+  "life_seeds_untouched": true,
+  "config_sha256": "a7aff87917b497210b1c2cd66b7e6dd2b9bef6eccb697bddf0ce44f8ebbb3306",
+  "spec_params_calib_input": {
+    "variant": "sequence",
+    "n_stages": 12,
+    "n_experiences": 6,
+    "stage_trials": 40,
+    "episode_reset_ticks": 1200,
+    "c_A": 0,
+    "c_B": 1,
+    "c_plus_seq": 0,
+    "seq_cue_set": 3
+  },
+  "l0_records": [
+    {
+      "seed": 1000101,
+      "primary_target_acc": 0.5666666666666667,
+      "ci95_low": 0.44127885344822143,
+      "majority_baseline_acc": 0.55,
+      "weights_frozen_bitwise": true,
+      "nonfinite_ok": true,
+      "l0_pass_d1_rule": false,
+      "mean_e_rate_test_hz": 9.923046874999999,
+      "probe_mode_used": "sequence"
+    },
+    {
+      "seed": 1000102,
+      "primary_target_acc": 0.38333333333333336,
+      "ci95_low": 0.26030816276814944,
+      "majority_baseline_acc": 0.55,
+      "weights_frozen_bitwise": true,
+      "nonfinite_ok": true,
+      "l0_pass_d1_rule": false,
+      "mean_e_rate_test_hz": 9.881987847222222,
+      "probe_mode_used": "sequence"
+    },
+    {
+      "seed": 1000103,
+      "primary_target_acc": 0.5166666666666667,
+      "ci95_low": 0.3902195177012532,
+      "majority_baseline_acc": 0.55,
+      "weights_frozen_bitwise": true,
+      "nonfinite_ok": true,
+      "l0_pass_d1_rule": false,
+      "mean_e_rate_test_hz": 9.9171875,
+      "probe_mode_used": "sequence"
+    }
+  ],
+  "l1_records": [
+    {
+      "seed": 1000101,
+      "cont": {
+        "o_ro_diff_777": 0.4533799533799545,
+        "o_ant_diff_777": 0.13293997668997726,
+        "o_postcue_diff_777": 0.13053613053613056,
+        "o_ro_diff_ind": -0.15151515151515227,
+        "mean_e_rate_777": 10.088433159722223,
+        "weights_frozen_bitwise": true,
+        "nonfinite_ok": true,
+        "canonical_org_s_ampa_untouched_by_probe": true
+      },
+      "nl": {
+        "o_ro_diff_777": 0.7400932400932412,
+        "o_ant_diff_777": 0.13293997668997548,
+        "o_postcue_diff_777": -0.08741258741258662,
+        "o_ro_diff_ind": -0.25990675990675705,
+        "mean_e_rate_777": 9.950737847222221,
+        "weights_frozen_bitwise": true,
+        "nonfinite_ok": true,
+        "canonical_org_s_ampa_untouched_by_probe": true
+      },
+      "gain_ro_diff_777": -0.28671328671328666,
+      "gain_ant_diff_777": 1.7763568394002505e-15,
+      "gain_ro_diff_ind": 0.10839160839160478,
+      "nl_s_ampa_bitwise_unchanged": true,
+      "cont_s_ampa_changed_vs_init": true,
+      "schedule_paired_sha_match": true,
+      "weights_frozen_on_probes": true,
+      "nonfinite_ok": true,
+      "mode_calib": "sequence",
+      "n_life_ticks": 9600
+    },
+    {
+      "seed": 1000102,
+      "cont": {
+        "o_ro_diff_777": 0.6305361305361288,
+        "o_ant_diff_777": 0.09287587412587328,
+        "o_postcue_diff_777": -0.0664335664335649,
+        "o_ro_diff_ind": -0.4533799533799545,
+        "mean_e_rate_777": 10.002495659722223,
+        "weights_frozen_bitwise": true,
+        "nonfinite_ok": true,
+        "canonical_org_s_ampa_untouched_by_probe": true
+      },
+      "nl": {
+        "o_ro_diff_777": 0.5920745920745922,
+        "o_ant_diff_777": 0.5281177156177179,
+        "o_postcue_diff_777": -0.7004662004662023,
+        "o_ro_diff_ind": 0.10839160839160833,
+        "mean_e_rate_777": 9.848958333333334,
+        "weights_frozen_bitwise": true,
+        "nonfinite_ok": true,
+        "canonical_org_s_ampa_untouched_by_probe": true
+      },
+      "gain_ro_diff_777": 0.03846153846153655,
+      "gain_ant_diff_777": -0.43524184149184464,
+      "gain_ro_diff_ind": -0.5617715617715628,
+      "nl_s_ampa_bitwise_unchanged": true,
+      "cont_s_ampa_changed_vs_init": true,
+      "schedule_paired_sha_match": true,
+      "weights_frozen_on_probes": true,
+      "nonfinite_ok": true,
+      "mode_calib": "sequence",
+      "n_life_ticks": 9600
+    },
+    {
+      "seed": 1000103,
+      "cont": {
+        "o_ro_diff_777": 0.8857808857808855,
+        "o_ant_diff_777": 0.6810897435897427,
+        "o_postcue_diff_777": -0.502331002331001,
+        "o_ro_diff_ind": 0.2296296296296294,
+        "mean_e_rate_777": 9.066514756944445,
+        "weights_frozen_bitwise": true,
+        "nonfinite_ok": true,
+        "canonical_org_s_ampa_untouched_by_probe": true
+      },
+      "nl": {
+        "o_ro_diff_777": 0.5233100233100227,
+        "o_ant_diff_777": 0.8194930069930066,
+        "o_postcue_diff_777": -0.41491841491841086,
+        "o_ro_diff_ind": 0.01481481481481417,
+        "mean_e_rate_777": 9.911241319444445,
+        "weights_frozen_bitwise": true,
+        "nonfinite_ok": true,
+        "canonical_org_s_ampa_untouched_by_probe": true
+      },
+      "gain_ro_diff_777": 0.3624708624708628,
+      "gain_ant_diff_777": -0.13840326340326392,
+      "gain_ro_diff_ind": 0.21481481481481524,
+      "nl_s_ampa_bitwise_unchanged": true,
+      "cont_s_ampa_changed_vs_init": true,
+      "schedule_paired_sha_match": true,
+      "weights_frozen_on_probes": true,
+      "nonfinite_ok": true,
+      "mode_calib": "sequence",
+      "n_life_ticks": 9600
+    }
+  ],
+  "raw_calib_rows": [
+    {
+      "seed": 1000101,
+      "l0": {
+        "seed": 1000101,
+        "primary_target_acc": 0.5666666666666667,
+        "ci95_low": 0.44127885344822143,
+        "majority_baseline_acc": 0.55,
+        "weights_frozen_bitwise": true,
+        "nonfinite_ok": true,
+        "l0_pass_d1_rule": false,
+        "mean_e_rate_test_hz": 9.923046874999999,
+        "probe_mode_used": "sequence"
+      },
+      "l1": {
+        "seed": 1000101,
+        "cont": {
+          "o_ro_diff_777": 0.4533799533799545,
+          "o_ant_diff_777": 0.13293997668997726,
+          "o_postcue_diff_777": 0.13053613053613056,
+          "o_ro_diff_ind": -0.15151515151515227,
+          "mean_e_rate_777": 10.088433159722223,
+          "weights_frozen_bitwise": true,
+          "nonfinite_ok": true,
+          "canonical_org_s_ampa_untouched_by_probe": true
+        },
+        "nl": {
+          "o_ro_diff_777": 0.7400932400932412,
+          "o_ant_diff_777": 0.13293997668997548,
+          "o_postcue_diff_777": -0.08741258741258662,
+          "o_ro_diff_ind": -0.25990675990675705,
+          "mean_e_rate_777": 9.950737847222221,
+          "weights_frozen_bitwise": true,
+          "nonfinite_ok": true,
+          "canonical_org_s_ampa_untouched_by_probe": true
+        },
+        "gain_ro_diff_777": -0.28671328671328666,
+        "gain_ant_diff_777": 1.7763568394002505e-15,
+        "gain_ro_diff_ind": 0.10839160839160478,
+        "nl_s_ampa_bitwise_unchanged": true,
+        "cont_s_ampa_changed_vs_init": true,
+        "schedule_paired_sha_match": true,
+        "weights_frozen_on_probes": true,
+        "nonfinite_ok": true,
+        "mode_calib": "sequence",
+        "n_life_ticks": 9600
+      },
+      "code_version": "867040526483d8cd847221df63cdefc1c53007ab",
+      "bptt_horizon_ms": 0.0,
+      "r1_structural_birth_admission_used_as_evidence": false
+    },
+    {
+      "seed": 1000102,
+      "l0": {
+        "seed": 1000102,
+        "primary_target_acc": 0.38333333333333336,
+        "ci95_low": 0.26030816276814944,
+        "majority_baseline_acc": 0.55,
+        "weights_frozen_bitwise": true,
+        "nonfinite_ok": true,
+        "l0_pass_d1_rule": false,
+        "mean_e_rate_test_hz": 9.881987847222222,
+        "probe_mode_used": "sequence"
+      },
+      "l1": {
+        "seed": 1000102,
+        "cont": {
+          "o_ro_diff_777": 0.6305361305361288,
+          "o_ant_diff_777": 0.09287587412587328,
+          "o_postcue_diff_777": -0.0664335664335649,
+          "o_ro_diff_ind": -0.4533799533799545,
+          "mean_e_rate_777": 10.002495659722223,
+          "weights_frozen_bitwise": true,
+          "nonfinite_ok": true,
+          "canonical_org_s_ampa_untouched_by_probe": true
+        },
+        "nl": {
+          "o_ro_diff_777": 0.5920745920745922,
+          "o_ant_diff_777": 0.5281177156177179,
+          "o_postcue_diff_777": -0.7004662004662023,
+          "o_ro_diff_ind": 0.10839160839160833,
+          "mean_e_rate_777": 9.848958333333334,
+          "weights_frozen_bitwise": true,
+          "nonfinite_ok": true,
+          "canonical_org_s_ampa_untouched_by_probe": true
+        },
+        "gain_ro_diff_777": 0.03846153846153655,
+        "gain_ant_diff_777": -0.43524184149184464,
+        "gain_ro_diff_ind": -0.5617715617715628,
+        "nl_s_ampa_bitwise_unchanged": true,
+        "cont_s_ampa_changed_vs_init": true,
+        "schedule_paired_sha_match": true,
+        "weights_frozen_on_probes": true,
+        "nonfinite_ok": true,
+        "mode_calib": "sequence",
+        "n_life_ticks": 9600
+      },
+      "code_version": "867040526483d8cd847221df63cdefc1c53007ab",
+      "bptt_horizon_ms": 0.0,
+      "r1_structural_birth_admission_used_as_evidence": false
+    },
+    {
+      "seed": 1000103,
+      "l0": {
+        "seed": 1000103,
+        "primary_target_acc": 0.5166666666666667,
+        "ci95_low": 0.3902195177012532,
+        "majority_baseline_acc": 0.55,
+        "weights_frozen_bitwise": true,
+        "nonfinite_ok": true,
+        "l0_pass_d1_rule": false,
+        "mean_e_rate_test_hz": 9.9171875,
+        "probe_mode_used": "sequence"
+      },
+      "l1": {
+        "seed": 1000103,
+        "cont": {
+          "o_ro_diff_777": 0.8857808857808855,
+          "o_ant_diff_777": 0.6810897435897427,
+          "o_postcue_diff_777": -0.502331002331001,
+          "o_ro_diff_ind": 0.2296296296296294,
+          "mean_e_rate_777": 9.066514756944445,
+          "weights_frozen_bitwise": true,
+          "nonfinite_ok": true,
+          "canonical_org_s_ampa_untouched_by_probe": true
+        },
+        "nl": {
+          "o_ro_diff_777": 0.5233100233100227,
+          "o_ant_diff_777": 0.8194930069930066,
+          "o_postcue_diff_777": -0.41491841491841086,
+          "o_ro_diff_ind": 0.01481481481481417,
+          "mean_e_rate_777": 9.911241319444445,
+          "weights_frozen_bitwise": true,
+          "nonfinite_ok": true,
+          "canonical_org_s_ampa_untouched_by_probe": true
+        },
+        "gain_ro_diff_777": 0.3624708624708628,
+        "gain_ant_diff_777": -0.13840326340326392,
+        "gain_ro_diff_ind": 0.21481481481481524,
+        "nl_s_ampa_bitwise_unchanged": true,
+        "cont_s_ampa_changed_vs_init": true,
+        "schedule_paired_sha_match": true,
+        "weights_frozen_on_probes": true,
+        "nonfinite_ok": true,
+        "mode_calib": "sequence",
+        "n_life_ticks": 9600
+      },
+      "code_version": "867040526483d8cd847221df63cdefc1c53007ab",
+      "bptt_horizon_ms": 0.0,
+      "r1_structural_birth_admission_used_as_evidence": false
+    }
+  ],
+  "decision": {
+    "sequence_variant_used": false,
+    "variant": "fallback_routing",
+    "l0_mean_acc": 0.48888888888888893,
+    "l0_accs": [
+      0.5666666666666667,
+      0.38333333333333336,
+      0.5166666666666667
+    ],
+    "l1_mean_gain_ro_777": 0.03807303807303756,
+    "l1_gains_ro_777": [
+      -0.28671328671328666,
+      0.03846153846153655,
+      0.3624708624708628
+    ],
+    "n_l1_seeds_gain_positive": 2,
+    "n_l1_pos_required": 2,
+    "n_calib_seeds": 3,
+    "rule": "keep iff l0_mean_acc >= 0.55 and l1_mean_gain_ro_777 > 0 and n_l1_pos >= ceil(2/3*n)"
+  },
+  "sequence_variant_used": false,
+  "calib_controls_all_ok": true,
+  "pool_wall_time_sec": 156.74715423583984,
+  "git_head": "867040526483d8cd847221df63cdefc1c53007ab",
+  "summary_manifests": [
+    {
+      "training_signal": "none_mechanistic_local_equations",
+      "mechanism_origin": "mechanistic_teacher",
+      "arm": "A",
+      "input_diet": {
+        "mode": "mechanistic",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "mod_env",
+          "pre_trace",
+          "post_trace",
+          "elig"
+        ],
+        "K_latent": 0
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "unmatched_prediction",
+      "convergence_evidence": {
+        "seq_calib_descriptive_decision_input": true,
+        "not_D3_convergence_label": true
+      },
+      "causal_ablation_evidence": {
+        "paired_sequence_no_learning_control": true
+      },
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "867040526483d8cd847221df63cdefc1c53007ab",
+      "seed": 1000101,
+      "created_wall_time": 1798720911.648625,
+      "step": 4,
+      "part": "seq-calib",
+      "bptt_horizon_ms": 0.0,
+      "r1_structural_birth_admission_used_as_evidence": false,
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    },
+    {
+      "training_signal": "none_mechanistic_local_equations",
+      "mechanism_origin": "mechanistic_teacher",
+      "arm": "A",
+      "input_diet": {
+        "mode": "mechanistic",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "mod_env",
+          "pre_trace",
+          "post_trace",
+          "elig"
+        ],
+        "K_latent": 0
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "unmatched_prediction",
+      "convergence_evidence": {
+        "seq_calib_descriptive_decision_input": true,
+        "not_D3_convergence_label": true
+      },
+      "causal_ablation_evidence": {
+        "paired_sequence_no_learning_control": true
+      },
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "867040526483d8cd847221df63cdefc1c53007ab",
+      "seed": 1000102,
+      "created_wall_time": 1798720911.6853929,
+      "step": 4,
+      "part": "seq-calib",
+      "bptt_horizon_ms": 0.0,
+      "r1_structural_birth_admission_used_as_evidence": false,
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    },
+    {
+      "training_signal": "none_mechanistic_local_equations",
+      "mechanism_origin": "mechanistic_teacher",
+      "arm": "A",
+      "input_diet": {
+        "mode": "mechanistic",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "mod_env",
+          "pre_trace",
+          "post_trace",
+          "elig"
+        ],
+        "K_latent": 0
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "unmatched_prediction",
+      "convergence_evidence": {
+        "seq_calib_descriptive_decision_input": true,
+        "not_D3_convergence_label": true
+      },
+      "causal_ablation_evidence": {
+        "paired_sequence_no_learning_control": true
+      },
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "867040526483d8cd847221df63cdefc1c53007ab",
+      "seed": 1000103,
+      "created_wall_time": 1798720911.7220259,
+      "step": 4,
+      "part": "seq-calib",
+      "bptt_horizon_ms": 0.0,
+      "r1_structural_birth_admission_used_as_evidence": false,
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    }
+  ],
+  "comparison_type": "unmatched_prediction",
+  "biological_claim_ceiling": "algorithmic_level_only",
+  "bptt_horizon_ms": 0.0,
+  "r1_structural_birth_admission_used_as_evidence": false
+}
