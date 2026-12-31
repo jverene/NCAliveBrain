@@ -1,0 +1,130 @@
+{
+  "artifact": "mc_a3d_viewer_e2e_summary",
+  "total_checks": 23,
+  "passed": 23,
+  "failed": 0,
+  "all_passed": true,
+  "engine_kind": "microcircuit",
+  "a3d": true,
+  "n_cells_config_or_override": "config_default",
+  "wall_time_sec": 33.39553093910217,
+  "uncaught_js_exceptions": [],
+  "console_errors": [],
+  "checks": [
+    {
+      "name": "serve-a3d healthy with engine_kind=microcircuit, a3d=True, and expected N",
+      "passed": true,
+      "detail": "step=0 syn=127937"
+    },
+    {
+      "name": "Built viewer index.html served at /",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Headless Chrome DevTools endpoint available",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Viewer WS connects, WebGL canvas renders, store is microcircuit A3D with fixed N",
+      "passed": true,
+      "detail": "nAlloc=4000 expected=4000"
+    },
+    {
+      "name": "Six coarse regions, region_id 0..5, finite normalized 3D positions, and no latent channel leakage",
+      "passed": true,
+      "detail": "regionNames=['sens', 'assc', 'outp', 'vis2', 'subc', 'cerb'] n_pos=4000"
+    },
+    {
+      "name": "Curriculum/task phase badge visible and Arm A learning label rendered while phase stays mature",
+      "passed": true,
+      "detail": "badge='assoc_A \u00b7 intertrial' learn='Arm A local rule (frozen f_theta) \u00b7 assoc_A \u00b7 intertrial \u00b7 O diff 0.00'"
+    },
+    {
+      "name": "Viewer receives non-zero synapse counts",
+      "passed": true,
+      "detail": "kpi-syn=127937"
+    },
+    {
+      "name": "Play button runs organism life and server lifetime advances monotonically",
+      "passed": true,
+      "detail": "0 -> 242 -> 501"
+    },
+    {
+      "name": "Viewer #lbl-step updates live during Play",
+      "passed": true,
+      "detail": "494 -> 644"
+    },
+    {
+      "name": "Speed dropdown updates runtime speed",
+      "passed": true,
+      "detail": "speed=200.0"
+    },
+    {
+      "name": "Synapse strength filter reduces matched edges monotonically and viewer syn-count label responds",
+      "passed": true,
+      "detail": "matched 127937 / 95523 / 252 lbl 'Drawn 8,000 \u00b7 matched 127,937 of 127,937 (sampled)' -> 'Drawn 252 \u00b7 matched 252 of 127,937'"
+    },
+    {
+      "name": "Synapse activity filter reduces matched edges monotonically",
+      "passed": true,
+      "detail": "matched act 127937 / 54916 / 0"
+    },
+    {
+      "name": "Synapse recency mode and cell_class / region colour modes switch cleanly",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Canvas click selects cell; inspector shows microcircuit v/g/class fields and hidden=[]",
+      "passed": true,
+      "detail": "selected=718 mc=MC named (\u00b5m pos -568.0,232.0,35.4): v=-56.82mV gA=0.245 gN=0.076 gG=0"
+    },
+    {
+      "name": "Pathway button populates DOWNSTREAM synaptic pathway inspector",
+      "passed": true,
+      "detail": "DOWNSTREAM of #718: 1500 cells, 1499 synapses (truncated at limits)."
+    },
+    {
+      "name": "Viewer stimulate button applies external drive and logs stimulation events",
+      "passed": true,
+      "detail": "0 -> 2"
+    },
+    {
+      "name": "Regions & Health tab renders connectivity metrics and synapses_by_region_pair sums to E",
+      "passed": true,
+      "detail": "st-comp=1 rp_sum=127937 E=127937"
+    },
+    {
+      "name": "Reward pulse API works and online f_theta training rejected (HTTP 400)",
+      "passed": true,
+      "detail": "reward=200 online=400"
+    },
+    {
+      "name": "Lesion removes synapses with in_silico_model_reliance_only tag, fixed positions, continuous lifetime",
+      "passed": true,
+      "detail": "lost_syn=2559 step 1528->1528 rev 0->1"
+    },
+    {
+      "name": "Checkpoint save and resume via HTTP preserve exact lifetime step and bump state_epoch",
+      "passed": true,
+      "detail": "saved=1528 after_resume=1528 epoch 0->1"
+    },
+    {
+      "name": "Pause stops lifetime advance and live viewer screenshot captured",
+      "passed": true,
+      "detail": "1528->1528 bytes=408529"
+    },
+    {
+      "name": "Zero uncaught JavaScript exceptions",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Zero browser console.error messages",
+      "passed": true,
+      "detail": ""
+    }
+  ]
+}

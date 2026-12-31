@@ -902,3 +902,22 @@ def test_gate_pure_rules_and_low_convergence_label():
     ]
     off_l0 = eval_l0_official(l0_rows)
     assert off_l0["passed"]
+
+
+def test_viewer_e2e_artifacts():
+    import json
+    from pathlib import Path
+
+    from ncalive_brain.microcircuit.provenance import _contains_forbidden
+
+    a3d = json.loads(Path("docs/data/mc_a3d_viewer_e2e_summary.json").read_text())
+    assert a3d["all_passed"] and a3d["passed"] == a3d["total_checks"] and a3d["total_checks"] >= 20
+    assert a3d["engine_kind"] == "microcircuit"
+    assert len(a3d["uncaught_js_exceptions"]) == 0 and len(a3d["console_errors"]) == 0
+    assert _contains_forbidden(json.dumps(a3d)) is None
+
+    rec = json.loads(Path("docs/data/mc_a3d_viewer_rechecks.json").read_text())
+    assert rec["all_passed"]
+    assert rec["mc_recheck"]["all_passed"] and rec["mc_recheck"]["passed"] == rec["mc_recheck"]["total_checks"]
+    assert rec["legacy_recheck"]["all_passed"] and rec["legacy_recheck"]["passed"] == 15
+    assert _contains_forbidden(json.dumps(rec)) is None
