@@ -588,7 +588,7 @@ def part_smoke(args: argparse.Namespace) -> dict[str, Any]:
     pre_map = {int(e["seed"]): e for e in lock["pre_lesion_snapshots"]}
     if smoke_seed not in pre_map:
         raise SystemExit("smoke_seed not in lock pre_lesion_snapshots")
-    if smoke_seed not in s4["snap_map"]:
+    if ("weight_plus_structure", smoke_seed, 11) not in s4["snap_map"]:
         raise SystemExit("Step 4 snapshot map missing smoke seed")
     e_actual = s4["snap_map"][("weight_plus_structure", smoke_seed, 11)]
     if str(e_actual["file_sha256"]) != str(pre_map[smoke_seed]["file_sha256"]):

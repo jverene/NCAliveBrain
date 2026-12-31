@@ -411,3 +411,62 @@ def test_step6_runner_dict_key_flows_static_consistency():
                 if isinstance(tg, ast.Name) and tg.id == "part_done":
                     pd_keys |= {k.value for k in n.value.keys if isinstance(k, ast.Constant) and isinstance(k.value, str)}
     assert sub_keys("part_assemble", {"part_done"}).issubset(pd_keys)
+
+
+def test_step6_smoke_snap_map_tuple_key_and_static_pool_contract():
+    import ast
+
+    src_p = ROOT / "scripts/run_mc_a3d_step6.py"
+    wsrc_p = ROOT / "ncalive_brain/microcircuit/a3d_step6_workers.py"
+    tree = ast.parse(src_p.read_text(encoding="utf-8"))
+    wtree = ast.parse(wsrc_p.read_text(encoding="utf-8"))
+    funcs = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
+    wfuncs = {n.name: n for n in wtree.body if isinstance(n, ast.FunctionDef)}
+
+    # 1. part_smoke snap_map membership guard must use the (arm_label, seed, stage_index) tuple key, never bare int seed:
+    smoke = funcs["part_smoke"]
+    bad_membership = []
+    good_tuple_membership = False
+    for n in ast.walk(smoke):
+        if isinstance(n, ast.Compare) and any(isinstance(op, (ast.In, ast.NotIn)) for op in n.ops):
+            cmp_srcs = [ast.unparse(c) for c in n.comparators]
+            is_snap_map_cmp = any("snap_map" in cs for cs in cmp_srcs)
+            if is_snap_map_cmp and isinstance(n.left, ast.Name) and n.left.id == "smoke_seed":
+                bad_membership.append(ast.unparse(n))
+            if is_snap_map_cmp and isinstance(n.left, ast.Tuple) and len(n.left.elts) == 3:
+                e0, e1, e2 = n.left.elts
+                if (
+                    isinstance(e0, ast.Constant) and e0.value == "weight_plus_structure"
+                    and isinstance(e1, ast.Name) and e1.id == "smoke_seed"
+                    and isinstance(e2, ast.Constant) and e2.value == 11
+                ):
+                    good_tuple_membership = True
+    assert bad_membership == [], f"bare int seed membership on tuple-keyed snap_map: {bad_membership}"
+    assert good_tuple_membership is True
+
+    # 2. Production job builders emit every key read via job[...] or job.get(...) by target workers:
+    def append_dict_keys(fn):
+        ks = set()
+        for n in ast.walk(fn):
+            if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "append" and n.args and isinstance(n.args[0], ast.Dict):
+                ks |= {k.value for k in n.args[0].keys if isinstance(k, ast.Constant) and isinstance(k.value, str)}
+        return ks
+
+    def job_keys_read(fn):
+        ks = set()
+        for n in ast.walk(fn):
+            if isinstance(n, ast.Subscript) and isinstance(n.value, ast.Name) and n.value.id == "job" and isinstance(n.slice, ast.Constant) and isinstance(n.slice.value, str):
+                ks.add(n.slice.value)
+            if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "get" and isinstance(n.func.value, ast.Name) and n.func.value.id == "job" and n.args and isinstance(n.args[0], ast.Constant):
+                ks.add(n.args[0].value)
+        return ks
+
+    can_built = append_dict_keys(funcs["_build_s6_jobs_for_seeds"])
+    br_built = append_dict_keys(funcs["_build_s6_branch_jobs"])
+    assert can_built and br_built
+    assert job_keys_read(wfuncs["worker_step6_canonical_life"]).issubset(can_built)
+    assert job_keys_read(wfuncs["worker_step6_recovery_branch"]).issubset(br_built)
+
+    # 3. branch job builder cr keys subset of keys read from cr in test small integration handoff (runtime-verified on worker rows):
+    br_cr_keys = {n.slice.value for n in ast.walk(funcs["_build_s6_branch_jobs"]) if isinstance(n, ast.Subscript) and isinstance(n.value, ast.Name) and n.value.id == "cr" and isinstance(n.slice, ast.Constant)}
+    assert br_cr_keys == {"lesion_class", "seed", "imm_ckpt_path", "imm_ckpt_file_sha256", "imm_full_physics_sha256"}
