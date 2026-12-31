@@ -1,0 +1,37 @@
+{
+  "record_type": "a3d_step1_a_reference_regression_incomplete_or_worker_error",
+  "step1_advance_gate_pass": false,
+  "is_e_result": false,
+  "e_experiments_run": 0,
+  "code_version": "9684e284f41bb141946294f74b18f0296e651b23",
+  "git_head_start": "9684e284f41bb141946294f74b18f0296e651b23",
+  "git_head_end": "9684e284f41bb141946294f74b18f0296e651b23",
+  "pool_wall_sec": 679.2146502919495,
+  "worker_errors": [],
+  "expected_counts": {
+    "l0": 12,
+    "a_life": 12,
+    "r5_a_reversal": 6,
+    "r5_midlife_resume": 6,
+    "bridge_3d": 1
+  },
+  "got_counts": {
+    "l0": 12,
+    "a_life": 12,
+    "r5_a_reversal": 6,
+    "r5_midlife_resume": 6,
+    "bridge_3d": 0
+  },
+  "raw_jsonl_path": "/Users/hjiang/Developer/NCAlive/Brain/results/mc_a3d/step1/raw_results.jsonl",
+  "reference_files_sha256_after": {
+    "docs/data/mc_ladder_calib.json": "d8b295a2f13ad2697c7b2b6c64b5e18bd157ebf69095a95bea7ab3763527f859",
+    "docs/data/mc_ladder_official_gates.json": "a7dc0249c2321447135d3848d869fc6494c05d5905f24f52461081507d245125",
+    "docs/data/mc_ladder_summary.json": "057b9841ecaea23609ed376ef53d36b1f2576b8782a8a750b07208c4bf64e650",
+    "docs/data/mc_d1_ladder.json": "42e3b782e06630c336329b38d9791e10d24351530a340bd2e4285ee2e473fc90",
+    "docs/data/mc_r5_continual_lesions.json": "07d2d4519c1933a86b84af7c172b0bd14599b413813a1d9711f9f4946a4529b4"
+  },
+  "reference_files_unchanged": true,
+  "repo_freezes_after_all_pins_ok": true,
+  "note": "Raw completed worker rows persisted incrementally in gitignored results/.../raw_results.jsonl and summary failure recorded honestly.",
+  "forbidden_phrase_scan_clean": true
+}

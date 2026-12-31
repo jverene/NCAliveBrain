@@ -232,7 +232,10 @@ def verify_prerun_spec_hash(spec: dict[str, Any]) -> bool:
 def task_key_from_result(r: dict[str, Any]) -> tuple[str, str, int]:
     kind = str(r.get("kind", ""))
     rung = str(r.get("rung", "")) if r.get("rung") is not None else ""
-    seed = int(r["seed"]) if r.get("seed") is not None else -1
+    seed_val = r.get("seed")
+    if seed_val is None and isinstance(r.get("bridge"), dict):
+        seed_val = r["bridge"].get("seed")
+    seed = int(seed_val) if seed_val is not None else -1
     return (kind, rung, seed)
 
 
@@ -1197,7 +1200,7 @@ def assemble_step1_summary(
         ),
         "bridge_cont_beats_shuffled_ds_delta": float(b["life_arms"]["contingent"]["s_ampa_delta_mean"]) > float(b["life_arms"]["shuffled_M_env"]["s_ampa_delta_mean"]),
         "bridge_midlife_resume_bitwise": bool(b["mid_life_resume"]["bitwise_resume_all"] and b["mid_life_resume"]["resume_matches_main_life_s_ampa_bitwise"]),
-        "bridge_m_env_non_plastic_invariance": bool(b["m_env_non_plastic_invariance"]),
+        "bridge_m_env_non_plastic_invariance": bool(b["m_env_non_plastic_bitwise_invariance"]),
         "bridge_no_duplicate_or_autapse_edges": bool(b["no_duplicate_edges"] and b["no_autapses"]),
         "bridge_forbidden_projection_zero": b["forbidden_projection_edges_present"] == 0,
         "bridge_all_6_regions_and_off_lattice": bool(b["all_6_regions_populated"] and b["non_integer_position_fraction"] == 1.0),
