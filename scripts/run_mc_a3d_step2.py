@@ -827,7 +827,7 @@ def part_longrun(args: argparse.Namespace) -> dict[str, Any]:
             causal_ablation_evidence="not_applicable_stability_and_resume_engineering_stage (weight_only topology fixed control)",
             extra={
                 "bptt_horizon_ms": 0.0,
-                "bptt_comparison_note": "A has zero BPTT (bptt_horizon_ms=0.0); 100,000 ms run exceeds all prior 20,000 ms closed-loop windows 5x.",
+                "bptt_comparison_note": f"A has zero BPTT (bptt_horizon_ms=0.0); {total_ticks * dt_exact:.0f} ms run compared against prior 20,000 ms closed-loop windows (official target 100,000 ms exceeds them 5x).",
                 "config_sha256": cfg.config_sha256(),
                 "longrun_stability_and_resume_pass": longrun_pass,
             },
@@ -857,8 +857,8 @@ def part_longrun(args: argparse.Namespace) -> dict[str, Any]:
     }
     _atomic_write_json(out_path, out)
     print(
-        f"[longrun] wrote {out_path} step2_longrun_pass={longrun_pass} stab_u={stab_u_ok} stab_r={stab_r_ok} resume_bitwise={resume_ok} "
-        f"scaling={scaling_ok} extra_resume={extra_res['all_pass']} E_rate_U={u['mean_e_rate_hz_overall']:.2f}Hz last10k={u.get('last_10k_e_rate_hz')} wall={out['wall_time_sec']:.1f}s",
+        f"[longrun] wrote {out_path} step2_longrun_pass={longrun_pass} stab_u={ev['stability_u_pass']} stab_r={ev['stability_r_pass']} resume_bitwise={ev['resume_and_continuation_bitwise_pass']} "
+        f"scaling={ev['sparse_scaling_pass']} extra_resume={extra_res['all_pass']} E_rate_U={u['mean_e_rate_hz_overall']:.2f}Hz last10k={u.get('last_10k_e_rate_hz')} wall={out['wall_time_sec']:.1f}s",
         flush=True,
     )
     return out
