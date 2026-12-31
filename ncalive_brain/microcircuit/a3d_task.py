@@ -32,7 +32,7 @@ from ncalive_brain.microcircuit.config import MicrocircuitConfig
 from ncalive_brain.microcircuit.state import Topology
 from ncalive_brain.microcircuit.tasks import _hash_uniform_int
 
-TASK_MODES = ("curriculum", "cue_response", "delayed_reward_cue", "source_localization", "none")
+TASK_MODES = ("curriculum", "cue_response", "delayed_reward_cue", "source_localization", "sequence", "none")
 
 
 def _pick_center_avoiding(
@@ -181,6 +181,10 @@ class RegionalCurriculumTask:
         self.source_localization_c_plus = 1
         self.probe_c_plus_override: int | None = None
         self.probe_cue_set_override: int | None = None
+        self.c_plus_stage_override: int | None = None
+        self.probe_mode_override: str | None = None
+        self.seq_cue_set: int = 3
+        self.seq_inter_gap_ms: float = 5.0
 
         self.manual_m_val = 0.0
         self.manual_m_ticks = 0
@@ -273,6 +277,16 @@ class RegionalCurriculumTask:
         ss = self.stream_seed if stream_seed is None else int(stream_seed)
         return int(_hash_uniform_int(ss, int(trial_idx), 17, 2))
 
+    def sequence_window_ticks(self) -> tuple[int, int, int, int]:
+        dt = float(self.dt_ms)
+        c1_s = max(0, int(round(float(self.cfg_t.sensory_delay_ms) / dt)))
+        sub_t = max(1, int(round(float(self.cfg_t.seq_sub_cue_ms) / dt)))
+        gap_t = max(0, int(round(float(self.seq_inter_gap_ms) / dt)))
+        c1_e = c1_s + sub_t
+        c2_s = c1_e + gap_t
+        c2_e = c2_s + sub_t
+        return int(c1_s), int(c1_e), int(c2_s), int(c2_e)
+
     def trial_info_at_tick(
         self, tick: int, stream_seed: int | None = None, contingency_seed: int | None = None
     ) -> dict[str, Any]:
@@ -280,49 +294,83 @@ class RegionalCurriculumTask:
         t_local = int(tick) - int(self.phase_origin_tick)
         trial_idx = int(t_local // self.period_ticks)
         t_rel = int(t_local % self.period_ticks)
+        mode_eff = str(self.probe_mode_override) if self.probe_mode_override is not None else str(self.mode)
 
-        if self.probe_cue_set_override is not None:
-            cue_set_used = int(self.probe_cue_set_override)
-            is_sec = False
+        c_plus_main = (
+            int(self.c_plus_stage_override)
+            if self.c_plus_stage_override is not None
+            else self.rewarded_cue_in_block(trial_idx // max(1, self.block_trials), contingency_seed=contingency_seed)
+        )
+
+        c1 = 0
+        c2 = 0
+        if mode_eff == "sequence":
+            cue_set_used = int(self.probe_cue_set_override) if self.probe_cue_set_override is not None else int(self.seq_cue_set)
+            c1 = int(_hash_uniform_int(ss, trial_idx, 71, 2))
+            c2 = int(_hash_uniform_int(ss, trial_idx, 73, 2))
+            cue = int(c1)
+            c_plus_base = int(self.c_plus_stage_override) if self.c_plus_stage_override is not None else 0
+            c_plus_eff = int(self.probe_c_plus_override) if self.probe_c_plus_override is not None else int(c_plus_base)
+            y_target = int(int(c1 == c2) ^ int(bool(c_plus_eff)))
+            rewarded = bool(int(c1 == c2) ^ int(bool(c_plus_base)))
         else:
-            cue_set_used = int(self.cue_set)
-            is_sec = False
-            if self.secondary_cue_set is not None and float(self.secondary_cue_prob) > 0.0:
-                u_mix = _hash_uniform_int(ss, trial_idx, 61, 100000) / 100000.0
-                is_sec = bool(u_mix < float(self.secondary_cue_prob))
-                if is_sec:
-                    cue_set_used = int(self.secondary_cue_set)
+            if self.probe_cue_set_override is not None:
+                cue_set_used = int(self.probe_cue_set_override)
+                is_sec = False
+            else:
+                cue_set_used = int(self.cue_set)
+                is_sec = False
+                if self.secondary_cue_set is not None and float(self.secondary_cue_prob) > 0.0:
+                    u_mix = _hash_uniform_int(ss, trial_idx, 61, 100000) / 100000.0
+                    is_sec = bool(u_mix < float(self.secondary_cue_prob))
+                    if is_sec:
+                        cue_set_used = int(self.secondary_cue_set)
 
-        cue = self.cue_at_trial(trial_idx, stream_seed=ss)
-        c_plus_main = self.rewarded_cue_in_block(trial_idx // max(1, self.block_trials), contingency_seed=contingency_seed)
-        if is_sec and self.probe_cue_set_override is None:
-            c_plus_base = int(self.secondary_c_plus)
-        elif self.mode == "source_localization":
-            c_plus_base = int(self.source_localization_c_plus)
+            cue = self.cue_at_trial(trial_idx, stream_seed=ss)
+            if is_sec and self.probe_cue_set_override is None:
+                c_plus_base = int(self.secondary_c_plus)
+            elif mode_eff == "source_localization":
+                c_plus_base = int(self.source_localization_c_plus)
+            else:
+                c_plus_base = int(c_plus_main)
+
+            c_plus_eff = int(self.probe_c_plus_override) if self.probe_c_plus_override is not None else int(c_plus_base)
+            y_target = int(cue == c_plus_eff)
+
+            if self.shuffled_reward:
+                u = _hash_uniform_int(ss, trial_idx, 53, 100000) / 100000.0
+                rewarded = bool(u < float(self.base_reward_prob))
+            else:
+                rewarded = bool(cue == c_plus_base)
+
+        s1_s, s1_e, s2_s, s2_e = self.sequence_window_ticks()
+        in_seq_c1 = bool(mode_eff == "sequence" and s1_s <= t_rel < s1_e)
+        in_seq_c2 = bool(mode_eff == "sequence" and s2_s <= t_rel < s2_e)
+        if mode_eff == "sequence":
+            in_cue = bool(in_seq_c1 or in_seq_c2)
         else:
-            c_plus_base = int(c_plus_main)
-
-        c_plus_eff = int(self.probe_c_plus_override) if self.probe_c_plus_override is not None else int(c_plus_base)
-        y_target = int(cue == c_plus_eff)
-
-        if self.shuffled_reward:
-            u = _hash_uniform_int(ss, trial_idx, 53, 100000) / 100000.0
-            rewarded = bool(u < float(self.base_reward_prob))
-        else:
-            rewarded = bool(cue == c_plus_base)
-
-        in_cue = bool(self.cue_start_ticks <= t_rel < self.cue_end_ticks)
+            in_cue = bool(self.cue_start_ticks <= t_rel < self.cue_end_ticks)
         in_reward = bool(self.out_start_ticks <= t_rel < self.out_end_ticks)
         in_ro = bool(self.ro_start_ticks <= t_rel < self.ro_end_ticks)
         in_anticip = bool(self.anticip_start_ticks <= t_rel < self.anticip_end_ticks)
-        if in_cue:
-            t_phase = "cue"
-        elif in_reward:
-            t_phase = "outcome"
-        elif self.cue_end_ticks <= t_rel < self.out_start_ticks:
-            t_phase = "delay"
+        if mode_eff == "sequence":
+            if in_cue:
+                t_phase = "cue"
+            elif in_reward:
+                t_phase = "outcome"
+            elif s1_s <= t_rel < self.out_start_ticks:
+                t_phase = "delay"
+            else:
+                t_phase = "intertrial"
         else:
-            t_phase = "intertrial"
+            if in_cue:
+                t_phase = "cue"
+            elif in_reward:
+                t_phase = "outcome"
+            elif self.cue_end_ticks <= t_rel < self.out_start_ticks:
+                t_phase = "delay"
+            else:
+                t_phase = "intertrial"
 
         return {
             "trial_index": int(trial_idx),
@@ -338,6 +386,12 @@ class RegionalCurriculumTask:
             "in_anticip": in_anticip,
             "anticip_active": in_anticip,
             "task_phase": t_phase,
+            "c1": int(c1),
+            "c2": int(c2),
+            "seq_class": int(2 * c1 + c2 if mode_eff == "sequence" else 0),
+            "mode_used": str(mode_eff),
+            "in_seq_c1": bool(in_seq_c1),
+            "in_seq_c2": bool(in_seq_c2),
         }
 
     def trial_rewarded(self, trial_idx: int, stream_seed: int | None = None) -> bool:
@@ -365,10 +419,17 @@ class RegionalCurriculumTask:
         sens.zero_()
         m_vals = torch.zeros(B, device=dev, dtype=dtype)
 
-        if self.drive_enabled and self.mode != "none":
+        mode_eff = str(self.probe_mode_override) if self.probe_mode_override is not None else str(self.mode)
+        if self.drive_enabled and mode_eff != "none":
             for b in range(B):
                 inf = self.trial_info_at_tick(int(engine.tick))
-                if inf["in_cue"]:
+                if mode_eff == "sequence":
+                    cs_used = int(inf["cue_set"])
+                    if inf["in_seq_c1"]:
+                        sens[b].index_fill_(0, self._patch_tensors[cs_used][int(inf["c1"])], float(self.cue_amplitude))
+                    if inf["in_seq_c2"]:
+                        sens[b].index_fill_(0, self._patch_tensors[cs_used][int(inf["c2"])], float(self.cue_amplitude))
+                elif inf["in_cue"]:
                     pt = self._patch_tensors[inf["cue_set"]][inf["cue"]]
                     sens[b].index_fill_(0, pt, float(self.cue_amplitude))
                 if self.readout_tonic_conductance != 0.0:
@@ -449,6 +510,10 @@ class RegionalCurriculumTask:
             "source_localization_c_plus": int(self.source_localization_c_plus),
             "probe_c_plus_override": None if self.probe_c_plus_override is None else int(self.probe_c_plus_override),
             "probe_cue_set_override": None if self.probe_cue_set_override is None else int(self.probe_cue_set_override),
+            "c_plus_stage_override": None if self.c_plus_stage_override is None else int(self.c_plus_stage_override),
+            "probe_mode_override": None if self.probe_mode_override is None else str(self.probe_mode_override),
+            "seq_cue_set": int(self.seq_cue_set),
+            "seq_inter_gap_ms": float(self.seq_inter_gap_ms),
             "manual_m_val": float(self.manual_m_val),
             "manual_m_ticks": int(self.manual_m_ticks),
             "cfg_task_3d": asdict(self.cfg_t),
@@ -486,6 +551,10 @@ class RegionalCurriculumTask:
         self.source_localization_c_plus = int(sd.get("source_localization_c_plus", 1))
         self.probe_c_plus_override = None if sd.get("probe_c_plus_override") is None else int(sd["probe_c_plus_override"])
         self.probe_cue_set_override = None if sd.get("probe_cue_set_override") is None else int(sd["probe_cue_set_override"])
+        self.c_plus_stage_override = None if sd.get("c_plus_stage_override") is None else int(sd["c_plus_stage_override"])
+        self.probe_mode_override = None if sd.get("probe_mode_override") is None else str(sd["probe_mode_override"])
+        self.seq_cue_set = int(sd.get("seq_cue_set", 3))
+        self.seq_inter_gap_ms = float(sd.get("seq_inter_gap_ms", 5.0))
         self.manual_m_val = float(sd.get("manual_m_val", 0.0))
         self.manual_m_ticks = int(sd.get("manual_m_ticks", 0))
 
@@ -526,5 +595,7 @@ class RegionalCurriculumTask:
             self.drive_enabled = True
             if m == "source_localization":
                 self.cue_set = 0
+            if m == "sequence":
+                self.cue_set = int(self.seq_cue_set)
             if engine is not None:
                 self.phase_origin_tick = int(engine.tick)

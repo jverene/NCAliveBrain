@@ -68,6 +68,7 @@ def _record_direct(
     probe_cue_set_override: int | None = None,
     n_bins: int = 6,
     shuffled_reward: bool = False,
+    probe_mode_override: str | None = None,
 ) -> dict[str, Any]:
     """Record continuous full-period ticks on an already-frozen engine (`plasticity_enabled=False`).
 
@@ -85,6 +86,7 @@ def _record_direct(
     t.phase_origin_tick = int(engine.tick if phase_origin_tick is None else phase_origin_tick)
     t.probe_c_plus_override = None if probe_c_plus_override is None else int(probe_c_plus_override)
     t.probe_cue_set_override = None if probe_cue_set_override is None else int(probe_cue_set_override)
+    t.probe_mode_override = None if probe_mode_override is None else str(probe_mode_override)
     t.shuffled_reward = bool(shuffled_reward)
     t.manual_m_ticks = 0
     t.manual_m_val = 0.0
@@ -248,6 +250,7 @@ def run_stream_on_frozen_clone(
     probe_cue_set_override: int | None = None,
     phase_origin_tick: int | None = None,
     n_bins: int = 6,
+    probe_mode_override: str | None = None,
 ) -> dict[str, Any]:
     """Run `n_trials` continuous full-period ticks on a fresh frozen branch clone of `engine`."""
     cl = engine.clone()
@@ -258,6 +261,7 @@ def run_stream_on_frozen_clone(
         cl, n_trials=n_trials, stream_seed=int(stream_seed),
         phase_origin_tick=phase_origin_tick, probe_c_plus_override=probe_c_plus_override,
         probe_cue_set_override=probe_cue_set_override, n_bins=n_bins, shuffled_reward=False,
+        probe_mode_override=probe_mode_override,
     )
 
 
@@ -286,6 +290,7 @@ def probe_a3d_frozen_clone(
     phase_origin_tick: int | None = None,
     ind_stream_seed: int | None = None,
     ind_n_trials: int | None = None,
+    probe_mode_override: str | None = None,
 ) -> dict[str, Any]:
     """Frozen-clone probe with external ridge on per-cell `O` `o_preout_bins` (D1 view)."""
     snap = canonical_snapshot(engine)
@@ -296,12 +301,12 @@ def probe_a3d_frozen_clone(
     te = run_stream_on_frozen_clone(
         engine, n_trials=n_trials, stream_seed=int(stream_seed),
         probe_c_plus_override=probe_c_plus_override, probe_cue_set_override=probe_cue_set_override,
-        phase_origin_tick=origin, n_bins=n_bins,
+        phase_origin_tick=origin, n_bins=n_bins, probe_mode_override=probe_mode_override,
     )
     fit = run_stream_on_frozen_clone(
         engine, n_trials=int(n_fit_trials), stream_seed=int(fit_stream_seed),
         probe_c_plus_override=probe_c_plus_override, probe_cue_set_override=probe_cue_set_override,
-        phase_origin_tick=origin, n_bins=n_bins,
+        phase_origin_tick=origin, n_bins=n_bins, probe_mode_override=probe_mode_override,
     )
     ridge_pre = fit_eval_ridge(fit["o_preout_bins"], fit["y_target"], te["o_preout_bins"], te["y_target"], alpha=float(alpha))
     ridge_ant = fit_eval_ridge(fit["o_anticip_bins"], fit["y_target"], te["o_anticip_bins"], te["y_target"], alpha=float(alpha))
@@ -338,7 +343,7 @@ def probe_a3d_frozen_clone(
         ind_s = run_stream_on_frozen_clone(
             engine, n_trials=n_ind, stream_seed=int(ind_stream_seed),
             probe_c_plus_override=probe_c_plus_override, probe_cue_set_override=probe_cue_set_override,
-            phase_origin_tick=origin, n_bins=n_bins,
+            phase_origin_tick=origin, n_bins=n_bins, probe_mode_override=probe_mode_override,
         )
         ind_ridge = RidgeProbe(alpha=float(alpha)).fit(fit["o_preout_bins"], fit["y_target"])
         ind_ridge_acc = float(ind_ridge.accuracy_binary(ind_s["o_preout_bins"], ind_s["y_target"]))
@@ -385,6 +390,7 @@ def probe_a3d_frozen_clone(
         "n_fit_trials": int(n_fit_trials),
         "probe_c_plus_override": None if probe_c_plus_override is None else int(probe_c_plus_override),
         "probe_cue_set_override": None if probe_cue_set_override is None else int(probe_cue_set_override),
+        "probe_mode_override": None if probe_mode_override is None else str(probe_mode_override),
         "phase_origin_tick_used": int(origin),
         "streams": streams_pub,
     }
@@ -404,6 +410,9 @@ def probe_a3d_l0_ridge(
     test_stream_seed: int = 777,
     alpha: float = 10.0,
     n_bins: int = 6,
+    probe_c_plus_override: int | None = None,
+    probe_cue_set_override: int | None = None,
+    probe_mode_override: str | None = None,
 ) -> dict[str, Any]:
     """Exact D1 `level0_worker` protocol on a dedicated never-plastic L0 engine (`plasticity_enabled=False`).
 
@@ -420,12 +429,13 @@ def probe_a3d_l0_ridge(
 
     tr = _record_direct(
         engine, n_trials=int(n_train_trials), stream_seed=t_stream,
-        phase_origin_tick=start_tick, probe_c_plus_override=None, probe_cue_set_override=None, n_bins=int(n_bins),
+        phase_origin_tick=start_tick, probe_c_plus_override=probe_c_plus_override, probe_cue_set_override=probe_cue_set_override,
+        n_bins=int(n_bins), probe_mode_override=probe_mode_override,
     )
     te = run_stream_on_frozen_clone(
         engine, n_trials=int(n_test_trials), stream_seed=int(test_stream_seed),
-        probe_c_plus_override=None, probe_cue_set_override=None,
-        phase_origin_tick=int(engine.tick), n_bins=int(n_bins),
+        probe_c_plus_override=probe_c_plus_override, probe_cue_set_override=probe_cue_set_override,
+        phase_origin_tick=int(engine.tick), n_bins=int(n_bins), probe_mode_override=probe_mode_override,
     )
 
     views_out: dict[str, Any] = {}
@@ -479,6 +489,7 @@ def probe_a3d_from_state_dict(
     alpha: float = 10.0,
     ind_stream_seed: int | None = None,
     ind_n_trials: int | None = None,
+    probe_mode_override: str | None = None,
 ) -> dict[str, Any]:
     """Probe an organism checkpoint `state_dict` on a clean bare frozen engine without mutating `organism_sd`."""
     eng = build_engine_from_org_sd(organism_sd, device="cpu")
@@ -497,6 +508,7 @@ def probe_a3d_from_state_dict(
         phase_origin_tick=int(eng.tick),
         ind_stream_seed=ind_stream_seed,
         ind_n_trials=ind_n_trials,
+        probe_mode_override=probe_mode_override,
     )
 
 

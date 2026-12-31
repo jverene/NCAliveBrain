@@ -231,6 +231,15 @@ class A3DOrganism:
         self.record_life_trial_rates = False
         self.life_trial_o_anticip_rates: list[float] = []
         self.life_trial_y_target: list[int] = []
+        self.life_trial_o_ro_rates: list[float] = []
+        self.life_trial_active_cells: list[int] = []
+        self.life_trial_ro_active_cells: list[int] = []
+        self.life_trial_erows: list[int] = []
+        self.life_trial_plast_updates: list[int] = []
+        self._trial_spk_any = np.zeros(self.N, dtype=bool)
+        self._trial_ro_spk_any = np.zeros(self.N, dtype=bool)
+        self._trial_erows0 = 0
+        self._trial_epupd0 = 0
         self.last_checkpoint_step = 0
         self._win_o_sum_t1 = 0.0
         self._win_n_t1 = 0
@@ -525,7 +534,8 @@ class A3DOrganism:
                 self.rate_ema_hz *= (1.0 - a_rate)
                 self.rate_ema_hz += (a_rate * rate_inst_scale) * s_np
 
-                fired = np.nonzero(s_np > 0.5)[0]
+                spk_mask = s_np > 0.5
+                fired = np.nonzero(spk_mask)[0]
                 if fired.size:
                     self._last_spike_tick[fired] = t_now
 
@@ -535,6 +545,15 @@ class A3DOrganism:
                     self._cur_y_target = int(inf0["y_target"])
                     self._cur_trial_o_ro_sum = 0.0
                     self._cur_trial_o_ant_sum = 0.0
+                    if self.record_life_trial_rates:
+                        self._trial_spk_any.fill(False)
+                        self._trial_ro_spk_any.fill(False)
+                        self._trial_erows0 = int(st.counters.get("edge_rows_materialized", 0))
+                        self._trial_epupd0 = int(st.counters.get("edge_plasticity_rows_updated", 0))
+                if self.record_life_trial_rates:
+                    self._trial_spk_any |= spk_mask
+                    if ro_start <= t_rel < ro_end:
+                        self._trial_ro_spk_any |= spk_mask
                 if (ro_start <= t_rel < ro_end) or (ant_start <= t_rel < ant_end):
                     o_sum_tick = float(s_np[o_ids_np].sum())
                     if ro_start <= t_rel < ro_end:
@@ -545,7 +564,12 @@ class A3DOrganism:
                     rate_hz = self._cur_trial_o_ro_sum / max(1e-9, n_o * ro_dur_s)
                     if self.record_life_trial_rates:
                         self.life_trial_o_anticip_rates.append(float(self._cur_trial_o_ant_sum / max(1e-9, n_o * ant_dur_s)))
+                        self.life_trial_o_ro_rates.append(float(rate_hz))
                         self.life_trial_y_target.append(int(self._cur_y_target))
+                        self.life_trial_active_cells.append(int(np.count_nonzero(self._trial_spk_any)))
+                        self.life_trial_ro_active_cells.append(int(np.count_nonzero(self._trial_ro_spk_any)))
+                        self.life_trial_erows.append(int(st.counters.get("edge_rows_materialized", 0)) - int(self._trial_erows0))
+                        self.life_trial_plast_updates.append(int(st.counters.get("edge_plasticity_rows_updated", 0)) - int(self._trial_epupd0))
                     a_ew = 0.1 if self.o_ro_ewma_count > 0 else 1.0
                     if self._cur_y_target == 1:
                         self.o_ro_ewma_t1 = (1.0 - a_ew) * self.o_ro_ewma_t1 + a_ew * rate_hz
@@ -1205,7 +1229,16 @@ class A3DOrganism:
                 "cur_trial_o_ant_sum": float(self._cur_trial_o_ant_sum),
                 "record_life_trial_rates": bool(self.record_life_trial_rates),
                 "life_trial_o_anticip_rates": [float(x) for x in self.life_trial_o_anticip_rates],
+                "life_trial_o_ro_rates": [float(x) for x in self.life_trial_o_ro_rates],
                 "life_trial_y_target": [int(x) for x in self.life_trial_y_target],
+                "life_trial_active_cells": [int(x) for x in self.life_trial_active_cells],
+                "life_trial_ro_active_cells": [int(x) for x in self.life_trial_ro_active_cells],
+                "life_trial_erows": [int(x) for x in self.life_trial_erows],
+                "life_trial_plast_updates": [int(x) for x in self.life_trial_plast_updates],
+                "trial_spk_any": torch.tensor(self._trial_spk_any, dtype=torch.bool),
+                "trial_ro_spk_any": torch.tensor(self._trial_ro_spk_any, dtype=torch.bool),
+                "trial_erows0": int(self._trial_erows0),
+                "trial_epupd0": int(self._trial_epupd0),
                 "win_o_sum_t1": float(self._win_o_sum_t1),
                 "win_n_t1": int(self._win_n_t1),
                 "win_o_sum_t0": float(self._win_o_sum_t0),
@@ -1304,7 +1337,24 @@ class A3DOrganism:
         self._cur_trial_o_ant_sum = float(ons.get("cur_trial_o_ant_sum", 0.0))
         self.record_life_trial_rates = bool(ons.get("record_life_trial_rates", False))
         self.life_trial_o_anticip_rates = [float(x) for x in ons.get("life_trial_o_anticip_rates", [])]
+        self.life_trial_o_ro_rates = [float(x) for x in ons.get("life_trial_o_ro_rates", [])]
         self.life_trial_y_target = [int(x) for x in ons.get("life_trial_y_target", [])]
+        self.life_trial_active_cells = [int(x) for x in ons.get("life_trial_active_cells", [])]
+        self.life_trial_ro_active_cells = [int(x) for x in ons.get("life_trial_ro_active_cells", [])]
+        self.life_trial_erows = [int(x) for x in ons.get("life_trial_erows", [])]
+        self.life_trial_plast_updates = [int(x) for x in ons.get("life_trial_plast_updates", [])]
+        tsa = ons.get("trial_spk_any")
+        self._trial_spk_any = (
+            tsa.detach().cpu().numpy().astype(bool).reshape(-1).copy()
+            if isinstance(tsa, torch.Tensor) else np.zeros(self.N, dtype=bool)
+        )
+        tro = ons.get("trial_ro_spk_any")
+        self._trial_ro_spk_any = (
+            tro.detach().cpu().numpy().astype(bool).reshape(-1).copy()
+            if isinstance(tro, torch.Tensor) else np.zeros(self.N, dtype=bool)
+        )
+        self._trial_erows0 = int(ons.get("trial_erows0", 0))
+        self._trial_epupd0 = int(ons.get("trial_epupd0", 0))
         self._win_o_sum_t1 = float(ons["win_o_sum_t1"])
         self._win_n_t1 = int(ons["win_n_t1"])
         self._win_o_sum_t0 = float(ons["win_o_sum_t0"])
@@ -1318,6 +1368,10 @@ class A3DOrganism:
         self.task._rebuild_tensors(self.engine.device)
         self.task._positions = self.engine.topo.positions
         self.task._pos_np = self.engine.topo.positions.detach().cpu().numpy().astype(np.float64)
+        if isinstance(self.curriculum_extra_state, dict) and self.curriculum_extra_state.get("step4_curriculum_cfg") is not None:
+            from ncalive_brain.microcircuit.a3d_curriculum import ensure_step4_controller
+
+            ensure_step4_controller(self)
 
         self.spatial = build_spatial_index_for_topology(
             self.engine.topo,
@@ -1445,7 +1499,12 @@ class A3DOrganism:
             "rng_struct_np": self.rng_struct.np.bit_generator.state == other.rng_struct.np.bit_generator.state,
             "task_state_dict": self.task.state_dict() == other.task.state_dict(),
             "life_trial_o_anticip_rates": self.life_trial_o_anticip_rates == other.life_trial_o_anticip_rates,
+            "life_trial_o_ro_rates": self.life_trial_o_ro_rates == other.life_trial_o_ro_rates,
             "life_trial_y_target": self.life_trial_y_target == other.life_trial_y_target,
+            "life_trial_active_cells": self.life_trial_active_cells == other.life_trial_active_cells,
+            "life_trial_ro_active_cells": self.life_trial_ro_active_cells == other.life_trial_ro_active_cells,
+            "life_trial_erows": self.life_trial_erows == other.life_trial_erows,
+            "life_trial_plast_updates": self.life_trial_plast_updates == other.life_trial_plast_updates,
             "alive_mask": bool(np.array_equal(self.alive_mask, other.alive_mask)),
             "rate_ema_hz": bool(np.array_equal(self.rate_ema_hz, other.rate_ema_hz)),
             "n_episodic_resets": int(self.n_episodic_resets) == int(other.n_episodic_resets),

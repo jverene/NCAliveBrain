@@ -85,8 +85,43 @@ SELECT_TASK_PARAMS_KEYS = {"period", "delay", "episode_steps", "period_ms", "cue
 STAGE_PARAMS_KEYS = {"cue_set", "cue_amplitude", "readout_tonic_conductance"}
 BRANCH_PARAMS_KEYS = {
     "ticks", "n_test_trials", "n_fit_trials", "lesion_fraction", "lesion_seed", "condition", "probe",
-    "probe_c_plus_override", "assembly_cell_ids", "pathway_src_region", "pathway_dst_region",
+    "probe_c_plus_override", "probe_cue_set_override", "assembly_cell_ids", "pathway_src_region", "pathway_dst_region",
 }
+
+
+def permute_pathway_strengths_inplace(
+    edge_ch_b1c: torch.Tensor,
+    m_sc_np: np.ndarray,
+    src_exc_np: np.ndarray,
+    sa_idx: int,
+    sn_idx: int,
+    sg_idx: int,
+    rng_np: np.random.Generator,
+) -> dict[str, int]:
+    """Permute exc s_ampa/s_nmda jointly within selected exc and s_gaba within selected inh.
+
+    Pure testable helper for branch-clone pathway scramble. Modifies `edge_ch_b1c` [1, E, C]
+    in place under no_grad; never touches unselected edges; preserves exact per-group multisets.
+    """
+    sel = np.where(np.asarray(m_sc_np, dtype=bool))[0].astype(np.int64)
+    exc_np = np.asarray(src_exc_np, dtype=bool)
+    eids_exc = sel[exc_np[sel]] if len(sel) else sel
+    eids_inh = sel[~exc_np[sel]] if len(sel) else sel
+    n_exc = 0
+    n_inh = 0
+    with torch.no_grad():
+        if len(eids_exc) > 1:
+            idx_t = torch.as_tensor(eids_exc, dtype=torch.long, device=edge_ch_b1c.device)
+            perm_t = torch.as_tensor(np.asarray(rng_np.permutation(len(eids_exc))), dtype=torch.long, device=edge_ch_b1c.device)
+            edge_ch_b1c[0, idx_t, sa_idx] = edge_ch_b1c[0, idx_t[perm_t], sa_idx].clone()
+            edge_ch_b1c[0, idx_t, sn_idx] = edge_ch_b1c[0, idx_t[perm_t], sn_idx].clone()
+            n_exc = int(len(eids_exc))
+        if len(eids_inh) > 1:
+            idx_ti = torch.as_tensor(eids_inh, dtype=torch.long, device=edge_ch_b1c.device)
+            perm_ti = torch.as_tensor(np.asarray(rng_np.permutation(len(eids_inh))), dtype=torch.long, device=edge_ch_b1c.device)
+            edge_ch_b1c[0, idx_ti, sg_idx] = edge_ch_b1c[0, idx_ti[perm_ti], sg_idx].clone()
+            n_inh = int(len(eids_inh))
+    return {"n_exc_edges_in_permutation": int(n_exc), "n_inh_edges_in_permutation": int(n_inh), "n_selected_edges": int(len(sel))}
 
 
 class A3DEventBus(EventBus):
@@ -1838,24 +1873,22 @@ class A3DRuntime:
                 if params.get("pathway_dst_region") is not None:
                     m_sc &= br.region_idx_np[dst_np] == int(params["pathway_dst_region"])
                 sel = np.where(m_sc)[0].astype(np.int64)
-                cap_s = min(int(sel.size), 10000)
                 rng_s = np.random.default_rng(int(params.get("lesion_seed", 54321)))
-                sel_sub = np.sort(rng_s.choice(sel, size=cap_s, replace=False).astype(np.int64)) if cap_s > 1 else sel
                 sa_idx = br.engine.reg.e_idx("s_ampa")
                 sn_idx = br.engine.reg.e_idx("s_nmda")
-                with torch.no_grad():
-                    ec = br.engine.state.edge_ch
-                    src_exc_e = br.engine.topo.edge_src_is_exc > 0.5
-                    for mask_sub in (src_exc_e, ~src_exc_e):
-                        eids_g = np.where(m_sc)[0].astype(np.int64)
-                        eids_g = eids_g[mask_sub.detach().cpu().numpy()[eids_g]] if len(eids_g) else eids_g
-                        if len(eids_g) > 1:
-                            idx_t = torch.as_tensor(eids_g, dtype=torch.long, device=br.engine.device)
-                            perm_np = rng_s.permutation(len(eids_g))
-                            perm_t = torch.as_tensor(perm_np, dtype=torch.long, device=br.engine.device)
-                            ec[0, idx_t, sa_idx] = ec[0, idx_t[perm_t], sa_idx].clone()
-                            ec[0, idx_t, sn_idx] = ec[0, idx_t[perm_t], sn_idx].clone()
-                branch_extra = {"n_synapses_permuted_s_ampa_s_nmda": int(len(sel)), "selection_cap_note": "all selected pathway edges permuted within exc and within inh groups (cap parameter 10000 informational)", "scramble_group_filter_edges": int(len(sel_sub))}
+                sg_idx = br.engine.reg.e_idx("s_gaba")
+                sc_res = permute_pathway_strengths_inplace(
+                    br.engine.state.edge_ch, m_sc, (topo.edge_src_is_exc > 0.5).detach().cpu().numpy(),
+                    sa_idx, sn_idx, sg_idx, rng_s,
+                )
+                n_exc_scrambled = int(sc_res["n_exc_edges_in_permutation"])
+                n_inh_scrambled = int(sc_res["n_inh_edges_in_permutation"])
+                branch_extra = {
+                    "n_synapses_permuted_s_ampa_s_nmda": int(n_exc_scrambled),
+                    "n_synapses_permuted_s_gaba": int(n_inh_scrambled),
+                    "n_selected_pathway_edges": int(sc_res["n_selected_edges"]),
+                    "scramble_rule": "exc selected s_ampa and s_nmda jointly permuted within exc group; inh selected s_gaba permuted within inh group",
+                }
 
             elif kind == "assembly_disrupt":
                 if params.get("assembly_cell_ids") is not None:
@@ -1885,8 +1918,10 @@ class A3DRuntime:
                 p_cp_b = params.get("probe_c_plus_override")
                 if p_cp_b is None:
                     p_cp_b = int(br.task.rewarded_cue_in_block(0))
+                p_cs_b = params.get("probe_cue_set_override")
                 probe_out = probe_a3d_frozen_clone(
-                    br.engine, n_trials=n_te_b, stream_seed=777, n_fit_trials=n_fit_b, fit_stream_seed=778, probe_c_plus_override=int(p_cp_b)
+                    br.engine, n_trials=n_te_b, stream_seed=777, n_fit_trials=n_fit_b, fit_stream_seed=778, probe_c_plus_override=int(p_cp_b),
+                    probe_cue_set_override=None if p_cs_b is None else int(p_cs_b),
                 )
 
             exact_reform = None

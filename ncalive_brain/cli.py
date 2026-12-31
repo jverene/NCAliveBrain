@@ -29,6 +29,22 @@ def _load_cfg(args: argparse.Namespace):
     return cfg
 
 
+def _apply_a3d_curriculum_lock(rt, lock_path: str, condition: str | None, resumed: bool) -> None:
+    import json as _json
+    from ncalive_brain.microcircuit.a3d_curriculum import ensure_step4_controller, set_step4_arm
+
+    lock_doc = _json.loads(Path(lock_path).read_text(encoding="utf-8"))
+    spec_params = lock_doc["spec_params"]
+    extra = rt.organism.curriculum_extra_state
+    if resumed and isinstance(extra, dict) and extra.get("step4_curriculum_cfg") is not None:
+        ensure_step4_controller(rt.organism)
+    else:
+        arm_labels = ("no_learning", "episodic_reset", "weight_only", "weight_plus_structure")
+        arm_label = str(condition) if condition in arm_labels else str(lock_doc.get("default_arm_label", "weight_plus_structure"))
+        set_step4_arm(rt.organism, spec_params, arm_label)
+    rt._refresh_metrics(force=True)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="ncalive-brain", description="NCAlive Brain persistent 3D graph NCA platform")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -91,6 +107,7 @@ def main(argv: list[str] | None = None) -> int:
     p_serve_a3d.add_argument("--n-cells", type=int, default=None)
     p_serve_a3d.add_argument("--condition", default=None, choices=["no_learning", "weight_only", "weight_plus_structure"])
     p_serve_a3d.add_argument("--log-dir", default=None)
+    p_serve_a3d.add_argument("--curriculum-lock", default=None, help="Optional A3D Step 4 curriculum lock JSON path (additive controller attach)")
 
     p_head_a3d = sub.add_parser("headless-a3d", help="Run A3D arm A persistent 3D organism headless (additive)")
     p_head_a3d.add_argument("--config", default="configs/microcircuit/a3d_fixed_4k.yaml")
@@ -100,6 +117,7 @@ def main(argv: list[str] | None = None) -> int:
     p_head_a3d.add_argument("--print-interval", type=int, default=200)
     p_head_a3d.add_argument("--condition", default=None, choices=["no_learning", "weight_only", "weight_plus_structure"])
     p_head_a3d.add_argument("--n-cells", type=int, default=None)
+    p_head_a3d.add_argument("--curriculum-lock", default=None, help="Optional A3D Step 4 curriculum lock JSON path (additive controller attach)")
 
     args = ap.parse_args(argv)
 
@@ -282,6 +300,8 @@ def main(argv: list[str] | None = None) -> int:
                 res = rt.apply_command({"type": "resume_checkpoint", "path": args.resume})
                 if not res.get("ok"):
                     raise SystemExit(f"Failed to resume A3D checkpoint: {res.get('error')}")
+            if getattr(args, "curriculum_lock", None):
+                _apply_a3d_curriculum_lock(rt, str(args.curriculum_lock), args.condition, bool(args.resume))
             rt.speed_steps_per_sec = float(args.speed)
             if args.autostart:
                 rt.running = True
@@ -296,6 +316,8 @@ def main(argv: list[str] | None = None) -> int:
             res = rt.apply_command({"type": "resume_checkpoint", "path": args.resume})
             if not res.get("ok"):
                 raise SystemExit(f"Failed to resume A3D checkpoint: {res.get('error')}")
+        if getattr(args, "curriculum_lock", None):
+            _apply_a3d_curriculum_lock(rt, str(args.curriculum_lock), args.condition, bool(args.resume))
         total_steps = max(0, int(args.steps))
         interval = max(1, int(args.print_interval))
         done = 0
