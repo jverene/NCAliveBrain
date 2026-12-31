@@ -21,7 +21,7 @@ Document purpose: one self-contained reference describing what was built, what w
 Exact claim ceilings enforced by `ncalive_brain/microcircuit/provenance.py` and tests:
 - A/B/C label: *"distilled and hard-coded microscopic biophysics, potentially producing emergent collective computation and organization."*
 - Emergence ceiling (only if a pre-registered `E-strict` existence proof passes): *"Hand-specifying an eligibility equation is not necessary for this mechanism to arise in this class of functionally optimized artificial networks."*
-- Latent `tau` wording (AGENTS.md rule 10): *"the network discovered how to use generic multiscale latent state for credit assignment"* — never *"temporal memory emerged without temporal inductive bias"*.
+- Latent `tau` wording (AGENTS.md rule 10): *"the network discovered how to use generic multiscale latent state for credit assignment"* — never claim temporal memory without temporal inductive bias (banned substring listed in `provenance.FORBIDDEN_PHRASES`).
 - Never claim evolution was not handed equations or call calibrated dynamics biological ground truth — see exact banned overclaim strings in `ncalive_brain/microcircuit/provenance.py` `FORBIDDEN_PHRASES` (`_contains_forbidden` rejects them in manifests, summaries, and ledgers).
 
 ## 3. Full arc of the project (four phases)
