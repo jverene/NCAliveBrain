@@ -1061,3 +1061,153 @@ Plasticity-attributable task behaviour gain above `no_learning` weights-fixed co
 
 
 Calib seeds `[1000101, 1000102, 1000103]` (`life_seeds_untouched = True`), `n_cut` effective `200`, `calib_controls_all_ok = True`. Thresholds computed by pure deterministic formula `A5_calib_threshold_formula_v2_calib_min_based` from committed `mc_a3d_step6_lesion_calib.json` (`step6_lesion_calib_json_sha256` SHA-verified at run and assemble) plus Step 4 official `no_learning` late reference means (`{"step4_official_json_sha256": "188c95ff8f36fdbbe25a4c82cce3c46b6c497ca7f78335342068846ed7686b41", "step4_raw_jsonl_sha256": "d2c201c655ab88b929afaadd9820e8cb839b9680b312dea7abfb1c9bc41e28f5", "step6_lesion_calib_json_sha256": "6a246db694fc06aeb39d075e08fea8ef10485752814e677a974194ee06fbaaae", "step4_step4_advance_gate_pass": true}`); never hand-tuned per life seed.
+
+
+---
+
+
+
+## Step 7 — Long-run hardening, consistency, profiling, and researcher acceptance
+
+
+| Item | Official Step 7 value | Claim scope |
+|---|---|---|
+| `step7_acceptance_pass` (live researcher workflow) | **True** (`26/26` checks passed, `all_passed = True`) | unmatched_prediction / algorithmic_level_only |
+| `step7_hardening_pass` (consistency + stress/divergence) | **True** (`consistency_pass = True`, `stress_and_divergence_pass = True`) | unmatched_prediction / algorithmic_level_only |
+| `step7_profile_pass` (scale-ordered profile grid) | **True** (`13` rows, all `not skipped` and `row_checks_ok`) | unmatched_prediction / algorithmic_level_only |
+| Researcher workflow acceptance criteria | One organism started and run through extended curriculum stages -> history inspected (`/api/events`) while live -> branch lesion experiment run concurrently while canonical `running=True` -> canonical paused and resumed from operator checkpoint -> bitwise-identical trajectory reproduced — zero manual runtime repairs (`manual_runtime_repairs_count = 0`), server & Chrome terminated cleanly (`processes_cleanly_terminated = True`) | unmatched_prediction / algorithmic_level_only |
+| Clean code & input immutability | Acceptance `git_head_at_start = 58822be90e5384228132e937c91fc449437cfa41`, `clean_working_tree_at_end = True`; hardening `git_head = 57073fd0cfbe15e543636a4628f2509ceee8a88e`; profile `git_head = 57073fd0cfbe15e543636a4628f2509ceee8a88e` — every official part ran on clean pushed `HEAD == origin/main`; hardening & profile ran on C_a6 before their JSONs were committed, so acceptance ran one docs/data-only commit later on the identical code tree | unmatched_prediction / algorithmic_level_only |
+| Devices actually tested (never claimed untested/claimed falsely) | `mps_available = False` (Linux Vast: Apple MPS unavailable -> `mps_tested = False`, never claimed tested); `cuda_available = True` / `cuda_tested = True` (`device_host = cpu+cuda` on Vast Linux); `torch = 2.16.0+cu132` | unmatched_prediction / algorithmic_level_only |
+| Rules / freezes / manifests / E | `arm = A` (`MechanisticRule` via `InstrumentedMechanisticRule`, `0` trainable parameters), `mechanism_origin = mechanistic_teacher`, `K_latent = 0`, `bptt_horizon_ms = 0.0`, `mechanisms` all `False`, `e_experiments_run = 0`, `new_biological_mechanisms_added = False`, `r1_structural_birth_admission_used_as_evidence = False`; manifests by `comparison_type`: {"unmatched_prediction": 3, "in_silico_model_reliance_only": 3} (`manifest_validation_errors = []` across all three JSONs); `freeze_all_pins_ok = True` in all three JSONs | unmatched_prediction / algorithmic_level_only |
+| Step 2 / Step 3 frozen config SHAs unchanged | `cd6b0d3423feaa4fc077f7dd20c485d5853404f874f3cf704c0a8a220c804c58` (Step 2) and `57461a97bf5125af639bb275f7566dca59494a196aa3952876963139fe64819b` (Step 3) verified in tests and untouched; `Runtime3DConfig` exact field set unchanged (Step 7 overrides applied to runtime instances via additive CLI flags only) | unmatched_prediction / algorithmic_level_only |
+| Viewer TypeScript build & E2E | `cd viewer && npm run build` (`tsc --noEmit` strict + Vite) passed on Vast (`/opt/node20`); live headless Chrome connected during Step 7 acceptance and rendered `#curriculum-badge` and additive `#longrun-dash-badge` | unmatched_prediction / algorithmic_level_only |
+| Full combined pytest at Step 7 closeout (NO deselections, all official artifact tests active, clean committed code on Vast, NO Pool active) | `407 passed, 1 skipped, 2 warnings in 428.02s (0:07:08)` | unmatched_prediction / algorithmic_level_only |
+
+
+Label on organism arms A everywhere: *distilled and hard-coded microscopic biophysics, potentially producing emergent collective computation and organization*. Engineering/instrument checks and non-perturbation consistency checks are `unmatched_prediction` / `algorithmic_level_only`; lesion branches and injected-divergence tests are `in_silico_model_reliance_only` / `algorithmic_level_only`.
+
+
+
+### Live researcher workflow acceptance checks (live `serve-a3d` process + HTTP + Python WS + headless Chrome CDP)
+
+
+| Check name | Passed | Measured detail | Claim scope |
+|---|---|---|---|
+| serve-a3d live server healthy with Step 4 curriculum lock and Step 7 flags | **PASS** | poll=None | unmatched_prediction / algorithmic_level_only |
+| Initial status step=0, s0_assoc_A_c1, curriculum_dashboard/auto_checkpoint/summary_log_sink populated | **PASS** | step=0 phase=s0_assoc_A_c1 dash_E=128298 | unmatched_prediction / algorithmic_level_only |
+| Real headless Chrome viewer connected to live A3D server (nAlloc=4000, connected) | **PASS** | ready=True | unmatched_prediction / algorithmic_level_only |
+| HTTP start command accepted while paused and sets running=True | **PASS** | status=200 | unmatched_prediction / algorithmic_level_only |
+| Branch lesion launched and completed on branch clone while canonical running=True; canonical advanced monotonically and branch stepped exact ticks (canonical_topology_unchanged_by_branch cross-time field reported in detail) | **PASS** | canonical_topology_unchanged_by_branch_cross_time=False (canonical rewires own synapses while running on wps), branch_E 128798->121570 | unmatched_prediction / algorithmic_level_only |
+| Canonical clone-isolation proof while canonical paused: branch lesion (600 branch ticks, probe off) leaves canonical full engine physics SHA and tick bitwise unchanged | **PASS** | h_eq=True tick 8005->8005 | unmatched_prediction / algorithmic_level_only |
+| Live non-reset segment crossed stage transition (s0 -> s1) while Python WS received snapshot+delta asynchronously and monotonic steps | **PASS** | n_deltas=655 phases=['s0_assoc_A_c1', 's1_reverse_A_c1'] step_end=8005 | unmatched_prediction / algorithmic_level_only |
+| HTTP lock responsiveness during running + branch (A6 locked bounds): max status < 800.0 ms, p95 status < 200.0 ms, max cell < 800.0 ms | **PASS** | p95_ms=58.9 max_ms=340.5 cell_max_ms=58.8 | unmatched_prediction / algorithmic_level_only |
+| Browser #curriculum-badge tracks later stage and additive #longrun-dash-badge visible with live life stats | **PASS** | cb='s1_reverse_A_c1 · delay' db='life E 129298 · +3500/-2500 · ckpt 8000' | unmatched_prediction / algorithmic_level_only |
+| Browser screenshot captured during live curriculum with dashboard badge | **PASS** | bytes=396871 | unmatched_prediction / algorithmic_level_only |
+| Periodic verified auto-checkpoints: reload-verified sidecars and latest_verified_checkpoint.json match disk files bitwise SHA | **PASS** | verified_total=4 last_tick=8000 retained_files=3 | unmatched_prediction / algorithmic_level_only |
+| Auto-checkpoint rotation bounded by keep_last and never deletes latest verified file | **PASS** | retained=3 verified_total=4 deleted_rotated=1 | unmatched_prediction / algorithmic_level_only |
+| Long-run dashboard fields populated and consistent with runtime caps and counters | **PASS** | dash_keys=28 last_probe_keys=[] | unmatched_prediction / algorithmic_level_only |
+| Bounded rotating EventBus summary JSONL sink active with >0 records, 0 errors and within file cap | **PASS** | files=1 error_count=0 lines=24 | unmatched_prediction / algorithmic_level_only |
+| History inspectable via /api/events: start, auto_checkpoint_verified, synapse_creation, synapse_pruning, branch events with causes | **PASS** | types_sample=['checkpoint', 'control', 'lesion', 'synapse_creation', 'synapse_pruning'] n_events_retained=33 | unmatched_prediction / algorithmic_level_only |
+| evaluate_snapshot HTTP probe runs outside canonical step clock and populates dashboard last frozen probe scores | **PASS** | probe_task_keys=['cue_response'] | unmatched_prediction / algorithmic_level_only |
+| Deterministic paused step HTTP commands reach exact tick t_c with no auto start/reset | **PASS** | target_t_c=8160 actual=8160 | unmatched_prediction / algorithmic_level_only |
+| Operator save_checkpoint HTTP writes loadable checkpoint at exact t_c | **PASS** | tick_in_ck=8160 | unmatched_prediction / algorithmic_level_only |
+| Canonical non-reset continuation advanced monotonically from t_c to t_end without checkpoint restore (first trajectory) | **PASS** | step_end1=10560 h_changed=True | unmatched_prediction / algorithmic_level_only |
+| Explicit operator resume_checkpoint HTTP restores clock to t_c, pauses running, bumps epoch and logs checkpoint_resumed event | **PASS** | step_after_resume=8160 n_resume_events=1 | unmatched_prediction / algorithmic_level_only |
+| Post-resume continuation to t_end reproduces first trajectory BITWISE (physics SHA and tensors equal) | **PASS** | h1=1df66ac547908f59 h2=1df66ac547908f59 | unmatched_prediction / algorithmic_level_only |
+| Headless Chrome closed cleanly after live session | **PASS** |  | unmatched_prediction / algorithmic_level_only |
+| Python WS reader thread terminated cleanly on close | **PASS** |  | unmatched_prediction / algorithmic_level_only |
+| Server subprocess terminated cleanly on SIGTERM (no SIGKILL needed) and Chrome dead | **PASS** | srv_poll=-15 killed_with_sigkill=False | unmatched_prediction / algorithmic_level_only |
+| All organism and summary JSONL log files complete after clean shutdown (every line newline-terminated & valid JSON, file caps respected) | **PASS** | org_log_files=2 org_lines=54093 sum_log_files=1 sum_lines=66 | unmatched_prediction / algorithmic_level_only |
+| Server stderr contains no fatal unhandled Traceback on clean shutdown | **PASS** | stderr_tail= complete. INFO:     Uvicorn running on http://127.0.0.1:41249 (Press CTRL+C to quit) INFO:     127.0.0.1:47578 - "WebSocket /ws" [accepted] INFO:     connection open INFO:     127.0.0.1:47602 - "WebSocket /ws" [accepted] INFO:     connection open  | unmatched_prediction / algorithmic_level_only |
+
+
+Acceptance quantitative measurements:
+
+
+| Quantity | Measured value | Claim scope |
+|---|---|---|
+| Live HTTP latency while running + concurrent branch (`/api/status` p95 / max ms; `/api/cell/10` max ms) | p95 `58.94833896309137` ms, max `340.533628128469` ms, cell max `58.837927877902985` ms (n queries `275`) | unmatched_prediction / algorithmic_level_only |
+| Bitwise reproducibility via explicit operator `resume_checkpoint` (`t_c` -> `t_end`) | `t_c = 8160`, `t_end = 10560`; `h_at_c = 85b65d3eb2643bc3d03de234741342dbc8adeca5e6e5c927c6eab3929c7e5253`, first end `h1 = 1df66ac547908f5912a2fa9d71ba1afe239be05e3ce049d692ae626003b1b1be`, resumed end `h2 = 1df66ac547908f5912a2fa9d71ba1afe239be05e3ce049d692ae626003b1b1be`, `bitwise_physics_sha_equal = True` (and `cell_ch, edge_ch, spike_ring, m_env` `torch.equal` all True) | unmatched_prediction / algorithmic_level_only |
+| Auto-checkpoint totals (`verified_total`, `failed_total`, `deleted_rotated_total`, `last_verified_tick`) | `4`, `0`, `1`, `8000` | unmatched_prediction / algorithmic_level_only |
+| EventBus summary sink (`records_written_total` / file count / errors / cap) | `28` / retained files `<= 16` cap (`error_count = 0`); post-shutdown summary files `1` with `66` newline-terminated valid JSON lines | unmatched_prediction / algorithmic_level_only |
+| Organism per-edge log post-shutdown integrity (`org_log_files`, retained lines, all JSON/newline valid) | `2` files, `54093` retained lines (rotation bounded by configured `max_files`) | unmatched_prediction / algorithmic_level_only |
+| Branch lesion live result summary | {"branch_id": "acc_live_lesion_branch", "kind": "lesion", "branch_ticks_stepped": 3000, "branch_E_start": 128798, "branch_E_end": 121570, "canonical_lifetime_step_before_branch": 2307, "canonical_lifetime_step_after_branch": 5957, "canonical_clock_never_rolled_back": true, "canonical_topology_unchanged_by_branch": false, "comparison_type": "in_silico_model_reliance_only", "biological_claim_ceiling": "algorithmic_level_only", "exact_lost_edge_reformation_fraction": 0.0010351966873706005, "frozen_probe_777": {"o_ro_diff_hz": 1.8666666666666671, "ridge_accuracy": 0.3125, "ci95_low": 0.08537892133269531, "mean_e_rate_hz": 7.66845703125}} | unmatched_prediction / algorithmic_level_only |
+
+
+### CPU / MPS / CUDA consistency checks (`CONSISTENCY_RULE` locked pre-run)
+
+
+| Consistency item | Measured result | Claim scope |
+|---|---|---|
+| CPU uninterrupted vs mid-life resume bitwise (`o_ro_diff_hz` abs diff `< 1e-12` Hz) | `cpu_resume_bitwise_exact = True`, abs diff `0.0` Hz; CPU `gain_from_init` `-0.5874125874125866` Hz | unmatched_prediction / algorithmic_level_only |
+| CUDA tested / availability / device on tensors | `cuda_available = True`, `cuda_tested = True`; `cuda_device_actual_on_tensors = cuda`, bring-up 60-tick nonfinite `True` | unmatched_prediction / algorithmic_level_only |
+| CUDA vs CPU frozen `A_orig` `o_ro_diff` (`777`) gain from init and tolerance | CUDA gain `-0.5874125874125866` Hz vs CPU gain `-0.5874125874125866` Hz; abs diff `0.0` Hz `<=` locked tol `5.0` Hz (`max(5.0, 0.35*abs(cpu_gain))`) -> `within_tolerance = True` | unmatched_prediction / algorithmic_level_only |
+| CUDA vs CPU bitwise equality (`< 1e-12` Hz, reported not assumed) | `bitwise_equal_cuda_vs_cpu = True` (bitwise claim flag `measured_equal_not_claimed_general`) | unmatched_prediction / algorithmic_level_only |
+| CUDA cross-device checkpoint transfers (`CUDA->save->CPU step` and `CPU mid-ckpt->load on CUDA->step`) | `cuda_save_load_cpu_step_ok = True`, `cpu_save_load_cuda_step_ok = True` | unmatched_prediction / algorithmic_level_only |
+| CUDA `weight_only` nonfinite / bounds / `s_ampa` changed / rule params | `cuda_nonfinite_life_ok = True`, `s_ampa_in_bounds = True`, `s_ampa_changed_from_init = True`, `rule_parameters_count = 0` | unmatched_prediction / algorithmic_level_only |
+| CUDA `weight_plus_structure` 240-tick smoke (plasticity + rewiring on CUDA) | `cuda_weight_plus_structure_smoke_ok = True`, detail `{"tested": true, "nonfinite_ok": true, "ticks_stepped_ok": true, "s_bounds_ok": true, "device_actual": "cuda"}` | unmatched_prediction / algorithmic_level_only |
+| MPS availability / tested on this host (Linux Vast) | `mps_available = False`, `mps_tested = False` — `torch.backends.mps.is_available() is False on this Linux machine; MPS NOT tested and never claimed tested.` (MPS never claimed tested on hardware lacking MPS) | unmatched_prediction / algorithmic_level_only |
+
+
+### Memory-leak, event-queue, logger-cap, handle-close stress (`80` cycles) and divergence halt
+
+
+| Stress item | Measured result | Claim scope |
+|---|---|---|
+| Cycles / lifetime monotonic (`lifetime_step_exact`) | `80` cycles; final lifetime `16000` vs expected no-reset `16000` (`lifetime_step_exact = True`) | unmatched_prediction / algorithmic_level_only |
+| All cycle deterministic caps respected (`all_cycles_deterministic_caps_ok`) | True (event ring `<= cap`, saved snapshots `<= 32`, branch results `<= 64`, metrics history `<= 400`, last probe scores `<= 16`, logger files `<= 4` with contiguous segment indices & exact drop counter identity, auto-ckpt files `<= 4`, zero tensor byte growth per cycle) | unmatched_prediction / algorithmic_level_only |
+| SpatialIndex `rebuild_count` unchanged (`== 1`) | True | unmatched_prediction / algorithmic_level_only |
+| Auto-checkpoints verified total / failed total / deleted rotated total / series monotonic | `80` / `0` / `76` / `series_ok = True` | unmatched_prediction / algorithmic_level_only |
+| Logger segments dropped under tiny test caps (expected rotation behavior on stress caps only — NOT official life retention) | 8 | unmatched_prediction / algorithmic_level_only |
+| RSS before/after stress & growth after warmup (`<= 1,024 MB` bound) | `618.9 -> 655.6` MB (growth `36.63` MB, `within_locked_bound = True`) | unmatched_prediction / algorithmic_level_only |
+| Python tracked objects at/after warmup & growth (`<= 100,000` bound) | `229131 -> 242003` (growth `12872`, `within_locked_bound = True`) | unmatched_prediction / algorithmic_level_only |
+| Close hygiene (`0` open log handles after close; auto-checkpoint thread joined dead; logger handle closed) | `zero_open_log_handles_after_close = True` (open handles `[]`), `auto_checkpoint_thread_joined_dead_after_close = True`, `organism_logger_file_handle_closed = True` | unmatched_prediction / algorithmic_level_only |
+
+
+Divergence tests (`comparison_type = in_silico_model_reliance_only`, `algorithmic_level_only` — injected only on throwaway branches / dedicated test runtimes, never canonical research lives):
+
+
+| Divergence test | Key measured fields | Claim scope |
+|---|---|---|
+| Branch `cell_ch` NaN injection | {"diverged_flag_true": true, "running_false": true, "nonfinite_events_total_positive": true, "further_step_ticks_returned_zero": true, "clock_unchanged_after_divergence": true, "checkpoint_count_unchanged_no_restore": true, "numerical_warning_event_present_with_correct_fields": true} | in_silico_model_reliance_only / algorithmic_level_only |
+| Branch `edge_ch` (`s_ampa`) inf injection | {"diverged_flag_true": true, "running_false": true, "nonfinite_events_total_positive": true, "further_step_ticks_returned_zero": true, "clock_unchanged_after_divergence": true, "checkpoint_count_unchanged_no_restore": true, "numerical_warning_event_present_with_correct_fields": true} | in_silico_model_reliance_only / algorithmic_level_only |
+| HTTP TestClient runtime divergence | `start_on_diverged_http_400 = True` (other keys `{"pre_inject_step_http_status": 200, "first_step_after_nan_http_status": 200, "diverged_true_in_step_result": true, "second_step_stepped_ticks_zero": true, "clock_never_advances_after_halt": true, "start_on_diverged_http_400": true, "start_error_mentions_diverged_no_restore": true, "no_checkpoint_restore_calls": true, "status_metrics_diverged_and_not_running": true}`) | in_silico_model_reliance_only / algorithmic_level_only |
+| Overall `divergence_all_ok` (automatic termination on numerical divergence, `0` silent checkpoint restores, clock frozen) | **True** | in_silico_model_reliance_only / algorithmic_level_only |
+
+
+### Profile at increasing cell and edge counts (pre-declared 13-row `PROFILE_GRID`, `PROFILE_RULE` locked)
+
+
+Per row `T_warmup = 400` ticks warmup + `T_measure = 2000` ticks timed (`T_done` verified exact), logging off during timing (`logging_enabled_during_timing = False`), CUDA rows synchronized with `torch.cuda.synchronize()` before/after timed region (`device_synchronized_timing = True`); `threads` recorded per row is host `torch` thread count (`num_threads_actual_torch` verified equal to requested on every row). Constant sparse state bytes per edge checked to `< 1%` relative spread across `N = 1k, 2k, 4k`.
+
+
+| Row label | Device | Torch threads | `N` | `E` end | Ticks/s (measured) | ms/tick | Core state tensors (MiB) | RSS after (MiB) | Ckpt save / load+init (ms) | `row_checks_ok` | Claim scope |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `cpu_t4_N1000_deg32_wo` | `cpu` | 4 | 1000 | 31862 | 780.4 | 1.281 | 1.13 | 658.4 | 14.5 / 27.4 | True | unmatched_prediction / algorithmic_level_only |
+| `cpu_t4_N1000_deg32_wps` | `cpu` | 4 | 1000 | 33862 | 682.6 | 1.465 | 1.19 | 685.6 | 15.2 / 25.3 | True | unmatched_prediction / algorithmic_level_only |
+| `cpu_t4_N2000_deg32_wo` | `cpu` | 4 | 2000 | 64099 | 629.7 | 1.588 | 2.28 | 706.4 | 15.8 / 39.2 | True | unmatched_prediction / algorithmic_level_only |
+| `cpu_t4_N2000_deg32_wps` | `cpu` | 4 | 2000 | 66099 | 526.4 | 1.900 | 2.34 | 754.1 | 16.7 / 35.1 | True | unmatched_prediction / algorithmic_level_only |
+| `cpu_t4_N4000_deg32_wo` | `cpu` | 4 | 4000 | 128216 | 441.3 | 2.266 | 4.55 | 792.8 | 21.2 / 65.1 | True | unmatched_prediction / algorithmic_level_only |
+| `cpu_t4_N4000_deg32_wps` | `cpu` | 4 | 4000 | 130215 | 382.1 | 2.617 | 4.61 | 889.2 | 22.1 / 56.6 | True | unmatched_prediction / algorithmic_level_only |
+| `cpu_t4_N4000_deg56_wo` | `cpu` | 4 | 4000 | 153136 | 374.6 | 2.670 | 5.31 | 877.7 | 22.5 / 67.8 | True | unmatched_prediction / algorithmic_level_only |
+| `cpu_t4_N4000_deg56_wps` | `cpu` | 4 | 4000 | 154964 | 307.9 | 3.248 | 5.37 | 946.0 | 24.5 / 64.2 | True | unmatched_prediction / algorithmic_level_only |
+| `cpu_t1_N4000_deg32_wo` | `cpu` | 1 | 4000 | 128216 | 451.8 | 2.213 | 4.55 | 946.0 | 21.0 / 56.0 | True | unmatched_prediction / algorithmic_level_only |
+| `cpu_t1_N4000_deg32_wps` | `cpu` | 1 | 4000 | 130215 | 385.9 | 2.592 | 4.61 | 946.0 | 22.9 / 57.7 | True | unmatched_prediction / algorithmic_level_only |
+| `cuda_t4_N1000_deg32_wo` | `cuda` | 4 | 1000 | 31862 | 449.4 | 2.225 | 1.13 | 1265.4 | 16.1 / 29.9 | True | unmatched_prediction / algorithmic_level_only |
+| `cuda_t4_N1000_deg32_wps` | `cuda` | 4 | 1000 | 33862 | 413.9 | 2.416 | 1.19 | 1290.0 | 15.6 / 26.2 | True | unmatched_prediction / algorithmic_level_only |
+| `cuda_t4_N4000_deg32_wo` | `cuda` | 4 | 4000 | 128216 | 392.1 | 2.551 | 4.55 | 1307.3 | 22.3 / 64.3 | True | unmatched_prediction / algorithmic_level_only |
+
+
+Scale ratios (`4k / 1k` and `2k / 1k` throughput vs exact edge-count ratio — sparse state memory per edge constant, wall time reflects sparse per-touch + active-edge operations rather than `N²`):
+
+
+| Condition (CPU `t4` deg 32) | `ticks/s` ratio `4k/1k` | `ticks/s` ratio `2k/1k` | Exact `E` ratio `4k/1k` | `edge_ch` bytes/edge max rel spread | Within 1% constant | Claim scope |
+|---|---|---|---|---|---|---|
+| `weight_only` | 0.565× | 0.807× | 4.024× | 0.000000 | True | unmatched_prediction / algorithmic_level_only |
+| `weight_plus_structure` | 0.560× | 0.771× | 3.845× | 0.000000 | True | unmatched_prediction / algorithmic_level_only |
+
+
+Hardware & comparability caveat (verbatim field from official JSON): Descriptive throughput measured on one execution host (device rows explicitly tagged cpu/cuda with host torch threads and CUDA synchronize timing; Linux Vast host vs macOS M3 hosts are different machines, so cross-machine timing ratios are never claimed as same-hardware comparisons). Hardware-bound and allocator/caching caveats apply per docs/PERFORMANCE.md.
+
+
+Full combined pytest at Step 7 closeout (run on Vast clean committed code with NO deselections and NO Pool active; all 3 Step 7 official integrity tests active; MPS-hardware-only test skipped on Linux because MPS unavailable — never claimed tested): `407 passed, 1 skipped, 2 warnings in 428.02s (0:07:08)`.
