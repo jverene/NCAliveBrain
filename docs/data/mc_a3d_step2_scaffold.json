@@ -1,0 +1,672 @@
+{
+  "artifact": "mc_a3d_step2_scaffold",
+  "is_official": true,
+  "stage_pass": true,
+  "checks": {
+    "N_is_4000_default": true,
+    "all_positions_inside_volume": true,
+    "non_integer_position_fraction_is_1": true,
+    "all_6_regions_ge_min_region_cells": true,
+    "sens_vis2_outp_exc_ge_250": true,
+    "all_prototype_centers_inside_volume": true,
+    "no_duplicate_edges": true,
+    "no_autapses": true,
+    "forbidden_projection_edges_zero": true,
+    "degree_and_wiring_caps_respected": true,
+    "sensory_readout_prior_all_present": true,
+    "population_layout_matches_task": true,
+    "delays_span_ge_2_values_and_correlate_length": true,
+    "max_possible_delay_lt_ring_L": true,
+    "geometric_graph_distinct_from_synaptic_graph": true,
+    "spatial_index_rebuilt_once": true,
+    "mechanisms_all_false": true,
+    "K_latent_is_0": true,
+    "no_dense_node_pair_tensors": true,
+    "repo_freeze_pins_ok": true
+  },
+  "a3d_config_dict": {
+    "scaffold": {
+      "num_cells": 4000,
+      "scaffold_seed": 1000010,
+      "e_fraction": 0.8,
+      "sampling": "poisson",
+      "poisson_min_distance_um": 0.0,
+      "ellipsoids": [
+        {
+          "center": [
+            -260.0,
+            30.0,
+            40.0
+          ],
+          "radii": [
+            380.0,
+            520.0,
+            400.0
+          ]
+        },
+        {
+          "center": [
+            260.0,
+            30.0,
+            40.0
+          ],
+          "radii": [
+            380.0,
+            520.0,
+            400.0
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            -420.0,
+            -300.0
+          ],
+          "radii": [
+            300.0,
+            260.0,
+            220.0
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            -250.0,
+            -560.0
+          ],
+          "radii": [
+            150.0,
+            180.0,
+            220.0
+          ]
+        }
+      ],
+      "region_names": [
+        "sens",
+        "assc",
+        "outp",
+        "vis2",
+        "subc",
+        "cerb"
+      ],
+      "region_prototypes": [
+        {
+          "name": "sens",
+          "center": [
+            -180.0,
+            50.0,
+            60.0
+          ],
+          "radii": [
+            260.0,
+            260.0,
+            260.0
+          ]
+        },
+        {
+          "name": "assc",
+          "center": [
+            0.0,
+            100.0,
+            70.0
+          ],
+          "radii": [
+            320.0,
+            320.0,
+            320.0
+          ]
+        },
+        {
+          "name": "outp",
+          "center": [
+            170.0,
+            165.0,
+            80.0
+          ],
+          "radii": [
+            260.0,
+            260.0,
+            260.0
+          ]
+        },
+        {
+          "name": "vis2",
+          "center": [
+            -80.0,
+            -170.0,
+            100.0
+          ],
+          "radii": [
+            250.0,
+            250.0,
+            250.0
+          ]
+        },
+        {
+          "name": "subc",
+          "center": [
+            40.0,
+            -50.0,
+            -150.0
+          ],
+          "radii": [
+            250.0,
+            250.0,
+            250.0
+          ]
+        },
+        {
+          "name": "cerb",
+          "center": [
+            0.0,
+            -420.0,
+            -330.0
+          ],
+          "radii": [
+            250.0,
+            250.0,
+            250.0
+          ]
+        }
+      ],
+      "projection_weights": [
+        [
+          1.5,
+          2.5,
+          2.5,
+          1.0,
+          0.8,
+          0.0
+        ],
+        [
+          0.6,
+          1.5,
+          2.5,
+          1.5,
+          1.5,
+          0.5
+        ],
+        [
+          0.0,
+          1.0,
+          1.5,
+          0.8,
+          1.0,
+          0.0
+        ],
+        [
+          0.8,
+          2.0,
+          1.5,
+          1.5,
+          0.5,
+          0.0
+        ],
+        [
+          0.2,
+          1.5,
+          1.5,
+          0.5,
+          1.2,
+          1.5
+        ],
+        [
+          0.0,
+          0.5,
+          0.0,
+          0.2,
+          1.5,
+          1.2
+        ]
+      ],
+      "mean_in_degree": 32.0,
+      "sigma_um": 150.0,
+      "r_max_um": 450.0,
+      "local_init_fraction": 0.8,
+      "sensory_readout_direct_per_o": 12,
+      "long_range_cand_cap": 64,
+      "allow_autapses": false,
+      "max_in_degree": 72,
+      "max_out_degree": 72,
+      "max_synapses": 240000,
+      "max_total_wiring_length_um": 45000000.0,
+      "cv_um_per_ms": 100.0,
+      "synaptic_delay_e_ms": 1.2,
+      "synaptic_delay_i_ms": 0.8,
+      "delay_jitter_ms": 0.0,
+      "min_delay_ticks": 1,
+      "max_delay_ticks": 23,
+      "ring_L": 24,
+      "init_s_ampa_mean": 0.8,
+      "init_s_ampa_std": 0.2,
+      "init_s_gaba_mean": 1.0,
+      "init_s_gaba_std": 0.1,
+      "s_init_min": 0.05,
+      "geometric_sensing_radius_um": 120.0,
+      "max_geometric_neighbors": 24,
+      "min_patch_sep_um": 130.0,
+      "min_region_cells": 300
+    },
+    "task": {
+      "period_ms": 120.0,
+      "sensory_delay_ms": 5.0,
+      "cue_duration_ms": 20.0,
+      "reward_delay_ms": 65.0,
+      "reward_duration_ms": 15.0,
+      "ro_start_ms": 40.0,
+      "anticip_start_fraction": 0.5,
+      "reward_amplitude": 1.0,
+      "m_env_unrewarded_amplitude": -1.0,
+      "cue_amplitude": 3.0,
+      "readout_tonic_conductance": 0.005,
+      "mech_lr": 0.03,
+      "sensory_cells_per_cue": 80,
+      "readout_cells_per_group": 120,
+      "base_reward_prob": 0.5,
+      "block_trials": 20,
+      "reversible": false,
+      "shuffled_reward": false,
+      "fixed_plus_cue": 0,
+      "subset_seed": 1006001,
+      "min_patch_sep_um": 120.0,
+      "seq_gap_ms": 30.0,
+      "seq_sub_cue_ms": 15.0,
+      "mech_tau_elig_ms": 200.0,
+      "mech_tau_pre_ms": 20.0,
+      "mech_tau_post_ms": 20.0
+    },
+    "structural": {
+      "condition_default": "weight_only",
+      "interval_ticks": 1000,
+      "start_tick": 2000,
+      "max_birth_per_event": 500,
+      "max_prune_natural_per_event": 500,
+      "max_candidates_per_update": 20000,
+      "candidate_pool_size": 64,
+      "local_birth_radius_um": 240.0,
+      "sigma_birth_um": 80.0,
+      "weak_init_s_ampa": 0.05,
+      "weak_init_s_gaba": 0.05,
+      "local_candidate_fraction": 0.8,
+      "grace_ticks": 4000,
+      "prune_min_strength": 0.15,
+      "prune_negligible_weight": 0.02,
+      "inactivity_source_silence_ticks": 20000,
+      "major_weight_ds_threshold": 0.02,
+      "wiring_length_penalty_weight": 1.0,
+      "activity_score_weight": 0.5,
+      "survival_recency_weight": 0.2
+    },
+    "runtime": {
+      "device": "cpu",
+      "dtype": "float32",
+      "checkpoints_dir": "checkpoints/mc_a3d",
+      "auto_checkpoint_interval_ticks": 0,
+      "auto_checkpoint_keep_last": 5,
+      "event_log_dir": "results/mc_a3d/logs",
+      "event_log_enabled": true,
+      "event_log_max_bytes_per_file": 16777216,
+      "event_log_max_files": 8,
+      "nonfinite_check_interval_ticks": 10,
+      "major_weight_summary_interval_ticks": 100,
+      "metrics_refresh_min_wall_sec": 0.1,
+      "viewer_geom_display_radius": 0.35
+    },
+    "mc_overrides": {}
+  },
+  "config_sha256": "cedc1ffd2e3e388f41e09be3964db20f4d4f600b9d9e3dba11ffa8b0ee3c802e",
+  "scaffold_section_sha256": "0d44e3b2b79379c77ccaa8c7d6fdad0d261f06e0030784c57df81ad5dcc7db00",
+  "mc_cfg_sha256": "8e1f5eb7b823cef4f3f90600796684a5da78d196c0e423f2238b43aac8472e32",
+  "topology_sha256": "e6945ada7ea22b0b1d92aa87c250fd0f8b338852826f7742f3cbb23466175aa8",
+  "topology_cache_path": "results/mc_a3d/step2/topology_scaffold_1000010_4000.pt",
+  "topology_cache_exists": true,
+  "scaffold_meta": {
+    "scaffold_type": "fixed_off_lattice_brain_volume_3d_prior_A",
+    "scaffold_seed": 1000010,
+    "scaffold_rng_seed_used": 1006030,
+    "N": 4000,
+    "E": 127937,
+    "positions_sha256_note": "positions included in topology_sha256",
+    "topology_sha256": "e6945ada7ea22b0b1d92aa87c250fd0f8b338852826f7742f3cbb23466175aa8",
+    "all_positions_inside_volume": true,
+    "non_integer_position_fraction": 1.0,
+    "poisson_min_distance_target_um": 40.30601647333159,
+    "min_pairwise_nn_dist_um": 40.307201081948286,
+    "region_names": [
+      "sens",
+      "assc",
+      "outp",
+      "vis2",
+      "subc",
+      "cerb"
+    ],
+    "region_cell_counts": [
+      757,
+      928,
+      817,
+      523,
+      411,
+      564
+    ],
+    "region_exc_cell_counts": [
+      599,
+      743,
+      663,
+      417,
+      333,
+      445
+    ],
+    "region_inh_cell_counts": [
+      158,
+      185,
+      154,
+      106,
+      78,
+      119
+    ],
+    "n_exc": 3200,
+    "n_inh": 800,
+    "mean_in_degree_target": 32.0,
+    "mean_in_degree_realized": 31.98425,
+    "in_degree_min": 14,
+    "in_degree_max": 51,
+    "in_degree_std": 5.6944711727692505,
+    "out_degree_min": 9,
+    "out_degree_max": 68,
+    "out_degree_std": 9.744947508196235,
+    "max_in_degree_cap": 72,
+    "max_out_degree_cap": 72,
+    "max_synapses_cap": 240000,
+    "max_total_wiring_length_cap_um": 45000000.0,
+    "total_wiring_length_um": 37784323.8985939,
+    "mean_wiring_length_um": 295.3353908454466,
+    "mean_wiring_length_um_std_check": 0.0,
+    "max_wiring_length_um": 1256.57666015625,
+    "synapses_by_region_pair_matrix": [
+      [
+        16442,
+        7584,
+        2531,
+        2448,
+        794,
+        0
+      ],
+      [
+        3251,
+        12320,
+        6437,
+        3625,
+        2862,
+        497
+      ],
+      [
+        0,
+        3237,
+        13728,
+        643,
+        1505,
+        0
+      ],
+      [
+        4403,
+        3813,
+        1460,
+        9297,
+        519,
+        0
+      ],
+      [
+        365,
+        2559,
+        1708,
+        580,
+        4736,
+        5621
+      ],
+      [
+        0,
+        192,
+        0,
+        263,
+        2651,
+        11866
+      ]
+    ],
+    "projection_weights_src_by_dst": [
+      [
+        1.5,
+        2.5,
+        2.5,
+        1.0,
+        0.8,
+        0.0
+      ],
+      [
+        0.6,
+        1.5,
+        2.5,
+        1.5,
+        1.5,
+        0.5
+      ],
+      [
+        0.0,
+        1.0,
+        1.5,
+        0.8,
+        1.0,
+        0.0
+      ],
+      [
+        0.8,
+        2.0,
+        1.5,
+        1.5,
+        0.5,
+        0.0
+      ],
+      [
+        0.2,
+        1.5,
+        1.5,
+        0.5,
+        1.2,
+        1.5
+      ],
+      [
+        0.0,
+        0.5,
+        0.0,
+        0.2,
+        1.5,
+        1.2
+      ]
+    ],
+    "projection_weights_orientation": "row=src_region, column=dst_region",
+    "forbidden_projection_pairs": [
+      [
+        0,
+        5
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        5,
+        2
+      ]
+    ],
+    "forbidden_projection_edges_present": 0,
+    "no_autapses": true,
+    "no_duplicate_edges": true,
+    "delay_ticks_min": 1,
+    "delay_ticks_max": 14,
+    "delay_ticks_mean": 4.074036439810219,
+    "delay_ticks_distinct_values": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "ring_L": 24,
+    "ring_L_fixed_match": true,
+    "delay_length_pearson_r": 0.9868234814486871,
+    "max_possible_delay_ticks_in_volume": 23,
+    "max_possible_delay_lt_ring_L": true,
+    "key_regions_exc_ge_250": true,
+    "all_regions_ge_min_region_cells": true,
+    "all_region_prototype_centers_inside_volume": true,
+    "sensory_readout_direct_per_o_target": 12,
+    "sensory_readout_prior_edges_total": 1440,
+    "sensory_readout_prior_all_present_in_topology": true,
+    "sensory_readout_prior_uniform_initial_weights": true,
+    "mean_in_degree_from_each_cue_patch_per_O_matrix_4x2": [
+      [
+        1.8333333333333333,
+        1.625
+      ],
+      [
+        1.5833333333333333,
+        1.5333333333333334
+      ],
+      [
+        1.6666666666666667,
+        1.6083333333333334
+      ],
+      [
+        1.6666666666666667,
+        1.525
+      ]
+    ],
+    "readout_pool_size_O": 120,
+    "readout_mean_in_degree": 31.883333333333333,
+    "population_layout_sha256": "b0af979f5712f2383bcd4fc828624ee59c92a9017ad3571851e51e8751fb98f4",
+    "sensory_patch_sizes_4x2": [
+      [
+        80,
+        80
+      ],
+      [
+        80,
+        80
+      ],
+      [
+        80,
+        80
+      ],
+      [
+        80,
+        80
+      ]
+    ],
+    "sensory_patches_all_excitatory": true,
+    "local_ball_candidate_count_mean_sampled": 1118.955,
+    "local_ball_candidate_count_min_sampled": 222,
+    "geometric_neighbour_count_sampled_mean": 23.3775,
+    "geometric_directed_pairs_total": 93510,
+    "geometric_directed_pairs_overlap_synaptic_directed": 11628,
+    "geometric_edges_equal_synaptic_edges": false,
+    "spatial_index_rebuild_count": 1,
+    "topology_mechanisms_all_false": true,
+    "K_latent": 0,
+    "mc_cfg_sha256": "8e1f5eb7b823cef4f3f90600796684a5da78d196c0e423f2238b43aac8472e32",
+    "a3d_cfg_sha256_at_scaffold_build": "cedc1ffd2e3e388f41e09be3964db20f4d4f600b9d9e3dba11ffa8b0ee3c802e",
+    "note_on_positions_units": "positions in micrometres (um); off-lattice continuous 3D coordinates; fixed for lifetime"
+  },
+  "freeze_verification": {
+    "all_pins_ok": true,
+    "n_unique_code_files_pinned": 19,
+    "expected_19_code_files_pinned": true,
+    "code_pins_ok": true,
+    "append_only_prefixes_ok": true,
+    "append_only_prefix_mismatches": [],
+    "default_mechanism_flags_all_false": true,
+    "mismatches": [],
+    "budget_files_sha256": {
+      "docs/data/mc_e_diagnostic_budget.json": "4b0d6a75203b05edcffdbcae8821d6cd6ac2169394f047ad7598ec103b7221e0",
+      "docs/data/mc_ladder_budget.json": "6c8f6babce57eeae778a6a8f31eb729f88c7ee7d2e2338bae8a6c851355a98e9",
+      "docs/data/mc_of_eng_ledger.json": "b77f19d9e00ba113ed411faa9be19fc482eeaceb888dd017218b90d64a8579fc"
+    }
+  },
+  "seed_plan_validation": {
+    "n_organism_seeds": 39,
+    "n_slot_integers": 507,
+    "org_seed_block": [
+      1000000,
+      1003000
+    ],
+    "stream_seed_block": [
+      1006000,
+      1009000
+    ],
+    "slot_stride": 70,
+    "max_slot_integer": 1008690,
+    "protected_seed_disjoint": true
+  },
+  "git_state": {
+    "clean_working_tree": true,
+    "porcelain_lines": 0,
+    "head_sha": "f0184f2d5a7b37a9be8404aa94c23f722686c1cc",
+    "origin_main_sha": "f0184f2d5a7b37a9be8404aa94c23f722686c1cc",
+    "head_equals_origin_main": true,
+    "code_version": "f0184f2d5a7b37a9be8404aa94c23f722686c1cc"
+  },
+  "manifests": [
+    {
+      "training_signal": "unknown",
+      "mechanism_origin": "mechanistic_teacher",
+      "arm": "A",
+      "input_diet": {
+        "mode": "mechanistic",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "mod_env",
+          "pre_trace",
+          "post_trace",
+          "elig"
+        ],
+        "K_latent": 0
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "unmatched_prediction",
+      "convergence_evidence": "not_applicable_scaffold_construction_only (L0/L1 gates reported separately)",
+      "causal_ablation_evidence": "not_applicable_scaffold_construction_only",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "f0184f2d5a7b37a9be8404aa94c23f722686c1cc",
+      "seed": 1000010,
+      "created_wall_time": 1798708090.8458319,
+      "bptt_horizon_ms": 0.0,
+      "config_sha256": "cedc1ffd2e3e388f41e09be3964db20f4d4f600b9d9e3dba11ffa8b0ee3c802e",
+      "topology_sha256": "e6945ada7ea22b0b1d92aa87c250fd0f8b338852826f7742f3cbb23466175aa8",
+      "scaffold_stage_pass": true,
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    }
+  ],
+  "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
+  "wall_time_sec": 8.727988004684448
+}

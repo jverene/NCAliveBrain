@@ -179,6 +179,22 @@ def test_4k_scaffold_geometry_prior_delays_phenotype(scaffold_4k):
     org.close_logs()
 
 
+def test_scaffold_artifact_integrity():
+    from ncalive_brain.microcircuit.provenance import _contains_forbidden, validate_manifest
+
+    p = Path("docs/data/mc_a3d_step2_scaffold.json")
+    assert p.exists(), "committed Step 2 scaffold artifact must exist"
+    doc = json.loads(p.read_text(encoding="utf-8"))
+    assert doc["stage_pass"] and all(doc["checks"].values())
+    assert doc["scaffold_meta"]["N"] == 4000 and doc["scaffold_meta"]["sensory_readout_prior_all_present_in_topology"]
+    assert doc["scaffold_meta"]["forbidden_projection_edges_present"] == 0
+    assert doc["config_sha256"] == canonical_json_sha256(doc["a3d_config_dict"])
+    assert doc["topology_sha256"] and len(doc["topology_sha256"]) == 64
+    assert _contains_forbidden(doc) is None
+    for m in doc["manifests"]:
+        validate_manifest(m)
+
+
 def test_freeze_pins_unchanged():
     fz = verify_repo_freezes()
     assert fz["all_pins_ok"] and fz["expected_19_code_files_pinned"] and fz["code_pins_ok"] and fz["append_only_prefixes_ok"]
