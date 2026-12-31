@@ -195,6 +195,33 @@ def test_scaffold_artifact_integrity():
         validate_manifest(m)
 
 
+def test_calib_artifact_integrity_and_frozen_yaml():
+    from ncalive_brain.microcircuit.provenance import _contains_forbidden, validate_manifest
+
+    p = Path("docs/data/mc_a3d_step2_calib.json")
+    assert p.exists(), "committed Step 2 calib artifact must exist"
+    doc = json.loads(p.read_text(encoding="utf-8"))
+    assert doc["gate_seeds_untouched_by_calib"]
+    assert set(doc["calib_seeds"]).isdisjoint(set(doc["gate_seeds_reserved"]))
+    assert doc["l0_l1_initial_physical_state_bitwise_identical_per_seed"]
+    assert len(doc["l0_grid_summaries"]) == len(A3D_L0_GRID) and len(doc["l1_grid_summaries"]) == len(A3D_MECH_LR_GRID)
+
+    best_l0 = select_l0_calib_bundle(doc["l0_grid_summaries"])
+    assert float(best_l0["cue_amplitude"]) == float(doc["selected_l0_bundle"]["cue_amplitude"])
+    assert float(best_l0["readout_tonic_conductance"]) == float(doc["selected_l0_bundle"]["readout_tonic_conductance"])
+    best_l1 = select_l1_mech_lr(doc["l1_grid_summaries"])
+    assert float(best_l1["mech_lr"]) == float(doc["selected_mech_lr"])
+
+    yml = A3DConfig.from_yaml("configs/microcircuit/a3d_fixed_4k.yaml")
+    assert yml.config_sha256() == doc["frozen_config_sha256"]
+    assert float(yml.task.cue_amplitude) == float(doc["selected_l0_bundle"]["cue_amplitude"])
+    assert float(yml.task.readout_tonic_conductance) == float(doc["selected_l0_bundle"]["readout_tonic_conductance"])
+    assert float(yml.task.mech_lr) == float(doc["selected_mech_lr"])
+    assert _contains_forbidden(doc) is None
+    for m in doc["summary_manifests"]:
+        validate_manifest(m)
+
+
 def test_freeze_pins_unchanged():
     fz = verify_repo_freezes()
     assert fz["all_pins_ok"] and fz["expected_19_code_files_pinned"] and fz["code_pins_ok"] and fz["append_only_prefixes_ok"]

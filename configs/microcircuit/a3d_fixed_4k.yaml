@@ -173,8 +173,8 @@ task:
   anticip_start_fraction: 0.5
   reward_amplitude: 1.0
   m_env_unrewarded_amplitude: -1.0
-  cue_amplitude: 3.0
-  readout_tonic_conductance: 0.005
+  cue_amplitude: 6.0
+  readout_tonic_conductance: 0.01
   mech_lr: 0.03
   sensory_cells_per_cue: 80
   readout_cells_per_group: 120

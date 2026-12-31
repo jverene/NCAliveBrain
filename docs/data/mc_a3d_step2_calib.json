@@ -1,0 +1,888 @@
+{
+  "artifact": "mc_a3d_step2_calib",
+  "is_official": true,
+  "reused_persisted_l0_rows": true,
+  "l0_reuse_provenance": {
+    "l0_jsonl_path": "results/mc_a3d/step2/calib_l0_results.jsonl",
+    "n_reused_rows": 12,
+    "reason": "Attempt 1 ran 12/12 L0 calib jobs cleanly on clean pushed commit b2ee1e5 (205 s Pool wall), then failed immediately on L1 worker start due to variable-name typo `init_org_sd` vs `org_init_sd` before any L1 trial ran. Fixed typo, added unit test, validated all 12 persisted L0 rows match exact expected cfg_sha256 and topology_sha256 and reused them unchanged."
+  },
+  "a3d_l0_grid_selection_rule": "D1 exact max by (n_seeds_pass, mean_acc_target_o_preout) with deterministic grid_index tie-break (run_mc_emergence.py:975)",
+  "a3d_l1_grid_selection_rule": "D1 exact max by (mean_gain_777 + mean_gain_ind, -mech_lr) on o_anticip_diff_hz gains vs no_learning (run_mc_emergence.py:1013)",
+  "l0_grid_summaries": [
+    {
+      "grid_index": 0,
+      "cue_amplitude": 3.0,
+      "readout_tonic_conductance": 0.005,
+      "n_seeds": 3,
+      "mean_acc_target_o_preout": 0.625,
+      "n_seeds_pass": 1,
+      "fraction_seeds_pass": 0.3333333333333333,
+      "low_convergence_label_l0": "low-convergence / anecdotal \u2014 weak evidence for constraint-driven generality",
+      "all_weights_frozen_bitwise": true,
+      "all_nonfinite_ok": true,
+      "per_seed_acc": [
+        0.625,
+        0.65,
+        0.6
+      ]
+    },
+    {
+      "grid_index": 1,
+      "cue_amplitude": 3.0,
+      "readout_tonic_conductance": 0.01,
+      "n_seeds": 3,
+      "mean_acc_target_o_preout": 0.6583333333333333,
+      "n_seeds_pass": 1,
+      "fraction_seeds_pass": 0.3333333333333333,
+      "low_convergence_label_l0": "low-convergence / anecdotal \u2014 weak evidence for constraint-driven generality",
+      "all_weights_frozen_bitwise": true,
+      "all_nonfinite_ok": true,
+      "per_seed_acc": [
+        0.6,
+        0.75,
+        0.625
+      ]
+    },
+    {
+      "grid_index": 2,
+      "cue_amplitude": 6.0,
+      "readout_tonic_conductance": 0.005,
+      "n_seeds": 3,
+      "mean_acc_target_o_preout": 0.65,
+      "n_seeds_pass": 1,
+      "fraction_seeds_pass": 0.3333333333333333,
+      "low_convergence_label_l0": "low-convergence / anecdotal \u2014 weak evidence for constraint-driven generality",
+      "all_weights_frozen_bitwise": true,
+      "all_nonfinite_ok": true,
+      "per_seed_acc": [
+        0.75,
+        0.625,
+        0.575
+      ]
+    },
+    {
+      "grid_index": 3,
+      "cue_amplitude": 6.0,
+      "readout_tonic_conductance": 0.01,
+      "n_seeds": 3,
+      "mean_acc_target_o_preout": 0.6583333333333333,
+      "n_seeds_pass": 2,
+      "fraction_seeds_pass": 0.6666666666666666,
+      "low_convergence_label_l0": null,
+      "all_weights_frozen_bitwise": true,
+      "all_nonfinite_ok": true,
+      "per_seed_acc": [
+        0.675,
+        0.7,
+        0.6
+      ]
+    }
+  ],
+  "l1_grid_summaries": [
+    {
+      "n_seeds": 3,
+      "mech_lr": 0.005,
+      "mean_gain_777": 1.3273200362016162,
+      "mean_gain_ind": 1.3222502805836136,
+      "gains_777_values": [
+        1.9508406432748515,
+        1.2518274853801188,
+        0.7792919799498783
+      ],
+      "gains_ind_values": [
+        1.8281776094276125,
+        1.27183291245791,
+        0.8667403198653183
+      ],
+      "perm_p_777": 0.125,
+      "pl_probe_e_rate_hz": 8.493229166666667,
+      "k_positive_777": 3,
+      "direction_positive_all": true,
+      "controls_all_ok": true,
+      "nonfinite_all_ok": true,
+      "canonical_immutable_all": true,
+      "grid_index": 0
+    },
+    {
+      "n_seeds": 3,
+      "mech_lr": 0.015,
+      "mean_gain_777": 5.050168824839874,
+      "mean_gain_ind": 4.951862373737375,
+      "gains_777_values": [
+        6.986868212197146,
+        4.835004177109443,
+        3.3286340852130323
+      ],
+      "gains_ind_values": [
+        6.079019360269367,
+        5.27804082491582,
+        3.4985269360269378
+      ],
+      "perm_p_777": 0.125,
+      "pl_probe_e_rate_hz": 14.062651909722222,
+      "k_positive_777": 3,
+      "direction_positive_all": true,
+      "controls_all_ok": true,
+      "nonfinite_all_ok": true,
+      "canonical_immutable_all": true,
+      "grid_index": 1
+    },
+    {
+      "n_seeds": 3,
+      "mech_lr": 0.03,
+      "mean_gain_777": 7.337353801169587,
+      "mean_gain_ind": 7.417052469135801,
+      "gains_777_values": [
+        7.9241071428571335,
+        8.651837928153718,
+        5.436116332497912
+      ],
+      "gains_ind_values": [
+        6.6090593434343425,
+        9.919507575757574,
+        5.722590488215488
+      ],
+      "perm_p_777": 0.125,
+      "pl_probe_e_rate_hz": 15.592317708333333,
+      "k_positive_777": 3,
+      "direction_positive_all": true,
+      "controls_all_ok": true,
+      "nonfinite_all_ok": true,
+      "canonical_immutable_all": true,
+      "grid_index": 2
+    }
+  ],
+  "l0_per_seed_records": [
+    {
+      "seed": 1000101,
+      "grid_index": 0,
+      "primary_target_acc": 0.625,
+      "primary_ci95_low": 0.47496875325453036,
+      "majority_baseline_acc": 0.525,
+      "weights_frozen_bitwise": true,
+      "l0_pass": false,
+      "mean_e_rate_hz_test": 7.598437499999999,
+      "o_anticip_diff_initial_hz": 0.14554615705931617,
+      "cfg_sha256": "cedc1ffd2e3e388f41e09be3964db20f4d4f600b9d9e3dba11ffa8b0ee3c802e",
+      "wall_sec": 66.99502258293796,
+      "cpu_sec": 26.397585
+    },
+    {
+      "seed": 1000102,
+      "grid_index": 0,
+      "primary_target_acc": 0.65,
+      "primary_ci95_low": 0.5021855893358161,
+      "majority_baseline_acc": 0.525,
+      "weights_frozen_bitwise": true,
+      "l0_pass": true,
+      "mean_e_rate_hz_test": 7.600455729166668,
+      "o_anticip_diff_initial_hz": 0.13314536340852268,
+      "cfg_sha256": "cedc1ffd2e3e388f41e09be3964db20f4d4f600b9d9e3dba11ffa8b0ee3c802e",
+      "wall_sec": 66.96374770789407,
+      "cpu_sec": 26.371881000000002
+    },
+    {
+      "seed": 1000103,
+      "grid_index": 0,
+      "primary_target_acc": 0.6,
+      "primary_ci95_low": 0.4481790528286692,
+      "majority_baseline_acc": 0.525,
+      "weights_frozen_bitwise": true,
+      "l0_pass": false,
+      "mean_e_rate_hz_test": 7.591992187500001,
+      "o_anticip_diff_initial_hz": 0.08093149540517963,
+      "cfg_sha256": "cedc1ffd2e3e388f41e09be3964db20f4d4f600b9d9e3dba11ffa8b0ee3c802e",
+      "wall_sec": 66.98470591695514,
+      "cpu_sec": 26.329515
+    },
+    {
+      "seed": 1000101,
+      "grid_index": 1,
+      "primary_target_acc": 0.6,
+      "primary_ci95_low": 0.4481790528286692,
+      "majority_baseline_acc": 0.525,
+      "weights_frozen_bitwise": true,
+      "l0_pass": false,
+      "mean_e_rate_hz_test": 7.756835937500001,
+      "o_anticip_diff_initial_hz": 0.06526733500417592,
+      "cfg_sha256": "8c3494a22eda700c920b0ff6bb70bf72c5818fdd12bfd21102daea61544f5979",
+      "wall_sec": 67.08741174999159,
+      "cpu_sec": 26.371834
+    },
+    {
+      "seed": 1000102,
+      "grid_index": 1,
+      "primary_target_acc": 0.75,
+      "primary_ci95_low": 0.6158079734112343,
+      "majority_baseline_acc": 0.525,
+      "weights_frozen_bitwise": true,
+      "l0_pass": true,
+      "mean_e_rate_hz_test": 7.754427083333333,
+      "o_anticip_diff_initial_hz": -0.1984126984126977,
+      "cfg_sha256": "8c3494a22eda700c920b0ff6bb70bf72c5818fdd12bfd21102daea61544f5979",
+      "wall_sec": 64.16910645901226,
+      "cpu_sec": 26.247101999999998
+    },
+    {
+      "seed": 1000103,
+      "grid_index": 1,
+      "primary_target_acc": 0.625,
+      "primary_ci95_low": 0.47496875325453036,
+      "majority_baseline_acc": 0.525,
+      "weights_frozen_bitwise": true,
+      "l0_pass": false,
+      "mean_e_rate_hz_test": 7.739908854166666,
+      "o_anticip_diff_initial_hz": 0.3113251879699259,
+      "cfg_sha256": "8c3494a22eda700c920b0ff6bb70bf72c5818fdd12bfd21102daea61544f5979",
+      "wall_sec": 64.16746287501883,
+      "cpu_sec": 26.228039000000003
+    },
+    {
+      "seed": 1000101,
+      "grid_index": 2,
+      "primary_target_acc": 0.75,
+      "primary_ci95_low": 0.6158079734112343,
+      "majority_baseline_acc": 0.525,
+      "weights_frozen_bitwise": true,
+      "l0_pass": true,
+      "mean_e_rate_hz_test": 7.808919270833334,
+      "o_anticip_diff_initial_hz": 0.11748120300751985,
+      "cfg_sha256": "828de31833ecf5f0a5cc454835f6727e7fc34808047e1f5b95db30e551f9653f",
+      "wall_sec": 64.38471408293117,
+      "cpu_sec": 26.303734000000002
+    },
+    {
+      "seed": 1000102,
+      "grid_index": 2,
+      "primary_target_acc": 0.625,
+      "primary_ci95_low": 0.47496875325453036,
+      "majority_baseline_acc": 0.525,
+      "weights_frozen_bitwise": true,
+      "l0_pass": false,
+      "mean_e_rate_hz_test": 7.813476562500001,
+      "o_anticip_diff_initial_hz": 0.13967209690893867,
+      "cfg_sha256": "828de31833ecf5f0a5cc454835f6727e7fc34808047e1f5b95db30e551f9653f",
+      "wall_sec": 63.953189166029915,
+      "cpu_sec": 26.265067000000002
+    },
+    {
+      "seed": 1000103,
+      "grid_index": 2,
+      "primary_target_acc": 0.575,
+      "primary_ci95_low": 0.42180151763153784,
+      "majority_baseline_acc": 0.525,
+      "weights_frozen_bitwise": true,
+      "l0_pass": false,
+      "mean_e_rate_hz_test": 7.798828125000001,
+      "o_anticip_diff_initial_hz": 0.09267961570593286,
+      "cfg_sha256": "828de31833ecf5f0a5cc454835f6727e7fc34808047e1f5b95db30e551f9653f",
+      "wall_sec": 66.10287599998992,
+      "cpu_sec": 26.259898000000007
+    },
+    {
+      "seed": 1000101,
+      "grid_index": 3,
+      "primary_target_acc": 0.675,
+      "primary_ci95_low": 0.5298491302127335,
+      "majority_baseline_acc": 0.525,
+      "weights_frozen_bitwise": true,
+      "l0_pass": true,
+      "mean_e_rate_hz_test": 7.967252604166667,
+      "o_anticip_diff_initial_hz": 0.01435881370091785,
+      "cfg_sha256": "cd6b0d3423feaa4fc077f7dd20c485d5853404f874f3cf704c0a8a220c804c58",
+      "wall_sec": 66.10385216609575,
+      "cpu_sec": 26.376804
+    },
+    {
+      "seed": 1000102,
+      "grid_index": 3,
+      "primary_target_acc": 0.7,
+      "primary_ci95_low": 0.5579845078873434,
+      "majority_baseline_acc": 0.525,
+      "weights_frozen_bitwise": true,
+      "l0_pass": true,
+      "mean_e_rate_hz_test": 7.967643229166667,
+      "o_anticip_diff_initial_hz": -0.1344507101086041,
+      "cfg_sha256": "cd6b0d3423feaa4fc077f7dd20c485d5853404f874f3cf704c0a8a220c804c58",
+      "wall_sec": 66.0540313749807,
+      "cpu_sec": 26.314968000000007
+    },
+    {
+      "seed": 1000103,
+      "grid_index": 3,
+      "primary_target_acc": 0.6,
+      "primary_ci95_low": 0.4481790528286692,
+      "majority_baseline_acc": 0.525,
+      "weights_frozen_bitwise": true,
+      "l0_pass": false,
+      "mean_e_rate_hz_test": 7.950520833333334,
+      "o_anticip_diff_initial_hz": 0.20102339181286588,
+      "cfg_sha256": "cd6b0d3423feaa4fc077f7dd20c485d5853404f874f3cf704c0a8a220c804c58",
+      "wall_sec": 65.75908045796677,
+      "cpu_sec": 26.383142000000007
+    }
+  ],
+  "l1_per_seed_compact": [
+    {
+      "seed": 1000101,
+      "mech_lr": 0.005,
+      "grid_index": 0,
+      "gain_777": 1.9508406432748515,
+      "gain_ind": 1.8281776094276125,
+      "cont_777_anticip_diff_hz": 1.7230576441102752,
+      "nl_777_anticip_diff_hz": -0.22778299916457634,
+      "cont_ind_anticip_diff_hz": 1.8834175084175122,
+      "nl_ind_anticip_diff_hz": 0.05523989898989967,
+      "no_learning_s_ampa_unchanged": true,
+      "controls_ok": true,
+      "life_nonfinite_ok": true,
+      "wall_sec": 357.0722895419458,
+      "cpu_sec": 134.728436
+    },
+    {
+      "seed": 1000102,
+      "mech_lr": 0.005,
+      "grid_index": 0,
+      "gain_777": 1.2518274853801188,
+      "gain_ind": 1.27183291245791,
+      "cont_777_anticip_diff_hz": 1.3197055137844629,
+      "nl_777_anticip_diff_hz": 0.06787802840434409,
+      "cont_ind_anticip_diff_hz": 0.6655092592592595,
+      "nl_ind_anticip_diff_hz": -0.6063236531986504,
+      "no_learning_s_ampa_unchanged": true,
+      "controls_ok": true,
+      "life_nonfinite_ok": true,
+      "wall_sec": 353.91422558308113,
+      "cpu_sec": 133.930029
+    },
+    {
+      "seed": 1000103,
+      "mech_lr": 0.005,
+      "grid_index": 0,
+      "gain_777": 0.7792919799498783,
+      "gain_ind": 0.8667403198653183,
+      "cont_777_anticip_diff_hz": 0.6572420634920668,
+      "nl_777_anticip_diff_hz": -0.12204991645781149,
+      "cont_ind_anticip_diff_hz": 1.057449494949493,
+      "nl_ind_anticip_diff_hz": 0.19070917508417473,
+      "no_learning_s_ampa_unchanged": true,
+      "controls_ok": true,
+      "life_nonfinite_ok": true,
+      "wall_sec": 353.79137541598175,
+      "cpu_sec": 134.37165000000002
+    },
+    {
+      "seed": 1000101,
+      "mech_lr": 0.015,
+      "grid_index": 1,
+      "gain_777": 6.986868212197146,
+      "gain_ind": 6.079019360269367,
+      "cont_777_anticip_diff_hz": 6.75908521303257,
+      "nl_777_anticip_diff_hz": -0.22778299916457634,
+      "cont_ind_anticip_diff_hz": 6.134259259259267,
+      "nl_ind_anticip_diff_hz": 0.05523989898989967,
+      "no_learning_s_ampa_unchanged": true,
+      "controls_ok": true,
+      "life_nonfinite_ok": true,
+      "wall_sec": 387.4517756670248,
+      "cpu_sec": 143.985297
+    },
+    {
+      "seed": 1000102,
+      "mech_lr": 0.015,
+      "grid_index": 1,
+      "gain_777": 4.835004177109443,
+      "gain_ind": 5.27804082491582,
+      "cont_777_anticip_diff_hz": 4.902882205513787,
+      "nl_777_anticip_diff_hz": 0.06787802840434409,
+      "cont_ind_anticip_diff_hz": 4.6717171717171695,
+      "nl_ind_anticip_diff_hz": -0.6063236531986504,
+      "no_learning_s_ampa_unchanged": true,
+      "controls_ok": true,
+      "life_nonfinite_ok": true,
+      "wall_sec": 399.36102333292365,
+      "cpu_sec": 138.52034
+    },
+    {
+      "seed": 1000103,
+      "mech_lr": 0.015,
+      "grid_index": 1,
+      "gain_777": 3.3286340852130323,
+      "gain_ind": 3.4985269360269378,
+      "cont_777_anticip_diff_hz": 3.206584168755221,
+      "nl_777_anticip_diff_hz": -0.12204991645781149,
+      "cont_ind_anticip_diff_hz": 3.6892361111111125,
+      "nl_ind_anticip_diff_hz": 0.19070917508417473,
+      "no_learning_s_ampa_unchanged": true,
+      "controls_ok": true,
+      "life_nonfinite_ok": true,
+      "wall_sec": 387.4060916249873,
+      "cpu_sec": 134.262722
+    },
+    {
+      "seed": 1000101,
+      "mech_lr": 0.03,
+      "grid_index": 2,
+      "gain_777": 7.9241071428571335,
+      "gain_ind": 6.6090593434343425,
+      "cont_777_anticip_diff_hz": 7.696324143692557,
+      "nl_777_anticip_diff_hz": -0.22778299916457634,
+      "cont_ind_anticip_diff_hz": 6.664299242424242,
+      "nl_ind_anticip_diff_hz": 0.05523989898989967,
+      "no_learning_s_ampa_unchanged": true,
+      "controls_ok": true,
+      "life_nonfinite_ok": true,
+      "wall_sec": 421.7097957090009,
+      "cpu_sec": 147.188115
+    },
+    {
+      "seed": 1000102,
+      "mech_lr": 0.03,
+      "grid_index": 2,
+      "gain_777": 8.651837928153718,
+      "gain_ind": 9.919507575757574,
+      "cont_777_anticip_diff_hz": 8.719715956558062,
+      "nl_777_anticip_diff_hz": 0.06787802840434409,
+      "cont_ind_anticip_diff_hz": 9.313183922558924,
+      "nl_ind_anticip_diff_hz": -0.6063236531986504,
+      "no_learning_s_ampa_unchanged": true,
+      "controls_ok": true,
+      "life_nonfinite_ok": true,
+      "wall_sec": 382.9960791670019,
+      "cpu_sec": 137.942095
+    },
+    {
+      "seed": 1000103,
+      "mech_lr": 0.03,
+      "grid_index": 2,
+      "gain_777": 5.436116332497912,
+      "gain_ind": 5.722590488215488,
+      "cont_777_anticip_diff_hz": 5.3140664160401005,
+      "nl_777_anticip_diff_hz": -0.12204991645781149,
+      "cont_ind_anticip_diff_hz": 5.913299663299663,
+      "nl_ind_anticip_diff_hz": 0.19070917508417473,
+      "no_learning_s_ampa_unchanged": true,
+      "controls_ok": true,
+      "life_nonfinite_ok": true,
+      "wall_sec": 223.48100420902483,
+      "cpu_sec": 126.77817299999998
+    }
+  ],
+  "selected_l0_bundle": {
+    "cue_amplitude": 6.0,
+    "readout_tonic_conductance": 0.01
+  },
+  "selected_mech_lr": 0.03,
+  "selected_calib_l0_summary": {
+    "n_seeds": 3,
+    "mean_acc_target_o_preout": 0.6583333333333333,
+    "n_seeds_pass": 2,
+    "fraction_seeds_pass": 0.6666666666666666,
+    "low_convergence_label_l0": null,
+    "all_weights_frozen_bitwise": true,
+    "all_nonfinite_ok": true,
+    "per_seed_acc": [
+      0.675,
+      0.7,
+      0.6
+    ]
+  },
+  "selected_calib_l1_summary": {
+    "n_seeds": 3,
+    "mech_lr": 0.03,
+    "mean_gain_777": 7.337353801169587,
+    "mean_gain_ind": 7.417052469135801,
+    "gains_777_values": [
+      7.9241071428571335,
+      8.651837928153718,
+      5.436116332497912
+    ],
+    "gains_ind_values": [
+      6.6090593434343425,
+      9.919507575757574,
+      5.722590488215488
+    ],
+    "perm_p_777": 0.125,
+    "pl_probe_e_rate_hz": 15.592317708333333,
+    "k_positive_777": 3,
+    "direction_positive_all": true,
+    "controls_all_ok": true,
+    "nonfinite_all_ok": true,
+    "canonical_immutable_all": true
+  },
+  "ridge_sanity": {
+    "ok": true,
+    "noiseless_r2": 1.0,
+    "binary_sanity_acc": 0.96
+  },
+  "frozen_config_path": "configs/microcircuit/a3d_fixed_4k.yaml",
+  "frozen_config_sha256": "cd6b0d3423feaa4fc077f7dd20c485d5853404f874f3cf704c0a8a220c804c58",
+  "frozen_config_dict": {
+    "scaffold": {
+      "num_cells": 4000,
+      "scaffold_seed": 1000010,
+      "e_fraction": 0.8,
+      "sampling": "poisson",
+      "poisson_min_distance_um": 0.0,
+      "ellipsoids": [
+        {
+          "center": [
+            -260.0,
+            30.0,
+            40.0
+          ],
+          "radii": [
+            380.0,
+            520.0,
+            400.0
+          ]
+        },
+        {
+          "center": [
+            260.0,
+            30.0,
+            40.0
+          ],
+          "radii": [
+            380.0,
+            520.0,
+            400.0
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            -420.0,
+            -300.0
+          ],
+          "radii": [
+            300.0,
+            260.0,
+            220.0
+          ]
+        },
+        {
+          "center": [
+            0.0,
+            -250.0,
+            -560.0
+          ],
+          "radii": [
+            150.0,
+            180.0,
+            220.0
+          ]
+        }
+      ],
+      "region_names": [
+        "sens",
+        "assc",
+        "outp",
+        "vis2",
+        "subc",
+        "cerb"
+      ],
+      "region_prototypes": [
+        {
+          "name": "sens",
+          "center": [
+            -180.0,
+            50.0,
+            60.0
+          ],
+          "radii": [
+            260.0,
+            260.0,
+            260.0
+          ]
+        },
+        {
+          "name": "assc",
+          "center": [
+            0.0,
+            100.0,
+            70.0
+          ],
+          "radii": [
+            320.0,
+            320.0,
+            320.0
+          ]
+        },
+        {
+          "name": "outp",
+          "center": [
+            170.0,
+            165.0,
+            80.0
+          ],
+          "radii": [
+            260.0,
+            260.0,
+            260.0
+          ]
+        },
+        {
+          "name": "vis2",
+          "center": [
+            -80.0,
+            -170.0,
+            100.0
+          ],
+          "radii": [
+            250.0,
+            250.0,
+            250.0
+          ]
+        },
+        {
+          "name": "subc",
+          "center": [
+            40.0,
+            -50.0,
+            -150.0
+          ],
+          "radii": [
+            250.0,
+            250.0,
+            250.0
+          ]
+        },
+        {
+          "name": "cerb",
+          "center": [
+            0.0,
+            -420.0,
+            -330.0
+          ],
+          "radii": [
+            250.0,
+            250.0,
+            250.0
+          ]
+        }
+      ],
+      "projection_weights": [
+        [
+          1.5,
+          2.5,
+          2.5,
+          1.0,
+          0.8,
+          0.0
+        ],
+        [
+          0.6,
+          1.5,
+          2.5,
+          1.5,
+          1.5,
+          0.5
+        ],
+        [
+          0.0,
+          1.0,
+          1.5,
+          0.8,
+          1.0,
+          0.0
+        ],
+        [
+          0.8,
+          2.0,
+          1.5,
+          1.5,
+          0.5,
+          0.0
+        ],
+        [
+          0.2,
+          1.5,
+          1.5,
+          0.5,
+          1.2,
+          1.5
+        ],
+        [
+          0.0,
+          0.5,
+          0.0,
+          0.2,
+          1.5,
+          1.2
+        ]
+      ],
+      "mean_in_degree": 32.0,
+      "sigma_um": 150.0,
+      "r_max_um": 450.0,
+      "local_init_fraction": 0.8,
+      "sensory_readout_direct_per_o": 12,
+      "long_range_cand_cap": 64,
+      "allow_autapses": false,
+      "max_in_degree": 72,
+      "max_out_degree": 72,
+      "max_synapses": 240000,
+      "max_total_wiring_length_um": 45000000.0,
+      "cv_um_per_ms": 100.0,
+      "synaptic_delay_e_ms": 1.2,
+      "synaptic_delay_i_ms": 0.8,
+      "delay_jitter_ms": 0.0,
+      "min_delay_ticks": 1,
+      "max_delay_ticks": 23,
+      "ring_L": 24,
+      "init_s_ampa_mean": 0.8,
+      "init_s_ampa_std": 0.2,
+      "init_s_gaba_mean": 1.0,
+      "init_s_gaba_std": 0.1,
+      "s_init_min": 0.05,
+      "geometric_sensing_radius_um": 120.0,
+      "max_geometric_neighbors": 24,
+      "min_patch_sep_um": 130.0,
+      "min_region_cells": 300
+    },
+    "task": {
+      "period_ms": 120.0,
+      "sensory_delay_ms": 5.0,
+      "cue_duration_ms": 20.0,
+      "reward_delay_ms": 65.0,
+      "reward_duration_ms": 15.0,
+      "ro_start_ms": 40.0,
+      "anticip_start_fraction": 0.5,
+      "reward_amplitude": 1.0,
+      "m_env_unrewarded_amplitude": -1.0,
+      "cue_amplitude": 6.0,
+      "readout_tonic_conductance": 0.01,
+      "mech_lr": 0.03,
+      "sensory_cells_per_cue": 80,
+      "readout_cells_per_group": 120,
+      "base_reward_prob": 0.5,
+      "block_trials": 20,
+      "reversible": false,
+      "shuffled_reward": false,
+      "fixed_plus_cue": 0,
+      "subset_seed": 1006001,
+      "min_patch_sep_um": 120.0,
+      "seq_gap_ms": 30.0,
+      "seq_sub_cue_ms": 15.0,
+      "mech_tau_elig_ms": 200.0,
+      "mech_tau_pre_ms": 20.0,
+      "mech_tau_post_ms": 20.0
+    },
+    "structural": {
+      "condition_default": "weight_only",
+      "interval_ticks": 1000,
+      "start_tick": 2000,
+      "max_birth_per_event": 500,
+      "max_prune_natural_per_event": 500,
+      "max_candidates_per_update": 20000,
+      "candidate_pool_size": 64,
+      "local_birth_radius_um": 240.0,
+      "sigma_birth_um": 80.0,
+      "weak_init_s_ampa": 0.05,
+      "weak_init_s_gaba": 0.05,
+      "local_candidate_fraction": 0.8,
+      "grace_ticks": 4000,
+      "prune_min_strength": 0.15,
+      "prune_negligible_weight": 0.02,
+      "inactivity_source_silence_ticks": 20000,
+      "major_weight_ds_threshold": 0.02,
+      "wiring_length_penalty_weight": 1.0,
+      "activity_score_weight": 0.5,
+      "survival_recency_weight": 0.2
+    },
+    "runtime": {
+      "device": "cpu",
+      "dtype": "float32",
+      "checkpoints_dir": "checkpoints/mc_a3d",
+      "auto_checkpoint_interval_ticks": 0,
+      "auto_checkpoint_keep_last": 5,
+      "event_log_dir": "results/mc_a3d/logs",
+      "event_log_enabled": true,
+      "event_log_max_bytes_per_file": 16777216,
+      "event_log_max_files": 8,
+      "nonfinite_check_interval_ticks": 10,
+      "major_weight_summary_interval_ticks": 100,
+      "metrics_refresh_min_wall_sec": 0.1,
+      "viewer_geom_display_radius": 0.35
+    },
+    "mc_overrides": {}
+  },
+  "scaffold_topology_sha256": "e6945ada7ea22b0b1d92aa87c250fd0f8b338852826f7742f3cbb23466175aa8",
+  "scaffold_config_sha256": "cedc1ffd2e3e388f41e09be3964db20f4d4f600b9d9e3dba11ffa8b0ee3c802e",
+  "scaffold_section_sha256": "0d44e3b2b79379c77ccaa8c7d6fdad0d261f06e0030784c57df81ad5dcc7db00",
+  "gate_seeds_untouched_by_calib": true,
+  "calib_seeds": [
+    1000101,
+    1000102,
+    1000103
+  ],
+  "gate_seeds_reserved": [
+    1000201,
+    1000202,
+    1000203,
+    1000204,
+    1000205,
+    1000206
+  ],
+  "l0_l1_initial_physical_state_bitwise_identical_per_seed": true,
+  "init_phys_state_sha_per_seed": {
+    "1000101": [
+      "ccedf23851a465bf6109a71c9c7e57d1638203e956e4aa66705d6d98738c259c"
+    ],
+    "1000102": [
+      "3f5b6a39ed0efe59569b74abf40bdcdb11252f61ed59023be637c8d8b5e643cb"
+    ],
+    "1000103": [
+      "7dcea1ca8ca65315fc771cc5f740fb7f09f073c2f826c636b396eed3a95c1d7c"
+    ]
+  },
+  "summary_manifests": [
+    {
+      "training_signal": "unknown",
+      "mechanism_origin": "mechanistic_teacher",
+      "arm": "A",
+      "input_diet": {
+        "mode": "mechanistic",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "mod_env",
+          "pre_trace",
+          "post_trace",
+          "elig"
+        ],
+        "K_latent": 0
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "unmatched_prediction",
+      "convergence_evidence": {
+        "calib_l0_selected_mean_acc": 0.6583333333333333,
+        "calib_l0_selected_n_pass": 2,
+        "calib_l1_selected_mean_gain_777": 7.337353801169587,
+        "calib_l1_selected_mean_gain_ind": 7.417052469135801
+      },
+      "causal_ablation_evidence": "calibration only on dedicated A3D_CALIB_SEEDS; paired no_learning control on frozen clones; official gates use separate untouched A3D_GATE_SEEDS",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "d74fd77299eea8d8505a423820a176ab82b901fb+dirty",
+      "seed": 1000101,
+      "created_wall_time": 1798709789.617959,
+      "bptt_horizon_ms": 0.0,
+      "frozen_config_sha256": "cd6b0d3423feaa4fc077f7dd20c485d5853404f874f3cf704c0a8a220c804c58",
+      "topology_sha256": "e6945ada7ea22b0b1d92aa87c250fd0f8b338852826f7742f3cbb23466175aa8",
+      "gate_seeds_untouched_by_calib": true,
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    }
+  ],
+  "git_state": {
+    "clean_working_tree": true,
+    "porcelain_lines": 0,
+    "head_sha": "d74fd77299eea8d8505a423820a176ab82b901fb",
+    "origin_main_sha": "d74fd77299eea8d8505a423820a176ab82b901fb",
+    "head_equals_origin_main": true,
+    "code_version": "d74fd77299eea8d8505a423820a176ab82b901fb"
+  },
+  "wall_time_sec": 979.6677780151367,
+  "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+}
