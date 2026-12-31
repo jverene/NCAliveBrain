@@ -46,14 +46,14 @@ def build_lesion_target_sets(
     patch_a_ids: np.ndarray,
     n_cut: int,
     seed: int,
-    assc_region_index: int = 1,
+    regional_src_region_index: int = 0,
     master_seed: int = 60_000_006,
 ) -> dict[str, Any]:
     """Three exact-`n_cut` synaptic-edge lesion sets drawn uniformly from matched pools inside common pool P (dst in O).
 
     - random_control: uniform from P (all synapses into O).
     - targeted_pathway: uniform from P_path = synapses in P with src in patchA (A cue-set-0 sensory patches).
-    - regional_or_assembly: uniform from P_reg = synapses in P with src in designated `assc` region.
+    - regional_or_assembly: uniform from P_reg = synapses in P with src in regional source region (`regional_src_region_index`, default 0 = `sens` sensory-input region).
     All three are subsets of P, exact integer `n_cut` identical across classes and seeds, fixed somas.
     """
     n = int(n)
@@ -72,7 +72,7 @@ def build_lesion_target_sets(
     in_o = o_mask[d]
     pool_P_eids = np.where(in_o)[0].astype(np.int64)
     pool_path_eids = np.where(in_o & pa_mask[s])[0].astype(np.int64)
-    pool_reg_eids = np.where(in_o & (ri[s] == int(assc_region_index)))[0].astype(np.int64)
+    pool_reg_eids = np.where(in_o & (ri[s] == int(regional_src_region_index)))[0].astype(np.int64)
 
     for label, pool in (("P", pool_P_eids), ("P_path", pool_path_eids), ("P_reg", pool_reg_eids)):
         if pool.size < nc:
@@ -83,7 +83,7 @@ def build_lesion_target_sets(
     for cname, pool, rule_str in (
         ("random_control", pool_P_eids, "uniform_without_replacement_from_P_all_synapses_into_O"),
         ("targeted_pathway", pool_path_eids, "uniform_without_replacement_from_P_path_patchA_to_O_subset_of_P"),
-        ("regional_or_assembly", pool_reg_eids, f"uniform_without_replacement_from_P_reg_assc_region_{assc_region_index}_to_O_subset_of_P"),
+        ("regional_or_assembly", pool_reg_eids, f"uniform_without_replacement_from_P_reg_region_{int(regional_src_region_index)}_to_O_subset_of_P"),
     ):
         eids = select_random_edges_exact(pool, nc, np.random.default_rng(det_seed("s6_lesion_keys", int(seed), cname, int(master_seed))))
         keys = sorted(int(x) for x in pair_keys(s[eids], d[eids], n).tolist())
@@ -108,7 +108,7 @@ def build_lesion_target_sets(
         "all_three_exact_same_n_cut": bool(all(int(out[c]["n_cut"]) == nc for c in LESION_CLASSES_3)),
         "all_three_subsets_of_P": bool(all(out[c]["pool_size"] <= int(pool_P_eids.size) for c in LESION_CLASSES_3)),
         "pairwise_key_overlaps_descriptive": overlaps,
-        "assc_region_index": int(assc_region_index),
+        "regional_src_region_index": int(regional_src_region_index),
         "fixed_somas_only": True,
     }
 
@@ -745,7 +745,7 @@ def _compact_br(r: dict[str, Any]) -> dict[str, Any]:
     return {k: copy.deepcopy(v) for k, v in r.items()}
 
 
-THRESHOLD_FORMULA_ID = "A5_calib_threshold_formula_v1"
+THRESHOLD_FORMULA_ID = "A5_calib_threshold_formula_v2_calib_min_based"
 
 
 def propose_step6_thresholds_from_calib(
@@ -768,22 +768,25 @@ def propose_step6_thresholds_from_calib(
     min_pre_ro = min(float(v["pre_A_ro_777_min"]) for v in pre_stats.values())
     min_pre_ro_ind = min(float(v["pre_A_ro_ind_min"]) for v in pre_stats.values())
     min_pre_ridge = min(float(v["pre_A_ridge_777_min"]) for v in pre_stats.values())
+    min_pre_ci = min(float(v["pre_A_ridge_ci95_low_min"]) for v in pre_stats.values())
+    min_ridge_margin_cal = min(float(v["pre_ridge_above_majority_min_calib"]) for v in pre_stats.values())
 
     min_def_hz_by_cls = {}
     min_def_ind_hz_by_cls = {}
     for cls in LESION_CLASSES_3:
         v = pre_stats[cls]
-        min_def_hz_by_cls[cls] = float(max(1.0, round(0.5 * float(v["acute_d_A_ro_777_mean"]), 3)))
-        min_def_ind_hz_by_cls[cls] = float(max(0.0, round(0.25 * float(v["acute_d_A_ro_ind_mean"]), 3)))
+        min_def_hz_by_cls[cls] = float(max(0.1, round(0.5 * float(v["acute_d_A_ro_777_min"]), 3)))
+        min_def_ind_hz_by_cls[cls] = float(max(0.05, round(0.25 * float(v["acute_d_A_ro_ind_min"]), 3)))
 
+    pre_ro_floor = float(max(1.0, round(0.5 * min(min_pre_ro, min_pre_ro_ind), 3)))
     return {
         "threshold_formula_id": THRESHOLD_FORMULA_ID,
         "n_cut": int(calib_doc["n_cut_effective_used"]),
-        "pre_min_A_ro_hz": float(max(3.0, round(0.5 * min_pre_ro, 3))),
-        "pre_min_A_ro_ind_hz": float(max(3.0, round(0.5 * min_pre_ro_ind, 3))),
-        "pre_min_ridge_acc": float(min(0.80, max(0.65, round(min_pre_ridge - 0.10, 3)))),
-        "pre_min_ridge_ci95_low": 0.5,
-        "pre_ridge_above_majority_margin": 0.10,
+        "pre_min_A_ro_hz": pre_ro_floor,
+        "pre_min_A_ro_ind_hz": pre_ro_floor,
+        "pre_min_ridge_acc": float(round(max(0.52, min_pre_ridge - 0.05), 2)),
+        "pre_min_ridge_ci95_low": float(round(max(0.15, 0.5 * min_pre_ci), 3)),
+        "pre_ridge_above_majority_margin": float(round(max(0.03, 0.5 * min_ridge_margin_cal), 3)),
         "min_acute_deficit_hz_by_class": min_def_hz_by_cls,
         "min_acute_deficit_ind_hz_by_class": min_def_ind_hz_by_cls,
         "sustain_frac_of_pre": 0.8,

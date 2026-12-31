@@ -1,0 +1,912 @@
+{
+  "artifact": "mc_a3d_step6_lesion_calib",
+  "assc_region_index": 1,
+  "biological_claim_ceiling": "algorithmic_level_only",
+  "bptt_horizon_ms": 0.0,
+  "calib_artifact": true,
+  "calib_controls_all_ok": true,
+  "code_version": "94df8b192ef115fd214f46410e1d808954bd1524",
+  "comparison_type": "in_silico_model_reliance_only",
+  "git_head": "94df8b192ef115fd214f46410e1d808954bd1524",
+  "is_official": false,
+  "lesion_master_seed": 60000006,
+  "life_seeds_untouched": true,
+  "max_pre_A_ro_777_spread_across_classes_per_calib_seed": 0.0,
+  "min_pool_size_across_calib_seeds_and_3_pools": 227,
+  "n_cut_candidate_infeasible_on_some_pool": false,
+  "n_cut_candidate_requested": 200,
+  "n_cut_effective_used": 200,
+  "note": "Calib-only pre/acute lesion measurement on A3D_CALIB_SEEDS cached t=57,600 states; used ONLY by pure propose_step6_thresholds_from_calib to lock A5 thresholds before any official life-seed lesion.",
+  "pool_sizes_by_seed": {
+    "1000101": {
+      "P": 3731,
+      "P_path": 355,
+      "P_reg": 630
+    },
+    "1000102": {
+      "P": 3692,
+      "P_path": 327,
+      "P_reg": 607
+    },
+    "1000103": {
+      "P": 3645,
+      "P_path": 227,
+      "P_reg": 634
+    }
+  },
+  "pool_wall_time_sec": 29.94571614265442,
+  "pre_acute_summary_by_class": {
+    "random_control": {
+      "acute_d_A_ridge_777_mean": 0.02777777777777779,
+      "acute_d_A_ridge_777_min": 0.0,
+      "acute_d_A_ro_777_max": 0.540792540792534,
+      "acute_d_A_ro_777_mean": 0.3679098679098664,
+      "acute_d_A_ro_777_min": 0.27505827505827973,
+      "acute_d_A_ro_777_values": [
+        0.27505827505827973,
+        0.540792540792534,
+        0.2878787878787854
+      ],
+      "acute_d_A_ro_ind_mean": 0.2352288914788924,
+      "acute_d_A_ro_ind_min": 0.11888111888112007,
+      "acute_d_A_ro_ind_values": [
+        0.11888111888112007,
+        0.44791666666666785,
+        0.13888888888888928
+      ],
+      "acute_raw_rate_change_mean_NOT_used": 0.835648148148147,
+      "pre_A_ridge_777_mean": 0.7916666666666666,
+      "pre_A_ridge_777_min": 0.5833333333333334,
+      "pre_A_ridge_777_values": [
+        0.5833333333333334,
+        0.9166666666666666,
+        0.875
+      ],
+      "pre_A_ridge_ci95_low_min": 0.3860895942879771,
+      "pre_A_ro_777_mean": 6.380341880341878,
+      "pre_A_ro_777_min": 1.567599067599069,
+      "pre_A_ro_777_values": [
+        1.567599067599069,
+        8.459207459207455,
+        9.114219114219111
+      ],
+      "pre_A_ro_ind_mean": 7.897387334887334,
+      "pre_A_ro_ind_min": 5.337995337995338
+    },
+    "regional_or_assembly": {
+      "acute_d_A_ridge_777_mean": 0.013888888888888876,
+      "acute_d_A_ridge_777_min": 0.0,
+      "acute_d_A_ro_777_max": 0.1282051282051242,
+      "acute_d_A_ro_777_mean": -0.0473970473970482,
+      "acute_d_A_ro_777_min": -0.3927738927738922,
+      "acute_d_A_ro_777_values": [
+        0.1223776223776234,
+        0.1282051282051242,
+        -0.3927738927738922
+      ],
+      "acute_d_A_ro_ind_mean": -0.024872118622117984,
+      "acute_d_A_ro_ind_min": -0.15277777777777857,
+      "acute_d_A_ro_ind_values": [
+        -0.07808857808857894,
+        0.15625000000000355,
+        -0.15277777777777857
+      ],
+      "acute_raw_rate_change_mean_NOT_used": 0.22685185185184942,
+      "pre_A_ridge_777_mean": 0.7916666666666666,
+      "pre_A_ridge_777_min": 0.5833333333333334,
+      "pre_A_ridge_777_values": [
+        0.5833333333333334,
+        0.9166666666666666,
+        0.875
+      ],
+      "pre_A_ridge_ci95_low_min": 0.3860895942879771,
+      "pre_A_ro_777_mean": 6.380341880341878,
+      "pre_A_ro_777_min": 1.567599067599069,
+      "pre_A_ro_777_values": [
+        1.567599067599069,
+        8.459207459207455,
+        9.114219114219111
+      ],
+      "pre_A_ro_ind_mean": 7.897387334887334,
+      "pre_A_ro_ind_min": 5.337995337995338
+    },
+    "targeted_pathway": {
+      "acute_d_A_ridge_777_mean": 0.18055555555555558,
+      "acute_d_A_ridge_777_min": 0.04166666666666674,
+      "acute_d_A_ro_777_max": 4.744755244755243,
+      "acute_d_A_ro_777_mean": 4.3057498057498025,
+      "acute_d_A_ro_777_min": 3.8589743589743613,
+      "acute_d_A_ro_777_values": [
+        3.8589743589743613,
+        4.744755244755243,
+        4.313519813519804
+      ],
+      "acute_d_A_ro_ind_mean": 4.400357744107744,
+      "acute_d_A_ro_ind_min": 3.787878787878789,
+      "acute_d_A_ro_ind_values": [
+        3.787878787878789,
+        4.427083333333332,
+        4.986111111111111
+      ],
+      "acute_raw_rate_change_mean_NOT_used": 5.261574074074073,
+      "pre_A_ridge_777_mean": 0.7916666666666666,
+      "pre_A_ridge_777_min": 0.5833333333333334,
+      "pre_A_ridge_777_values": [
+        0.5833333333333334,
+        0.9166666666666666,
+        0.875
+      ],
+      "pre_A_ridge_ci95_low_min": 0.3860895942879771,
+      "pre_A_ro_777_mean": 6.380341880341878,
+      "pre_A_ro_777_min": 1.567599067599069,
+      "pre_A_ro_777_values": [
+        1.567599067599069,
+        8.459207459207455,
+        9.114219114219111
+      ],
+      "pre_A_ro_ind_mean": 7.897387334887334,
+      "pre_A_ro_ind_min": 5.337995337995338
+    }
+  },
+  "preservation_note": "Preserved verbatim attempt-1 calib pools (assc uniform) and n_cut=200 measurements; regional assc uniform acute deficits ~0 and v1 formula pre/def thresholds failed calib -> superseded pre-lock by v2 calib before any official life-seed lesion.",
+  "r1_structural_birth_admission_used_as_evidence": false,
+  "raw_calib_lesion_jsonl_gitignored_sha256": "4d26e5a7738254c390158d005e491924fef366c52e57511ba0a8fac99a16d3e0",
+  "raw_calib_lesion_rows_compact": [
+    {
+      "E_after_lesion_imm": 128737,
+      "E_before_lesion": 128937,
+      "code_version": "94df8b192ef115fd214f46410e1d808954bd1524",
+      "imm_bundle": {
+        "A_ant_777": 0.7994609557109555,
+        "A_ant_ind": 5.326704545454547,
+        "A_ridge_777": 0.5416666666666666,
+        "A_ridge_ci95_low_777": 0.34232080353389893,
+        "A_ridge_ind": 0.5416666666666666,
+        "A_ridge_majority_777": 0.5416666666666666,
+        "A_ro_777": 1.2925407925407892,
+        "A_ro_ind": 5.219114219114218,
+        "canonical_unchanged_all": true,
+        "mean_e_rate_hz": 9.085069444444445,
+        "mean_o_ro_rate_hz": 15.215277777777779,
+        "nonfinite_ok": true,
+        "weights_frozen_bitwise": true
+      },
+      "lesion_class": "random_control",
+      "n_cut": 200,
+      "pool_size_for_class": 3645,
+      "pre_bundle": {
+        "A_ant_777": 1.0562354312354323,
+        "A_ant_ind": 5.359484265734265,
+        "A_ridge_777": 0.5833333333333334,
+        "A_ridge_ci95_low_777": 0.3860895942879771,
+        "A_ridge_ind": 0.5833333333333334,
+        "A_ridge_majority_777": 0.5416666666666666,
+        "A_ro_777": 1.567599067599069,
+        "A_ro_ind": 5.337995337995338,
+        "canonical_unchanged_all": true,
+        "mean_e_rate_hz": 9.104817708333334,
+        "mean_o_ro_rate_hz": 15.576388888888891,
+        "nonfinite_ok": true,
+        "weights_frozen_bitwise": true
+      },
+      "seed": 1000103,
+      "wall_time_sec": 24.73621940612793
+    },
+    {
+      "E_after_lesion_imm": 128737,
+      "E_before_lesion": 128937,
+      "code_version": "94df8b192ef115fd214f46410e1d808954bd1524",
+      "imm_bundle": {
+        "A_ant_777": -2.445731351981353,
+        "A_ant_ind": 1.5898164335664315,
+        "A_ridge_777": 0.5416666666666666,
+        "A_ridge_ci95_low_777": 0.34232080353389893,
+        "A_ridge_ind": 0.5416666666666666,
+        "A_ridge_majority_777": 0.5416666666666666,
+        "A_ro_777": -2.2913752913752923,
+        "A_ro_ind": 1.5501165501165488,
+        "canonical_unchanged_all": true,
+        "mean_e_rate_hz": 8.963650173611112,
+        "mean_o_ro_rate_hz": 12.319444444444445,
+        "nonfinite_ok": true,
+        "weights_frozen_bitwise": true
+      },
+      "lesion_class": "targeted_pathway",
+      "n_cut": 200,
+      "pool_size_for_class": 227,
+      "pre_bundle": {
+        "A_ant_777": 1.0562354312354323,
+        "A_ant_ind": 5.359484265734265,
+        "A_ridge_777": 0.5833333333333334,
+        "A_ridge_ci95_low_777": 0.3860895942879771,
+        "A_ridge_ind": 0.5833333333333334,
+        "A_ridge_majority_777": 0.5416666666666666,
+        "A_ro_777": 1.567599067599069,
+        "A_ro_ind": 5.337995337995338,
+        "canonical_unchanged_all": true,
+        "mean_e_rate_hz": 9.104817708333334,
+        "mean_o_ro_rate_hz": 15.576388888888891,
+        "nonfinite_ok": true,
+        "weights_frozen_bitwise": true
+      },
+      "seed": 1000103,
+      "wall_time_sec": 25.019970178604126
+    },
+    {
+      "E_after_lesion_imm": 128737,
+      "E_before_lesion": 128937,
+      "code_version": "94df8b192ef115fd214f46410e1d808954bd1524",
+      "imm_bundle": {
+        "A_ant_777": 1.0489510489510447,
+        "A_ant_ind": 5.557983682983682,
+        "A_ridge_777": 0.5833333333333334,
+        "A_ridge_ci95_low_777": 0.3860895942879771,
+        "A_ridge_ind": 0.5833333333333334,
+        "A_ridge_majority_777": 0.5416666666666666,
+        "A_ro_777": 1.4452214452214456,
+        "A_ro_ind": 5.416083916083917,
+        "canonical_unchanged_all": true,
+        "mean_e_rate_hz": 9.1015625,
+        "mean_o_ro_rate_hz": 15.555555555555557,
+        "nonfinite_ok": true,
+        "weights_frozen_bitwise": true
+      },
+      "lesion_class": "regional_or_assembly",
+      "n_cut": 200,
+      "pool_size_for_class": 634,
+      "pre_bundle": {
+        "A_ant_777": 1.0562354312354323,
+        "A_ant_ind": 5.359484265734265,
+        "A_ridge_777": 0.5833333333333334,
+        "A_ridge_ci95_low_777": 0.3860895942879771,
+        "A_ridge_ind": 0.5833333333333334,
+        "A_ridge_majority_777": 0.5416666666666666,
+        "A_ro_777": 1.567599067599069,
+        "A_ro_ind": 5.337995337995338,
+        "canonical_unchanged_all": true,
+        "mean_e_rate_hz": 9.104817708333334,
+        "mean_o_ro_rate_hz": 15.576388888888891,
+        "nonfinite_ok": true,
+        "weights_frozen_bitwise": true
+      },
+      "seed": 1000103,
+      "wall_time_sec": 25.266445636749268
+    },
+    {
+      "E_after_lesion_imm": 128737,
+      "E_before_lesion": 128937,
+      "code_version": "94df8b192ef115fd214f46410e1d808954bd1524",
+      "imm_bundle": {
+        "A_ant_777": 3.6767919580419566,
+        "A_ant_ind": 4.231770833333336,
+        "A_ridge_777": 0.6666666666666666,
+        "A_ridge_ci95_low_777": 0.4780655787313889,
+        "A_ridge_ind": 0.5833333333333334,
+        "A_ridge_majority_777": 0.5416666666666666,
+        "A_ro_777": 3.714452214452212,
+        "A_ro_ind": 4.21875,
+        "canonical_unchanged_all": true,
+        "mean_e_rate_hz": 12.352864583333334,
+        "mean_o_ro_rate_hz": 18.784722222222225,
+        "nonfinite_ok": true,
+        "weights_frozen_bitwise": true
+      },
+      "lesion_class": "targeted_pathway",
+      "n_cut": 200,
+      "pool_size_for_class": 327,
+      "pre_bundle": {
+        "A_ant_777": 7.5775786713286735,
+        "A_ant_ind": 8.414713541666664,
+        "A_ridge_777": 0.9166666666666666,
+        "A_ridge_ci95_low_777": 0.8060894772702327,
+        "A_ridge_ind": 0.7916666666666666,
+        "A_ridge_majority_777": 0.5416666666666666,
+        "A_ro_777": 8.459207459207455,
+        "A_ro_ind": 8.645833333333332,
+        "canonical_unchanged_all": true,
+        "mean_e_rate_hz": 12.640625,
+        "mean_o_ro_rate_hz": 23.763888888888886,
+        "nonfinite_ok": true,
+        "weights_frozen_bitwise": true
+      },
+      "seed": 1000102,
+      "wall_time_sec": 25.90207576751709
+    },
+    {
+      "E_after_lesion_imm": 128737,
+      "E_before_lesion": 128937,
+      "code_version": "94df8b192ef115fd214f46410e1d808954bd1524",
+      "imm_bundle": {
+        "A_ant_777": 7.685023310023308,
+        "A_ant_ind": 8.138020833333332,
+        "A_ridge_777": 0.875,
+        "A_ridge_ci95_low_777": 0.7426848774075062,
+        "A_ridge_ind": 0.7916666666666666,
+        "A_ridge_majority_777": 0.5416666666666666,
+        "A_ro_777": 8.331002331002331,
+        "A_ro_ind": 8.489583333333329,
+        "canonical_unchanged_all": true,
+        "mean_e_rate_hz": 12.62717013888889,
+        "mean_o_ro_rate_hz": 23.527777777777782,
+        "nonfinite_ok": true,
+        "weights_frozen_bitwise": true
+      },
+      "lesion_class": "regional_or_assembly",
+      "n_cut": 200,
+      "pool_size_for_class": 607,
+      "pre_bundle": {
+        "A_ant_777": 7.5775786713286735,
+        "A_ant_ind": 8.414713541666664,
+        "A_ridge_777": 0.9166666666666666,
+        "A_ridge_ci95_low_777": 0.8060894772702327,
+        "A_ridge_ind": 0.7916666666666666,
+        "A_ridge_majority_777": 0.5416666666666666,
+        "A_ro_777": 8.459207459207455,
+        "A_ro_ind": 8.645833333333332,
+        "canonical_unchanged_all": true,
+        "mean_e_rate_hz": 12.640625,
+        "mean_o_ro_rate_hz": 23.763888888888886,
+        "nonfinite_ok": true,
+        "weights_frozen_bitwise": true
+      },
+      "seed": 1000102,
+      "wall_time_sec": 26.135257959365845
+    },
+    {
+      "E_after_lesion_imm": 128737,
+      "E_before_lesion": 128937,
+      "code_version": "94df8b192ef115fd214f46410e1d808954bd1524",
+      "imm_bundle": {
+        "A_ant_777": 7.428248834498831,
+        "A_ant_ind": 8.430989583333332,
+        "A_ridge_777": 0.875,
+        "A_ridge_ci95_low_777": 0.7426848774075062,
+        "A_ridge_ind": 0.7916666666666666,
+        "A_ridge_majority_777": 0.5416666666666666,
+        "A_ro_777": 7.918414918414921,
+        "A_ro_ind": 8.197916666666664,
+        "canonical_unchanged_all": true,
+        "mean_e_rate_hz": 12.590169270833334,
+        "mean_o_ro_rate_hz": 22.98611111111111,
+        "nonfinite_ok": true,
+        "weights_frozen_bitwise": true
+      },
+      "lesion_class": "random_control",
+      "n_cut": 200,
+      "pool_size_for_class": 3692,
+      "pre_bundle": {
+        "A_ant_777": 7.5775786713286735,
+        "A_ant_ind": 8.414713541666664,
+        "A_ridge_777": 0.9166666666666666,
+        "A_ridge_ci95_low_777": 0.8060894772702327,
+        "A_ridge_ind": 0.7916666666666666,
+        "A_ridge_majority_777": 0.5416666666666666,
+        "A_ro_777": 8.459207459207455,
+        "A_ro_ind": 8.645833333333332,
+        "canonical_unchanged_all": true,
+        "mean_e_rate_hz": 12.640625,
+        "mean_o_ro_rate_hz": 23.763888888888886,
+        "nonfinite_ok": true,
+        "weights_frozen_bitwise": true
+      },
+      "seed": 1000102,
+      "wall_time_sec": 26.30608820915222
+    },
+    {
+      "E_after_lesion_imm": 128737,
+      "E_before_lesion": 128937,
+      "code_version": "94df8b192ef115fd214f46410e1d808954bd1524",
+      "imm_bundle": {
+        "A_ant_777": 4.895104895104893,
+        "A_ant_ind": 4.513888888888889,
+        "A_ridge_777": 0.625,
+        "A_ridge_ci95_low_777": 0.43131049331468674,
+        "A_ridge_ind": 0.5833333333333334,
+        "A_ridge_majority_777": 0.5416666666666666,
+        "A_ro_777": 4.800699300699307,
+        "A_ro_ind": 4.722222222222221,
+        "canonical_unchanged_all": true,
+        "mean_e_rate_hz": 15.959092881944445,
+        "mean_o_ro_rate_hz": 20.3125,
+        "nonfinite_ok": true,
+        "weights_frozen_bitwise": true
+      },
+      "lesion_class": "targeted_pathway",
+      "n_cut": 200,
+      "pool_size_for_class": 355,
+      "pre_bundle": {
+        "A_ant_777": 9.282124125874123,
+        "A_ant_ind": 9.049479166666671,
+        "A_ridge_777": 0.875,
+        "A_ridge_ci95_low_777": 0.7426848774075062,
+        "A_ridge_ind": 0.7916666666666666,
+        "A_ridge_majority_777": 0.5416666666666666,
+        "A_ro_777": 9.114219114219111,
+        "A_ro_ind": 9.708333333333332,
+        "canonical_unchanged_all": true,
+        "mean_e_rate_hz": 16.355577256944443,
+        "mean_o_ro_rate_hz": 27.86111111111111,
+        "nonfinite_ok": true,
+        "weights_frozen_bitwise": true
+      },
+      "seed": 1000101,
+      "wall_time_sec": 28.281991958618164
+    },
+    {
+      "E_after_lesion_imm": 128737,
+      "E_before_lesion": 128937,
+      "code_version": "94df8b192ef115fd214f46410e1d808954bd1524",
+      "imm_bundle": {
+        "A_ant_777": 8.662951631701635,
+        "A_ant_ind": 8.984375,
+        "A_ridge_777": 0.875,
+        "A_ridge_ci95_low_777": 0.7426848774075062,
+        "A_ridge_ind": 0.7916666666666666,
+        "A_ridge_majority_777": 0.5416666666666666,
+        "A_ro_777": 8.826340326340326,
+        "A_ro_ind": 9.569444444444443,
+        "canonical_unchanged_all": true,
+        "mean_e_rate_hz": 16.29058159722222,
+        "mean_o_ro_rate_hz": 26.493055555555557,
+        "nonfinite_ok": true,
+        "weights_frozen_bitwise": true
+      },
+      "lesion_class": "random_control",
+      "n_cut": 200,
+      "pool_size_for_class": 3731,
+      "pre_bundle": {
+        "A_ant_777": 9.282124125874123,
+        "A_ant_ind": 9.049479166666671,
+        "A_ridge_777": 0.875,
+        "A_ridge_ci95_low_777": 0.7426848774075062,
+        "A_ridge_ind": 0.7916666666666666,
+        "A_ridge_majority_777": 0.5416666666666666,
+        "A_ro_777": 9.114219114219111,
+        "A_ro_ind": 9.708333333333332,
+        "canonical_unchanged_all": true,
+        "mean_e_rate_hz": 16.355577256944443,
+        "mean_o_ro_rate_hz": 27.86111111111111,
+        "nonfinite_ok": true,
+        "weights_frozen_bitwise": true
+      },
+      "seed": 1000101,
+      "wall_time_sec": 28.355449199676514
+    },
+    {
+      "E_after_lesion_imm": 128737,
+      "E_before_lesion": 128937,
+      "code_version": "94df8b192ef115fd214f46410e1d808954bd1524",
+      "imm_bundle": {
+        "A_ant_777": 9.822989510489514,
+        "A_ant_ind": 8.940972222222225,
+        "A_ridge_777": 0.875,
+        "A_ridge_ci95_low_777": 0.7426848774075062,
+        "A_ridge_ind": 0.7916666666666666,
+        "A_ridge_majority_777": 0.5416666666666666,
+        "A_ro_777": 9.506993006993003,
+        "A_ro_ind": 9.86111111111111,
+        "canonical_unchanged_all": true,
+        "mean_e_rate_hz": 16.306749131944443,
+        "mean_o_ro_rate_hz": 27.4375,
+        "nonfinite_ok": true,
+        "weights_frozen_bitwise": true
+      },
+      "lesion_class": "regional_or_assembly",
+      "n_cut": 200,
+      "pool_size_for_class": 630,
+      "pre_bundle": {
+        "A_ant_777": 9.282124125874123,
+        "A_ant_ind": 9.049479166666671,
+        "A_ridge_777": 0.875,
+        "A_ridge_ci95_low_777": 0.7426848774075062,
+        "A_ridge_ind": 0.7916666666666666,
+        "A_ridge_majority_777": 0.5416666666666666,
+        "A_ro_777": 9.114219114219111,
+        "A_ro_ind": 9.708333333333332,
+        "canonical_unchanged_all": true,
+        "mean_e_rate_hz": 16.355577256944443,
+        "mean_o_ro_rate_hz": 27.86111111111111,
+        "nonfinite_ok": true,
+        "weights_frozen_bitwise": true
+      },
+      "seed": 1000101,
+      "wall_time_sec": 28.37451672554016
+    }
+  ],
+  "seeds_used": [
+    1000101,
+    1000102,
+    1000103
+  ],
+  "step": 6,
+  "summary_manifests": [
+    {
+      "anatomical_cell_regrowth": 0,
+      "arm": "A",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "bptt_horizon_ms": 0.0,
+      "causal_ablation_evidence": {
+        "canonical_lifetime_continued_without_checkpoint_restore": true,
+        "lesion_class": "random_control",
+        "lost_synapses_exact_n_cut": true,
+        "matched_no_learning_disabled_plasticity_compensation_branch": true,
+        "paired_weight_only_and_weight_plus_structure_branches_from_one_post_lesion_snapshot": true,
+        "pre_lesion_and_acute_plasticity_off_deficit_measured": true
+      },
+      "claim_scope": "In-silico lesion/intervention on model only \u2014 shows what the model relies on, not biological necessity | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
+      "code_version": "94df8b192ef115fd214f46410e1d808954bd1524",
+      "comparison_type": "in_silico_model_reliance_only",
+      "convergence_evidence": {
+        "fixed_soma_synaptic_edge_lesion": true,
+        "step6_lesion_recovery_experiment_not_D3_convergence_gate": true
+      },
+      "created_wall_time": 1798753458.315692,
+      "input_diet": {
+        "K_latent": 0,
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "mod_env",
+          "pre_trace",
+          "post_trace",
+          "elig"
+        ],
+        "mode": "mechanistic"
+      },
+      "is_official": false,
+      "latent_tau_prior": "log_spaced",
+      "lesion_class": "random_control",
+      "mechanism_origin": "mechanistic_teacher",
+      "r1_structural_birth_admission_used_as_evidence": false,
+      "seed": 1000101,
+      "step": 6,
+      "training_signal": "none_mechanistic_local_equations"
+    },
+    {
+      "anatomical_cell_regrowth": 0,
+      "arm": "A",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "bptt_horizon_ms": 0.0,
+      "causal_ablation_evidence": {
+        "canonical_lifetime_continued_without_checkpoint_restore": true,
+        "lesion_class": "random_control",
+        "lost_synapses_exact_n_cut": true,
+        "matched_no_learning_disabled_plasticity_compensation_branch": true,
+        "paired_weight_only_and_weight_plus_structure_branches_from_one_post_lesion_snapshot": true,
+        "pre_lesion_and_acute_plasticity_off_deficit_measured": true
+      },
+      "claim_scope": "In-silico lesion/intervention on model only \u2014 shows what the model relies on, not biological necessity | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
+      "code_version": "94df8b192ef115fd214f46410e1d808954bd1524",
+      "comparison_type": "in_silico_model_reliance_only",
+      "convergence_evidence": {
+        "fixed_soma_synaptic_edge_lesion": true,
+        "step6_lesion_recovery_experiment_not_D3_convergence_gate": true
+      },
+      "created_wall_time": 1798753458.317513,
+      "input_diet": {
+        "K_latent": 0,
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "mod_env",
+          "pre_trace",
+          "post_trace",
+          "elig"
+        ],
+        "mode": "mechanistic"
+      },
+      "is_official": false,
+      "latent_tau_prior": "log_spaced",
+      "lesion_class": "random_control",
+      "mechanism_origin": "mechanistic_teacher",
+      "r1_structural_birth_admission_used_as_evidence": false,
+      "seed": 1000102,
+      "step": 6,
+      "training_signal": "none_mechanistic_local_equations"
+    },
+    {
+      "anatomical_cell_regrowth": 0,
+      "arm": "A",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "bptt_horizon_ms": 0.0,
+      "causal_ablation_evidence": {
+        "canonical_lifetime_continued_without_checkpoint_restore": true,
+        "lesion_class": "random_control",
+        "lost_synapses_exact_n_cut": true,
+        "matched_no_learning_disabled_plasticity_compensation_branch": true,
+        "paired_weight_only_and_weight_plus_structure_branches_from_one_post_lesion_snapshot": true,
+        "pre_lesion_and_acute_plasticity_off_deficit_measured": true
+      },
+      "claim_scope": "In-silico lesion/intervention on model only \u2014 shows what the model relies on, not biological necessity | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
+      "code_version": "94df8b192ef115fd214f46410e1d808954bd1524",
+      "comparison_type": "in_silico_model_reliance_only",
+      "convergence_evidence": {
+        "fixed_soma_synaptic_edge_lesion": true,
+        "step6_lesion_recovery_experiment_not_D3_convergence_gate": true
+      },
+      "created_wall_time": 1798753458.3193507,
+      "input_diet": {
+        "K_latent": 0,
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "mod_env",
+          "pre_trace",
+          "post_trace",
+          "elig"
+        ],
+        "mode": "mechanistic"
+      },
+      "is_official": false,
+      "latent_tau_prior": "log_spaced",
+      "lesion_class": "random_control",
+      "mechanism_origin": "mechanistic_teacher",
+      "r1_structural_birth_admission_used_as_evidence": false,
+      "seed": 1000103,
+      "step": 6,
+      "training_signal": "none_mechanistic_local_equations"
+    },
+    {
+      "anatomical_cell_regrowth": 0,
+      "arm": "A",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "bptt_horizon_ms": 0.0,
+      "causal_ablation_evidence": {
+        "canonical_lifetime_continued_without_checkpoint_restore": true,
+        "lesion_class": "targeted_pathway",
+        "lost_synapses_exact_n_cut": true,
+        "matched_no_learning_disabled_plasticity_compensation_branch": true,
+        "paired_weight_only_and_weight_plus_structure_branches_from_one_post_lesion_snapshot": true,
+        "pre_lesion_and_acute_plasticity_off_deficit_measured": true
+      },
+      "claim_scope": "In-silico lesion/intervention on model only \u2014 shows what the model relies on, not biological necessity | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
+      "code_version": "94df8b192ef115fd214f46410e1d808954bd1524",
+      "comparison_type": "in_silico_model_reliance_only",
+      "convergence_evidence": {
+        "fixed_soma_synaptic_edge_lesion": true,
+        "step6_lesion_recovery_experiment_not_D3_convergence_gate": true
+      },
+      "created_wall_time": 1798753458.3211355,
+      "input_diet": {
+        "K_latent": 0,
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "mod_env",
+          "pre_trace",
+          "post_trace",
+          "elig"
+        ],
+        "mode": "mechanistic"
+      },
+      "is_official": false,
+      "latent_tau_prior": "log_spaced",
+      "lesion_class": "targeted_pathway",
+      "mechanism_origin": "mechanistic_teacher",
+      "r1_structural_birth_admission_used_as_evidence": false,
+      "seed": 1000101,
+      "step": 6,
+      "training_signal": "none_mechanistic_local_equations"
+    },
+    {
+      "anatomical_cell_regrowth": 0,
+      "arm": "A",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "bptt_horizon_ms": 0.0,
+      "causal_ablation_evidence": {
+        "canonical_lifetime_continued_without_checkpoint_restore": true,
+        "lesion_class": "targeted_pathway",
+        "lost_synapses_exact_n_cut": true,
+        "matched_no_learning_disabled_plasticity_compensation_branch": true,
+        "paired_weight_only_and_weight_plus_structure_branches_from_one_post_lesion_snapshot": true,
+        "pre_lesion_and_acute_plasticity_off_deficit_measured": true
+      },
+      "claim_scope": "In-silico lesion/intervention on model only \u2014 shows what the model relies on, not biological necessity | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
+      "code_version": "94df8b192ef115fd214f46410e1d808954bd1524",
+      "comparison_type": "in_silico_model_reliance_only",
+      "convergence_evidence": {
+        "fixed_soma_synaptic_edge_lesion": true,
+        "step6_lesion_recovery_experiment_not_D3_convergence_gate": true
+      },
+      "created_wall_time": 1798753458.3229163,
+      "input_diet": {
+        "K_latent": 0,
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "mod_env",
+          "pre_trace",
+          "post_trace",
+          "elig"
+        ],
+        "mode": "mechanistic"
+      },
+      "is_official": false,
+      "latent_tau_prior": "log_spaced",
+      "lesion_class": "targeted_pathway",
+      "mechanism_origin": "mechanistic_teacher",
+      "r1_structural_birth_admission_used_as_evidence": false,
+      "seed": 1000102,
+      "step": 6,
+      "training_signal": "none_mechanistic_local_equations"
+    },
+    {
+      "anatomical_cell_regrowth": 0,
+      "arm": "A",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "bptt_horizon_ms": 0.0,
+      "causal_ablation_evidence": {
+        "canonical_lifetime_continued_without_checkpoint_restore": true,
+        "lesion_class": "targeted_pathway",
+        "lost_synapses_exact_n_cut": true,
+        "matched_no_learning_disabled_plasticity_compensation_branch": true,
+        "paired_weight_only_and_weight_plus_structure_branches_from_one_post_lesion_snapshot": true,
+        "pre_lesion_and_acute_plasticity_off_deficit_measured": true
+      },
+      "claim_scope": "In-silico lesion/intervention on model only \u2014 shows what the model relies on, not biological necessity | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
+      "code_version": "94df8b192ef115fd214f46410e1d808954bd1524",
+      "comparison_type": "in_silico_model_reliance_only",
+      "convergence_evidence": {
+        "fixed_soma_synaptic_edge_lesion": true,
+        "step6_lesion_recovery_experiment_not_D3_convergence_gate": true
+      },
+      "created_wall_time": 1798753458.3246882,
+      "input_diet": {
+        "K_latent": 0,
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "mod_env",
+          "pre_trace",
+          "post_trace",
+          "elig"
+        ],
+        "mode": "mechanistic"
+      },
+      "is_official": false,
+      "latent_tau_prior": "log_spaced",
+      "lesion_class": "targeted_pathway",
+      "mechanism_origin": "mechanistic_teacher",
+      "r1_structural_birth_admission_used_as_evidence": false,
+      "seed": 1000103,
+      "step": 6,
+      "training_signal": "none_mechanistic_local_equations"
+    },
+    {
+      "anatomical_cell_regrowth": 0,
+      "arm": "A",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "bptt_horizon_ms": 0.0,
+      "causal_ablation_evidence": {
+        "canonical_lifetime_continued_without_checkpoint_restore": true,
+        "lesion_class": "regional_or_assembly",
+        "lost_synapses_exact_n_cut": true,
+        "matched_no_learning_disabled_plasticity_compensation_branch": true,
+        "paired_weight_only_and_weight_plus_structure_branches_from_one_post_lesion_snapshot": true,
+        "pre_lesion_and_acute_plasticity_off_deficit_measured": true
+      },
+      "claim_scope": "In-silico lesion/intervention on model only \u2014 shows what the model relies on, not biological necessity | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
+      "code_version": "94df8b192ef115fd214f46410e1d808954bd1524",
+      "comparison_type": "in_silico_model_reliance_only",
+      "convergence_evidence": {
+        "fixed_soma_synaptic_edge_lesion": true,
+        "step6_lesion_recovery_experiment_not_D3_convergence_gate": true
+      },
+      "created_wall_time": 1798753458.326671,
+      "input_diet": {
+        "K_latent": 0,
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "mod_env",
+          "pre_trace",
+          "post_trace",
+          "elig"
+        ],
+        "mode": "mechanistic"
+      },
+      "is_official": false,
+      "latent_tau_prior": "log_spaced",
+      "lesion_class": "regional_or_assembly",
+      "mechanism_origin": "mechanistic_teacher",
+      "r1_structural_birth_admission_used_as_evidence": false,
+      "seed": 1000101,
+      "step": 6,
+      "training_signal": "none_mechanistic_local_equations"
+    },
+    {
+      "anatomical_cell_regrowth": 0,
+      "arm": "A",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "bptt_horizon_ms": 0.0,
+      "causal_ablation_evidence": {
+        "canonical_lifetime_continued_without_checkpoint_restore": true,
+        "lesion_class": "regional_or_assembly",
+        "lost_synapses_exact_n_cut": true,
+        "matched_no_learning_disabled_plasticity_compensation_branch": true,
+        "paired_weight_only_and_weight_plus_structure_branches_from_one_post_lesion_snapshot": true,
+        "pre_lesion_and_acute_plasticity_off_deficit_measured": true
+      },
+      "claim_scope": "In-silico lesion/intervention on model only \u2014 shows what the model relies on, not biological necessity | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
+      "code_version": "94df8b192ef115fd214f46410e1d808954bd1524",
+      "comparison_type": "in_silico_model_reliance_only",
+      "convergence_evidence": {
+        "fixed_soma_synaptic_edge_lesion": true,
+        "step6_lesion_recovery_experiment_not_D3_convergence_gate": true
+      },
+      "created_wall_time": 1798753458.3284566,
+      "input_diet": {
+        "K_latent": 0,
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "mod_env",
+          "pre_trace",
+          "post_trace",
+          "elig"
+        ],
+        "mode": "mechanistic"
+      },
+      "is_official": false,
+      "latent_tau_prior": "log_spaced",
+      "lesion_class": "regional_or_assembly",
+      "mechanism_origin": "mechanistic_teacher",
+      "r1_structural_birth_admission_used_as_evidence": false,
+      "seed": 1000102,
+      "step": 6,
+      "training_signal": "none_mechanistic_local_equations"
+    },
+    {
+      "anatomical_cell_regrowth": 0,
+      "arm": "A",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "bptt_horizon_ms": 0.0,
+      "causal_ablation_evidence": {
+        "canonical_lifetime_continued_without_checkpoint_restore": true,
+        "lesion_class": "regional_or_assembly",
+        "lost_synapses_exact_n_cut": true,
+        "matched_no_learning_disabled_plasticity_compensation_branch": true,
+        "paired_weight_only_and_weight_plus_structure_branches_from_one_post_lesion_snapshot": true,
+        "pre_lesion_and_acute_plasticity_off_deficit_measured": true
+      },
+      "claim_scope": "In-silico lesion/intervention on model only \u2014 shows what the model relies on, not biological necessity | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)",
+      "code_version": "94df8b192ef115fd214f46410e1d808954bd1524",
+      "comparison_type": "in_silico_model_reliance_only",
+      "convergence_evidence": {
+        "fixed_soma_synaptic_edge_lesion": true,
+        "step6_lesion_recovery_experiment_not_D3_convergence_gate": true
+      },
+      "created_wall_time": 1798753458.3302546,
+      "input_diet": {
+        "K_latent": 0,
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "mod_env",
+          "pre_trace",
+          "post_trace",
+          "elig"
+        ],
+        "mode": "mechanistic"
+      },
+      "is_official": false,
+      "latent_tau_prior": "log_spaced",
+      "lesion_class": "regional_or_assembly",
+      "mechanism_origin": "mechanistic_teacher",
+      "r1_structural_birth_admission_used_as_evidence": false,
+      "seed": 1000103,
+      "step": 6,
+      "training_signal": "none_mechanistic_local_equations"
+    }
+  ],
+  "superseded_pre_lock_calib_attempt": true
+}

@@ -105,7 +105,7 @@ def _pool_s6(jobs: list[dict[str, Any]], workers: int, tag: str, jf=None, accum:
     return out[n0:], time.time() - t0
 
 
-def _pool_sizes_for_sd(sd: dict[str, Any], assc_region_index: int = 1) -> dict[str, int]:
+def _pool_sizes_for_sd(sd: dict[str, Any], regional_src_region_index: int = 0) -> dict[str, int]:
     eng = build_engine_from_org_sd(sd, device="cpu")
     n = int(eng.N)
     src = _np_i64(eng.topo.edge_src)
@@ -121,7 +121,7 @@ def _pool_sizes_for_sd(sd: dict[str, Any], assc_region_index: int = 1) -> dict[s
     out = {
         "P": int(np.sum(in_o)),
         "P_path": int(np.sum(in_o & pa_mask[src])),
-        "P_reg": int(np.sum(in_o & (ri[src] == int(assc_region_index)))),
+        "P_reg": int(np.sum(in_o & (ri[src] == int(regional_src_region_index)))),
     }
     del eng
     return out
@@ -218,7 +218,7 @@ def part_calib_lesion(args: argparse.Namespace) -> dict[str, Any]:
     lock4 = json.loads(STEP4_LOCK.read_text(encoding="utf-8"))
     spec4 = dict(lock4["spec_params"])
     c_A, c_B, variant = int(spec4["c_A"]), int(spec4["c_B"]), str(spec4["variant"])
-    assc_idx = int(args.assc_region_index)
+    reg_idx = int(args.regional_src_region_index)
     master_seed = int(args.lesion_master_seed)
     n_cut_cand = int(args.n_cut)
 
@@ -231,7 +231,7 @@ def part_calib_lesion(args: argparse.Namespace) -> dict[str, Any]:
             raise SystemExit(f"Cached calib late state SHA mismatch for seed {s}")
         sd = load_checkpoint_file(str(st["path"]), map_location="cpu")
         sd_by_seed[s] = sd
-        pool_sizes_by_seed[str(s)] = _pool_sizes_for_sd(sd, assc_region_index=assc_idx)
+        pool_sizes_by_seed[str(s)] = _pool_sizes_for_sd(sd, regional_src_region_index=reg_idx)
     min_pool_all = min(min(v.values()) for v in pool_sizes_by_seed.values())
     n_cut_eff = int(min(n_cut_cand, min_pool_all))
     cand_infeasible = bool(n_cut_cand > min_pool_all)
@@ -248,7 +248,7 @@ def part_calib_lesion(args: argparse.Namespace) -> dict[str, Any]:
         pa_ids = np.concatenate([np.asarray(p, dtype=np.int64) for p in eng.task.patch_ids[0]]).astype(np.int64)
         n = int(eng.N)
         del eng
-        lt = build_lesion_target_sets(src, dst, n, ri, o_ids, pa_ids, n_cut_eff, int(s), assc_region_index=assc_idx, master_seed=master_seed)
+        lt = build_lesion_target_sets(src, dst, n, ri, o_ids, pa_ids, n_cut_eff, int(s), regional_src_region_index=reg_idx, master_seed=master_seed)
         lesion_meta_by_seed[str(s)] = {k: lt[k] for k in ("n_cut_global_exact", "all_three_exact_same_n_cut", "pairwise_key_overlaps_descriptive")}
         for cls in LESION_CLASSES_3:
             les = lt["lesions"][cls]
@@ -292,6 +292,8 @@ def part_calib_lesion(args: argparse.Namespace) -> dict[str, Any]:
             "pre_A_ro_ind_min": float(min(pre_ro_ind)), "pre_A_ro_ind_mean": float(np.mean(pre_ro_ind)),
             "pre_A_ridge_777_values": pre_ridge, "pre_A_ridge_777_mean": float(np.mean(pre_ridge)), "pre_A_ridge_777_min": float(min(pre_ridge)),
             "pre_A_ridge_ci95_low_min": float(min(float(r["pre_bundle"]["A_ridge_ci95_low_777"]) for r in sub)),
+            "pre_A_ridge_majority_min": float(min(float(r["pre_bundle"]["A_ridge_majority_777"]) for r in sub)),
+            "pre_ridge_above_majority_min_calib": float(min(float(r["pre_bundle"]["A_ridge_777"]) - float(r["pre_bundle"]["A_ridge_majority_777"]) for r in sub)),
             "acute_d_A_ro_777_values": d_ro, "acute_d_A_ro_777_mean": float(np.mean(d_ro)), "acute_d_A_ro_777_min": float(min(d_ro)), "acute_d_A_ro_777_max": float(max(d_ro)),
             "acute_d_A_ro_ind_values": d_ro_ind, "acute_d_A_ro_ind_mean": float(np.mean(d_ro_ind)), "acute_d_A_ro_ind_min": float(min(d_ro_ind)),
             "acute_d_A_ridge_777_mean": float(np.mean(d_ridge)), "acute_d_A_ridge_777_min": float(min(d_ridge)),
@@ -322,7 +324,7 @@ def part_calib_lesion(args: argparse.Namespace) -> dict[str, Any]:
         "n_cut_candidate_requested": int(n_cut_cand),
         "n_cut_effective_used": int(n_cut_eff),
         "n_cut_candidate_infeasible_on_some_pool": cand_infeasible,
-        "assc_region_index": assc_idx,
+        "regional_src_region_index": reg_idx,
         "lesion_master_seed": master_seed,
         "pool_sizes_by_seed": pool_sizes_by_seed,
         "min_pool_size_across_calib_seeds_and_3_pools": int(min_pool_all),
@@ -388,7 +390,7 @@ def part_prepare(args: argparse.Namespace) -> dict[str, Any]:
     lock4 = json.loads(STEP4_LOCK.read_text(encoding="utf-8"))
     spec4 = dict(lock4["spec_params"])
     c_A, c_B = int(spec4["c_A"]), int(spec4["c_B"])
-    assc_idx = int(cal_doc["assc_region_index"])
+    reg_idx = int(cal_doc["regional_src_region_index"])
     master_seed = int(cal_doc["lesion_master_seed"])
     n_cut = int(cal_doc["n_cut_effective_used"])
 
@@ -412,7 +414,7 @@ def part_prepare(args: argparse.Namespace) -> dict[str, Any]:
         pa_ids = np.concatenate([np.asarray(p, dtype=np.int64) for p in eng.task.patch_ids[0]]).astype(np.int64)
         n = int(eng.N)
         del eng, sd
-        lt = build_lesion_target_sets(src, dst, n, ri, o_ids, pa_ids, n_cut, int(s), assc_region_index=assc_idx, master_seed=master_seed)
+        lt = build_lesion_target_sets(src, dst, n, ri, o_ids, pa_ids, n_cut, int(s), regional_src_region_index=reg_idx, master_seed=master_seed)
         if not lt["all_three_exact_same_n_cut"]:
             raise RuntimeError(f"Official pool sizes too small for locked n_cut on seed {s}")
         pool_sizes_by_seed_official[str(s)] = {cls: int(lt["lesions"][cls]["pool_size"]) for cls in LESION_CLASSES_3}
@@ -460,7 +462,7 @@ def part_prepare(args: argparse.Namespace) -> dict[str, Any]:
         "pre_lesion_snapshots": pre_snaps,
         "n_cut": int(n_cut),
         "n_cut_equals_calib_effective": bool(n_cut == int(cal_doc["n_cut_effective_used"])),
-        "assc_region_index": assc_idx,
+        "regional_src_region_index": reg_idx,
         "lesion_master_seed": master_seed,
         "pool_sizes_into_O_by_class_and_seed_official": pool_sizes_by_seed_official,
         "lesion_pairwise_overlaps_by_seed": overlap_by_seed,
@@ -893,7 +895,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--official-pool-workers", type=int, default=16)
     ap.add_argument("--allow-dirty", action="store_true")
     ap.add_argument("--n-cut", type=int, default=400)
-    ap.add_argument("--assc-region-index", type=int, default=1)
+    ap.add_argument("--regional-src-region-index", type=int, default=0, help="Source region index for regional_or_assembly P_reg pool (0 = sens sensory-input region)")
     ap.add_argument("--lesion-master-seed", type=int, default=60_000_006)
     ap.add_argument("--out-json", default=str(OFFICIAL_JSON))
     ap.add_argument("--part-done", default=str(PART_DONE_JSON))

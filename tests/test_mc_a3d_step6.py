@@ -58,8 +58,14 @@ def _fake_bundle(a_ro: float, a_ind: float, ridge: float, ridge_lo: float = 0.72
 def test_lesion_target_sets_exact_ncut_and_pools():
     rng = np.random.default_rng(7)
     n = 200
-    src = rng.integers(0, n, size=8000)
-    dst = rng.integers(0, n, size=8000)
+    pairs_set: set[tuple[int, int]] = set()
+    while len(pairs_set) < 8000:
+        a, b = int(rng.integers(0, n)), int(rng.integers(0, n))
+        if a != b:
+            pairs_set.add((a, b))
+    ps = sorted(pairs_set)
+    src = np.asarray([p[0] for p in ps], dtype=np.int64)
+    dst = np.asarray([p[1] for p in ps], dtype=np.int64)
     ri = np.arange(n) % 6
     o_ids = np.arange(120, 140)  # 20 O cells -> pool P ~ 8000*20/200 ~ 800
     patch_a = np.arange(0, 30)
@@ -68,13 +74,17 @@ def test_lesion_target_sets_exact_ncut_and_pools():
     extra_d = np.concatenate([np.tile(o_ids[:1], 30), np.tile(o_ids[1:2], 30)])
     src = np.concatenate([src, extra_s])
     dst = np.concatenate([dst, extra_d])
-    lt = build_lesion_target_sets(src, dst, n, ri, o_ids, patch_a, 20, seed=1_000_301, assc_region_index=1)
+    lt = build_lesion_target_sets(src, dst, n, ri, o_ids, patch_a, 20, seed=1_000_301, regional_src_region_index=0)
     assert lt["all_three_exact_same_n_cut"] and lt["n_cut_global_exact"] == 20
     assert lt["all_three_subsets_of_P"]
     for cls in LESION_CLASSES_3:
         les = lt["lesions"][cls]
         assert les["n_cut"] == 20 and len(les["keys"]) == 20 and len(set(les["keys"])) == 20
         assert all(int(k % n) in set(o_ids.tolist()) for k in les["keys"])  # all in common pool P (dst in O)
+        if cls == "regional_or_assembly":
+            assert all(int(ri[int(k) // n]) == 0 for k in les["keys"])  # regional pool P_reg src in regional_src_region_index
+        if cls == "targeted_pathway":
+            assert all(int(k) // n in set(patch_a.tolist()) for k in les["keys"])
     # Pool too small raises ValueError cleanly:
     with pytest.raises(ValueError):
         build_lesion_target_sets(src, dst, n, ri, o_ids, np.array([999 % n]), 10_000, seed=1)
@@ -110,10 +120,12 @@ def test_pre_validity_deficit_and_class_specific_thresholds_and_labels():
 
 def test_propose_thresholds_formula_deterministic_and_pure():
     cal = {
-        "n_cut_effective_used": 400,
+        "n_cut_effective_used": 200,
         "pre_acute_summary_by_class": {
             c: {
-                "pre_A_ro_777_min": 9.0, "pre_A_ro_ind_min": 8.0, "pre_A_ridge_777_min": 0.90,
+                "pre_A_ro_777_min": 9.0, "pre_A_ro_ind_min": 8.0, "pre_A_ridge_777_min": 0.90, "pre_A_ridge_ci95_low_min": 0.80,
+                "pre_ridge_above_majority_min_calib": 0.40,
+                "acute_d_A_ro_777_min": 4.0, "acute_d_A_ro_ind_min": 2.0,
                 "acute_d_A_ro_777_mean": 4.0, "acute_d_A_ro_ind_mean": 3.0,
             }
             for c in LESION_CLASSES_3
@@ -121,9 +133,11 @@ def test_propose_thresholds_formula_deterministic_and_pure():
     }
     r1 = propose_step6_thresholds_from_calib(cal, 0.3, 0.675, 57600, 0)
     r2 = propose_step6_thresholds_from_calib(cal, 0.3, 0.675, 57600, 0)
-    assert r1 == r2
-    assert r1["n_cut"] == 400 and r1["pre_min_A_ro_hz"] == pytest.approx(4.5) and r1["min_acute_deficit_hz_by_class"]["random_control"] == pytest.approx(2.0)
-    assert r1["sustain_floor_777_hz"] == 2.0 and r1["ridge_sustain_floor_777"] > 0.675 and r1["pre_min_ridge_acc"] == pytest.approx(0.8)
+    assert r1 == r2 and r1["threshold_formula_id"] == "A5_calib_threshold_formula_v2_calib_min_based"
+    assert r1["n_cut"] == 200 and r1["pre_min_A_ro_hz"] == pytest.approx(4.0) and r1["pre_min_A_ro_ind_hz"] == pytest.approx(4.0)
+    assert r1["min_acute_deficit_hz_by_class"]["random_control"] == pytest.approx(2.0) and r1["min_acute_deficit_ind_hz_by_class"]["random_control"] == pytest.approx(0.5)
+    assert r1["pre_min_ridge_acc"] == pytest.approx(0.85) and r1["pre_min_ridge_ci95_low"] == pytest.approx(0.4) and r1["pre_ridge_above_majority_margin"] == pytest.approx(0.2)
+    assert r1["sustain_floor_777_hz"] == 2.0 and r1["ridge_sustain_floor_777"] > 0.675
 
 
 # ------------------------------------------------------------------ real worker integration on small N=400
@@ -192,7 +206,7 @@ def test_real_step6_workers_and_assembly_gates_small_N(small_s6_pre):
     n_cut_use = None
     for cand in (30, 20, 15, 10, 6, 4, 2):
         try:
-            lt_big = build_lesion_target_sets(src, dst, n, ri, o_ids, pa_ids, cand, seed, assc_region_index=1)
+            lt_big = build_lesion_target_sets(src, dst, n, ri, o_ids, pa_ids, cand, seed, regional_src_region_index=0)
             n_cut_use = int(cand)
             break
         except ValueError:
