@@ -229,6 +229,7 @@ def test_committed_step1_artifact_exact_references_and_regen_hashes():
 
     assert summary["r5_reversal"]["n_r5_per_seed_mismatches_excluding_wall_sec"] == 0
     assert summary["r5_reversal"]["n_r5_aggregate_mismatches_excluding_manifests"] == 0
+    assert summary["r5_reversal"]["n_r5_manifest_scientific_field_mismatches"] == 0
     agg = summary["r5_reversal"]["aggregate_recomputed_excluding_manifests"]
     assert diff_tree_exact(agg, {k: v for k, v in r5["continual"]["by_arm"]["A"].items() if k != "manifests"}) == []
     assert agg["frozen_rule_continual_learning_supported_preregistered"] is True

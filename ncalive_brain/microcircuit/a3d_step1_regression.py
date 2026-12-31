@@ -1143,11 +1143,20 @@ def assemble_step1_summary(
     r5_ref_a = {int(r["seed"]): r for r in r5_ref["continual"]["per_seed_full"] if r["arm"] == "A"}
     r5_per_seed_mismatches = 0
     r5_samples: list[str] = []
+    r5_manifest_meta_mismatches = 0
+    r5_manifest_samples: list[str] = []
     for row in r5_rows:
         s = int(row["seed"])
-        d = diff_tree_exact(row["record"], r5_ref_a[s], exclude_keys=("wall_sec",))
+        d = diff_tree_exact(row["record"], r5_ref_a[s], exclude_keys=("wall_sec", "manifest"))
         r5_per_seed_mismatches += len(d)
         r5_samples.extend(d[:5])
+        dm = diff_tree_exact(
+            row["record"]["manifest"],
+            r5_ref_a[s]["manifest"],
+            exclude_keys=("code_version", "created_wall_time"),
+        )
+        r5_manifest_meta_mismatches += len(dm)
+        r5_manifest_samples.extend(dm[:5])
 
     r5_recs = [r["record"] for r in sorted(r5_rows, key=lambda r: int(r["seed"]))]
     agg_re = _aggregate_continual_arm(r5_recs)
@@ -1173,6 +1182,7 @@ def assemble_step1_summary(
     r5_checks = {
         "n_r5_seeds_is_6": sorted(int(r["seed"]) for r in r5_rows) == list(R5_SEEDS_REF),
         "r5_per_seed_exact_zero_mismatches_excluding_wall_sec": r5_per_seed_mismatches == 0,
+        "r5_manifest_scientific_fields_exact_excluding_code_version_and_time": r5_manifest_meta_mismatches == 0,
         "r5_aggregate_key_sets_match": agg_key_set_match,
         "r5_aggregate_exact_zero_mismatches_excluding_manifests": len(agg_diffs) == 0,
         "r5_preregistered_continual_support_true": bool(agg_re["frozen_rule_continual_learning_supported_preregistered"]),
@@ -1288,6 +1298,8 @@ def assemble_step1_summary(
             "n_r5_per_seed_mismatches_excluding_wall_sec": r5_per_seed_mismatches,
             "r5_mismatch_samples": r5_samples[:20],
             "n_r5_aggregate_mismatches_excluding_manifests": len(agg_diffs),
+            "n_r5_manifest_scientific_field_mismatches": r5_manifest_meta_mismatches,
+            "r5_manifest_mismatch_samples": r5_manifest_samples[:10],
             "r5_aggregate_mismatch_samples": agg_diffs[:20],
             "aggregate_recomputed_excluding_manifests": {k: v for k, v in agg_re.items() if k != "manifests"},
             "per_seed_late_congruent_diff_hz": [float(x) for x in agg_re["paired_late_congruent_diff_hz"]["values"]],
