@@ -220,7 +220,7 @@ runtime:
   event_log_dir: results/mc_a3d/logs
   event_log_enabled: true
   event_log_max_bytes_per_file: 16777216
-  event_log_max_files: 32
+  event_log_max_files: 96
   nonfinite_check_interval_ticks: 10
   major_weight_summary_interval_ticks: 100
   metrics_refresh_min_wall_sec: 0.1

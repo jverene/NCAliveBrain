@@ -31,6 +31,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import torch
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -57,6 +58,7 @@ from ncalive_brain.microcircuit.a3d_step4_analysis import (
     decide_sequence_variant,
     make_curriculum_lock_doc,
     row_mechanical_checks_step4,
+    summarize_rev_calib_rows,
 )
 from ncalive_brain.microcircuit.a3d_step4_workers import worker_step4_dispatch
 from ncalive_brain.microcircuit.pool_context import make_spawn_context
@@ -69,6 +71,7 @@ from ncalive_brain.microcircuit.state import Topology
 
 STEP4_YAML = ROOT / "configs/microcircuit/a3d_curriculum_4k.yaml"
 SEQ_CALIB_JSON = ROOT / "docs/data/mc_a3d_step4_seq_calib.json"
+REV_CALIB_JSON = ROOT / "docs/data/mc_a3d_step4_rev_calib.json"
 LOCK_JSON = ROOT / "docs/data/mc_a3d_step4_curriculum_lock.json"
 OFFICIAL_JSON = ROOT / "docs/data/mc_a3d_step4_curriculum.json"
 STEP2_SCAFFOLD_JSON = ROOT / "docs/data/mc_a3d_step2_scaffold.json"
@@ -647,6 +650,80 @@ def part_calib_life(args: argparse.Namespace) -> dict[str, Any]:
     return sanity
 
 
+# ------------------------------------------------------------------ revA calib probes (A3b pre-official check)
+
+
+def part_rev_calib(args: argparse.Namespace) -> dict[str, Any]:
+    allow_dirty = bool(args.allow_dirty)
+    gs = _enforce_clean_and_pushed(allow_dirty, require_origin_sync=not allow_dirty)
+    cfg4 = _load_cfg4()
+    if not LOCK_JSON.exists() or not SEQ_CALIB_JSON.exists():
+        raise SystemExit("Require committed seq_calib and lock JSONs before rev-calib.")
+    _assert_git_tracked_clean([LOCK_JSON, SEQ_CALIB_JSON, STEP4_YAML])
+    lock_doc = json.loads(LOCK_JSON.read_text(encoding="utf-8"))
+    spec_params = dict(lock_doc["spec_params"])
+    if str(lock_doc["config_sha256"]) != cfg4.config_sha256():
+        raise SystemExit("Lock config_sha256 stale vs Step 4 YAML; update lock before rev-calib.")
+
+    topo = _load_canonical_topo(cfg4)
+    cal_seeds = [int(s) for s in A3D_CALIB_SEEDS[:2]]
+    rev_dir = S4_DIR / "rev_calib"
+    rev_dir.mkdir(parents=True, exist_ok=True)
+    jobs = []
+    for s in cal_seeds:
+        init_p = str(_ensure_init_org_sd(cfg4, s, topo, "revcalib", rev_dir / "init"))
+        for arm in ("weight_plus_structure", "no_learning"):
+            jobs.append(
+                {
+                    "worker_kind": "rev_calib",
+                    "a3d_cfg_dict": cfg4.to_dict(),
+                    "spec_params": spec_params,
+                    "init_org_sd_path": init_p,
+                    "seed": s,
+                    "arm_label": arm,
+                    "stream_probe_trials": 24,
+                    "num_threads": 1,
+                }
+            )
+    ctx = make_spawn_context()
+    raw: list[dict[str, Any]] = []
+    t0 = time.time()
+    with ctx.Pool(int(args.calib_workers)) as pool:
+        for r in pool.imap_unordered(worker_step4_dispatch, jobs, chunksize=1):
+            raw.append(_clean_json(r))
+            print(f"[rev-calib] done {len(raw)}/{len(jobs)} seed={r.get('seed')} arm={r.get('arm_label', '')} err={bool(r.get('error'))} wall={time.time()-t0:.1f}s", flush=True)
+            if r.get("error"):
+                print(r.get("traceback", "")[-1200:], flush=True)
+    pool_wall = time.time() - t0
+    if any(r.get("error") for r in raw) or len(raw) != len(jobs):
+        raise SystemExit("rev-calib workers failed")
+
+    per_seed, summary = summarize_rev_calib_rows(raw, cal_seeds, spec_params)
+    assert _contains_forbidden(summary) is None
+    doc = {
+        "artifact": "mc_a3d_step4_rev_calib",
+        "step": 4,
+        "is_official": False,
+        "calib_artifact": True,
+        "seeds_used": [int(r["seed"]) for r in per_seed],
+        "life_seeds_untouched": bool(set(r["seed"] for r in per_seed).isdisjoint(set(A3D_LIFE_SEEDS))),
+        "summary": summary,
+        "raw_rev_calib_rows": raw,
+        "per_seed_combined": per_seed,
+        "pool_wall_time_sec": float(pool_wall),
+        "pool_code_versions": sorted({str(r.get("code_version")) for r in raw}),
+        "git_head": gs["head_sha"],
+        "comparison_type": "unmatched_prediction",
+        "biological_claim_ceiling": "algorithmic_level_only",
+        "bptt_horizon_ms": 0.0,
+        "r1_structural_birth_admission_used_as_evidence": False,
+    }
+    assert not _contains_forbidden(doc)
+    _atomic_write_json(REV_CALIB_JSON, doc)
+    print(json.dumps({"wrote": str(REV_CALIB_JSON), "summary": summary, "pool_wall_time_sec": round(pool_wall, 1)}, indent=2), flush=True)
+    return doc
+
+
 # ------------------------------------------------------------------ official run
 
 
@@ -665,6 +742,7 @@ def part_run(args: argparse.Namespace) -> dict[str, Any]:
     _assert_git_tracked_clean([LOCK_JSON, SEQ_CALIB_JSON, STEP4_YAML])
     lock_doc = json.loads(LOCK_JSON.read_text(encoding="utf-8"))
     calib_doc = json.loads(SEQ_CALIB_JSON.read_text(encoding="utf-8"))
+    rev_calib_doc = json.loads(REV_CALIB_JSON.read_text(encoding="utf-8")) if REV_CALIB_JSON.exists() else None
     spec_params = dict(lock_doc["spec_params"])
 
     if curriculum_spec_sha256(spec_params) != str(lock_doc["curriculum_spec_sha256"]):
@@ -674,8 +752,12 @@ def part_run(args: argparse.Namespace) -> dict[str, Any]:
     seq_dec_now = decide_sequence_variant(calib_doc["l0_records"], calib_doc["l1_records"])
     if bool(seq_dec_now["sequence_variant_used"]) != bool(lock_doc["sequence_variant_used"]) or str(spec_params["variant"]) != str(seq_dec_now["variant"]):
         raise SystemExit("Lock sequence variant inconsistent with pure seq-calib decision rule")
-    if not isinstance(lock_doc.get("calib_life_sanity"), dict) or not bool(lock_doc["calib_life_sanity"].get("logger_zero_drop_calib_ok")):
-        raise SystemExit("calib-life logger zero-drop sanity must pass and be committed in lock before official run")
+    if (
+        not isinstance(lock_doc.get("calib_life_sanity"), dict)
+        or not bool(lock_doc["calib_life_sanity"].get("logger_zero_drop_calib_ok"))
+        or not bool(lock_doc["calib_life_sanity"].get("row_mechanical_all_pass"))
+    ):
+        raise SystemExit("calib-life logger zero-drop and row mechanical sanity must pass and be committed in lock before official run")
 
     topo = _load_canonical_topo(cfg4)
     seeds = [int(s) for s in A3D_LIFE_SEEDS]
@@ -762,7 +844,9 @@ def part_run(args: argparse.Namespace) -> dict[str, Any]:
             "lock": sha256_file(LOCK_JSON),
             "seq_calib": sha256_file(SEQ_CALIB_JSON),
             "yaml": sha256_file(STEP4_YAML),
+            "rev_calib": (sha256_file(REV_CALIB_JSON) if REV_CALIB_JSON.exists() else None),
         },
+        "rev_calib_summary": (rev_calib_doc.get("summary") if isinstance(rev_calib_doc, dict) else None),
         "rows_error_count": sum(1 for r in rows if r.get("error")),
         "rows_mech_fail_count": sum(1 for r in rows if r.get("error") or not all(row_mechanical_checks_step4(r).values())),
     }
@@ -1124,10 +1208,12 @@ def part_assemble(args: argparse.Namespace) -> dict[str, Any]:
     calib_sha_now = sha256_file(SEQ_CALIB_JSON)
     yaml_sha_now = sha256_file(STEP4_YAML)
     recorded_in = part_done.get("input_json_sha256", {})
+    rev_sha_now = (sha256_file(REV_CALIB_JSON) if REV_CALIB_JSON.exists() else None)
     if recorded_in and (
         lock_sha_now != recorded_in.get("lock") or calib_sha_now != recorded_in.get("seq_calib") or yaml_sha_now != recorded_in.get("yaml")
+        or rev_sha_now != recorded_in.get("rev_calib")
     ):
-        raise SystemExit("Lock/calib/YAML SHA changed since official Pool run; refusing to assemble mixed-input result.")
+        raise SystemExit("Lock/calib/YAML/rev_calib SHA changed since official Pool run; refusing to assemble mixed-input result.")
 
     viewer_block = json.loads(Path(str(args.viewer_json)).read_text(encoding="utf-8"))
     calib_doc = json.loads(SEQ_CALIB_JSON.read_text(encoding="utf-8"))
@@ -1145,9 +1231,11 @@ def part_assemble(args: argparse.Namespace) -> dict[str, Any]:
         "lock": lock_sha_now,
         "seq_calib": calib_sha_now,
         "yaml": yaml_sha_now,
+        "rev_calib": rev_sha_now,
         "viewer": sha256_file(Path(str(args.viewer_json))),
     }
     run_meta["viewer_json_source"] = str(args.viewer_json)
+    run_meta["rev_calib_summary"] = part_done.get("rev_calib_summary")
     is_official = bool(part_done.get("is_official", True)) and not bool(part_done.get("smoke_mode", False))
     run_meta["is_official"] = is_official
     run_meta["r1_admission_evidence_flag_false"] = True
@@ -1189,7 +1277,7 @@ def part_assemble(args: argparse.Namespace) -> dict[str, Any]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--part", required=True, choices=["smoke", "seq-calib", "calib-life", "run", "viewer", "assemble"])
+    ap.add_argument("--part", required=True, choices=["smoke", "seq-calib", "rev-calib", "calib-life", "run", "viewer", "assemble"])
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--smoke-workers", type=int, default=2)
     ap.add_argument("--calib-workers", type=int, default=3)
@@ -1207,6 +1295,8 @@ def main(argv: list[str] | None = None) -> int:
         part_smoke(args)
     elif args.part == "seq-calib":
         part_seq_calib(args)
+    elif args.part == "rev-calib":
+        part_rev_calib(args)
     elif args.part == "calib-life":
         part_calib_life(args)
     elif args.part == "run":

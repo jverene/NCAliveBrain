@@ -28,6 +28,7 @@ from ncalive_brain.microcircuit.a3d_curriculum import (
     stage_name,
 )
 from ncalive_brain.microcircuit.a3d_hashes import topology_arrays_sha256, verify_repo_freezes
+from ncalive_brain.microcircuit.a3d_logging import RotatingJsonlLogger
 from ncalive_brain.microcircuit.a3d_organism import A3DOrganism
 from ncalive_brain.microcircuit.a3d_probe import (
     build_engine_from_org_sd,
@@ -53,7 +54,9 @@ from ncalive_brain.microcircuit.a3d_step4_analysis import (
     eval_step4_mechanical_gate,
     expected_stream_probes_count,
     make_curriculum_lock_doc,
+    revA_probe_stage_indices,
     row_mechanical_checks_step4,
+    summarize_rev_calib_rows,
     trials_to_adapt_from_rates,
 )
 from ncalive_brain.microcircuit.a3d_step4_workers import run_curriculum_resume_audit
@@ -104,9 +107,9 @@ def test_config_freezes_patch_disjoint_and_subprocess_clean(small4):
     cfg4 = A3DConfig.from_yaml(str(STEP4_YAML))
     assert cfg2.config_sha256() == "cd6b0d3423feaa4fc077f7dd20c485d5853404f874f3cf704c0a8a220c804c58"
     assert cfg3.config_sha256() == "57461a97bf5125af639bb275f7566dca59494a196aa3952876963139fe64819b"
-    assert cfg4.config_sha256() == STEP4_CONFIG_SHA256 == "a7aff87917b497210b1c2cd66b7e6dd2b9bef6eccb697bddf0ce44f8ebbb3306"
+    assert cfg4.config_sha256() == STEP4_CONFIG_SHA256 == "61af76b8851dd2c5601c70c6c619071ffa27ed7e32c819e3b4a869f15086e123"
     assert cfg4.structural.major_weight_ds_threshold == 0.5
-    assert cfg4.runtime.event_log_max_files == 32 and cfg4.runtime.event_log_max_bytes_per_file == 16777216
+    assert cfg4.runtime.event_log_max_files == 96 and cfg4.runtime.event_log_max_bytes_per_file == 16777216
     assert cfg4.to_dict()["task"] == cfg3.to_dict()["task"]
     assert cfg4.to_dict()["scaffold"] == cfg3.to_dict()["scaffold"]
     assert set(Task3DConfig.__dataclass_fields__.keys()) == set(cfg4.to_dict()["task"].keys())  # Task3DConfig fields unchanged
@@ -660,6 +663,8 @@ def _mock_s4_row(arm: str, seed: int, spec: dict, cfg: A3DConfig) -> dict:
         add_sp("altA_map", s_i, a_ro_base + 0.5)
     for s_i in assoc3rd_probe_stage_indices(spec):
         add_sp("seq_or_route", s_i, a_ro_base + 0.2)
+    for s_i in revA_probe_stage_indices(spec):
+        add_sp("revA_map", s_i, a_ro_base + 0.5)
 
     ridge_probes = []
     for s_i, mname in ((0, "A_orig"), (n_stages - 1, "A_orig"), (n_stages - 1, "B_map"), (n_stages - 1, "seq_or_route")):
@@ -752,9 +757,10 @@ def test_mock_row_mechanical_gate_behavioral_and_assembly_all_pass_and_corruptio
     seeds = [int(s) for s in A3D_LIFE_SEEDS]
 
     # Sanity on locked default constants.
-    assert expected_stream_probes_count(spec) == 33
+    assert expected_stream_probes_count(spec) == 35
     assert assoc3rd_probe_stage_indices(spec) == [0, 4, 5, 6, 11]
     assert altA_probe_stage_indices(spec) == [3, 4, 9, 10]
+    assert revA_probe_stage_indices(spec) == [1, 7]
     assert expected_episodic_resets(57600, 1200) == 47
     assert len(expected_rewire_ticks(57600, 1000, 2000)) == 56
     assert curriculum_total_ticks(spec, 120) == 57600
@@ -767,19 +773,27 @@ def test_mock_row_mechanical_gate_behavioral_and_assembly_all_pass_and_corruptio
     beh = eval_step4_behavioral_gate(main_rows, spec)
     assert beh["step4_behavioral_gate_pass"], beh["failed_checks"]
 
-    # Not requiring wps > wo or zero forgetting: make wps non-landmark stream probes terrible and forgetting huge.
+    # A3b: NOT requiring wps > wo, online last10 positivity, zero forgetting, or altA retention;
+    # original A3.8 online last10 diagnostics still recorded in details as NOT gated.
     mr_mixed = copy.deepcopy(main_rows)
     for r in mr_mixed:
         if r["arm_label"] == "weight_plus_structure":
+            for st in r["stages"]:
+                st["life_o_anticip_last10_diff_hz"] = -80.0
+                st["life_o_anticip_first10_diff_hz"] = 20.0
             for p in r["stage_probes"]:
-                if not (p["mapping"] == "A_orig" and int(p["stage_index"]) == 0):
-                    p["o_ro_diff_hz"] = -80.0
-    assert eval_step4_behavioral_gate(mr_mixed, spec)["step4_behavioral_gate_pass"]
+                if p["mapping"] == "altA_map" or (p["mapping"] == "B_map" and int(p["stage_index"]) >= 9):
+                    p["o_ro_diff_hz"] = -80.0 if p["mapping"] == "altA_map" else 0.0
+    beh_mixed = eval_step4_behavioral_gate(mr_mixed, spec)
+    assert beh_mixed["step4_behavioral_gate_pass"], beh_mixed["failed_checks"]
+    assert beh_mixed["details"]["original_A3_8_online_last10_diagnostic_NOT_gated"]["original_A3_8_repeated_late_window_check_would_be"] is False
+    assert beh_mixed["details"]["original_A3_8_online_last10_diagnostic_NOT_gated"]["original_A3_8_reversal_check_would_be"] is False
 
-    # Behavioral failures triggered when each criterion broken individually.
+    # Behavioral failures triggered when each A3b criterion broken individually (exact failed_checks identity).
     mr_b1 = copy.deepcopy(main_rows)
     mr_b1[0]["life"]["mean_e_rate_overall"] = 80.0
-    assert not eval_step4_behavioral_gate(mr_b1, spec)["step4_behavioral_gate_pass"]
+    b1 = eval_step4_behavioral_gate(mr_b1, spec)
+    assert b1["failed_checks"] == ["behav_stability_overall_e_rate_bounds_all_rows"]
 
     mr_b2 = copy.deepcopy(main_rows)
     for r in mr_b2:
@@ -787,21 +801,27 @@ def test_mock_row_mechanical_gate_behavioral_and_assembly_all_pass_and_corruptio
             for p in r["stage_probes"]:
                 if p["mapping"] == "A_orig" and int(p["stage_index"]) == 0:
                     p["o_ro_diff_hz"] = -10.0
-    assert not eval_step4_behavioral_gate(mr_b2, spec)["step4_behavioral_gate_pass"]
+    b2 = eval_step4_behavioral_gate(mr_b2, spec)
+    assert b2["failed_checks"] == ["behav_stage1_A_stream_learning_vs_no_learning_both_learners"]
 
     mr_b3 = copy.deepcopy(main_rows)
     for r in mr_b3:
         if r["arm_label"] == "weight_plus_structure":
-            for st in r["stages"]:
-                st["life_o_anticip_last10_diff_hz"] = -2.0
-    assert not eval_step4_behavioral_gate(mr_b3, spec)["step4_behavioral_gate_pass"]
+            for p in r["stage_probes"]:
+                if p["mapping"] == "A_orig" and int(p["stage_index"]) >= 1:
+                    p["o_ro_diff_hz"] = -2.0
+    b3 = eval_step4_behavioral_gate(mr_b3, spec)
+    assert b3["failed_checks"] == ["behav_persistent_A_mapping_frozen_probes"]
 
-    mr_b4 = copy.deepcopy(main_rows)
-    for r in mr_b4:
-        if r["arm_label"] == "weight_plus_structure":
-            r["stages"][1]["life_o_anticip_last10_diff_hz"] = -5.0
-            r["stages"][1]["life_o_anticip_first10_diff_hz"] = 5.0
-    assert not eval_step4_behavioral_gate(mr_b4, spec)["step4_behavioral_gate_pass"]
+    for mname, st_filter in (("revA_map", lambda s: True), ("B_map", lambda s: s == 2), ("seq_or_route", lambda s: s == 11)):
+        mr_b4 = copy.deepcopy(main_rows)
+        for r in mr_b4:
+            if r["arm_label"] == "weight_plus_structure":
+                for p in r["stage_probes"]:
+                    if p["mapping"] == mname and st_filter(int(p["stage_index"])):
+                        p["o_ro_diff_hz"] = -20.0
+        b4 = eval_step4_behavioral_gate(mr_b4, spec)
+        assert b4["failed_checks"] == ["behav_frozen_reversal_B_and_routing_adaptation_vs_no_learning"], (mname, b4["failed_checks"])
 
     # Assemble full summary with mock calib/lock/viewer/run_meta.
     lock_doc = make_curriculum_lock_doc(spec, True, cfg.config_sha256(), seeds, decide_sequence_variant([{"primary_target_acc": 0.7}] * 3, [{"gain_ro_diff_777": 4.0}] * 3), calib_life_sanity={"logger_zero_drop_calib_ok": True})
@@ -938,6 +958,7 @@ def test_part_assemble_cli_wrapper_sha_and_immutability(tmp_path, monkeypatch):
     monkeypatch.setattr(mod, "LOCK_JSON", lock_p)
     monkeypatch.setattr(mod, "SEQ_CALIB_JSON", calib_p)
     monkeypatch.setattr(mod, "STEP4_YAML", yml_p)
+    monkeypatch.setattr(mod, "REV_CALIB_JSON", tmp_path / "absent_rev_calib.json")
     out_off = tmp_path / "official_out.json"
     monkeypatch.setattr(mod, "OFFICIAL_JSON", out_off)
 
@@ -966,3 +987,94 @@ def test_part_assemble_cli_wrapper_sha_and_immutability(tmp_path, monkeypatch):
     with pytest.raises(SystemExit):
         mod.part_assemble(args)
     assert not out_off.exists()
+
+
+# ------------------------------------------------------------------ A3b logger inner-flush & rev-calib pairing
+
+
+def test_logger_inner_flush_tight_segments_and_resume(tmp_path):
+    recs = [{"event_type": "weight_change", "i": i, "pad": "x" * 60} for i in range(20000)]
+    max_line = max(len(json.dumps(r, separators=(",", ":"), ensure_ascii=False)) + 1 for r in recs)
+    mb = 65536
+    d1 = tmp_path / "caseA"
+    lg = RotatingJsonlLogger(d1, prefix="ev", max_bytes_per_file=mb, max_files=5, flush_record_threshold=100000)
+    lg.write_records(recs)
+    lg.close()
+    assert lg._file is None
+    paths = lg.retained_paths()
+    assert len(paths) == 5
+    sizes = [p.stat().st_size for p in paths]
+    # Every non-active segment rotated because bytes_in_segment >= max_bytes, with overshoot < one inner-flush chunk.
+    for sz in sizes[:-1]:
+        assert mb <= sz <= mb + 65536 + max_line, sz
+    assert sizes[-1] <= mb + 65536 + max_line
+    idxs = [int(p.name[len("ev.") : -len(".jsonl")]) for p in paths]
+    assert idxs == list(range(idxs[0], idxs[-1] + 1))
+    assert idxs[-1] == lg.segment_index
+    assert lg.segments_dropped_total == (lg.segment_index + 1 - len(paths))
+    assert lg.segments_dropped_total > 0
+    nl_retained = sum(p.read_bytes().count(b"\n") for p in paths)
+    assert nl_retained + lg.records_dropped_oldest_total == lg.records_written_total == 20000
+    for p in paths:
+        raw_b = p.read_bytes()
+        assert raw_b.endswith(b"\n")
+        for line in raw_b.splitlines():
+            json.loads(line.decode("utf-8"))
+    # Nominal byte cap + bounded inner-flush overshoot per retained file.
+    assert lg.total_retained_bytes() <= 5 * (mb + 65536 + max_line)
+
+    # Same-directory checkpoint resume appends without truncating and preserves exact newline conservation.
+    d2 = tmp_path / "caseB"
+    lg2 = RotatingJsonlLogger(d2, prefix="ev", max_bytes_per_file=32768, max_files=4, flush_record_threshold=64)
+    lg2.write_records([{"k": i} for i in range(2000)])
+    sd = lg2.state_dict()
+    lg2.close()
+
+    lg3 = RotatingJsonlLogger(d2, prefix="ev", max_bytes_per_file=32768, max_files=4, flush_record_threshold=64, resume_existing=True)
+    lg3.load_state_dict(sd)
+    assert lg3.records_written_total == sd["records_written_total"] == 2000
+    lg3.write_records([{"k": 10000 + i} for i in range(3000)])
+    lg3.close()
+    p3 = lg3.retained_paths()
+    assert len(p3) <= 4
+    assert json.loads(p3[0].read_text(encoding="utf-8").splitlines()[0])["k"] == 0
+    assert sum(p.read_bytes().count(b"\n") for p in p3) + lg3.records_dropped_oldest_total == lg3.records_written_total == 5000
+
+
+def test_summarize_rev_calib_rows_pairing_and_integrity():
+    spec = default_step4_spec_params(variant="fallback_routing", c_A=0)
+    assert spec["variant"] == "fallback_routing"
+    st = revA_probe_stage_indices(spec)
+    cal = [1000101, 1000102]
+    raw = []
+    for s in cal:
+        for arm, base in (("weight_plus_structure", 10.0 + (s - 1000101)), ("no_learning", 1.0)):
+            ps = {}
+            for j, s_i in enumerate(st):
+                ps[str(s_i)] = {
+                    "revA_o_ro_diff_hz": base + (2 * j if arm == "weight_plus_structure" else j),
+                    "A_orig_o_ro_diff_hz": base + 2.0 + j,
+                    "weights_frozen_bitwise": True,
+                    "probe_engine_untouched": True,
+                    "revA_nonfinite_ok": True,
+                    "life_nonfinite_ok": True,
+                }
+            raw.append({"seed": s, "arm_label": arm, "per_stage": ps, "lifetime_step_end": 38400})
+    shuffled = [raw[3], raw[1], raw[2], raw[0]]
+    per_seed, summ = summarize_rev_calib_rows(shuffled, cal, spec)
+    assert [r["seed"] for r in per_seed] == cal
+    assert summ["n_calib_seeds_revA_gain_all_positive"] == 2
+    assert summ["all_calib_seeds_revA_gain_positive"] is True
+    assert summ["probe_integrity_all_ok"] is True
+    # Exact expected means: s1 gains [9,10], s2 gains [10,11] -> mean [9.5, 10.5].
+    assert summ["mean_gain_wps_minus_nl_by_stage"] == {str(st[0]): 9.5, str(st[1]): 10.5}
+    assert per_seed[0]["revA_gain_wps_minus_nl_by_stage"] == {str(st[0]): 9.0, str(st[1]): 10.0}
+    assert per_seed[1]["revA_gain_wps_minus_nl_by_stage"] == {str(st[0]): 10.0, str(st[1]): 11.0}
+
+    bad_int = copy.deepcopy(raw)
+    bad_int[0]["per_stage"][str(st[0])]["weights_frozen_bitwise"] = False
+    _, s_bad = summarize_rev_calib_rows(bad_int, cal, spec)
+    assert s_bad["probe_integrity_all_ok"] is False
+
+    with pytest.raises(ValueError):
+        summarize_rev_calib_rows(raw[:3], cal, spec)

@@ -16,7 +16,7 @@ import numpy as np
 
 from ncalive_brain.microcircuit.a3d_hashes import canonical_json_sha256
 
-STEP4_CONFIG_SHA256 = "a7aff87917b497210b1c2cd66b7e6dd2b9bef6eccb697bddf0ce44f8ebbb3306"
+STEP4_CONFIG_SHA256 = "61af76b8851dd2c5601c70c6c619071ffa27ed7e32c819e3b4a869f15086e123"
 STEP4_ARM_LABELS = ("no_learning", "episodic_reset", "weight_only", "weight_plus_structure")
 STEP4_DEFAULT_N_STAGES = 12
 STEP4_DEFAULT_STAGE_TRIALS = 40

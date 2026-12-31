@@ -78,9 +78,20 @@ def altA_probe_stage_indices(spec_params: dict[str, Any]) -> list[int]:
     return sorted(set(k_stage_indices(4, n_stages, n_exp) + k_stage_indices(5, n_stages, n_exp)))
 
 
+def revA_probe_stage_indices(spec_params: dict[str, Any]) -> list[int]:
+    n_stages = int(spec_params["n_stages"])
+    n_exp = int(spec_params.get("n_experiences", 6))
+    return k_stage_indices(2, n_stages, n_exp)
+
+
 def expected_stream_probes_count(spec_params: dict[str, Any]) -> int:
     n_stages = int(spec_params["n_stages"])
-    return int(2 * n_stages + len(altA_probe_stage_indices(spec_params)) + len(assoc3rd_probe_stage_indices(spec_params)))
+    return int(
+        2 * n_stages
+        + len(altA_probe_stage_indices(spec_params))
+        + len(assoc3rd_probe_stage_indices(spec_params))
+        + len(revA_probe_stage_indices(spec_params))
+    )
 
 
 def window_class_diff(rates: list[float], ys: list[int]) -> tuple[float, int, int]:
@@ -950,8 +961,8 @@ def eval_step4_behavioral_gate(main_rows: list[dict[str, Any]], spec_params: dic
 
     late_means = [mean_metric_at_stage("weight_plus_structure", s_i, "life_o_anticip_last10_diff_hz") for s_i in range(n_stages)]
     n_pos_late = int(sum(1 for v in late_means if v > 0.0))
-    n_pos_req = int(math.floor(0.5 * n_stages)) + 1
-    repeated_ok = bool(n_pos_late >= n_pos_req)
+    legacy_n_pos_req = int(math.floor(0.5 * n_stages)) + 1
+    legacy_rep_ok = bool(n_pos_late >= legacy_n_pos_req)
 
     rev_indices = k_stage_indices(2, n_stages, n_exp)
     rev_improvements = [
@@ -959,13 +970,39 @@ def eval_step4_behavioral_gate(main_rows: list[dict[str, Any]], spec_params: dic
         - float(mean_metric_at_stage("weight_plus_structure", s_i, "life_o_anticip_first10_diff_hz"))
         for s_i in rev_indices
     ]
-    rev_ok = bool(len(rev_indices) > 0 and all(v > 0.0 for v in rev_improvements))
+    legacy_rev_ok = bool(len(rev_indices) > 0 and all(v > 0.0 for v in rev_improvements))
+
+    # A3b pre-official rule-9 frozen-clone behavioral criteria (#1 and #2 above unchanged from A3.8).
+    a_orig_ro_stage_means = [mean_probe_at_stage("weight_plus_structure", "A_orig", s_i, "o_ro_diff_hz") for s_i in range(n_stages)]
+    n_pos_a_frozen = int(sum(1 for v in a_orig_ro_stage_means if v > 0.0))
+    n_pos_a_req = int(math.ceil(0.75 * n_stages))
+    persist_a_ok = bool(n_pos_a_frozen >= n_pos_a_req)
+
+    rev_a_diffs_vs_nl = []
+    for s_i in revA_probe_stage_indices(spec_params):
+        d_v = mean_probe_at_stage("weight_plus_structure", "revA_map", s_i, "o_ro_diff_hz") - mean_probe_at_stage("no_learning", "revA_map", s_i, "o_ro_diff_hz")
+        rev_a_diffs_vs_nl.append(float(d_v))
+    rev_a_ok = bool(len(rev_a_diffs_vs_nl) > 0 and all(d > 0.0 for d in rev_a_diffs_vs_nl))
+
+    k3_list = k_stage_indices(3, n_stages, n_exp)
+    b_intro_s = int(k3_list[0]) if k3_list else 0
+    b_diff_vs_nl = float(mean_probe_at_stage("weight_plus_structure", "B_map", b_intro_s, "o_ro_diff_hz") - mean_probe_at_stage("no_learning", "B_map", b_intro_s, "o_ro_diff_hz"))
+    b_ok = bool(b_diff_vs_nl > 0.0)
+
+    k6_indices = k_stage_indices(6, n_stages, n_exp)
+    k6_diffs_vs_nl = [
+        float(mean_probe_at_stage("weight_plus_structure", "seq_or_route", s_i, "o_ro_diff_hz") - mean_probe_at_stage("no_learning", "seq_or_route", s_i, "o_ro_diff_hz"))
+        for s_i in k6_indices
+    ]
+    route_ok = bool(len(k6_diffs_vs_nl) > 0 and all(d > 0.0 for d in k6_diffs_vs_nl))
+
+    frozen_adapt_ok = bool(rev_a_ok and b_ok and route_ok)
 
     checks = {
         "behav_stability_overall_e_rate_bounds_all_rows": bool(stab_ok),
         "behav_stage1_A_stream_learning_vs_no_learning_both_learners": bool(s1_ok),
-        "behav_repeated_late_window_positive_majority_stages": bool(repeated_ok),
-        "behav_reversal_improvement_each_reversal_stage": bool(rev_ok),
+        "behav_persistent_A_mapping_frozen_probes": bool(persist_a_ok),
+        "behav_frozen_reversal_B_and_routing_adaptation_vs_no_learning": bool(frozen_adapt_ok),
     }
     failed = [k for k, v in checks.items() if not v]
     return {
@@ -978,11 +1015,24 @@ def eval_step4_behavioral_gate(main_rows: list[dict[str, Any]], spec_params: dic
             "s1_A_orig_o_ro_mean_nl": a1_nl,
             "s1_gain_wps_minus_nl": s1_gain_wps,
             "s1_gain_wo_minus_nl": s1_gain_wo,
-            "wps_late10_anticip_stage_means_hz": late_means,
-            "wps_n_positive_late_stages": n_pos_late,
-            "wps_n_positive_late_required": n_pos_req,
-            "wps_reversal_stage_indices": rev_indices,
-            "wps_reversal_last10_minus_first10_means_hz": rev_improvements,
+            "wps_A_orig_frozen_stream_o_ro_stage_means_hz": a_orig_ro_stage_means,
+            "wps_n_positive_A_orig_frozen_stages": n_pos_a_frozen,
+            "wps_n_positive_A_orig_frozen_required": n_pos_a_req,
+            "revA_map_o_ro_gain_vs_nl_at_reversal_ends_hz": rev_a_diffs_vs_nl,
+            "revA_stage_indices": revA_probe_stage_indices(spec_params),
+            "B_map_o_ro_gain_vs_nl_at_first_k3_end_hz": b_diff_vs_nl,
+            "B_map_first_k3_stage_index": b_intro_s,
+            "seq_or_route_o_ro_gain_vs_nl_at_k6_ends_hz": k6_diffs_vs_nl,
+            "seq_or_route_k6_stage_indices": k6_indices,
+            "original_A3_8_online_last10_diagnostic_NOT_gated": {
+                "wps_late10_anticip_stage_means_hz": late_means,
+                "wps_n_positive_late_stages": n_pos_late,
+                "original_A3_8_n_positive_required": legacy_n_pos_req,
+                "original_A3_8_repeated_late_window_check_would_be": legacy_rep_ok,
+                "wps_reversal_stage_indices": rev_indices,
+                "wps_reversal_last10_minus_first10_means_hz": rev_improvements,
+                "original_A3_8_reversal_check_would_be": legacy_rev_ok,
+            },
         },
     }
 
@@ -1061,6 +1111,68 @@ def _compact_row_for_summary(r: dict[str, Any], mech_checks: dict[str, bool]) ->
         "mechanical_checks_all_pass": bool(all(mech_checks.values())),
         "mechanical_check_failures": [k for k, v in mech_checks.items() if not v],
     }
+
+
+def summarize_rev_calib_rows(
+    raw: list[dict[str, Any]], cal_seeds: list[int], spec_params: dict[str, Any]
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    st_indices = revA_probe_stage_indices(spec_params)
+    by_sa = {(int(r["seed"]), str(r["arm_label"])): r for r in raw}
+    if len(by_sa) != len(raw):
+        raise ValueError("rev-calib duplicate (seed, arm) rows")
+    expected_keys = {(int(s), a) for s in cal_seeds for a in ("weight_plus_structure", "no_learning")}
+    if set(by_sa.keys()) != expected_keys:
+        raise ValueError(f"rev-calib missing/extra (seed, arm) keys: {set(by_sa.keys()) ^ expected_keys}")
+    per_seed = []
+    for s in sorted(int(x) for x in cal_seeds):
+        r_wps = by_sa[(s, "weight_plus_structure")]
+        r_nl = by_sa[(s, "no_learning")]
+        if r_wps.get("error") or r_nl.get("error"):
+            raise ValueError(f"rev-calib worker error on seed {s}")
+        gains_rev = {
+            str(s_i): float(
+                r_wps["per_stage"][str(s_i)]["revA_o_ro_diff_hz"] - r_nl["per_stage"][str(s_i)]["revA_o_ro_diff_hz"]
+            )
+            for s_i in st_indices
+        }
+        gains_orig = {
+            str(s_i): float(
+                r_wps["per_stage"][str(s_i)]["A_orig_o_ro_diff_hz"] - r_nl["per_stage"][str(s_i)]["A_orig_o_ro_diff_hz"]
+            )
+            for s_i in st_indices
+        }
+        per_seed.append(
+            {
+                "seed": int(s),
+                "stages_probed": [int(s_i) for s_i in st_indices],
+                "revA_gain_wps_minus_nl_by_stage": gains_rev,
+                "revA_gain_all_positive": bool(gains_rev and all(v > 0.0 for v in gains_rev.values())),
+                "A_orig_gain_wps_minus_nl_by_stage": gains_orig,
+                "arms": {
+                    arm: {"per_stage": by_sa[(s, arm)]["per_stage"], "lifetime_step_end": int(by_sa[(s, arm)]["lifetime_step_end"])}
+                    for arm in ("weight_plus_structure", "no_learning")
+                },
+            }
+        )
+    n_pos = sum(1 for r in per_seed if r["revA_gain_all_positive"])
+    all_st = sorted({str(s_i) for s_i in st_indices}, key=lambda x: int(x))
+    mean_gain_by_stage = {
+        s_k: float(np.mean([r["revA_gain_wps_minus_nl_by_stage"][s_k] for r in per_seed])) for s_k in all_st
+    }
+    integrity_all = bool(per_seed) and all(
+        v["weights_frozen_bitwise"] and v["probe_engine_untouched"] and v["revA_nonfinite_ok"] and v["life_nonfinite_ok"]
+        for r in per_seed for a in r["arms"].values() for v in a["per_stage"].values()
+    )
+    summary = {
+        "all_calib_seeds_revA_gain_positive": bool(n_pos == len(per_seed)),
+        "n_calib_seeds_revA_gain_all_positive": int(n_pos),
+        "n_calib_seeds": len(per_seed),
+        "per_seed_gain_by_stage": {str(r["seed"]): r["revA_gain_wps_minus_nl_by_stage"] for r in per_seed},
+        "mean_gain_wps_minus_nl_by_stage": mean_gain_by_stage,
+        "mean_gain_positive_at_all_revA_stages": bool(mean_gain_by_stage and all(v > 0.0 for v in mean_gain_by_stage.values())),
+        "probe_integrity_all_ok": bool(integrity_all),
+    }
+    return per_seed, summary
 
 
 def make_curriculum_lock_doc(
@@ -1236,6 +1348,7 @@ def assemble_step4_summary(
         "sequence_variant_used": bool(lock_doc.get("sequence_variant_used")),
         "sequence_calib_decision": seq_dec,
         "calib_life_sanity_from_lock": copy.deepcopy(lock_doc.get("calib_life_sanity")),
+        "rev_calib_pre_official_summary": copy.deepcopy(run_meta.get("rev_calib_summary")),
         "calib_adjustments": copy.deepcopy(lock_doc.get("calib_adjustments", [])),
         "condition_summaries": cond_summaries,
         "paired_contrasts_descriptive": contrasts,

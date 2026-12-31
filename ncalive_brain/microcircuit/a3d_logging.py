@@ -164,9 +164,9 @@ class RotatingJsonlLogger:
             line = json.dumps(rec, separators=(",", ":"), ensure_ascii=False, allow_nan=False) + "\n"
             self._buf.append(line)
             self._buf_bytes += len(line.encode("utf-8"))
+            if len(self._buf) >= self.flush_record_threshold or self._buf_bytes >= 65536:
+                self.flush()
         self.records_written_total += len(records)
-        if len(self._buf) >= self.flush_record_threshold or self._buf_bytes >= 65536:
-            self.flush()
 
     def flush(self) -> None:
         if self._closed:

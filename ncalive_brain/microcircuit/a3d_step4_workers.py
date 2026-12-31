@@ -44,6 +44,7 @@ from ncalive_brain.microcircuit.a3d_step4_analysis import (
     assoc3rd_probe_stage_indices,
     compute_stage_metrics_for_one_stage,
     compute_step4_derived_metrics,
+    revA_probe_stage_indices,
 )
 from ncalive_brain.microcircuit.a3d_structural import (
     BIRTH_CAUSES,
@@ -510,6 +511,8 @@ def worker_step4_curriculum_run(job: dict[str, Any]) -> dict[str, Any]:
 
         _do_stream("A_orig", "cue_response", 0, c_A)
         _do_stream("B_map", "cue_response", 1, c_B)
+        if s_idx in revA_probe_stage_indices(spec_params):
+            _do_stream("revA_map", "cue_response", 0, int(1 - c_A))
         if s_idx in altA_probe_stage_indices(spec_params):
             _do_stream("altA_map", "cue_response", 2, c_A)
         if s_idx in assoc3rd_probe_stage_indices(spec_params):
@@ -1015,12 +1018,84 @@ def worker_step4_seq_calib(job: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def worker_step4_rev_calib(job: dict[str, Any]) -> dict[str, Any]:
+    """Calib-only single-arm frozen `revA` and `A_orig` probes at reversal stage ends on calib seed."""
+    _setup_worker(int(job.get("num_threads", 1)))
+    seed = int(job["seed"])
+    arm = str(job["arm_label"])
+    if arm not in ("weight_plus_structure", "no_learning"):
+        raise ValueError(f"rev_calib unsupported arm_label {arm}")
+    spec_params = dict(job["spec_params"])
+    sd_init = load_checkpoint_file(str(job["init_org_sd_path"]), map_location="cpu")
+    c_A = int(spec_params["c_A"])
+    c_rev = int(1 - c_A)
+    st_indices = revA_probe_stage_indices(spec_params)
+    o_tmp = A3DOrganism.from_state_dict(sd_init, enable_logging=False)
+    period = int(o_tmp.task.period_ticks)
+    o_tmp.close_logs()
+    del o_tmp
+    stage_ticks = int(spec_params["stage_trials"]) * period
+    max_target_tick = int(max(st_indices) + 1) * int(stage_ticks)
+    n_tr = int(job.get("stream_probe_trials", 24))
+
+    o = A3DOrganism.from_state_dict(sd_init, enable_logging=False)
+    o.rule.recording_enabled = False
+    set_step4_arm(o, spec_params, arm)
+    o.rule.recording_enabled = False
+    o._record_major_flag = False
+    per_s: dict[str, Any] = {}
+    for s_i in st_indices:
+        t_target = int((s_i + 1) * stage_ticks)
+        if t_target > int(o.tick):
+            o.step_ticks(t_target - int(o.tick))
+        eng = build_engine_from_org_sd(o.state_dict(), device="cpu")
+        eng.plasticity_enabled = False
+        eng.rule.set_frozen(True)
+        sa_eng0 = eng.state.edge_ch[:, :, eng.reg.e_idx("s_ampa")].detach().clone()
+        p_rev = run_stream_on_frozen_clone(
+            eng, n_trials=n_tr, stream_seed=777, probe_c_plus_override=c_rev, probe_cue_set_override=0,
+            phase_origin_tick=None, probe_mode_override="cue_response",
+        )
+        p_orig = run_stream_on_frozen_clone(
+            eng, n_trials=n_tr, stream_seed=777, probe_c_plus_override=c_A, probe_cue_set_override=0,
+            phase_origin_tick=None, probe_mode_override="cue_response",
+        )
+        eng_unt = bool(torch.equal(eng.state.edge_ch[:, :, eng.reg.e_idx("s_ampa")], sa_eng0))
+        per_s[str(s_i)] = {
+            "revA_o_ro_diff_hz": float(p_rev["o_ro_diff_hz"]),
+            "revA_o_ant_diff_hz": float(p_rev["o_anticip_diff_hz"]),
+            "A_orig_o_ro_diff_hz": float(p_orig["o_ro_diff_hz"]),
+            "revA_nonfinite_ok": bool(p_rev["nonfinite_ok"] and p_orig["nonfinite_ok"]),
+            "weights_frozen_bitwise": bool(p_rev["weights_frozen_bitwise_on_stream"] and p_orig["weights_frozen_bitwise_on_stream"]),
+            "probe_engine_untouched": eng_unt,
+            "life_nonfinite_ok": bool(o.check_nonfinite()),
+        }
+        del eng
+        gc.collect()
+    lifetime_step_end = int(o.lifetime_step)
+    o.close_logs()
+    del o
+    gc.collect()
+
+    return {
+        "seed": int(seed),
+        "arm_label": arm,
+        "stages_probed": [int(s) for s in st_indices],
+        "per_stage": per_s,
+        "lifetime_step_end": int(lifetime_step_end),
+        "max_target_tick": int(max_target_tick),
+        "code_version": str(code_version()),
+        "bptt_horizon_ms": 0.0,
+    }
+
+
 def worker_step4_dispatch(job: dict[str, Any]) -> dict[str, Any]:
     kind = str(job.get("worker_kind", "curriculum"))
     try:
         if kind == "seq_calib":
-            out = worker_step4_seq_calib(job)
-            return out
+            return worker_step4_seq_calib(job)
+        if kind == "rev_calib":
+            return worker_step4_rev_calib(job)
         return worker_step4_curriculum_run(job)
     except Exception as exc:
         return {
