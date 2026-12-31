@@ -299,6 +299,81 @@ def build_step6_manifests(seeds: list[int], code_version_str: str, is_official: 
     return out
 
 
+def compute_step6_m_env_within_seed_pairing(
+    can_ok: list[dict[str, Any]],
+    br_ok: list[dict[str, Any]],
+    seeds: list[int],
+    classes: list[str],
+    rec_arms: list[str],
+    rule: dict[str, Any],
+) -> tuple[bool, dict[str, Any]]:
+    seed_ints = sorted(int(s) for s in seeds)
+    expected_can = len(classes)
+    expected_br = len(classes) * len(rec_arms)
+    cp_ticks = rule.get("checkpoint_recovery_ticks")
+    expected_seg_n = len(cp_ticks) if isinstance(cp_ticks, list) and cp_ticks else None
+
+    can_counts = {s: 0 for s in seed_ints}
+    br_counts = {s: 0 for s in seed_ints}
+    streams_by_seed: dict[int, set[tuple[str, ...]]] = {s: set() for s in seed_ints}
+    unexpected_seed_rows = 0
+    seg_shape_bad_rows = 0
+    pure_schedule_bad_rows = 0
+
+    def _add_row(r: dict[str, Any], is_can: bool) -> None:
+        nonlocal seg_shape_bad_rows, pure_schedule_bad_rows, unexpected_seed_rows
+        s = int(r["seed"])
+        shas = r.get("m_env_segment_shas")
+        if not isinstance(shas, list) or not shas or (expected_seg_n is not None and len(shas) != expected_seg_n):
+            seg_shape_bad_rows += 1
+            shas_tuple = None
+        else:
+            shas_tuple = tuple(str(h) for h in shas)
+        if r.get("m_env_all_segments_match_pure_schedule") is not True:
+            pure_schedule_bad_rows += 1
+        if s not in streams_by_seed:
+            unexpected_seed_rows += 1
+            return
+        if is_can:
+            can_counts[s] += 1
+        else:
+            br_counts[s] += 1
+        if shas_tuple is not None:
+            streams_by_seed[s].add(shas_tuple)
+
+    for r in can_ok:
+        _add_row(r, True)
+    for r in br_ok:
+        _add_row(r, False)
+
+    per_seed_pairing = {str(s): (len(streams_by_seed[s]) == 1) for s in seed_ints}
+    counts_ok = bool(
+        set(can_counts.keys()) == set(seed_ints)
+        and set(br_counts.keys()) == set(seed_ints)
+        and all(can_counts[s] == expected_can and br_counts[s] == expected_br for s in seed_ints)
+    )
+    within_ok = bool(seed_ints) and all(per_seed_pairing.values()) and seg_shape_bad_rows == 0
+    ok = bool(within_ok and counts_ok and pure_schedule_bad_rows == 0 and unexpected_seed_rows == 0)
+    n_distinct = len({next(iter(streams_by_seed[s])) for s in seed_ints if len(streams_by_seed[s]) == 1})
+    details = {
+        "m_env_streams_paired_within_each_seed": bool(within_ok),
+        "m_env_within_seed_paired_seed_count": int(sum(1 for v in per_seed_pairing.values() if v)),
+        "m_env_expected_seed_count": int(len(seed_ints)),
+        "m_env_per_seed_row_counts_ok": bool(counts_ok),
+        "m_env_segment_shape_bad_row_count": int(seg_shape_bad_rows),
+        "m_env_pure_schedule_mismatch_row_count": int(pure_schedule_bad_rows),
+        "m_env_unexpected_seed_row_count": int(unexpected_seed_rows),
+        "m_env_distinct_seed_stream_tuple_count": int(n_distinct),
+        "m_env_pairing_scope_note": (
+            "m_env_segment_shas compared WITHIN each seed across all canonical lesion classes and all branch recovery arms "
+            "(matched experience streams per organism seed; different seeds legitimately have distinct per-seed streams). "
+            "Also requires exact expected canonical/branch row counts per seed, expected segment count from checkpoint_recovery_ticks, "
+            "and m_env_all_segments_match_pure_schedule True on every row. Fixed from attempt-1 assembly which pooled SHA sets across seeds without grouping by seed."
+        ),
+    }
+    return ok, details
+
+
 def assemble_step6_summary(
     canonical_rows: list[dict[str, Any]],
     branch_rows: list[dict[str, Any]],
@@ -589,15 +664,7 @@ def assemble_step6_summary(
         br_ok and l_sha_case_match and all(r.get("loaded_imm_physics_sha_matches_canonical_imm") and r.get("input_imm_ckpt_sha_ok") and r.get("positions_unchanged_imm_to_end") and r.get("alive_mask_unchanged_imm_to_end") and r.get("lifetime_strictly_monotonic_no_restore") for r in br_ok)
     )
 
-    m_env_paired_all = True
-    m_env_by_seg: dict[int, set[str]] = {}
-    for r in can_ok + br_ok:
-        for i, h in enumerate(r.get("m_env_segment_shas", [])):
-            m_env_by_seg.setdefault(i, set()).add(str(h))
-    if m_env_by_seg and all(len(v) == 1 for v in m_env_by_seg.values()):
-        m_env_paired_all = True
-    else:
-        m_env_paired_all = False
+    m_env_paired_all, m_env_pairing_details = compute_step6_m_env_within_seed_pairing(can_ok, br_ok, seeds, classes, rec_arms, rule)
 
     manifests = build_step6_manifests(seeds, str(run_meta.get("git_head_at_pool") or (all_cv[0] if all_cv else "unknown")), is_official, run_meta.get("a3d_config_dict"))
     man_errs = []
@@ -703,6 +770,7 @@ def assemble_step6_summary(
         "pool_wall_time_by_wave_sec": run_meta.get("pool_wall_time_by_wave_sec"),
         "lesion_class_summaries": per_class_summary,
         "paired_recovery_arm_contrasts_descriptive": paired_contrasts,
+        **m_env_pairing_details,
         "canonical_vs_branch_wps_physics_sha_match_by_case": canonical_vs_branch_wps_sha,
         "canonical_compact_rows": [_compact_can(r) for r in can_ok],
         "branch_compact_rows": [_compact_br(r) for r in br_ok],

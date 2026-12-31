@@ -351,25 +351,121 @@ def test_step6_workers_subprocess_import_clean():
 
 
 def test_step6_official_artifact_integrity():
-    from ncalive_brain.microcircuit.a3d_hashes import verify_repo_freezes
+    from ncalive_brain.microcircuit.a3d_hashes import sha256_file, verify_repo_freezes
     assert STEP6_OFFICIAL_JSON.exists(), "official Step 6 artifact must exist"
     doc = json.loads(STEP6_OFFICIAL_JSON.read_text(encoding="utf-8"))
-    assert doc["is_official"] is True and doc["step6_advance_gate_pass"] is True
-    assert all(doc["step6_advance_gate_checks"].values()) and doc["step6_advance_gate_failed_checks"] == []
+    assert doc["is_official"] is True and doc["smoke_mode"] is False
+    # Gate truthfulness self-consistency (never mask a failed check or claim all True when False):
+    checks = doc["step6_advance_gate_checks"]
+    assert doc["step6_advance_gate_pass"] == all(checks.values())
+    assert doc["step6_advance_gate_failed_checks"] == [k for k, v in checks.items() if not v]
+    # Immutable official artifact records exact locked negative validity/denominator outcome (NOT advance pass):
+    validity_key = "pre_lesion_well_above_chance_and_measurable_deficit_and_denominators_locked"
+    assert doc["step6_advance_gate_pass"] is False
+    assert doc["step6_advance_gate_failed_checks"] == [validity_key]
+    assert all(v for k, v in checks.items() if k != validity_key) and sum(1 for v in checks.values() if v) == 20
+    # Locked thresholds / minimums / n_cut / input SHAs never changed post hoc:
+    rule_l = doc["validity_and_causal_rule_locked"]
+    assert rule_l["min_n_pre_valid_per_class"] == 5 and rule_l["min_n_measurable_deficit_per_class"] == 5 and rule_l["min_n_recovery_denominator_per_class"] == 5
+    assert rule_l["threshold_formula_id"] == "A5_calib_threshold_formula_v2_calib_min_based"
+    assert doc["n_cut_locked"] == 200
+    lock_p = ROOT / "docs/data/mc_a3d_step6_lock.json"
+    assert sha256_file(lock_p) == "ea55985e68cfc2c4a54fbbffe7069d141bb57894ee0c45cdac6d51f2ae9f840c"
+    assert doc["input_json_sha256"]["step6_lock"] == "ea55985e68cfc2c4a54fbbffe7069d141bb57894ee0c45cdac6d51f2ae9f840c"
+    assert doc["input_json_sha256"]["raw_results_jsonl"] == "799ae73d1c7de083941cd7903e72ed3c4567029477086df6b99c4c326420f5b3"
+    assert doc["git_head_at_pool"] == "d4fdb24bb12dd4133a680bf5b356893b74935076"
+    assert doc["assembly_provenance"]["no_simulation_rerun_in_assembly"] is True
+    # Exact measured per-class counts and internal arithmetic consistency with per-seed validity records:
+    expected_counts = {"random_control": (4, 3, 2), "targeted_pathway": (4, 5, 4), "regional_or_assembly": (4, 5, 3)}
+    assert doc["m_env_streams_paired_within_each_seed"] is True and doc["m_env_within_seed_paired_seed_count"] == 6
+    assert doc["lesion_cut_audit_index"] and len(doc["lesion_cut_audit_index"]) == 18 and all(x["line_count_matches_n_cut"] for x in doc["lesion_cut_audit_index"])
+    assert doc["viewer_step6"]["all_passed"] is True
+    for cls in LESION_CLASSES_3:
+        cs = doc["lesion_class_summaries"][cls]
+        pv = list(cs["per_seed_pre_and_deficit_validity"].values())
+        assert cs["n_pre_valid"] == sum(1 for v in pv if v["pre_valid"])
+        assert cs["n_measurable_acute_deficit"] == sum(1 for v in pv if v["measurable_acute_deficit"])
+        assert cs["n_recovery_denominator"] == sum(1 for v in pv if v["in_recovery_denominator"])
+        assert (cs["n_pre_valid"], cs["n_measurable_acute_deficit"], cs["n_recovery_denominator"]) == expected_counts[cls]
+    # Root cause pin: seeds 1000302 and 1000305 fail ONLY ridge_ro_bins_o majority margin (0.0 vs locked 0.03):
+    pre_by_s = {int(r["seed"]): r["pre_bundle"] for r in doc["canonical_compact_rows"]}
+    for s in (1000302, 1000305):
+        b = pre_by_s[s]
+        assert b["A_ro_777"] >= rule_l["pre_min_A_ro_hz"] and b["A_ro_ind"] >= rule_l["pre_min_A_ro_ind_hz"]
+        assert b["A_ridge_777"] >= rule_l["pre_min_ridge_acc"] and b["A_ridge_ci95_low_777"] > rule_l["pre_min_ridge_ci95_low"]
+        assert float(b["A_ridge_777"]) == float(b["A_ridge_majority_777"])
+        assert float(b["A_ridge_777"]) < float(b["A_ridge_majority_777"]) + float(rule_l["pre_ridge_above_majority_margin"])
     assert doc["manifests_all_valid"] is True and doc["manifest_validation_errors"] == []
     assert doc["comparison_type"] == "in_silico_model_reliance_only" and doc["biological_claim_ceiling"] == "algorithmic_level_only"
     assert doc["freeze_all_pins_ok"] is True and doc["freeze_verification_summary"]["all_pins_ok"] is True
     assert doc["e_experiments_run"] == 0 and doc["r1_structural_birth_admission_used_as_evidence"] is False
-    assert all(doc["canonical_vs_branch_wps_physics_sha_match_by_case"].values())
-    for cls in LESION_CLASSES_3:
-        assert cls in doc["lesion_class_summaries"]
-        cs = doc["lesion_class_summaries"][cls]
-        assert cs["n_recovery_denominator"] >= 5 and cs["n_pre_valid"] >= 5
+    assert len(doc["canonical_vs_branch_wps_physics_sha_match_by_case"]) == 18 and all(doc["canonical_vs_branch_wps_physics_sha_match_by_case"].values())
     for m in doc["summary_manifests"]:
         validate_manifest(m)
         assert m["comparison_type"] == "in_silico_model_reliance_only"
+        assert m["biological_claim_ceiling"] == "algorithmic_level_only"
     assert _contains_forbidden(doc) is None
     assert verify_repo_freezes()["all_pins_ok"] is True
+
+
+def test_step6_m_env_within_seed_pairing_helper_unit_and_negative_controls():
+    import copy
+    from ncalive_brain.microcircuit.a3d_step6_analysis import compute_step6_m_env_within_seed_pairing
+
+    classes = ["c0", "c1", "c2"]
+    arms = ["no_learning", "weight_only", "weight_plus_structure"]
+    rule = {"checkpoint_recovery_ticks": [100, 200, 300, 400]}
+    seeds = [101, 202]
+
+    def base_rows():
+        can, br = [], []
+        for s in seeds:
+            shas = [f"seed{s}_seg{i}" for i in range(4)]
+            for c in classes:
+                can.append({"seed": s, "lesion_class": c, "m_env_segment_shas": list(shas), "m_env_all_segments_match_pure_schedule": True})
+                for a in arms:
+                    br.append({"seed": s, "lesion_class": c, "recovery_arm": a, "m_env_segment_shas": list(shas), "m_env_all_segments_match_pure_schedule": True})
+        return can, br
+
+    can0, br0 = base_rows()
+    ok, det = compute_step6_m_env_within_seed_pairing(can0, br0, seeds, classes, arms, rule)
+    assert ok is True and det["m_env_within_seed_paired_seed_count"] == 2 and det["m_env_distinct_seed_stream_tuple_count"] == 2
+
+    # 1. One branch row mismatched on seed 2 only -> False:
+    can1, br1 = copy.deepcopy(can0), copy.deepcopy(br0)
+    br1[5]["m_env_segment_shas"][0] = "unpaired_other"
+    ok1, det1 = compute_step6_m_env_within_seed_pairing(can1, br1, seeds, classes, arms, rule)
+    assert ok1 is False and det1["m_env_within_seed_paired_seed_count"] == 1 and det1["m_env_streams_paired_within_each_seed"] is False
+
+    # 2. One canonical row mismatched on seed 1 -> False:
+    can2, br2 = copy.deepcopy(can0), copy.deepcopy(br0)
+    can2[1]["m_env_segment_shas"][3] = "bad_can_seg"
+    ok2, _ = compute_step6_m_env_within_seed_pairing(can2, br2, seeds, classes, arms, rule)
+    assert ok2 is False
+
+    # 3. Missing branch row on one seed -> False (row-count completeness fails even if remaining rows agree):
+    can3, br3 = copy.deepcopy(can0), copy.deepcopy(br0)
+    br3.pop(0)
+    ok3, det3 = compute_step6_m_env_within_seed_pairing(can3, br3, seeds, classes, arms, rule)
+    assert ok3 is False and det3["m_env_per_seed_row_counts_ok"] is False
+
+    # 4. Pure schedule mismatch flag on any row -> False:
+    can4, br4 = copy.deepcopy(can0), copy.deepcopy(br0)
+    br4[2]["m_env_all_segments_match_pure_schedule"] = False
+    ok4, det4 = compute_step6_m_env_within_seed_pairing(can4, br4, seeds, classes, arms, rule)
+    assert ok4 is False and det4["m_env_pure_schedule_mismatch_row_count"] == 1
+
+    # 5. Segment count shape mismatch -> False:
+    can5, br5 = copy.deepcopy(can0), copy.deepcopy(br0)
+    can5[0]["m_env_segment_shas"] = ["only_one"]
+    ok5, det5 = compute_step6_m_env_within_seed_pairing(can5, br5, seeds, classes, arms, rule)
+    assert ok5 is False and det5["m_env_segment_shape_bad_row_count"] == 1
+
+    # 6. Unexpected extra seed row -> False:
+    can6, br6 = copy.deepcopy(can0), copy.deepcopy(br0)
+    can6.append({"seed": 999, "lesion_class": "c0", "m_env_segment_shas": [f"seed999_seg{i}" for i in range(4)], "m_env_all_segments_match_pure_schedule": True})
+    ok6, det6 = compute_step6_m_env_within_seed_pairing(can6, br6, seeds, classes, arms, rule)
+    assert ok6 is False and det6["m_env_unexpected_seed_row_count"] == 1
 
 
 
