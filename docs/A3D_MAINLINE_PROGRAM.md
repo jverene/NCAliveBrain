@@ -927,3 +927,80 @@ Before official `--part run` (all Pools on clean pushed `HEAD == origin/main`, s
 
 - Targeted tests: `tests/test_mc_a3d_step4.py -k "not official_artifact"` plus Step 1, Step 2 (incl. official artifacts), and Step 3 (incl. official artifact) tests all pass (`59 passed`). New tests cover inner-flush segment lower/upper bounds, newline conservation, `segments_dropped_total` exact index identity, same-dir resume append-without-truncate, `revA` expected count `35` and indices `[1, 7]`, exact single-check failure attribution for each of the 4 A3b behavioral checks, `mr_mixed` non-gating of online `last10` / forgetting / `altA` with `original_A3_8` booleans confirmed `False` in details, `summarize_rev_calib_rows` pairing/integrity/missing-key behavior, and updated YAML SHA/`96` max-files lock.
 - Full pytest before A3b commit (excluding only not-yet-existing `test_step4_official_artifact_integrity`): `369 passed, 1 deselected (exit code 0, 256 s wall)`.
+
+
+## 11. Amendment A3c — pre-official fix of label-mirrored `revA` probe to non-redundant `A_orig` reversal difference-in-differences (committed and pushed before any official Step 4 life Pool)
+
+**Status and relationship to A3b stop rule.** A3b §10.6 pre-declared: if `rev-calib` mean `revA` gain is not positive at both reversal stage ends, STOP before official `--part run`, report negative `revA` calib evidence honestly, and do not further relax Check 4. That condition triggered on `--part rev-calib` run at commit `cade5b2` (Pool(4) wall `254.5 s`, `0` worker errors, `probe_integrity_all_ok=True`, life seeds `1_000_301..306` completely untouched — still ZERO official Step 4 life simulations exist). Official `--part run` was NOT started. Root-cause analysis then proved the `revA` check itself was mathematically degenerate (an exact sign-flipped duplicate of `A_orig`, not an independent probe and not a threshold calibration issue). A3c fixes that algebraic probe-definition bug pre-official, removes the redundant probe entirely, and replaces its clause with a strictly non-degenerate, non-label-mirrored reversal adaptation metric — it does NOT loosen `rev-calib` into a pass by tuning numbers, and it establishes a fresh pre-declared A3c calib proceed/stop rule below.
+
+### 11.1 A3b `rev-calib` attempt 1 measured outcome (preserved verbatim, never erased)
+
+- Artifact `docs/data/mc_a3d_step4_rev_calib.json` from commit `cade5b2` (`pool_code_versions = ["cade5b29e27dd5f3eed61bfca7595ed24de01cd4"]`):
+  - `n_calib_seeds = 2` (`A3D_CALIB_SEEDS[:2]` = `1_000_101, 1_000_102`), `n_calib_seeds_revA_gain_all_positive = 1`, `all_calib_seeds_revA_gain_positive = False`.
+  - `mean_gain_wps_minus_nl_by_stage` = `{"1": 3.977272727272725, "7": -0.156177156177157}` Hz.
+  - `per_seed_gain_by_stage`:
+    - seed `1000101`: stage `1` = `0.6724941724941615` Hz, stage `7` = `0.5815850815850787` Hz (both positive).
+    - seed `1000102`: stage `1` = `7.282051282051288` Hz, stage `7` = `-0.8939393939393927` Hz (stage `7` negative).
+  - `mean_gain_positive_at_all_revA_stages = False` -> A3b proceed rule failed. `probe_integrity_all_ok = True`, `life_seeds_untouched = True`, `is_official = False`.
+- Raw `wps` and `no_learning` values behind those gains (stage end `s`, `o_ro_diff_hz`):
+  - seed `1000101` `wps`: `s=1` `revA = +0.198`, `A_orig = -0.198`; `s=7` `revA = +0.641`, `A_orig = -0.641`.
+  - seed `1000101` `no_learning`: `s=1` `revA = -0.474`, `A_orig = +0.474`; `s=7` `revA = +0.059`, `A_orig = -0.059`.
+  - seed `1000102` `wps`: `s=1` `revA = +6.875`, `A_orig = -6.875`; `s=7` `revA = -0.656`, `A_orig = +0.656`.
+  - seed `1000102` `no_learning`: `s=1` `revA = -0.407`, `A_orig = +0.407`; `s=7` `revA = +0.238`, `A_orig = -0.238`.
+- Preservation: attempt-1 `REV_CALIB_JSON` is committed unchanged in the A3c pre-run git commit (immutable git blob), copied into lock `calib_adjustments` (`a3b_rev_calib_attempt_1_summary_full`), and embedded verbatim under `superseded_label_mirror_attempt_1` (summary, `per_seed_combined`, git head, SHA-256 before overwrite) by the A3c `part_rev_calib` writer.
+
+### 11.2 Exact algebraic proof that `revA_map` was a pure label mirror of `A_orig`
+
+- Measured identity: `max(abs(revA_o_ro_diff_hz + A_orig_o_ro_diff_hz))` across all `8` `(seed, arm, stage)` rows of attempt 1 is **`0.0`** (exact float zero, not approximate). Same for `o_anticip_diff` on mirrored `c_plus`.
+- Mechanistic reason in `ncalive_brain/microcircuit/a3d_task.py`:
+  - `cue = self.cue_at_trial(trial_idx, stream_seed=ss)` (line 329) is drawn purely from `(stream_seed, trial_idx)` — independent of `probe_c_plus_override`.
+  - `c_plus_eff` (line 337) is used ONLY in `y_target = int(cue == c_plus_eff)` (line 338).
+  - `rewarded` (line 344) uses `c_plus_base` (line 344 `bool(cue == c_plus_base)`), NOT `c_plus_eff`; `m_env` in `prepare_tick` uses `inf["rewarded"]` and `m_env_unrewarded_amplitude` (line 443). Sensory drive amplitudes depend on `cue` and `cue_set`, neither changed by `probe_c_plus_override`.
+- Therefore two `run_stream_on_frozen_clone` calls on the same frozen `eng` state with `probe_c_plus_override = c_A` vs `1 - c_A` and same `stream_seed=777` execute **bitwise-identical neural trajectories** (plasticity OFF) and score them on **exactly complementary label partitions** (`y_new = 1 - y_old`, so `m1_new == m0_old` and `m0_new == m1_old`). Hence `o_ro_diff(revA) = -o_ro_diff(A_orig)` and `o_anticip_diff(revA) = -o_anticip_diff(A_orig)` by elementary algebra.
+- Two consequences:
+  1. `revA_map` contributed **zero independent evidence**: it simulated the exact same 24 trials twice and negated the label vector.
+  2. Its A3b Check 4 clause `(revA_wps - revA_nl) > 0` was algebraically `(A_orig_nl - A_orig_wps) > 0`, i.e. **`A_orig_wps < A_orig_nl`** — demanding that `wps` original-A preference at stage end sit BELOW the non-learning control's residual preference. It rewarded negative original-A overshoot and penalized any small positive original-A residual (e.g. seed `1000102` `s=7` `A_orig` `wps = +0.656` vs `nl = -0.238` failed despite reversal-stage training). That is a defective operationalization of "reversal adaptation", not evidence that thresholds were too strict and must be lowered.
+
+### 11.3 A3c non-redundant reversal adaptation metric (Check 4 reversal clause)
+
+- On `cue_response` cue set `0` frozen probes, only ONE non-mirrored preference observable exists: `d(s) = A_orig` `o_ro_diff_hz` at stage end `s` = mean `O` readout-window rate on `cue == c_A` trials minus `cue == 1 - c_A` trials (positive = prefers original `c_A`, negative = prefers `c_rev`). Reversal adaptation across a reversal stage is the **experience-induced change (drop) in `d` during that stage**, not whether `d` crossed below a residual baseline.
+- Pre-reversal baseline stage indices: for each reversal stage `s_i` in `revA_probe_stage_indices(spec)` = `k_stage_indices(2, ...)` (`[1, 7]` at defaults), the immediately preceding stage `s_i - 1` (`[0, 6]`) has `k = ((s_i - 1) % 6) + 1 = 1` (`assoc_A`, `c_plus_stage_override = c_A` — original A contingency). So `s-1` is always the end of an original-A acquisition stage and `s` is the end of the immediately following reversal stage in both cycles (verified `stage_spec_at` and unit test `rev_calib_stage_indices(spec) == [0, 1, 6, 7]`).
+- Difference-in-differences formula (paired `no_learning` control for drift / background):
+  - `g_pre(s_i) = mean_seeds(d_wps(s_i - 1)) - mean_seeds(d_nl(s_i - 1))`
+  - `g_post(s_i) = mean_seeds(d_wps(s_i)) - mean_seeds(d_nl(s_i))`
+  - `reversal_drop_vs_nl(s_i) = g_pre(s_i) - g_post(s_i)` (= `[d_wps(s_i-1) - d_wps(s_i)] - [d_nl(s_i-1) - d_nl(s_i)]` linearity-identical) must be **`> 0.0` Hz at EVERY `s_i` in `[1, 7]`** on `weight_plus_structure` multi-seed mean.
+- What this requires mechanistically: during EACH reversal block (`s=1` and `s=7`), `wps` must reduce its original-A (`c_A`) preference relative to non-learning control drift more than `0` Hz, measured after the reversal block against its own pre-reversal level. It does NOT require negative overshoot below `no_learning` (partial reversal allowed and reported), and it does NOT penalize residual positive A beyond the measured drop. Equivalently `gain_pre(s_i) - gain_post(s_i) > 0` — the `A_orig` advantage over `no_learning` must shrink across the reversal stage, never an unlabeled mirror.
+- Probe budget effect: `A_orig` is ALREADY probed at every stage end in `worker_step4_curriculum_run` (`stage_probes` includes `A_orig` at `0..11`), so A3c adds ZERO new life probes or streams and REMOVES the redundant `revA_map` stream (`_do_stream("revA_map", ...)` deleted from curriculum worker). `expected_stream_probes_count(spec)` returns to `2*n_stages + len(altA) + len(assoc3rd)` = `24 + 4 + 5 = 33` stream probes at official spec (`+4` ridge = `37` total probes/life, vs `39` in A3b and `37` in original A3). `row_mechanical_checks_step4` uses `expected_stream_probes_count(sp)` so it checks `33` automatically.
+
+### 11.4 Exact A3c Step 4 behavioral gate (4 check keys unchanged in name; only Check 4 reversal clause and Check 4 details keys updated from A3b)
+
+- `behav_stability_overall_e_rate_bounds_all_rows` — unchanged (#1).
+- `behav_stage1_A_stream_learning_vs_no_learning_both_learners` — unchanged (#2).
+- `behav_persistent_A_mapping_frozen_probes` — unchanged from A3b (#3: `wps` multi-seed mean `A_orig` frozen `o_ro_diff_hz > 0` in `>= ceil(0.75*n_stages)` = `>= 9/12` stages).
+- `behav_frozen_reversal_B_and_routing_adaptation_vs_no_learning` — AND of:
+  - `rev_a_ok` (A3c): `reversal_drop_vs_nl(s_i) > 0.0` at all `revA_probe_stage_indices` (`[1, 7]`) as defined in §11.3.
+  - `b_ok` (unchanged from A3b): `B_map` frozen `o_ro_diff_hz` `wps - no_learning` at first `k=3` stage (`s = 2`) `> 0.0` Hz.
+  - `route_ok` (unchanged from A3b): `seq_or_route` frozen `o_ro_diff_hz` `wps - no_learning` at all `k=6` stages (`[5, 11]`) `> 0.0` Hz.
+  - `details` reversal keys are now `A_orig_gain_vs_nl_pre_reversal_hz`, `A_orig_gain_vs_nl_post_reversal_hz`, `reversal_A_orig_gain_drop_vs_nl_hz`, `revA_stage_indices` (replacing A3b's `revA_map_o_ro_gain_vs_nl_at_reversal_ends_hz`). `original_A3_8_online_last10_diagnostic_NOT_gated` retained verbatim. All non-gated items (forgetting, `wps` vs `wo`, `episodic_reset - wps`, `altA_map`, original A3.8 online booleans) remain ungated and reported. Mechanical gate and all `step4_mechanical_gate_checks` unchanged (except per-row stream probe count now `33` via formula).
+- YAML and `spec_params` unchanged in A3c: `configs/microcircuit/a3d_curriculum_4k.yaml` `config_sha256` stays `61af76b8851dd2c5601c70c6c619071ffa27ed7e32c819e3b4a869f15086e123`, `curriculum_spec_sha256` stays `a0916d4d5f6892a2dd4190b4936466097fd4221f703f9ed7119406e06bbdb8e4`. Lock `calib_adjustments` appends round `2` recording A3b attempt-1 failure, root cause, and A3c change; `calib_life_sanity` stays `None` until fresh A3c `calib-life` passes.
+
+### 11.5 Permanent regression guard against label-mirror probes and unit test updates
+
+- Added `test_probe_c_plus_override_is_pure_label_mirror_guard` (runs on real `N=400` frozen engine clone): verifies `probe_c_plus_override = 0` vs `1` gives `y_target` exact complements (`y0 == 1 - y1`), `o_ro_diff_hz` and `o_anticip_diff_hz` sums `< 1e-8` Hz (exact negatives up to float summation order), and equal `mean_o_ro_rate_hz` (`< 1e-6` Hz). Any future probe claiming to be an independent mapping stream while only flipping `probe_c_plus_override` on the same cue set/seed is now blocked by an explicit documented invariant test.
+- Updated `tests/test_mc_a3d_step4.py`: `expected_stream_probes_count == 33` and `rev_calib_stage_indices == [0, 1, 6, 7]` assertions; mock `A_orig` shaped with `k=1` pre-reversal values `a_ro_base + 2`, `k=2` reversal values `a_ro_base - 4`, other stages `a_ro_base`, and `no_learning` `0.3` flat (so `wps` reversal drop `6` vs `nl` `0` passes Check 4 and all 12 `wps` `A_orig` stay positive); `mr_b2` breaks `weight_only` `s=0` so `failed_checks` remains exact single Check #2 failure; `mr_b3` breaks `A_orig` outside `{0,1,6,7}` (`n_pos = 4 < 9`) so it fails ONLY Check #3 without touching reversal baselines; Check 4 single-failure tests cover all three sub-clauses (`rev_did` by raising `wps` post-reversal `A_orig` to `16.0` so drop becomes negative while `A_orig` stays positive, `B_map` at `s=2`, `seq_or_route` at `s=11`); `summarize_rev_calib_rows` unit test checks exact DiD pairing across shuffled rows, `lifetime_step_end == max_target_tick` integrity enforcement, and duplicate/missing-key rejection.
+
+### 11.6 A3c `rev-calib` and pre-official proceed chain (strict order)
+
+1. Commit & push A3c code/tests/lock (including attempt-1 `REV_CALIB_JSON` unchanged in git history) and A3c docs on clean tree with `HEAD == origin/main`.
+2. `--part rev-calib --calib-workers 4` (`Pool(4)`, clean pushed `HEAD == origin/main`): `4` jobs (`A3D_CALIB_SEEDS[:2]` x `{weight_plus_structure, no_learning}`, one arm per worker), continuous non-reset step from tick `0` to `38,400` (`s=7` stage end) with logging OFF and frozen `A_orig` stream probes (`777`, `24` trials) at `rev_calib_stage_indices = [0, 1, 6, 7]` only (4 probes per job, half the probe simulations of A3b `rev-calib` -> expect `~3.5–4 min` Pool wall). Writes new `docs/data/mc_a3d_step4_rev_calib.json` with `rev_calib_mode = "A3c_A_orig_reversal_DiD_drop"`, `summary`, `per_seed_combined`, `raw_rev_calib_rows`, and `superseded_label_mirror_attempt_1` carrying the full attempt-1 record.
+   - **Pre-declared A3c proceed rule:** proceed to commit `REV_CALIB_JSON` and run `--part calib-life` (and then official `--part run`) ONLY IF `summary["mean_reversal_drop_positive_at_both_stages"] is True` AND `summary["probe_integrity_all_ok"] is True`.
+   - **Pre-declared A3c STOP rule:** if `mean_reversal_drop_positive_at_both_stages` is `False` on calib seeds (non-degenerate DiD metric now — NOT a label-mirror artifact), STOP before any official life Pool and report negative calib reversal evidence to the user without further Check 4 edits.
+3. Commit & push `mc_a3d_step4_rev_calib.json` (+ A3c outcome append to docs/log) before next Pool so working tree is clean.
+4. Re-run `--part smoke` on final A3c code (`Pool(2)`, scaled `N=400`, verifies `33` stream probes and mechanical path in spawn Pool — required `step4_smoke_pass=True` on exact official-pool `code_version`). Commit anything only if tracked files changed (smoke writes gitignored paths only, so tree stays clean).
+5. `--part calib-life` (`Pool(4)`, `A3D_CALIB_SEEDS[0]` x 4 arms at `57,600` ticks, `33` stream + `4` ridge probes, inner-flush logger at `event_log_max_files=96`): must exit `0` with `logger_zero_drop_calib_ok=True` AND `row_mechanical_all_pass=True` in updated lock; commit & push updated `mc_a3d_step4_curriculum_lock.json` before official `--part run`.
+6. `--part viewer` fresh check (pre-test optional before official `--part run`, mandatory fresh after official `--part run`), `--part run` (`Pool(4)`, `24` official jobs on `A3D_LIFE_SEEDS`), `--part assemble` (zero re-simulation, verifies raw JSONL SHA, lock/seq_calib/YAML/rev_calib SHAs unchanged since Pool, all `72` snapshot file SHAs, viewer pass, manifests, `_contains_forbidden` None, freezes `all_pins_ok`), official integrity pytest and full pytest on clean committed code, then Step 4 closeout tables and docs.
+
+### 11.7 Pre-commit A3c verification
+
+- Step 4 pre-artifact suite (`tests/test_mc_a3d_step4.py -k "not official_artifact"`) after A3c edits: `15 passed` (all unit, label-mirror guard, mock gate, `part_assemble` tests pass).
+- Full pytest before A3c commit (`-k "not test_step4_official_artifact_integrity"` on clean `.py` code before docs append): `370 passed, 1 deselected (exit code 0, 257.61 s wall)`.

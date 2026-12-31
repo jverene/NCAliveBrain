@@ -90,8 +90,17 @@ def expected_stream_probes_count(spec_params: dict[str, Any]) -> int:
         2 * n_stages
         + len(altA_probe_stage_indices(spec_params))
         + len(assoc3rd_probe_stage_indices(spec_params))
-        + len(revA_probe_stage_indices(spec_params))
     )
+
+
+def rev_calib_stage_indices(spec_params: dict[str, Any]) -> list[int]:
+    out: set[int] = set()
+    for s_i in revA_probe_stage_indices(spec_params):
+        if int(s_i) < 1:
+            raise ValueError("reversal stage indices must be >= 1 for pre-reversal baseline stage")
+        out.add(int(s_i) - 1)
+        out.add(int(s_i))
+    return sorted(out)
 
 
 def window_class_diff(rates: list[float], ys: list[int]) -> tuple[float, int, int]:
@@ -978,11 +987,21 @@ def eval_step4_behavioral_gate(main_rows: list[dict[str, Any]], spec_params: dic
     n_pos_a_req = int(math.ceil(0.75 * n_stages))
     persist_a_ok = bool(n_pos_a_frozen >= n_pos_a_req)
 
-    rev_a_diffs_vs_nl = []
+    # A3c reversal readout: non-redundant difference-in-differences drop of A_orig preference across
+    # each reversal stage (s_i-1 is k=1 assoc_A, s_i is k=2 reverse_A) vs no_learning.
+    # (`probe_c_plus_override` flips ONLY y_target labels -> mirrored c_rev probes are exact negatives.)
+    rev_pre_gain_vs_nl = []
+    rev_post_gain_vs_nl = []
+    rev_drop_vs_nl = []
     for s_i in revA_probe_stage_indices(spec_params):
-        d_v = mean_probe_at_stage("weight_plus_structure", "revA_map", s_i, "o_ro_diff_hz") - mean_probe_at_stage("no_learning", "revA_map", s_i, "o_ro_diff_hz")
-        rev_a_diffs_vs_nl.append(float(d_v))
-    rev_a_ok = bool(len(rev_a_diffs_vs_nl) > 0 and all(d > 0.0 for d in rev_a_diffs_vs_nl))
+        if int(s_i) < 1:
+            raise ValueError("reversal stage index must be >= 1 for pre-reversal baseline")
+        g_pre = mean_probe_at_stage("weight_plus_structure", "A_orig", s_i - 1, "o_ro_diff_hz") - mean_probe_at_stage("no_learning", "A_orig", s_i - 1, "o_ro_diff_hz")
+        g_post = mean_probe_at_stage("weight_plus_structure", "A_orig", s_i, "o_ro_diff_hz") - mean_probe_at_stage("no_learning", "A_orig", s_i, "o_ro_diff_hz")
+        rev_pre_gain_vs_nl.append(float(g_pre))
+        rev_post_gain_vs_nl.append(float(g_post))
+        rev_drop_vs_nl.append(float(g_pre - g_post))
+    rev_a_ok = bool(len(rev_drop_vs_nl) > 0 and all(d > 0.0 for d in rev_drop_vs_nl))
 
     k3_list = k_stage_indices(3, n_stages, n_exp)
     b_intro_s = int(k3_list[0]) if k3_list else 0
@@ -1018,7 +1037,9 @@ def eval_step4_behavioral_gate(main_rows: list[dict[str, Any]], spec_params: dic
             "wps_A_orig_frozen_stream_o_ro_stage_means_hz": a_orig_ro_stage_means,
             "wps_n_positive_A_orig_frozen_stages": n_pos_a_frozen,
             "wps_n_positive_A_orig_frozen_required": n_pos_a_req,
-            "revA_map_o_ro_gain_vs_nl_at_reversal_ends_hz": rev_a_diffs_vs_nl,
+            "A_orig_gain_vs_nl_pre_reversal_hz": rev_pre_gain_vs_nl,
+            "A_orig_gain_vs_nl_post_reversal_hz": rev_post_gain_vs_nl,
+            "reversal_A_orig_gain_drop_vs_nl_hz": rev_drop_vs_nl,
             "revA_stage_indices": revA_probe_stage_indices(spec_params),
             "B_map_o_ro_gain_vs_nl_at_first_k3_end_hz": b_diff_vs_nl,
             "B_map_first_k3_stage_index": b_intro_s,
@@ -1117,6 +1138,7 @@ def summarize_rev_calib_rows(
     raw: list[dict[str, Any]], cal_seeds: list[int], spec_params: dict[str, Any]
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     st_indices = revA_probe_stage_indices(spec_params)
+    calib_st = rev_calib_stage_indices(spec_params)
     by_sa = {(int(r["seed"]), str(r["arm_label"])): r for r in raw}
     if len(by_sa) != len(raw):
         raise ValueError("rev-calib duplicate (seed, arm) rows")
@@ -1129,47 +1151,51 @@ def summarize_rev_calib_rows(
         r_nl = by_sa[(s, "no_learning")]
         if r_wps.get("error") or r_nl.get("error"):
             raise ValueError(f"rev-calib worker error on seed {s}")
-        gains_rev = {
-            str(s_i): float(
-                r_wps["per_stage"][str(s_i)]["revA_o_ro_diff_hz"] - r_nl["per_stage"][str(s_i)]["revA_o_ro_diff_hz"]
+        did_drop: dict[str, float] = {}
+        gain_by_stage: dict[str, float] = {}
+        for c_i in calib_st:
+            gain_by_stage[str(c_i)] = float(
+                r_wps["per_stage"][str(c_i)]["A_orig_o_ro_diff_hz"] - r_nl["per_stage"][str(c_i)]["A_orig_o_ro_diff_hz"]
             )
-            for s_i in st_indices
-        }
-        gains_orig = {
-            str(s_i): float(
-                r_wps["per_stage"][str(s_i)]["A_orig_o_ro_diff_hz"] - r_nl["per_stage"][str(s_i)]["A_orig_o_ro_diff_hz"]
-            )
-            for s_i in st_indices
-        }
+        for s_i in st_indices:
+            drop_wps = float(r_wps["per_stage"][str(s_i - 1)]["A_orig_o_ro_diff_hz"] - r_wps["per_stage"][str(s_i)]["A_orig_o_ro_diff_hz"])
+            drop_nl = float(r_nl["per_stage"][str(s_i - 1)]["A_orig_o_ro_diff_hz"] - r_nl["per_stage"][str(s_i)]["A_orig_o_ro_diff_hz"])
+            did_drop[str(s_i)] = float(drop_wps - drop_nl)
         per_seed.append(
             {
                 "seed": int(s),
-                "stages_probed": [int(s_i) for s_i in st_indices],
-                "revA_gain_wps_minus_nl_by_stage": gains_rev,
-                "revA_gain_all_positive": bool(gains_rev and all(v > 0.0 for v in gains_rev.values())),
-                "A_orig_gain_wps_minus_nl_by_stage": gains_orig,
+                "stages_probed": [int(c_i) for c_i in calib_st],
+                "reversal_drop_vs_nl_by_stage": did_drop,
+                "reversal_drop_all_positive": bool(did_drop and all(v > 0.0 for v in did_drop.values())),
+                "A_orig_gain_wps_minus_nl_by_stage": gain_by_stage,
                 "arms": {
-                    arm: {"per_stage": by_sa[(s, arm)]["per_stage"], "lifetime_step_end": int(by_sa[(s, arm)]["lifetime_step_end"])}
+                    arm: {
+                        "per_stage": by_sa[(s, arm)]["per_stage"],
+                        "lifetime_step_end": int(by_sa[(s, arm)]["lifetime_step_end"]),
+                        "max_target_tick": int(by_sa[(s, arm)]["max_target_tick"]),
+                    }
                     for arm in ("weight_plus_structure", "no_learning")
                 },
             }
         )
-    n_pos = sum(1 for r in per_seed if r["revA_gain_all_positive"])
+    n_pos = sum(1 for r in per_seed if r["reversal_drop_all_positive"])
     all_st = sorted({str(s_i) for s_i in st_indices}, key=lambda x: int(x))
-    mean_gain_by_stage = {
-        s_k: float(np.mean([r["revA_gain_wps_minus_nl_by_stage"][s_k] for r in per_seed])) for s_k in all_st
+    mean_drop_by_stage = {
+        s_k: float(np.mean([r["reversal_drop_vs_nl_by_stage"][s_k] for r in per_seed])) for s_k in all_st
     }
     integrity_all = bool(per_seed) and all(
-        v["weights_frozen_bitwise"] and v["probe_engine_untouched"] and v["revA_nonfinite_ok"] and v["life_nonfinite_ok"]
+        v["weights_frozen_bitwise"] and v["probe_engine_untouched"] and v["nonfinite_ok"] and v["life_nonfinite_ok"]
+        and int(a["lifetime_step_end"]) == int(a["max_target_tick"])
         for r in per_seed for a in r["arms"].values() for v in a["per_stage"].values()
     )
     summary = {
-        "all_calib_seeds_revA_gain_positive": bool(n_pos == len(per_seed)),
-        "n_calib_seeds_revA_gain_all_positive": int(n_pos),
+        "rev_calib_metric": "A3c difference-in-differences reversal drop of A_orig o_ro_diff_hz vs no_learning (non-redundant; mirrored label probes proven identical physics)",
+        "all_calib_seeds_reversal_drop_positive": bool(n_pos == len(per_seed)),
+        "n_calib_seeds_reversal_drop_all_positive": int(n_pos),
         "n_calib_seeds": len(per_seed),
-        "per_seed_gain_by_stage": {str(r["seed"]): r["revA_gain_wps_minus_nl_by_stage"] for r in per_seed},
-        "mean_gain_wps_minus_nl_by_stage": mean_gain_by_stage,
-        "mean_gain_positive_at_all_revA_stages": bool(mean_gain_by_stage and all(v > 0.0 for v in mean_gain_by_stage.values())),
+        "per_seed_reversal_drop_vs_nl_by_stage": {str(r["seed"]): r["reversal_drop_vs_nl_by_stage"] for r in per_seed},
+        "mean_reversal_drop_vs_nl_by_stage": mean_drop_by_stage,
+        "mean_reversal_drop_positive_at_both_stages": bool(mean_drop_by_stage and all(v > 0.0 for v in mean_drop_by_stage.values())),
         "probe_integrity_all_ok": bool(integrity_all),
     }
     return per_seed, summary

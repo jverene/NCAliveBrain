@@ -55,6 +55,7 @@ from ncalive_brain.microcircuit.a3d_step4_analysis import (
     expected_stream_probes_count,
     make_curriculum_lock_doc,
     revA_probe_stage_indices,
+    rev_calib_stage_indices,
     row_mechanical_checks_step4,
     summarize_rev_calib_rows,
     trials_to_adapt_from_rates,
@@ -657,14 +658,20 @@ def _mock_s4_row(arm: str, seed: int, spec: dict, cfg: A3DConfig) -> dict:
         stage_probes.append(sp_d)
 
     for s_i in range(n_stages):
-        add_sp("A_orig", s_i, a_ro_base)
+        if is_nl:
+            a_ro_val = 0.3
+        elif s_i % 6 == 0:
+            a_ro_val = a_ro_base + 2.0
+        elif s_i % 6 == 1:
+            a_ro_val = a_ro_base - 4.0
+        else:
+            a_ro_val = a_ro_base
+        add_sp("A_orig", s_i, a_ro_val)
         add_sp("B_map", s_i, a_ro_base + 1.0)
     for s_i in altA_probe_stage_indices(spec):
         add_sp("altA_map", s_i, a_ro_base + 0.5)
     for s_i in assoc3rd_probe_stage_indices(spec):
         add_sp("seq_or_route", s_i, a_ro_base + 0.2)
-    for s_i in revA_probe_stage_indices(spec):
-        add_sp("revA_map", s_i, a_ro_base + 0.5)
 
     ridge_probes = []
     for s_i, mname in ((0, "A_orig"), (n_stages - 1, "A_orig"), (n_stages - 1, "B_map"), (n_stages - 1, "seq_or_route")):
@@ -757,10 +764,11 @@ def test_mock_row_mechanical_gate_behavioral_and_assembly_all_pass_and_corruptio
     seeds = [int(s) for s in A3D_LIFE_SEEDS]
 
     # Sanity on locked default constants.
-    assert expected_stream_probes_count(spec) == 35
+    assert expected_stream_probes_count(spec) == 33
     assert assoc3rd_probe_stage_indices(spec) == [0, 4, 5, 6, 11]
     assert altA_probe_stage_indices(spec) == [3, 4, 9, 10]
     assert revA_probe_stage_indices(spec) == [1, 7]
+    assert rev_calib_stage_indices(spec) == [0, 1, 6, 7]
     assert expected_episodic_resets(57600, 1200) == 47
     assert len(expected_rewire_ticks(57600, 1000, 2000)) == 56
     assert curriculum_total_ticks(spec, 120) == 57600
@@ -797,7 +805,7 @@ def test_mock_row_mechanical_gate_behavioral_and_assembly_all_pass_and_corruptio
 
     mr_b2 = copy.deepcopy(main_rows)
     for r in mr_b2:
-        if r["arm_label"] == "weight_plus_structure":
+        if r["arm_label"] == "weight_only":
             for p in r["stage_probes"]:
                 if p["mapping"] == "A_orig" and int(p["stage_index"]) == 0:
                     p["o_ro_diff_hz"] = -10.0
@@ -808,20 +816,25 @@ def test_mock_row_mechanical_gate_behavioral_and_assembly_all_pass_and_corruptio
     for r in mr_b3:
         if r["arm_label"] == "weight_plus_structure":
             for p in r["stage_probes"]:
-                if p["mapping"] == "A_orig" and int(p["stage_index"]) >= 1:
+                if p["mapping"] == "A_orig" and int(p["stage_index"]) not in (0, 1, 6, 7):
                     p["o_ro_diff_hz"] = -2.0
     b3 = eval_step4_behavioral_gate(mr_b3, spec)
     assert b3["failed_checks"] == ["behav_persistent_A_mapping_frozen_probes"]
 
-    for mname, st_filter in (("revA_map", lambda s: True), ("B_map", lambda s: s == 2), ("seq_or_route", lambda s: s == 11)):
+    b4_cases = [
+        ("rev_did", lambda m, s: m == "A_orig" and s in (1, 7), 16.0),
+        ("B_map", lambda m, s: m == "B_map" and s == 2, -20.0),
+        ("seq_or_route", lambda m, s: m == "seq_or_route" and s == 11, -20.0),
+    ]
+    for tag, pred, val in b4_cases:
         mr_b4 = copy.deepcopy(main_rows)
         for r in mr_b4:
             if r["arm_label"] == "weight_plus_structure":
                 for p in r["stage_probes"]:
-                    if p["mapping"] == mname and st_filter(int(p["stage_index"])):
-                        p["o_ro_diff_hz"] = -20.0
+                    if pred(p["mapping"], int(p["stage_index"])):
+                        p["o_ro_diff_hz"] = val
         b4 = eval_step4_behavioral_gate(mr_b4, spec)
-        assert b4["failed_checks"] == ["behav_frozen_reversal_B_and_routing_adaptation_vs_no_learning"], (mname, b4["failed_checks"])
+        assert b4["failed_checks"] == ["behav_frozen_reversal_B_and_routing_adaptation_vs_no_learning"], (tag, b4["failed_checks"])
 
     # Assemble full summary with mock calib/lock/viewer/run_meta.
     lock_doc = make_curriculum_lock_doc(spec, True, cfg.config_sha256(), seeds, decide_sequence_variant([{"primary_target_acc": 0.7}] * 3, [{"gain_ro_diff_777": 4.0}] * 3), calib_life_sanity={"logger_zero_drop_calib_ok": True})
@@ -1045,36 +1058,74 @@ def test_summarize_rev_calib_rows_pairing_and_integrity():
     spec = default_step4_spec_params(variant="fallback_routing", c_A=0)
     assert spec["variant"] == "fallback_routing"
     st = revA_probe_stage_indices(spec)
+    cal_st = rev_calib_stage_indices(spec)
+    assert cal_st == [0, 1, 6, 7]
     cal = [1000101, 1000102]
     raw = []
+    # wps A_orig: high at pre-reversal (0, 6), drops at post-reversal (1, 7) by (8 + seed_off + s_i/7).
+    # nl A_orig: flat 0.3 everywhere -> drop_nl = 0.
     for s in cal:
-        for arm, base in (("weight_plus_structure", 10.0 + (s - 1000101)), ("no_learning", 1.0)):
+        s_off = s - cal[0]
+        for arm in ("weight_plus_structure", "no_learning"):
             ps = {}
-            for j, s_i in enumerate(st):
-                ps[str(s_i)] = {
-                    "revA_o_ro_diff_hz": base + (2 * j if arm == "weight_plus_structure" else j),
-                    "A_orig_o_ro_diff_hz": base + 2.0 + j,
+            for c_i in cal_st:
+                if arm == "no_learning":
+                    ro = 0.3
+                else:
+                    ro = (12.0 + s_off) if c_i in (0, 6) else (4.0 - s_off - 0.5 * (c_i // 7))
+                ps[str(c_i)] = {
+                    "A_orig_o_ro_diff_hz": ro,
+                    "A_orig_o_ant_diff_hz": ro,
                     "weights_frozen_bitwise": True,
                     "probe_engine_untouched": True,
-                    "revA_nonfinite_ok": True,
+                    "nonfinite_ok": True,
                     "life_nonfinite_ok": True,
                 }
-            raw.append({"seed": s, "arm_label": arm, "per_stage": ps, "lifetime_step_end": 38400})
+            raw.append({"seed": s, "arm_label": arm, "per_stage": ps, "lifetime_step_end": 38400, "max_target_tick": 38400})
     shuffled = [raw[3], raw[1], raw[2], raw[0]]
     per_seed, summ = summarize_rev_calib_rows(shuffled, cal, spec)
     assert [r["seed"] for r in per_seed] == cal
-    assert summ["n_calib_seeds_revA_gain_all_positive"] == 2
-    assert summ["all_calib_seeds_revA_gain_positive"] is True
+    assert summ["n_calib_seeds_reversal_drop_all_positive"] == 2
+    assert summ["all_calib_seeds_reversal_drop_positive"] is True
+    assert summ["mean_reversal_drop_positive_at_both_stages"] is True
     assert summ["probe_integrity_all_ok"] is True
-    # Exact expected means: s1 gains [9,10], s2 gains [10,11] -> mean [9.5, 10.5].
-    assert summ["mean_gain_wps_minus_nl_by_stage"] == {str(st[0]): 9.5, str(st[1]): 10.5}
-    assert per_seed[0]["revA_gain_wps_minus_nl_by_stage"] == {str(st[0]): 9.0, str(st[1]): 10.0}
-    assert per_seed[1]["revA_gain_wps_minus_nl_by_stage"] == {str(st[0]): 10.0, str(st[1]): 11.0}
+    # seed0 drops: s1: 12-4=8, s7: 12-3.5=8.5; seed1: s1: 13-3=10, s7: 13-2.5=10.5 -> means [9.0, 9.5].
+    assert summ["mean_reversal_drop_vs_nl_by_stage"] == {str(st[0]): 9.0, str(st[1]): 9.5}
+    assert per_seed[0]["reversal_drop_vs_nl_by_stage"] == {str(st[0]): 8.0, str(st[1]): 8.5}
+    assert per_seed[1]["reversal_drop_vs_nl_by_stage"] == {str(st[0]): 10.0, str(st[1]): 10.5}
 
     bad_int = copy.deepcopy(raw)
-    bad_int[0]["per_stage"][str(st[0])]["weights_frozen_bitwise"] = False
+    bad_int[0]["per_stage"][str(cal_st[0])]["weights_frozen_bitwise"] = False
     _, s_bad = summarize_rev_calib_rows(bad_int, cal, spec)
     assert s_bad["probe_integrity_all_ok"] is False
 
+    bad_T = copy.deepcopy(raw)
+    bad_T[1]["lifetime_step_end"] = 38399
+    _, s_bad2 = summarize_rev_calib_rows(bad_T, cal, spec)
+    assert s_bad2["probe_integrity_all_ok"] is False
+
     with pytest.raises(ValueError):
         summarize_rev_calib_rows(raw[:3], cal, spec)
+
+
+def test_probe_c_plus_override_is_pure_label_mirror_guard(small4):
+    # Locks the exact mathematical fact behind A3c: probe_c_plus_override flips ONLY y_target
+    # labels on identical sensory/m_env trajectories, so mirrored probes are exact negatives of
+    # o_ro_diff/o_anticip_diff and must NEVER be treated as independent evidence.
+    _, cs, topo, _ = small4
+    sd = _init_sd(cs, topo, seed=1000101)
+    eng = build_engine_from_org_sd(sd, device="cpu")
+    eng.plasticity_enabled = False
+    eng.rule.set_frozen(True)
+    p0 = run_stream_on_frozen_clone(
+        eng, n_trials=6, stream_seed=777, probe_c_plus_override=0, probe_cue_set_override=0,
+        phase_origin_tick=None, probe_mode_override="cue_response",
+    )
+    p1 = run_stream_on_frozen_clone(
+        eng, n_trials=6, stream_seed=777, probe_c_plus_override=1, probe_cue_set_override=0,
+        phase_origin_tick=None, probe_mode_override="cue_response",
+    )
+    assert abs(float(p0["o_ro_diff_hz"]) + float(p1["o_ro_diff_hz"])) < 1e-8
+    assert abs(float(p0["o_anticip_diff_hz"]) + float(p1["o_anticip_diff_hz"])) < 1e-8
+    assert abs(float(p0["mean_o_ro_rate_hz"]) - float(p1["mean_o_ro_rate_hz"])) < 1e-6
+    assert np.array_equal(np.asarray(p0["y_target"]), 1 - np.asarray(p1["y_target"]))

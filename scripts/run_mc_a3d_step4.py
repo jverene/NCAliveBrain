@@ -685,6 +685,11 @@ def part_rev_calib(args: argparse.Namespace) -> dict[str, Any]:
                     "num_threads": 1,
                 }
             )
+    prior_rev_doc = None
+    prior_rev_sha = None
+    if REV_CALIB_JSON.exists():
+        prior_rev_sha = sha256_file(REV_CALIB_JSON)
+        prior_rev_doc = json.loads(REV_CALIB_JSON.read_text(encoding="utf-8"))
     ctx = make_spawn_context()
     raw: list[dict[str, Any]] = []
     t0 = time.time()
@@ -707,7 +712,20 @@ def part_rev_calib(args: argparse.Namespace) -> dict[str, Any]:
         "calib_artifact": True,
         "seeds_used": [int(r["seed"]) for r in per_seed],
         "life_seeds_untouched": bool(set(r["seed"] for r in per_seed).isdisjoint(set(A3D_LIFE_SEEDS))),
+        "rev_calib_mode": "A3c_A_orig_reversal_DiD_drop",
         "summary": summary,
+        "superseded_label_mirror_attempt_1": (
+            {
+                "git_head": prior_rev_doc.get("git_head"),
+                "pool_code_versions": prior_rev_doc.get("pool_code_versions"),
+                "summary": prior_rev_doc.get("summary"),
+                "per_seed_combined": prior_rev_doc.get("per_seed_combined"),
+                "file_sha256_before_overwrite": prior_rev_sha,
+                "reason": "A3b revA label-mirror probe (probe_c_plus_override=1-c_A flips ONLY y_target labels -> revA_o_ro_diff_hz == -A_orig_o_ro_diff_hz exactly, max abs sum = 0.0) superseded pre-official by A3c A_orig reversal difference-in-differences drop. Negative A3b calib proceed check recorded verbatim and never deleted.",
+            }
+            if isinstance(prior_rev_doc, dict) and "mean_gain_positive_at_all_revA_stages" in (prior_rev_doc.get("summary") or {})
+            else (prior_rev_doc.get("superseded_label_mirror_attempt_1") if isinstance(prior_rev_doc, dict) else None)
+        ),
         "raw_rev_calib_rows": raw,
         "per_seed_combined": per_seed,
         "pool_wall_time_sec": float(pool_wall),

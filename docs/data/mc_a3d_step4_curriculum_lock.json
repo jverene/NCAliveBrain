@@ -184,6 +184,41 @@
       "reason": "A3b pre-official fix after calib-life attempt 1: wps dropped 1 segment (54,432 of 1,984,661 records, 902.1 MB written) at max_files=32 due to batch-level flush segment overshoot; online last10 oscillates while frozen probes cleanly measure A/B/reversal/routing learning and forgetting (AGENTS.md rule 9). Verified on calib seeds only before any official life Pool.",
       "logger_zero_drop_calib_ok": false,
       "row_mechanical_all_pass": false
+    },
+    {
+      "round_index": 2,
+      "stage": "A3c_pre_official_fix_label_mirror_revA_probe",
+      "config_sha256_unchanged": "61af76b8851dd2c5601c70c6c619071ffa27ed7e32c819e3b4a869f15086e123",
+      "spec_params_unchanged": true,
+      "curriculum_spec_sha256_unchanged": true,
+      "a3b_rev_calib_attempt_1_summary_full": {
+        "all_calib_seeds_revA_gain_positive": false,
+        "n_calib_seeds_revA_gain_all_positive": 1,
+        "n_calib_seeds": 2,
+        "per_seed_gain_by_stage": {
+          "1000101": {
+            "1": 0.6724941724941615,
+            "7": 0.5815850815850787
+          },
+          "1000102": {
+            "1": 7.282051282051288,
+            "7": -0.8939393939393927
+          }
+        },
+        "mean_gain_wps_minus_nl_by_stage": {
+          "1": 3.977272727272725,
+          "7": -0.156177156177157
+        },
+        "mean_gain_positive_at_all_revA_stages": false,
+        "probe_integrity_all_ok": true
+      },
+      "a3b_rev_calib_attempt_1_git_head": "cade5b29e27dd5f3eed61bfca7595ed24de01cd4",
+      "a3b_rev_calib_attempt_1_proceed_flag_mean_gain_positive_at_all_revA_stages": false,
+      "root_cause_proof": "max |revA_o_ro_diff_hz + A_orig_o_ro_diff_hz| == 0.0 over all 8 seed/arm/stage rows in attempt 1. probe_c_plus_override only alters y_target = int(cue == c_plus_eff) (a3d_task.py line 338) while cue, sensory drive, and rewarded/m_env use c_plus_base/stream_seed unchanged -> mirrored probes execute bitwise-identical neural trajectories on complementary label partitions -> o_ro_diff is exact negative. Thus revA wps-nl > 0 was algebraically A_orig_wps < A_orig_nl.",
+      "a3c_changes": "Removed mirrored revA_map stream from curriculum worker (stream probes 35 -> 33); Check 4 reversal component replaced by non-redundant difference-in-differences drop of A_orig o_ro_diff_hz across each reversal stage vs no_learning at s in revA=[1,7] ((A_orig_wps(s-1)-A_orig_wps(s)) - (A_orig_nl(s-1)-A_orig_nl(s))) > 0 Hz. B_map and seq_or_route Check 4 clauses, and Checks #1/#2/#3, unchanged from A3b. rev_calib worker now probes A_orig at rev_calib_stage_indices [0,1,6,7].",
+      "logger_zero_drop_calib_ok": false,
+      "row_mechanical_all_pass": false,
+      "note": "A3b pre-declared STOP rule triggered on calib revA mean at s=7 (-0.156 Hz); official life Pool NOT run. Label-mirror bug diagnosed and fixed pre-official with zero official life-seed simulations."
     }
   ],
   "note": "Deterministic pure content fields only; committed and pushed before official Pool runs."
