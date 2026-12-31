@@ -1339,8 +1339,10 @@ def part_assemble(args: argparse.Namespace) -> dict[str, Any]:
         }
         doc["superseded_official_attempt_1_logger_capacity_summary"] = a1_doc
         doc["cross_attempt_1_2_invariance"] = cross_block
-        doc["input_json_sha256"]["attempt1_summary"] = sha256_file(ATTEMPT1_SUMMARY_JSON)
-        doc["assembly_provenance"]["input_json_sha256"] = dict(doc["input_json_sha256"])
+        in_map = dict(doc.get("input_json_sha256") or doc.get("assembly_provenance", {}).get("input_json_sha256") or {})
+        in_map["attempt1_summary"] = sha256_file(ATTEMPT1_SUMMARY_JSON)
+        doc["input_json_sha256"] = dict(in_map)
+        doc["assembly_provenance"]["input_json_sha256"] = dict(in_map)
     doc["freeze_verification_summary"] = {
         "all_pins_ok": bool(fz["all_pins_ok"]),
         "n_unique_code_files_pinned": fz.get("n_unique_code_files_pinned"),

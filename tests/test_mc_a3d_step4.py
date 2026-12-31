@@ -1161,3 +1161,73 @@ def test_config_leaf_diff_and_snapshot_tensor_sha_helpers(tmp_path):
     _scf(sd_mod, str(p3))
     s3 = snapshot_physics_tensor_sha256(_lcf(str(p3), map_location="cpu"))
     assert s3 != s1
+
+
+
+def test_part_assemble_official_cross_attempt_handles_nested_input_sha(tmp_path, monkeypatch):
+    import argparse
+    import importlib.util
+    from ncalive_brain.microcircuit.a3d_hashes import sha256_file
+
+    spec_loader = importlib.util.spec_from_file_location("run_mc_a3d_step4_cross_mod", str(ROOT / "scripts/run_mc_a3d_step4.py"))
+    mod = importlib.util.module_from_spec(spec_loader)
+    spec_loader.loader.exec_module(mod)
+
+    cfg = A3DConfig.from_yaml(str(STEP4_YAML))
+    lock_p = tmp_path / "lock.json"
+    lock_p.write_text("{}", encoding="utf-8")
+    calib_p = tmp_path / "calib.json"
+    calib_p.write_text("{}", encoding="utf-8")
+    yml_p = tmp_path / "cfg.yaml"
+    cfg.save_yaml(str(yml_p))
+    viewer_p = tmp_path / "viewer.json"
+    viewer_p.write_text('{"all_passed": true}', encoding="utf-8")
+    snap_f = tmp_path / "snap.pt"
+    snap_f.write_bytes(b"fake_snap_bytes")
+    snap_sha = sha256_file(snap_f)
+    a1_cfg = cfg.to_dict()
+    a1_cfg["runtime"]["event_log_max_files"] = 96
+    a1_sum = {
+        "snapshot_physics_tensor_sha256_by_key": {"k1": "t1"},
+        "a3d_config_dict_at_attempt1": a1_cfg,
+        "raw_results_jsonl_backup_gitignored_path": None,
+    }
+    a1_p = tmp_path / "a1.json"
+    a1_p.write_text(json.dumps(a1_sum), encoding="utf-8")
+    raw_p = tmp_path / "raw.jsonl"
+    row0 = {"role": "main", "arm_label": "weight_plus_structure", "seed": 1, "snapshot_index": [{"path": str(snap_f), "file_sha256": snap_sha}], "stage_probes": [], "ridge_probes": []}
+    raw_p.write_text(json.dumps(row0) + "\n", encoding="utf-8")
+    part_done = {
+        "smoke_mode": False, "is_official": True, "raw_jsonl_path": str(raw_p), "raw_jsonl_sha256": sha256_file(raw_p),
+        "raw_row_count": 1, "input_json_sha256": {"lock": sha256_file(lock_p), "seq_calib": sha256_file(calib_p), "yaml": sha256_file(yml_p)},
+        "git_head_at_pool": "pool_sha",
+    }
+    pd_p = tmp_path / "pd.json"
+    pd_p.write_text(json.dumps(part_done), encoding="utf-8")
+
+    fake_doc = {
+        "is_official": True, "step4_mechanical_gate_pass": True, "step4_behavioral_gate_pass": True,
+        "step4_advance_gate_pass": True, "step4_advance_gate_failed_checks": [], "step4_per_row_check_failures": {},
+        "manifests_all_valid": True, "freeze_all_pins_ok": True,
+        "assembly_provenance": {"input_json_sha256": {"lock": "l", "seq_calib": "c", "yaml": "y", "rev_calib": None, "viewer": "v"}},
+    }
+    monkeypatch.setattr(mod, "LOCK_JSON", lock_p)
+    monkeypatch.setattr(mod, "SEQ_CALIB_JSON", calib_p)
+    monkeypatch.setattr(mod, "STEP4_YAML", yml_p)
+    monkeypatch.setattr(mod, "REV_CALIB_JSON", tmp_path / "no_rev.json")
+    monkeypatch.setattr(mod, "ATTEMPT1_SUMMARY_JSON", a1_p)
+    out_off = tmp_path / "official_out.json"
+    monkeypatch.setattr(mod, "OFFICIAL_JSON", out_off)
+    monkeypatch.setattr(mod, "assemble_step4_summary", lambda *a, **kw: dict(fake_doc))
+    monkeypatch.setattr(mod, "verify_repo_freezes", lambda *a, **kw: {"all_pins_ok": True})
+    monkeypatch.setattr(mod, "code_version", lambda: "asm_sha")
+    monkeypatch.setattr(mod, "load_checkpoint_file", lambda *a, **kw: {"fake": 1})
+    monkeypatch.setattr(mod, "snapshot_physics_tensor_sha256", lambda sd: "t1")
+
+    args = argparse.Namespace(part_done=str(pd_p), viewer_json=str(viewer_p), out_json=str(out_off), replace_pre_official=False)
+    doc = mod.part_assemble(args)
+    assert out_off.exists() and doc["is_official"] is True
+    assert doc["input_json_sha256"]["attempt1_summary"] == sha256_file(a1_p)
+    assert doc["assembly_provenance"]["input_json_sha256"]["attempt1_summary"] == sha256_file(a1_p)
+    assert doc["input_json_sha256"]["lock"] == "l"
+    assert doc["cross_attempt_1_2_invariance"]["only_event_log_max_files_changed_in_config"] is True
