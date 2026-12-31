@@ -161,6 +161,47 @@ def select_l1_mech_lr(l1_summaries: list[dict[str, Any]]) -> dict[str, Any]:
     return dict(best)
 
 
+def check_gate_consistency(
+    l0_rows: list[dict[str, Any]],
+    l1_rows: list[dict[str, Any]],
+    frozen_sha: str,
+    expected_topology_sha: str,
+    expected_seeds: list[int],
+) -> dict[str, Any]:
+    """Pure string/boolean consistency checks across persisted L0 and L1 official gate rows.
+
+    Uses strict string equality on hex SHA-256 fields (never float conversion). Checks exact seed
+    sets with no duplicates, frozen config SHA match on all rows, shared topology SHA, and identical
+    initial physical-state SHA between L0 and L1 rows per seed.
+    """
+    exp = sorted(int(s) for s in expected_seeds)
+    l0_seeds = sorted(int(r["seed"]) for r in l0_rows)
+    l1_seeds = sorted(int(r["seed"]) for r in l1_rows)
+    seeds_exact = bool(l0_seeds == exp and l1_seeds == exp)
+
+    frozen_cfg_all_match = bool(
+        len(l0_rows) > 0
+        and all(str(r.get("cfg_sha256", "")) == str(frozen_sha) for r in l0_rows)
+        and all(bool(r.get("frozen_config_sha_match")) for r in l1_rows)
+        and all(str(r.get("effective_a3d_cfg_sha256", "")) == str(frozen_sha) for r in l1_rows)
+        and all(str(r.get("a3d_cfg_sha256_nominal", "")) == str(frozen_sha) for r in l1_rows)
+    )
+    all_rows = list(l0_rows) + list(l1_rows)
+    topo_sha_all_match = bool(len(all_rows) > 0 and all(str(r.get("topology_sha256")) == str(expected_topology_sha) for r in all_rows))
+    init_shas_ok = bool(
+        seeds_exact
+        and all(len({r["init_phys_state_sha256"] for r in all_rows if int(r["seed"]) == int(s)}) == 1 for s in exp)
+    )
+    all_consistent = bool(seeds_exact and frozen_cfg_all_match and topo_sha_all_match and init_shas_ok)
+    return {
+        "gate_seeds_exact_match_no_duplicates": seeds_exact,
+        "frozen_config_sha_all_match": frozen_cfg_all_match,
+        "topology_sha_all_match": topo_sha_all_match,
+        "l0_l1_initial_physical_state_bitwise_identical_per_seed": init_shas_ok,
+        "all_consistent": all_consistent,
+    }
+
+
 def eval_l1_official(per_seed: list[dict[str, Any]], n_min: int = 5) -> dict[str, Any]:
     n = len(per_seed)
     g777 = [float(d["gain_777"]) for d in per_seed]

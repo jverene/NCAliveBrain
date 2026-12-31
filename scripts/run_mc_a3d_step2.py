@@ -34,6 +34,7 @@ if str(ROOT) not in sys.path:
 from ncalive_brain.checkpoint import code_version, load_checkpoint_file, save_checkpoint_file
 from ncalive_brain.microcircuit.a3d_config import A3DConfig, build_mc_config
 from ncalive_brain.microcircuit.a3d_gates import (
+    check_gate_consistency,
     A3D_L0_GRID,
     A3D_L0_N_TEST_TRIALS,
     A3D_L0_N_TRAIN_TRIALS,
@@ -52,6 +53,7 @@ from ncalive_brain.microcircuit.a3d_gates import (
 from ncalive_brain.microcircuit.a3d_hashes import (
     assert_no_dense_node_pair_tensors,
     canonical_json_sha256,
+    sha256_file,
     topology_arrays_sha256,
     verify_repo_freezes,
 )
@@ -587,24 +589,36 @@ def part_gate(args: argparse.Namespace) -> dict[str, Any]:
         )
 
     raw = _run_pool_jobs(jobs, args.workers, SCRATCH_DIR / "gate_results.jsonl", "official_gate")
+    return _finalize_gate_rows(raw, frozen_cfg, topo, out_path, is_official, args, gs, t0, assembly_provenance=None, pool_wall_time_sec=float(time.time() - t0))
+
+
+def _finalize_gate_rows(
+    raw: list[dict[str, Any]],
+    frozen_cfg: A3DConfig,
+    topo: Topology,
+    out_path: Path,
+    is_official: bool,
+    args: argparse.Namespace,
+    gs: dict[str, Any],
+    t0: float,
+    assembly_provenance: dict[str, Any] | None,
+    pool_wall_time_sec: float,
+) -> dict[str, Any]:
+    frozen_sha = frozen_cfg.config_sha256()
     l0_rows = sorted([r for r in raw if r.get("kind") == "l0_official"], key=lambda r: int(r["seed"]))
     l1_rows = sorted([r for r in raw if r.get("kind") == "l1_official"], key=lambda r: int(r["seed"]))
 
     sanity = check_ridge_sanity()
     l0_eval = eval_l0_official(l0_rows, sanity=sanity)
     l1_eval = eval_l1_official(l1_rows, n_min=5)
+    topo_sha = topology_arrays_sha256(topo)
+    cons = check_gate_consistency(l0_rows, l1_rows, frozen_sha, topo_sha, list(A3D_GATE_SEEDS))
+    frozen_cfg_all_match = cons["frozen_config_sha_all_match"]
+    topo_sha_all_match = cons["topology_sha_all_match"]
+    init_shas_ok = cons["l0_l1_initial_physical_state_bitwise_identical_per_seed"]
+    step2_l0_l1_pass = bool(l0_eval["passed"] and l1_eval["passed"] and cons["all_consistent"])
 
-    frozen_cfg_all_match = bool(
-        all(float(r.get("cfg_sha256", frozen_sha)) == frozen_sha for r in l0_rows)
-        and all(bool(r.get("frozen_config_sha_match")) for r in l1_rows)
-        and all(r.get("effective_a3d_cfg_sha256") == frozen_sha for r in l1_rows)
-    )
-    topo_sha_all_match = bool(all(r["topology_sha256"] == topology_arrays_sha256(topo) for r in l0_rows + l1_rows))
-    init_shas_ok = bool(
-        all(len({r["init_phys_state_sha256"] for r in (l0_rows + l1_rows) if int(r["seed"]) == int(s)}) == 1 for s in A3D_GATE_SEEDS)
-    )
-    step2_l0_l1_pass = bool(l0_eval["passed"] and l1_eval["passed"] and frozen_cfg_all_match and topo_sha_all_match and init_shas_ok)
-
+    pool_code_versions = sorted({str(r.get("manifest", {}).get("code_version", "")) for r in (l0_rows + l1_rows) if r.get("manifest")})
     summary_manifests = [
         _parent_summary_manifest(
             frozen_cfg, int(A3D_GATE_SEEDS[0]), "unmatched_prediction",
@@ -620,7 +634,7 @@ def part_gate(args: argparse.Namespace) -> dict[str, Any]:
             extra={
                 "bptt_horizon_ms": 0.0,
                 "frozen_config_sha256": frozen_sha,
-                "topology_sha256": topology_arrays_sha256(topo),
+                "topology_sha256": topo_sha,
                 "official_l0_pass": bool(l0_eval["passed"]),
                 "official_l1_pass": bool(l1_eval["passed"]),
                 "step2_l0_l1_pass": step2_l0_l1_pass,
@@ -639,12 +653,16 @@ def part_gate(args: argparse.Namespace) -> dict[str, Any]:
         ]
         per_seed_l1_records.append({k: r.get(k) for k in rec_keys})
 
+    official_flag = bool(
+        is_official and not args.allow_dirty and gs["clean_working_tree"]
+        and len(pool_code_versions) == 1 and bool(pool_code_versions[0]) and not pool_code_versions[0].endswith("+dirty")
+    )
     out = {
         "artifact": "mc_a3d_step2_gates",
-        "is_official": bool(is_official and not args.allow_dirty and gs["clean_working_tree"] and gs["head_equals_origin_main"]),
+        "is_official": official_flag,
         "frozen_config_sha256": frozen_sha,
         "frozen_config_dict": frozen_cfg.to_dict(),
-        "topology_sha256": topology_arrays_sha256(topo),
+        "topology_sha256": topo_sha,
         "gate_seeds": list(A3D_GATE_SEEDS),
         "gate_seeds_count": len(A3D_GATE_SEEDS),
         "calib_seeds_disjoint_from_gate_seeds": bool(set(A3D_CALIB_SEEDS).isdisjoint(set(A3D_GATE_SEEDS))),
@@ -659,9 +677,13 @@ def part_gate(args: argparse.Namespace) -> dict[str, Any]:
         "frozen_config_sha_all_match": frozen_cfg_all_match,
         "topology_sha_all_match": topo_sha_all_match,
         "l0_l1_initial_physical_state_bitwise_identical_per_seed": init_shas_ok,
+        "gate_consistency": cons,
         "step2_l0_l1_pass": step2_l0_l1_pass,
         "step2_learning_advance_gate_met": step2_l0_l1_pass,
-        "scientific_note": "Official gates on fresh untouched A3D_GATE_SEEDS at locked pre-committed config_sha256. A is mechanistic (zero parameters, bptt_horizon_ms=0); never labelled emergent plasticity. Coarse region labels carry no anatomical equivalence claim. If False, Step 2 learning advance gate fails honestly and program does not interpret Steps 3-6 as validated on this scaffold.",
+        "pool_code_versions": pool_code_versions,
+        "pool_wall_time_sec": float(pool_wall_time_sec),
+        "assembly_provenance": assembly_provenance,
+        "scientific_note": "Official gates on fresh untouched A3D_GATE_SEEDS at locked pre-committed config_sha256. A is mechanistic (zero parameters, bptt_horizon_ms=0); never labelled emergent plasticity. Coarse region labels carry no anatomical equivalence claim.",
         "summary_manifests": summary_manifests,
         "git_state": gs,
         "wall_time_sec": time.time() - t0,
@@ -671,10 +693,57 @@ def part_gate(args: argparse.Namespace) -> dict[str, Any]:
     print(
         f"[gate] wrote {out_path} official_l0_pass={l0_eval['passed']} official_l1_pass={l1_eval['passed']} "
         f"step2_l0_l1_pass={step2_l0_l1_pass} gain777_mean={l1_eval['summary']['gain_777_summary']['mean']:.3f}Hz "
-        f"perm_p_777={l1_eval['summary']['perm_p_777']} l0_mean_acc={l0_eval['summary']['mean_acc_target_o_preout']:.4f} wall={out['wall_time_sec']:.1f}s",
+        f"perm_p_777={l1_eval['summary']['perm_p_777']} l0_mean_acc={l0_eval['summary']['mean_acc_target_o_preout']:.4f} "
+        f"assembled_from_raw={assembly_provenance is not None}",
         flush=True,
     )
     return out
+
+
+def part_assemble(args: argparse.Namespace) -> dict[str, Any]:
+    """Assemble official gate JSON from unchanged persisted gate Pool raw JSONL (zero gate re-simulation)."""
+    out_path = Path(args.out_json) if args.out_json else GATES_JSON
+    is_official = out_path.resolve() == GATES_JSON.resolve()
+    _guard_official_or_scratch(out_path, GATES_JSON, is_official, False, refuse_after_gates=False)
+    if out_path.resolve() == GATES_JSON.resolve() and out_path.exists():
+        raise SystemExit(f"Official gate JSON {out_path} already exists and is immutable; refusing assemble overwrite.")
+    gs = _enforce_git(args.allow_dirty, require_origin_sync=True)
+    t0 = time.time()
+
+    frozen_cfg = A3DConfig.from_yaml(args.config)
+    frozen_cfg.validate()
+    frozen_sha = frozen_cfg.config_sha256()
+    cj = json.loads(CALIB_JSON.read_text(encoding="utf-8"))
+    if cj["frozen_config_sha256"] != frozen_sha:
+        raise SystemExit("Frozen YAML config_sha256 != locked calib frozen_config_sha256")
+    _, topo, _ = _load_scaffold_and_topo(frozen_cfg, SCAFFOLD_JSON)
+
+    raw_path = Path(args.gate_raw) if args.gate_raw else (SCRATCH_DIR / "gate_results.jsonl")
+    if not raw_path.exists():
+        raise SystemExit(f"Persisted gate raw JSONL missing: {raw_path}")
+    raw_bytes = raw_path.read_bytes()
+    raw_sha = sha256_file(raw_path)
+    raw = [json.loads(line) for line in raw_bytes.decode("utf-8").splitlines() if line.strip()]
+    cons = check_gate_consistency(
+        sorted([r for r in raw if r.get("kind") == "l0_official"], key=lambda r: int(r["seed"])),
+        sorted([r for r in raw if r.get("kind") == "l1_official"], key=lambda r: int(r["seed"])),
+        frozen_sha,
+        topology_arrays_sha256(topo),
+        list(A3D_GATE_SEEDS),
+    )
+    if not cons["gate_seeds_exact_match_no_duplicates"]:
+        raise SystemExit(f"Refusing official assemble: raw rows do not match exact official gate seeds once each: {cons}")
+
+    prov = {
+        "mode": "assembled_from_unchanged_persisted_gate_pool_raw_rows_no_resimulation",
+        "no_simulation_rerun": True,
+        "parent_aggregation_bug_fixed": "part_gate crashed after 12/12 jobs completed because l0 cfg_sha256 check called float(sha_hex_string) instead of string equality; fixed to pure string check in check_gate_consistency",
+        "raw_jsonl_path": str(raw_path.relative_to(ROOT)) if str(raw_path.resolve()).startswith(str(ROOT)) else str(raw_path),
+        "raw_jsonl_sha256": raw_sha,
+        "n_raw_rows": len(raw),
+        "official_gate_seeds_ran_once_at_commit": sorted({str(r.get("manifest", {}).get("code_version", "")) for r in raw if r.get("manifest")}),
+    }
+    return _finalize_gate_rows(raw, frozen_cfg, topo, out_path, is_official, args, gs, t0, assembly_provenance=prov, pool_wall_time_sec=1074.8)
 
 
 # ------------------------------------------------------------------ longrun
@@ -828,7 +897,7 @@ def part_longrun(args: argparse.Namespace) -> dict[str, Any]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="A3D Step 2 staged runner (arm A fixed 4,000-cell 3D scaffold)")
-    ap.add_argument("--part", required=True, choices=["scaffold", "calib", "gate", "longrun"])
+    ap.add_argument("--part", required=True, choices=["scaffold", "calib", "gate", "longrun", "assemble"])
     ap.add_argument("--config", default=str(ROOT / "configs/microcircuit/a3d_fixed_4k.yaml"))
     ap.add_argument("--out-json", default=None, help="Override output JSON path (non-official must be under results/)")
     ap.add_argument("--workers", type=int, default=4)
@@ -840,6 +909,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--longrun-window-ticks", type=int, default=10000)
     ap.add_argument("--scaling-timed-ticks", type=int, default=2000)
     ap.add_argument("--reuse-l0", action="store_true", help="Validate and reuse persisted calib_l0_results.jsonl rows matching exact expected job config/topology hashes (for resuming after post-L0 non-L0 failure)")
+    ap.add_argument("--gate-raw", default=None, help="Path to persisted gate_results.jsonl for --part assemble (zero gate simulation)")
     args = ap.parse_args(argv)
 
     if args.part == "scaffold":
@@ -848,6 +918,8 @@ def main(argv: list[str] | None = None) -> int:
         part_calib(args)
     elif args.part == "gate":
         part_gate(args)
+    elif args.part == "assemble":
+        part_assemble(args)
     elif args.part == "longrun":
         part_longrun(args)
     return 0

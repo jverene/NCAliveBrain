@@ -735,6 +735,30 @@ print("OK_CLEAN_A_RUNTIME")
     assert "OK_CLEAN_A_RUNTIME" in out.stdout
 
 
+def test_gate_consistency_hex_sha_strings_unit():
+    from ncalive_brain.microcircuit.a3d_gates import check_gate_consistency
+
+    fsha = "cd6b0d" + "a" * 58
+    tsha = "e6945a" + "b" * 58
+    seeds = [1000201 + i for i in range(6)]
+    l0 = [{"seed": s, "cfg_sha256": fsha, "topology_sha256": tsha, "init_phys_state_sha256": f"s{s}"} for s in seeds]
+    l1 = [
+        {
+            "seed": s, "frozen_config_sha_match": True, "effective_a3d_cfg_sha256": fsha,
+            "a3d_cfg_sha256_nominal": fsha, "topology_sha256": tsha, "init_phys_state_sha256": f"s{s}",
+        }
+        for s in seeds
+    ]
+    c = check_gate_consistency(l0, l1, fsha, tsha, seeds)
+    assert c["all_consistent"] and c["gate_seeds_exact_match_no_duplicates"]
+    assert not check_gate_consistency(l0[:-1], l1, fsha, tsha, seeds)["all_consistent"]
+    bad = [dict(r) for r in l0]
+    bad[0]["cfg_sha256"] = "0" * 64
+    assert not check_gate_consistency(bad, l1, fsha, tsha, seeds)["frozen_config_sha_all_match"]
+    dup = list(l0) + [dict(l0[0])]
+    assert not check_gate_consistency(dup, l1, fsha, tsha, seeds)["gate_seeds_exact_match_no_duplicates"]
+
+
 def test_gate_pure_rules_and_low_convergence_label():
     assert len(A3D_L0_GRID) == 4 and A3D_MECH_LR_GRID == [0.005, 0.015, 0.03]
     assert low_convergence_label_if_low(2, 5) == LOW_CONVERGENCE_LABEL_VERBATIM
