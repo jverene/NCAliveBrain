@@ -356,3 +356,44 @@ def test_step6_official_artifact_integrity():
         assert m["comparison_type"] == "in_silico_model_reliance_only"
     assert _contains_forbidden(doc) is None
     assert verify_repo_freezes()["all_pins_ok"] is True
+
+
+
+def test_step6_runner_dict_key_flows_static_consistency():
+    import ast
+
+    tree = ast.parse((ROOT / "scripts/run_mc_a3d_step6.py").read_text(encoding="utf-8"))
+    funcs = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
+
+    def sub_keys(fn_name: str, var_names: set[str]) -> set[str]:
+        out: set[str] = set()
+        for sub in ast.walk(funcs[fn_name]):
+            if isinstance(sub, ast.Subscript) and isinstance(sub.value, ast.Name) and sub.value.id in var_names and isinstance(sub.slice, ast.Constant):
+                if isinstance(sub.slice.value, str):
+                    out.add(sub.slice.value)
+        return out
+
+    ret_keys: set[str] = set()
+    for n in ast.walk(funcs["_load_step4_pre_lesion_snapshots"]):
+        if isinstance(n, ast.Return) and isinstance(n.value, ast.Dict):
+            ret_keys |= {k.value for k in n.value.keys if isinstance(k, ast.Constant) and isinstance(k.value, str)}
+    assert ret_keys
+    for fn in ("part_prepare", "part_smoke", "part_run", "part_assemble"):
+        assert sub_keys(fn, {"s4", "s4_now"}).issubset(ret_keys), fn
+
+    lock_keys: set[str] = set()
+    for n in ast.walk(funcs["part_prepare"]):
+        if isinstance(n, ast.Assign) and isinstance(n.value, ast.Dict):
+            for tg in n.targets:
+                if isinstance(tg, ast.Name) and tg.id == "doc":
+                    lock_keys |= {k.value for k in n.value.keys if isinstance(k, ast.Constant) and isinstance(k.value, str)}
+    for fn in ("part_prepare", "part_smoke", "part_run", "part_assemble"):
+        assert sub_keys(fn, {"lock"}).issubset(lock_keys), fn
+
+    pd_keys: set[str] = set()
+    for n in ast.walk(funcs["part_run"]):
+        if isinstance(n, ast.Assign) and isinstance(n.value, ast.Dict):
+            for tg in n.targets:
+                if isinstance(tg, ast.Name) and tg.id == "part_done":
+                    pd_keys |= {k.value for k in n.value.keys if isinstance(k, ast.Constant) and isinstance(k.value, str)}
+    assert sub_keys("part_assemble", {"part_done"}).issubset(pd_keys)

@@ -449,7 +449,7 @@ def part_prepare(args: argparse.Namespace) -> dict[str, Any]:
         "step": 6,
         "official_pool_workers": int(args.official_pool_workers),
         "step4_official_json_sha256": s4["step4_json_sha256"],
-        "step4_raw_jsonl_sha256": s4["step4_raw_jsonl_sha256"],
+        "step4_raw_jsonl_sha256": s4["step4_raw_sha256"],
         "step6_lesion_calib_json_sha256": sha256_file(S6_CALIB_JSON),
         "curriculum_spec_sha256_s4": str(lock4["curriculum_spec_sha256"]),
         "config_sha256_s4": cfg4.config_sha256(),
