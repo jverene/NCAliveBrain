@@ -1094,3 +1094,22 @@ Before official `--part run` (all Pools on clean pushed `HEAD == origin/main`, s
 
 - Step 4 pre-artifact tests: `16 passed` (`1` official-artifact test deselected because official JSON not yet assembled).
 - Full pytest before A3d commit (`-k "not test_step4_official_artifact_integrity"`, run while NO Pool active): `371 passed, 1 deselected (exit code 0, 256.82 s wall)`.
+
+
+## 13. Amendment A3e — Move all heavy compute off local Mac to rented Vast.ai (pre-official Step 4 host amendment)
+
+### 13.1 Trigger and non-negotiable invariants
+
+- User explicitly instructed moving CPU-heavy compute to rented Vast.ai (`rent on vast to free up my mac`) because the local machine was overloaded; local attempt-2 Pool was killed/lost by harness at 10/24 completed rows under external contention. Zero heavy compute runs on local Mac from this amendment onward.
+- Unchanged: `configs/microcircuit/a3d_curriculum_4k.yaml` (`config_sha256 = 844a81c47ad923dab9c9aeaaa7c5b23c4daaf50be0bb66ee221038a7ac1719c5`, `STEP4_CONFIG_SHA256` constant), `spec_params` and `curriculum_spec_sha256 = a0916d4d5f6892a2dd4190b4936466097fd4221f703f9ed7119406e06bbdb8e4`, `ds_threshold = 0.5`, `event_log_max_files = 320`, every mechanical check (including zero logger drops and newline/count conservation), all 4 A3c frozen behavioral checks and their thresholds, `num_threads = 1` per worker job, Arm A `MechanisticRule` equations and frozen shared parameters.
+
+### 13.2 Pre-declared Vast execution and verification protocol
+
+| Protocol item | Pre-declared A3e specification | Claim scope |
+|---|---|---|
+| Vast instance | `69246206` (label `ncalive-a3d`), AMD Ryzen 9 5900X (12C/24T), 62 GiB RAM, RTX 3070, 120 GB disk, Ubuntu 24.04, Python `3.12.3`, `torch==2.16.0`; `dph_total = $0.113333/hr` (account starting credit `$2.80`) | `unmatched_prediction / algorithmic_level_only` |
+| Clean code provenance on Vast | Clean clone `/root/Brain` (`origin` = `https://github.com/jverene/NCAliveBrain.git`); for every official/smoke part: `git status --porcelain` empty, `HEAD == origin/main` at exact pushed commit; only Vast `.venv` is used | `unmatched_prediction / algorithmic_level_only` |
+| Single-Pool official rule | Fresh `--part run --workers 16` on Vast from identical per-seed `init_org_sd`; zero splicing of local 10 partial rows (those archived untouched in gitignored `results/mc_a3d/step4/`); native `part_run_done.json` and `raw_results.jsonl` | `unmatched_prediction / algorithmic_level_only` |
+| Cross-architecture bitwise policy | Attempt 1 was macOS arm64, official attempt 2 Vast Linux x86_64: cross-attempt tensor/probe diffs reported verbatim in JSON and docs, never gated for cross-arch bitwise equality. `only_event_log_max_files_changed_in_config` must be True. Same-platform bitwise determinism proven pre-official via duplicate fresh-process state SHA match and officially via 12/12 resume bitwise audits | `unmatched_prediction / algorithmic_level_only` |
+| Viewer, assembly, pytest | Viewer E2E (`serve-a3d` + headless `google-chrome --no-sandbox`) run on Vast (`all_passed=True`); zero-sim `part_assemble` run on Vast (72 snapshot SHAs verified on Vast); immutable official JSON pulled back SHA-verified to Mac and committed/pushed; full pytest with zero deselections run on Vast clean committed checkout (NWB fixture uploaded so zero data skips) | `unmatched_prediction / algorithmic_level_only` |
+| Pre-official sequence before official Vast Pool | Commit & push A3e docs -> Vast fast-forward clean checkout -> verify `verify_repo_freezes` + canonical topology SHA + duplicate-process determinism check -> `--part smoke` PASS -> full pre-artifact pytest on Vast -> official `--part run` | `unmatched_prediction / algorithmic_level_only` |
