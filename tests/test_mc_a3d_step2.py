@@ -244,6 +244,23 @@ def test_official_gates_artifact_integrity():
             validate_manifest(r["manifest"])
 
 
+def test_longrun_artifact_integrity():
+    from ncalive_brain.microcircuit.provenance import _contains_forbidden, validate_manifest
+
+    p = Path("docs/data/mc_a3d_step2_longrun.json")
+    assert p.exists(), "committed Step 2 longrun artifact must exist"
+    doc = json.loads(p.read_text(encoding="utf-8"))
+    assert doc["step2_longrun_pass"] and doc["stability_u_pass"] and doc["stability_r_pass"]
+    assert doc["resume_and_continuation_bitwise_pass"] and doc["sparse_scaling_pass"] and doc["extra_resume_audit"]["all_pass"]
+    u = doc["longrun_u"]
+    assert u["lifetime_step_end"] == 100000
+    assert doc["total_ms_target"] == 100000.0 and u["n_episodic_resets"] == 0 and u["spatial_index_rebuild_count"] == 1
+    assert doc["final_checkpoint_bitwise_comparison"]["all_bitwise"] and doc["final_checkpoint_bitwise_comparison"]["mismatch_fields"] == []
+    assert _contains_forbidden(doc) is None
+    for m in doc["summary_manifests"]:
+        validate_manifest(m)
+
+
 def test_freeze_pins_unchanged():
     fz = verify_repo_freezes()
     assert fz["all_pins_ok"] and fz["expected_19_code_files_pinned"] and fz["code_pins_ok"] and fz["append_only_prefixes_ok"]
