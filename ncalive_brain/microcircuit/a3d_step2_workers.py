@@ -217,13 +217,14 @@ def run_one_life_and_probes(
     probes: dict[str, dict[str, Any]] = {}
     acq_plus = None
 
+    period_ticks_init = int(
+        round(float(org_init_sd["engine_sd"]["task"]["cfg_task_3d"]["period_ms"]) / float(org_init_sd["mc_cfg_dict"]["plant"]["dt_ms"]))
+    )
+    window_ticks = max(1, int(n_life_trials * period_ticks_init // 10))
     for m in modes:
-        period_ticks_init = int(
-            round(float(init_org_sd["engine_sd"]["task"]["cfg_task_3d"]["period_ms"]) / float(init_org_sd["mc_cfg_dict"]["plant"]["dt_ms"]))
-        )
         s_l, sd_l = life_a_control_arm(
             org_init_sd, m, n_life_trials,
-            enable_logging=False, window_ticks=max(1, int(n_life_trials * period_ticks_init // 10)),
+            enable_logging=False, window_ticks=window_ticks,
             task_overrides=task_overrides, mech_lr=mech_lr,
         )
         life[m] = s_l
@@ -797,6 +798,27 @@ def worker_extra_resume_audit(job: dict[str, Any]) -> dict[str, Any]:
         "cases": out_cases,
         "all_pass": bool(all(c["resume_into_existing_all_bitwise"] and c["resume_from_file_fresh_all_bitwise"] and c["lifetime_step_monotonic"] for c in out_cases)),
     }
+
+
+def _validate_reused_l0_rows(l0_raw: list[dict[str, Any]], expected_jobs: list[dict[str, Any]], topology_sha: str) -> bool:
+    """Validate persisted L0 rows match every expected (grid_index, seed) job with exact cfg & topology SHA."""
+    expected_keys = {(int(j["grid_index"]), int(j["seed"])): str(j["cfg_sha256_expected"]) for j in expected_jobs}
+    got_keys: dict[tuple[int, int], list[dict[str, Any]]] = {}
+    for r in l0_raw:
+        k = (int(r["grid_index"]), int(r["seed"]))
+        got_keys.setdefault(k, []).append(r)
+    if set(got_keys.keys()) != set(expected_keys.keys()):
+        raise ValueError(f"persisted L0 keys mismatch expected: missing={set(expected_keys) - set(got_keys)}, extra={set(got_keys) - set(expected_keys)}")
+    for k, exp_sha in expected_keys.items():
+        rs = got_keys[k]
+        if len(rs) != 1:
+            raise ValueError(f"duplicate persisted L0 rows for key {k}: {len(rs)}")
+        r = rs[0]
+        if str(r.get("cfg_sha256")) != exp_sha:
+            raise ValueError(f"cfg_sha256 mismatch on reused L0 row {k}: {r.get('cfg_sha256')} != {exp_sha}")
+        if str(r.get("topology_sha256")) != str(topology_sha):
+            raise ValueError(f"topology_sha256 mismatch on reused L0 row {k}")
+    return True
 
 
 def worker_step2_dispatch(job: dict[str, Any]) -> dict[str, Any]:

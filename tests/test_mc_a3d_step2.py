@@ -407,6 +407,45 @@ def test_frozen_probes_immutable_and_task_overrides(tmp_path):
     org.close_logs()
 
 
+def test_run_one_life_and_probes_end_to_end_and_reuse_guard(tmp_path):
+    from ncalive_brain.microcircuit.a3d_step2_workers import _validate_reused_l0_rows, run_one_life_and_probes
+
+    cfg = _small_cfg(240, sensory_cells_per_cue=5, readout_cells_per_group=8)
+    org = A3DOrganism(cfg, seed=int(A3D_LIFE_SEEDS[2]), condition="weight_only", enable_logging=False)
+    init_sd = org.state_dict()
+    org.close_logs()
+
+    out = run_one_life_and_probes(
+        init_sd,
+        modes=["contingent", "no_learning", "shuffled_M_env", "zero_modulator"],
+        n_life_trials=3, n_test=4, n_fit=4, secondary_probe_trials=4,
+        check_ckpt=True, mech_lr=0.01,
+    )
+    json.dumps(out, allow_nan=False)
+    assert out["controls_ok"] and out["schedule_pairing_ok"] and out["lifetime_monotonic_no_reset"]
+    assert out["no_learning_s_ampa_unchanged"] and out["zero_modulator_s_ampa_unchanged"]
+    assert out["ckpt_bitwise"]["checked"] and out["ckpt_bitwise"]["all_bitwise_after_200_more_ticks"] and out["ckpt_bitwise"]["mismatched_fields"] == []
+    period_ticks_expected = int(round(float(cfg.task.period_ms)))
+    assert out["life"]["no_learning"]["tick_end"] == 3 * period_ticks_expected
+
+    runner_jobs = [
+        {"kind": "l0_calib", "grid_index": 0, "seed": 11, "cfg_sha256_expected": "sha_a"},
+        {"kind": "l0_calib", "grid_index": 0, "seed": 12, "cfg_sha256_expected": "sha_a"},
+    ]
+    rows_ok = [
+        {"grid_index": 0, "seed": 11, "cfg_sha256": "sha_a", "topology_sha256": "topo1"},
+        {"grid_index": 0, "seed": 12, "cfg_sha256": "sha_a", "topology_sha256": "topo1"},
+    ]
+    assert _validate_reused_l0_rows(rows_ok, runner_jobs, "topo1") is True
+    with pytest.raises(ValueError):
+        _validate_reused_l0_rows(rows_ok[:1], runner_jobs, "topo1")
+    bad = [dict(rows_ok[0], cfg_sha256="wrong"), rows_ok[1]]
+    with pytest.raises(ValueError):
+        _validate_reused_l0_rows(bad, runner_jobs, "topo1")
+    with pytest.raises(ValueError):
+        _validate_reused_l0_rows(rows_ok, runner_jobs, "topo_OTHER")
+
+
 def test_rotating_logger_caps_and_resume_and_major_weight_jsonl(tmp_path):
     # Logger rotation caps: plain .jsonl segments, bounded count & bytes, exact cumulative counters, resume continuation.
     np_state_before = np.random.get_state()[1].copy()

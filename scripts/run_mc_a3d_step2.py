@@ -66,6 +66,7 @@ from ncalive_brain.microcircuit.a3d_seeds import (
     validate_a3d_seed_plan,
 )
 from ncalive_brain.microcircuit.a3d_step2_workers import (
+    _validate_reused_l0_rows,
     compare_org_payloads_bitwise,
     worker_step2_dispatch,
 )
@@ -371,7 +372,25 @@ def part_calib(args: argparse.Namespace) -> dict[str, Any]:
                     "test_stream_seed": 777, "alpha": 10.0, "num_threads": 1,
                 }
             )
-    l0_raw = _run_pool_jobs(l0_jobs, args.workers, SCRATCH_DIR / "calib_l0_results.jsonl", "calib_l0")
+    l0_jsonl_path = SCRATCH_DIR / "calib_l0_results.jsonl"
+    l0_jobs_validated = []
+    for j in l0_jobs:
+        jj = dict(j)
+        jj["cfg_sha256_expected"] = canonical_json_sha256(j["a3d_cfg_dict"])
+        l0_jobs_validated.append(jj)
+    topo_sha_now = topology_arrays_sha256(topo)
+    reused_l0 = bool(args.reuse_l0)
+    if args.reuse_l0:
+        if not l0_jsonl_path.exists():
+            raise SystemExit(f"--reuse-l0 requested but {l0_jsonl_path} missing")
+        l0_raw = [json.loads(line) for line in l0_jsonl_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        try:
+            _validate_reused_l0_rows(l0_raw, l0_jobs_validated, topo_sha_now)
+        except ValueError as exc:
+            raise SystemExit(f"--reuse-l0 validation failed: {exc}")
+        l0_raw = list(l0_raw)
+    else:
+        l0_raw = _run_pool_jobs(l0_jobs, args.workers, l0_jsonl_path, "calib_l0")
 
     l0_groups: list[dict[str, Any]] = []
     for g in A3D_L0_GRID:
@@ -457,6 +476,16 @@ def part_calib(args: argparse.Namespace) -> dict[str, Any]:
     out = {
         "artifact": "mc_a3d_step2_calib",
         "is_official": bool(is_official and not args.allow_dirty),
+        "reused_persisted_l0_rows": reused_l0,
+        "l0_reuse_provenance": (
+            {
+                "l0_jsonl_path": str(l0_jsonl_path.relative_to(ROOT)),
+                "n_reused_rows": len(l0_raw),
+                "reason": "Attempt 1 ran 12/12 L0 calib jobs cleanly on clean pushed commit b2ee1e5 (205 s Pool wall), then failed immediately on L1 worker start due to variable-name typo `init_org_sd` vs `org_init_sd` before any L1 trial ran. Fixed typo, added unit test, validated all 12 persisted L0 rows match exact expected cfg_sha256 and topology_sha256 and reused them unchanged.",
+            }
+            if reused_l0
+            else None
+        ),
         "a3d_l0_grid_selection_rule": "D1 exact max by (n_seeds_pass, mean_acc_target_o_preout) with deterministic grid_index tie-break (run_mc_emergence.py:975)",
         "a3d_l1_grid_selection_rule": "D1 exact max by (mean_gain_777 + mean_gain_ind, -mech_lr) on o_anticip_diff_hz gains vs no_learning (run_mc_emergence.py:1013)",
         "l0_grid_summaries": l0_groups,
@@ -810,6 +839,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--longrun-split-tick", type=int, default=40000)
     ap.add_argument("--longrun-window-ticks", type=int, default=10000)
     ap.add_argument("--scaling-timed-ticks", type=int, default=2000)
+    ap.add_argument("--reuse-l0", action="store_true", help="Validate and reuse persisted calib_l0_results.jsonl rows matching exact expected job config/topology hashes (for resuming after post-L0 non-L0 failure)")
     args = ap.parse_args(argv)
 
     if args.part == "scaffold":
