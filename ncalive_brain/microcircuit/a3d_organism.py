@@ -565,8 +565,8 @@ class A3DOrganism:
                     self._act_ring_ptr = (self._act_ring_ptr + 1) % self._act_ring.shape[0]
                     self._act_ring_count = min(self._act_ring.shape[0], self._act_ring_count + 1)
 
-                if not self.plasticity_enabled and (self._structural_enabled or self.structural_operator is not None):
-                    # Keep exact pre-arrival edge_last_active semantics when plasticity updates are off.
+                if not self.plasticity_enabled and self._structural_enabled:
+                    # Keep exact pre-arrival edge_last_active semantics when plasticity is off and rewiring is active.
                     _, e_arr = compute_arriving_pairs(st, tick=t_next)
                     if e_arr.numel() > 0:
                         self.edge_last_active[e_arr] = t_next
