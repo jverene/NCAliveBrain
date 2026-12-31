@@ -732,7 +732,17 @@ def part_smoke(args: argparse.Namespace) -> dict[str, Any]:
     }
     audit_checks_smoke = _audit_checks_for_rows(pert_rows, SMOKE_DIR / "causal_work")
     fz = verify_repo_freezes()
+    s4_snaps_ok_after_smoke = all(
+        Path(str(e["path"])).exists() and sha256_file(Path(str(e["path"]))) == str(e["file_sha256"])
+        for e in ctx["step4_doc"]["snapshot_index"]
+    )
+    s4_raw_sha_ok_after_smoke = bool(
+        sha256_file(STEP4_RAW) == str(lock["step4_raw_jsonl_sha256"])
+        and sha256_file(STEP4_ART) == str(lock["step4_official_json_sha256"])
+    )
     run_meta = {
+        "input_snapshot_shas_unchanged_after": bool(s4_snaps_ok_after_smoke and s4_raw_sha_ok_after_smoke),
+        "step4_raw_jsonl_sha_unchanged_after": s4_raw_sha_ok_after_smoke,
         "smoke_mode": True,
         "is_official": False,
         "expected_seeds": smoke_seeds,
