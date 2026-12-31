@@ -1113,3 +1113,21 @@ Before official `--part run` (all Pools on clean pushed `HEAD == origin/main`, s
 | Cross-architecture bitwise policy | Attempt 1 was macOS arm64, official attempt 2 Vast Linux x86_64: cross-attempt tensor/probe diffs reported verbatim in JSON and docs, never gated for cross-arch bitwise equality. `only_event_log_max_files_changed_in_config` must be True. Same-platform bitwise determinism proven pre-official via duplicate fresh-process state SHA match and officially via 12/12 resume bitwise audits | `unmatched_prediction / algorithmic_level_only` |
 | Viewer, assembly, pytest | Viewer E2E (`serve-a3d` + headless `google-chrome --no-sandbox`) run on Vast (`all_passed=True`); zero-sim `part_assemble` run on Vast (72 snapshot SHAs verified on Vast); immutable official JSON pulled back SHA-verified to Mac and committed/pushed; full pytest with zero deselections run on Vast clean committed checkout (NWB fixture uploaded so zero data skips) | `unmatched_prediction / algorithmic_level_only` |
 | Pre-official sequence before official Vast Pool | Commit & push A3e docs -> Vast fast-forward clean checkout -> verify `verify_repo_freezes` + canonical topology SHA + duplicate-process determinism check -> `--part smoke` PASS -> full pre-artifact pytest on Vast -> official `--part run` | `unmatched_prediction / algorithmic_level_only` |
+
+
+## 14. Step 4 closeout record — continuous lifelong curriculum COMPLETE (advance gate passed)
+
+| Gate / artifact item | Measured official outcome | Claim scope |
+|---|---|---|
+| `step4_advance_gate_pass` / mechanical / behavioral | `True` / `True` / `True` (failed `[]`) | unmatched_prediction / algorithmic_level_only |
+| Sequence variant decision | `fallback_routing` after sequence calib L0 mean `0.4889 < 0.55` (negative L0 reported openly; rule 8 respected; user permits sequence or routing) | unmatched_prediction / algorithmic_level_only |
+| Official artifact & SHA-256 | `docs/data/mc_a3d_step4_curriculum.json` (`188c95ff8f36fdbbe25a4c82cce3c46b6c497ca7f78335342068846ed7686b41`), raw JSONL SHA `d2c201c655ab88b929afaadd9820e8cb839b9680b312dea7abfb1c9bc41e28f5` | unmatched_prediction / algorithmic_level_only |
+| Pool commit / wall time / workers | `02e0f9875e3af757fda8452b8d3e2d3a41ae1382` (`clean_working_tree_at_pool = True`), `1077.26` s, `Pool(4)` | unmatched_prediction / algorithmic_level_only |
+| Full retention & bitwise resume | `0` log drops on all 24 lives (`max_files = 320`, `ds_threshold = 0.5`), `12/12` applicable mid-life resume bitwise pass, `72/72` snapshot SHAs verified | unmatched_prediction / algorithmic_level_only |
+| Cross-attempt invariance (attempt 1 `96` vs attempt 2 `320`) | Snapshot physics tensor SHAs equal `0/72`, probe max abs diff `1.3916083916083934` over `888` probe values, only config diff `['runtime.event_log_max_files']` | unmatched_prediction / algorithmic_level_only |
+| Rule-9 behavioral gate numbers | `s1` gains `wps-nl +6.575`, `wo-nl +6.922` Hz; `wps` `A_orig` positive `9/12`; reversal DiD drops `[9.914, 8.701]` Hz; `B_map` `+4.246` Hz; routing `[5.991, 7.78]` Hz | unmatched_prediction / algorithmic_level_only |
+| Non-gated A3.8 online diagnostics | `last10 > 0` in `6/12` stages (would-be #3 `False`), online reversal gains `[3.762, 9.384]` Hz (would-be #4 `True`) — reported verbatim alongside gated rule-9 checks | unmatched_prediction / algorithmic_level_only |
+| Full pytest & freezes | `372 passed, 1 skipped, 2 warnings in 332.44s (0:05:32)`, `all_pins_ok = True`, `manifests_all_valid = True`, `e_experiments_run = 0` | unmatched_prediction / algorithmic_level_only |
+| Closeout docs | `docs/A3D_MAINLINE_STEP_RESULTS.md` Step 4 section, `D106`, `§31` | unmatched_prediction / algorithmic_level_only |
+
+Step 4 establishes the persistent single-lifetime 3D organism milestone required by the user: Arm A learns and repeatedly adapts across contingency reversals, B introduction, encoding switches, and routing stages without organism resets over `57,600` ticks, with forgetting and censoring quantified openly and every synapse creation, deletion, and major weight change retained on disk. Next: Step 5 organization analysis and branch-clone causal tests (Amendment A4 pre-registered before official Step 5 runs).

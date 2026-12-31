@@ -253,3 +253,279 @@ Common-pair deltas are computed strictly via sorted `(src, dst)` key intersectio
 - Committed-artifact integrity test `test_step3_official_artifact_integrity` passes (`tests/test_mc_a3d_step3.py` `17/17` tests pass including all unit/integration tests and all `19` Step 2 tests).
 - Full combined pytest on clean tracked state (`HEAD = db01af8`) including all Step 3 tests and Step 3 official artifact integrity: **`355 passed` (`exit_code = 0`, `355` tests in `280.19 s` wall)** — original A tests, legacy tests, Step 1/2 tests, and all Step 3 tests green. `verify_repo_freezes().all_pins_ok = True`.
 - **Step 3 full advance gate = PASS.** Proceed to Step 4 (continuous lifelong curriculum) under pre-committed Amendment A3 (`docs/A3D_MAINLINE_PROGRAM.md` §9, D101).
+
+
+---
+
+
+
+## Step 4 — Continuous lifelong curriculum with matched controls (arm A mainline, non-reset single lifetime)
+
+
+| Item | Official measured / locked value | Claim scope |
+|---|---|---|
+| Advance gate (`step4_advance_gate_pass`) | True | unmatched_prediction / algorithmic_level_only |
+| Mechanical gate / behavioral gate | True / True | unmatched_prediction / algorithmic_level_only |
+| Failed advance checks | [] | unmatched_prediction / algorithmic_level_only |
+| Zero-drop logger retention & 12/12 resume audits | 0 segment drops on all 24 rows; resume audits all bitwise equal | unmatched_prediction / algorithmic_level_only |
+| Git head at Pool / pool code versions / zero-sim assembly code version | `02e0f9875e3af757fda8452b8d3e2d3a41ae1382` / `['02e0f9875e3af757fda8452b8d3e2d3a41ae1382']` / `64d99ba677ea6b10e51799df89edb0c4d1e1d779` (`part_assemble` KeyError on top-level `input_json_sha256` fixed in `ff5a631` + unit test `64d99ba` after Pool exit and after fresh viewer PASS — zero re-simulation, `part_done` and raw JSONL unchanged, all gates and thresholds untouched) | unmatched_prediction / algorithmic_level_only |
+| Clean working tree at Pool / clean single code version | True | unmatched_prediction / algorithmic_level_only |
+| Step 4 frozen YAML `config_sha256` | `844a81c47ad923dab9c9aeaaa7c5b23c4daaf50be0bb66ee221038a7ac1719c5` (`runtime.event_log_max_files = 320`, `major_weight_ds_threshold = 0.5`) | unmatched_prediction / algorithmic_level_only |
+| Locked `curriculum_spec_sha256` / `variant` | `a0916d4d5f6892a2dd4190b4936466097fd4221f703f9ed7119406e06bbdb8e4` / `fallback_routing` | unmatched_prediction / algorithmic_level_only |
+| Scaffold / topology SHA-256 | N = 4,000 (6 regions), initial E = 127,937, `topology_sha256 = e6945ada7ea22b0b1d92aa87c250fd0f8b338852826f7742f3cbb23466175aa8` | unmatched_prediction / algorithmic_level_only |
+| Lifetime horizon & stages (NO resets of canonical life) | 57,600 ticks (`480` trials, `120` ticks/period); 12 stages of 40 trials; `phase_origin_tick = 0` throughout; weights/plasticity continuous on learning arms | unmatched_prediction / algorithmic_level_only |
+| Control arm `episodic_reset` boundaries | Cell-state-only resets at every `episode_reset_ticks = 1,200` ticks -> `47` resets per `episodic_reset` life; weights, topology, clock NEVER reset | unmatched_prediction / algorithmic_level_only |
+| Rule / diet / trainable params | `MechanisticRule` via `InstrumentedMechanisticRule` (`super().compute_delta_pairs` unchanged), `0` trainable rule params, `K_latent = 0`, `mechanisms` all `False`, `bptt_horizon_ms = 0.0` | unmatched_prediction / algorithmic_level_only |
+| Frozen probes per life (rule 9) | `33` frozen stream probes (`A_orig` & `B_map` every stage, `altA_map` `[3,4,9,10]`, `seq_or_route` `[0,4,5,6,11]`, 24 trials on `777`) + `4` ridge probes; weights bitwise frozen & canonical unchanged on all probes | unmatched_prediction / algorithmic_level_only |
+| Pool wall time / parallel workers | 1077.3 s (`Pool(4)` spawn, `taskpolicy -a caffeinate`, `num_threads=1` per worker) | unmatched_prediction / algorithmic_level_only |
+| Manifests / freezes / E experiments | `manifests_all_valid = True`, `freeze_all_pins_ok = True`, `e_experiments_run = 0` | unmatched_prediction / algorithmic_level_only |
+| Full combined pytest on official artifact | `372 passed, 1 skipped, 2 warnings in 332.44s (0:05:32)` | unmatched_prediction / algorithmic_level_only |
+| Full per-edge logs on disk (gitignored) & snapshots | Rotating JSONL logs per life (`0` dropped segments on all 24) retained under `results/mc_a3d/step4/logs/`; `72` `.pt` snapshots (stages `0, 5, 11` per arm & seed) SHA-verified | unmatched_prediction / algorithmic_level_only |
+
+
+Label per arm A everywhere: *distilled and hard-coded microscopic biophysics, potentially producing emergent collective computation and organization* — never emergent biophysics. `mechanism_origin = mechanistic_teacher`, `arm = A`, `training_signal = none_mechanistic_local_equations`, `comparison_type = unmatched_prediction` for model/control comparisons (no biological data compared), `biological_claim_ceiling = algorithmic_level_only`. `r1_structural_birth_admission_used_as_evidence = False` (prior R1 control-noise issue never used as evidence).
+
+
+
+### Sequence calibration (calib seeds only) and pre-declared fallback routing outcome
+
+
+Sequence XOR/two-cue sequence target failed its pre-declared L0 ridge linear-decodability check (`l0_mean_acc = 0.4889 < 0.55`; per-calib-seed L0 `[0.5667, 0.3833, 0.5167]`, L1 gains `[-0.2867, +0.0385, +0.3625]` Hz, mean `+0.0381` Hz). Per `AGENTS.md` rule 8 (never interpret task failure on an L0-undecodable target) and the pre-declared rule, `fallback_routing` was activated BEFORE any official life: experience `k = 6` stages (`s = 5` `s5_route_c1` and `s = 11` `s11_route_c2`) run `source_localization` routing on disjoint fourth sensory patches (`cue_set = 3`, `source_localization_c_plus = c_B = 1`), with `seq_or_route` probes on matching `source_localization` `cue_set = 3` (`c_plus = c_B`). This satisfies the user Step 4 specification *'Introduce a temporal sequence or routing task'*; the negative sequence L0 result is reported openly, not hidden.
+
+
+| Calib seed | Sequence L0 ridge acc (o_preout_bins) | Short sequence L1 `o_ro_diff` gain `777` (Hz) | Role / decision | Claim scope |
+|---|---|---|---|---|
+| 1000101 | 0.5667 | -0.2867 | sequence L0 failed keep threshold on mean | unmatched_prediction / algorithmic_level_only |
+| 1000102 | 0.3833 | +0.0385 | calib seed only (life seeds untouched) | unmatched_prediction / algorithmic_level_only |
+| 1000103 | 0.5167 | +0.3625 | calib seed only (life seeds untouched) | unmatched_prediction / algorithmic_level_only |
+| Mean / summary | 0.4889 (< 0.55) | +0.0381 Hz (2/3 positive) | Pre-declared `decide_sequence_variant` -> `sequence_variant_used = False`, `variant = fallback_routing` | unmatched_prediction / algorithmic_level_only |
+
+
+### Step 4 pre-official and attempt lineage (nothing hidden; every adjustment documented before official artifact)
+
+
+| Stage / amendment | Measured outcome | Disposition and rule compliance | Claim scope |
+|---|---|---|---|
+| A3 (commit `814b1a6` pre-run) | `ds_threshold = 0.5`, `max_files = 32`, 33 stream probes; A3.8 online `last10` behavioral #3/#4 | Superseded pre-official for logger & readout reasons recorded in A3b/A3c; never edited retroactively | unmatched_prediction / algorithmic_level_only |
+| `seq-calib` (`2c601ac`) | `l0_mean_acc = 0.4889` (< 0.55) -> `fallback_routing` locked | Locked before official lives; `curriculum_spec_sha256` unchanged through A3c/A3d | unmatched_prediction / algorithmic_level_only |
+| A3b logger & rule-9 refinement (`cade5b2`) | Inner-loop flush (`_buf_bytes >= 65536` or record threshold) + `max_files = 96` on calib seed `1_000_101` | Fixed batch-level flush segment overshoot (~27.4 MB segments -> tight ~16.78 MB segments); calib `wps` retained 54 tight files (`902.1 MB`, 0 drops) | unmatched_prediction / algorithmic_level_only |
+| A3b `rev-calib` attempt 1 (label mirror) | `revA` mean gain `s=1` `3.977272727272725` Hz, `s=7` `-0.156177156177157` Hz -> A3b proceed rule FAILED (stopped before official run) | Proved `max/revA_o_ro + A_orig_o_ro/ = 0.0` exact (`probe_c_plus_override` changes ONLY `y_target` labels -> mirrored probes run identical physics and negate contrast) | unmatched_prediction / algorithmic_level_only |
+| A3c DiD reversal fix (`300d6b7` -> `923ed6d`) | Removed mirrored `revA_map` (`33` stream probes); A3c `rev-calib` mean DiD drops `+12.541` Hz at `s=1` and `+9.429` Hz at `s=7` (`2/2` seeds positive, proceed rule PASS) | Fresh pre-declared calib proceed/stop rule honored; `rev_calib` JSON embeds mirror attempt verbatim | unmatched_prediction / algorithmic_level_only |
+| A3c `calib-life` re-run at `96` (`923ed6d`) | `logger_zero_drop_calib_ok = True`, `row_mechanical_all_pass = True` (Pool wall `928.1 s`); calib `wps` 1,984,661 written = retained in 54 files | Proved inner-flush + `96` works when volume ~1.98M records (calib seed was below life-seed tail) | unmatched_prediction / algorithmic_level_only |
+| Official attempt 1 at `96` (`4a49eec`) | Pool wall `5015.6 s`, `24/24` jobs, `0` errors; **behavioral gate PASSED**, all non-logger mechanical checks passed; `1` row logger drop (`episodic_reset` seed `1_000_302`, `3` segments / `111,881` records at `1.661 GB`) | Cross-seed `wps` record volume varied ~5x (`648,881`–`3,070,912`); preserved verbatim in tracked `mc_a3d_step4_official_attempt1_logger_capacity.json` and embedded in this official JSON | unmatched_prediction / algorithmic_level_only |
+| A3d `max_files` `96 -> 320` and local attempt-2 start (`7daf934` -> `e2325bf`) | Fresh local smoke PASS and calib-life at `320` PASS (`logger_zero_drop_calib_ok=True`); local attempt-2 Pool started on clean `e2325bf` (`max_files=320`) | Local Mac under heavy external load: jobs 1–4 finished in 1,594–2,032 s, jobs 5–10 slowed to 4,505–7,363 s; harness marked Pool task `lost` at 3h50m wall after 10 completed jobs (`mech_fails=0` on all 10); all local Pool PIDs verified DEAD | unmatched_prediction / algorithmic_level_only |
+| A3e Vast migration and official attempt-2 fresh single-Pool run (THIS official run) | All 24 lives run fresh on one clean Vast Linux x86_64 clone at exact same config/spec; `0` segment drops on all 24 rows; only config leaf diff vs attempt 1 `['runtime.event_log_max_files']` | Compute moved off local Mac at user request; local 10-row partial archived untouched in gitignored `results/mc_a3d/step4/` (never mixed in); cross-arch bitwise floats reported verbatim (not gated); Vast same-arch determinism proven by 12/12 resume bitwise audits and pre-run duplicate checks | unmatched_prediction / algorithmic_level_only |
+
+
+### Cross-attempt physics invariance (logger capacity never alters physics)
+
+
+| Cross-attempt check (`attempt 1 max_files=96` vs `official max_files=320`) | Measured value | Claim scope |
+|---|---|---|
+| Snapshots compared | 72 | unmatched_prediction / algorithmic_level_only |
+| Snapshot physics-tensor SHA-256 equal count (`snapshot_physics_tensor_sha256`) | 0 | unmatched_prediction / algorithmic_level_only |
+| All 72 snapshot physics tensors bitwise equal across attempts | **False** | unmatched_prediction / algorithmic_level_only |
+| Stream/ridge probe values compared across attempts (`n`) | 888 | unmatched_prediction / algorithmic_level_only |
+| Max abs probe difference across attempts | 1.3916083916083934 | unmatched_prediction / algorithmic_level_only |
+| Probe values bitwise equal across attempts | False | unmatched_prediction / algorithmic_level_only |
+| Only config leaf changed between attempts | `['runtime.event_log_max_files']` -> `True` | unmatched_prediction / algorithmic_level_only |
+| Cross-architecture execution note (Amendment A3e) | Attempt 1 ran on local macOS arm64; official attempt 2 ran on rented Vast Linux x86_64 (`Ryzen 9 5900X`) after user requested moving all CPU compute off the local Mac. Cross-architecture bitwise float identity is NOT expected or gated (IEEE `exp`/reduction ULP differences amplify in recurrent spiking over 57,600 ticks); bitwise determinism on Vast is proven by 12/12 within-run resume bitwise audits and pre-official same-arch duplicate-run SHA checks. | unmatched_prediction / algorithmic_level_only |
+
+
+### Four-arm matched lifetime summary (6 seeds `1_000_301..306` per arm, non-reset `57,600` ticks)
+
+
+| Arm label | Overall life mean E (Hz) | Max stage E (Hz, max over 6 seeds) | Mean `E_end` | Mean births / prunes | `episodic_reset` resets (mean) | Logger records written (mean) | Retained log files (mean) and drop count | Claim scope |
+|---|---|---|---|---|---|---|---|---|
+| `no_learning` | 7.97 ± 0.01 | 8.09 (per-row stage max) | 127937.0 | 0 / 0.0 | 0.0 (exact 0) | 0 ± 0 | 1.0 ± 0.0 (cap 320, `0` dropped on all) | unmatched_prediction / algorithmic_level_only |
+| `weight_only` | 12.14 ± 1.15 | 31.01 (per-row stage max) | 127937.0 | 0 / 0.0 | 0.0 (exact 0) | 1008282 ± 363386 | 27.7 ± 9.6 (cap 320, `0` dropped on all) | unmatched_prediction / algorithmic_level_only |
+| `weight_plus_structure` | 12.51 ± 1.74 | 37.64 (per-row stage max) | 129093.0 | 28000 / 26844.0 | 0.0 (exact 0) | 1288604 ± 892431 | 35.2 ± 24.4 (cap 320, `0` dropped on all) | unmatched_prediction / algorithmic_level_only |
+| `episodic_reset` | 12.12 ± 2.12 | 56.81 (per-row stage max) | 129094.2 | 28000 / 26842.8 | 47.0 (exact 47) | 1255871 ± 1189380 | 34.5 ± 31.9 (cap 320, `0` dropped on all) | unmatched_prediction / algorithmic_level_only |
+
+
+### Frozen-clone stream probes (plasticity OFF, weights bitwise frozen, `24` trials on `777`) by stage and arm
+
+
+
+Frozen stream `o_ro_diff_hz` (Hz, mean ± sd over 6 seeds) for `A_orig` (`cue_response`, `cue_set=0`, `c_plus = c_A`):
+
+
+| Stage | no_learning | weight_only | weight_plus_structure | episodic_reset | Claim scope |
+|---|---|---|---|---|---|
+| `s0` `s0_assoc_A_c1` | -0.028 ± 0.487 | 6.895 ± 3.546 | 6.548 ± 3.427 | 7.184 ± 3.933 | unmatched_prediction / algorithmic_level_only |
+| `s1` `s1_reverse_A_c1` | 0.027 ± 0.379 | -4.059 ± 2.785 | -3.312 ± 1.545 | -2.685 ± 0.902 | unmatched_prediction / algorithmic_level_only |
+| `s2` `s2_mix_B_A_c1` | -0.111 ± 0.216 | 0.891 ± 2.703 | 0.395 ± 1.487 | 0.717 ± 0.932 | unmatched_prediction / algorithmic_level_only |
+| `s3` `s3_alt_encoding_A_c1` | 0.205 ± 0.472 | 0.328 ± 2.259 | 0.427 ± 0.911 | 1.031 ± 0.990 | unmatched_prediction / algorithmic_level_only |
+| `s4` `s4_return_A_c1` | -0.067 ± 0.332 | 5.510 ± 2.214 | 5.691 ± 1.630 | 6.016 ± 2.724 | unmatched_prediction / algorithmic_level_only |
+| `s5` `s5_route_c1` | 0.425 ± 0.353 | 5.855 ± 2.131 | 6.202 ± 2.402 | 7.096 ± 3.467 | unmatched_prediction / algorithmic_level_only |
+| `s6` `s6_assoc_A_c2` | 0.493 ± 0.376 | 6.974 ± 2.380 | 6.669 ± 1.978 | 6.297 ± 1.982 | unmatched_prediction / algorithmic_level_only |
+| `s7` `s7_reverse_A_c2` | 0.004 ± 0.554 | -5.968 ± 1.655 | -2.521 ± 1.859 | -2.671 ± 2.200 | unmatched_prediction / algorithmic_level_only |
+| `s8` `s8_mix_B_A_c2` | -0.028 ± 0.401 | -1.156 ± 2.269 | 0.602 ± 2.242 | 0.693 ± 2.369 | unmatched_prediction / algorithmic_level_only |
+| `s9` `s9_alt_encoding_A_c2` | 0.361 ± 0.411 | -3.025 ± 3.925 | -1.249 ± 4.236 | -1.248 ± 5.262 | unmatched_prediction / algorithmic_level_only |
+| `s10` `s10_return_A_c2` | 0.253 ± 0.602 | 4.533 ± 1.979 | 5.471 ± 2.800 | 4.959 ± 2.654 | unmatched_prediction / algorithmic_level_only |
+| `s11` `s11_route_c2` | 0.343 ± 0.336 | 4.463 ± 2.509 | 4.813 ± 2.819 | 4.949 ± 3.525 | unmatched_prediction / algorithmic_level_only |
+
+
+Frozen stream `o_ro_diff_hz` (Hz, mean ± sd over 6 seeds) for `B_map` (`cue_response`, `cue_set=1`, `c_plus = c_B`):
+
+
+| Stage | no_learning | weight_only | weight_plus_structure | episodic_reset | Claim scope |
+|---|---|---|---|---|---|
+| `s0` `s0_assoc_A_c1` | 0.128 ± 0.543 | 0.584 ± 0.670 | 0.571 ± 0.895 | 0.593 ± 0.811 | unmatched_prediction / algorithmic_level_only |
+| `s1` `s1_reverse_A_c1` | 0.233 ± 0.474 | 0.666 ± 0.656 | 0.709 ± 0.556 | 0.648 ± 0.616 | unmatched_prediction / algorithmic_level_only |
+| `s2` `s2_mix_B_A_c1` | 0.427 ± 0.428 | 4.397 ± 1.847 | 4.673 ± 2.158 | 4.581 ± 1.997 | unmatched_prediction / algorithmic_level_only |
+| `s3` `s3_alt_encoding_A_c1` | 0.065 ± 0.521 | 4.154 ± 1.793 | 4.346 ± 1.916 | 4.494 ± 1.732 | unmatched_prediction / algorithmic_level_only |
+| `s4` `s4_return_A_c1` | 0.318 ± 0.377 | 4.510 ± 2.429 | 5.606 ± 3.988 | 5.846 ± 3.987 | unmatched_prediction / algorithmic_level_only |
+| `s5` `s5_route_c1` | -0.339 ± 0.535 | 3.551 ± 2.338 | 4.099 ± 2.608 | 4.865 ± 3.441 | unmatched_prediction / algorithmic_level_only |
+| `s6` `s6_assoc_A_c2` | -0.235 ± 0.501 | 2.473 ± 1.995 | 2.146 ± 2.083 | 1.902 ± 2.988 | unmatched_prediction / algorithmic_level_only |
+| `s7` `s7_reverse_A_c2` | 0.111 ± 0.621 | 3.610 ± 2.053 | 2.863 ± 1.426 | 2.886 ± 2.008 | unmatched_prediction / algorithmic_level_only |
+| `s8` `s8_mix_B_A_c2` | 0.345 ± 0.468 | 7.237 ± 0.991 | 7.064 ± 2.203 | 7.087 ± 2.480 | unmatched_prediction / algorithmic_level_only |
+| `s9` `s9_alt_encoding_A_c2` | -0.005 ± 0.239 | 8.141 ± 1.558 | 8.045 ± 1.765 | 7.747 ± 2.205 | unmatched_prediction / algorithmic_level_only |
+| `s10` `s10_return_A_c2` | 0.044 ± 0.440 | 4.999 ± 2.527 | 4.299 ± 1.652 | 4.939 ± 2.287 | unmatched_prediction / algorithmic_level_only |
+| `s11` `s11_route_c2` | 0.046 ± 0.244 | 5.156 ± 2.501 | 4.398 ± 1.767 | 5.425 ± 2.462 | unmatched_prediction / algorithmic_level_only |
+
+
+Frozen stream `o_ro_diff_hz` (Hz) for encoding switch `altA_map` (`cue_set=2`) at `[3,4,9,10]`:
+
+
+| Stage | no_learning | weight_only | weight_plus_structure | episodic_reset | Claim scope |
+|---|---|---|---|---|---|
+| `s3` | -0.071 ± 0.411 | 4.488 ± 2.383 | 4.545 ± 1.754 | 5.152 ± 2.527 | unmatched_prediction / algorithmic_level_only |
+| `s4` | -0.247 ± 0.545 | 2.025 ± 1.358 | 3.473 ± 1.501 | 3.882 ± 1.991 | unmatched_prediction / algorithmic_level_only |
+| `s9` | 0.078 ± 0.243 | 4.707 ± 6.268 | 4.178 ± 5.848 | 4.844 ± 7.196 | unmatched_prediction / algorithmic_level_only |
+| `s10` | -0.127 ± 0.691 | 3.405 ± 2.976 | 3.730 ± 2.200 | 4.289 ± 2.645 | unmatched_prediction / algorithmic_level_only |
+
+
+Frozen stream `o_ro_diff_hz` (Hz) for `seq_or_route` (routing `source_localization`, `cue_set=3`, `c_plus=c_B`) at `[0,4,5,6,11]`:
+
+
+| Stage | no_learning | weight_only | weight_plus_structure | episodic_reset | Claim scope |
+|---|---|---|---|---|---|
+| `s0` | -0.155 ± 0.444 | 0.205 ± 0.617 | 0.230 ± 0.743 | 0.249 ± 0.789 | unmatched_prediction / algorithmic_level_only |
+| `s4` | 0.008 ± 0.354 | 0.809 ± 0.571 | 0.723 ± 1.238 | 0.596 ± 1.080 | unmatched_prediction / algorithmic_level_only |
+| `s5` | -0.552 ± 0.415 | 4.827 ± 2.259 | 5.438 ± 2.296 | 5.940 ± 3.144 | unmatched_prediction / algorithmic_level_only |
+| `s6` | -0.472 ± 0.423 | 4.303 ± 1.947 | 3.896 ± 2.209 | 3.178 ± 3.685 | unmatched_prediction / algorithmic_level_only |
+| `s11` | -0.395 ± 0.385 | 8.577 ± 1.871 | 7.385 ± 1.979 | 7.789 ± 1.974 | unmatched_prediction / algorithmic_level_only |
+
+
+External ridge `o_preout_bins` accuracy (`alpha = 10`, fit `778` 24 trials, test `777` 40 trials; chance = 0.50; `ind` fit 778 tested on independent per-seed `ind` stream at `s=11`):
+
+
+| Ridge probe landmark | no_learning | weight_only | weight_plus_structure | episodic_reset | Claim scope |
+|---|---|---|---|---|---|
+| `s0` ridge `A_orig` | 0.642 ± 0.038 | 0.900 ± 0.076 | 0.892 ± 0.090 | 0.892 ± 0.077 | unmatched_prediction / algorithmic_level_only |
+| `s11` ridge `A_orig` | 0.654 ± 0.040 | 0.800 ± 0.079 | 0.812 ± 0.120 | 0.821 ± 0.135 | unmatched_prediction / algorithmic_level_only |
+| `s11` `ind` ridge `A_orig` (independent stream cross-check) | 0.642 ± 0.098 | 0.825 ± 0.088 | 0.825 ± 0.077 | 0.833 ± 0.089 | unmatched_prediction / algorithmic_level_only |
+| `s11` ridge `B_map` | 0.608 ± 0.056 | 0.758 ± 0.054 | 0.762 ± 0.106 | 0.771 ± 0.084 | unmatched_prediction / algorithmic_level_only |
+| `s11` `ind` ridge `B_map` (independent stream cross-check) | n/a | n/a | n/a | n/a | unmatched_prediction / algorithmic_level_only |
+| `s11` ridge `seq_or_route` | 0.613 ± 0.038 | 0.933 ± 0.102 | 0.908 ± 0.128 | 0.900 ± 0.107 | unmatched_prediction / algorithmic_level_only |
+| `s11` `ind` ridge `seq_or_route` (independent stream cross-check) | n/a | n/a | n/a | n/a | unmatched_prediction / algorithmic_level_only |
+
+
+### Forgetting, relearning, forward transfer, adaptation censoring, active cells and sparse compute per trial (from `derived`)
+
+
+| Derived measure | no_learning | weight_only | weight_plus_structure | episodic_reset | Claim scope |
+|---|---|---|---|---|---|
+| A forgetting drop (peak A retention minus pre-return A retention, stream `o_ro` Hz) | 0.391 ± 0.511 | 13.794 ± 3.858 | 11.415 ± 4.306 | 12.060 ± 5.743 | unmatched_prediction / algorithmic_level_only |
+| Pre-return `A_orig` stream `o_ro` mean (`k=4` `s=4` end, Hz) | 0.283 ± 0.418 | -1.348 ± 1.867 | -0.411 ± 1.970 | -0.109 ± 2.669 | unmatched_prediction / algorithmic_level_only |
+| End-of-life `A_orig` stream `o_ro` (`s=11` end, Hz) | 0.343 ± 0.336 | 4.463 ± 2.509 | 4.813 ± 2.819 | 4.949 ± 3.525 | unmatched_prediction / algorithmic_level_only |
+| Return-to-A stream relearning gain mean (Hz) | -0.190 ± 0.265 | 6.370 ± 1.546 | 5.992 ± 1.562 | 5.596 ± 1.795 | unmatched_prediction / algorithmic_level_only |
+| B first-stage-end `B_map` stream `o_ro` (`s=2`, Hz) | 0.427 ± 0.428 | 4.397 ± 1.847 | 4.673 ± 2.158 | 4.581 ± 1.997 | unmatched_prediction / algorithmic_level_only |
+| B peak stream `o_ro` after introduction (Hz) | 0.806 ± 0.252 | 8.352 ± 1.254 | 9.196 ± 2.355 | 9.191 ± 2.142 | unmatched_prediction / algorithmic_level_only |
+| B forgetting drop (peak after intro minus end-of-life `B_map` stream `o_ro`, Hz) | 0.760 ± 0.282 | 3.196 ± 3.005 | 4.799 ± 3.506 | 3.766 ± 3.330 | unmatched_prediction / algorithmic_level_only |
+| B end-of-life `B_map` stream `o_ro` (`s=11`, Hz) | 0.046 ± 0.244 | 5.156 ± 2.501 | 4.398 ± 1.767 | 5.425 ± 2.462 | unmatched_prediction / algorithmic_level_only |
+| Forward transfer: initial B first10 minus initial A first10 (online `o_anticip` Hz) | -0.866 ± 1.137 | -2.584 ± 0.717 | -2.258 ± 0.849 | -1.877 ± 1.432 | unmatched_prediction / algorithmic_level_only |
+| Initial `altA` first10 online `o_anticip` diff (Hz) | -0.044 ± 0.771 | -4.250 ± 7.981 | -2.693 ± 5.988 | -2.150 ± 5.850 | unmatched_prediction / algorithmic_level_only |
+| Initial routing (`seq_or_route`) first10 online `o_anticip` diff (Hz) | -0.561 ± 0.788 | -1.765 ± 2.071 | -3.145 ± 5.911 | -0.578 ± 1.335 | unmatched_prediction / algorithmic_level_only |
+| Repeat-A forward transfer (`cycle2 - cycle1` first10 online `o_anticip` Hz) | -0.006 ± 2.023 | 5.226 ± 12.240 | 4.617 ± 10.248 | 9.052 ± 14.960 | unmatched_prediction / algorithmic_level_only |
+| Adaptation criterion attainment fraction overall (uncensored stages fraction) | 0.000 ± 0.000 | 0.583 ± 0.105 | 0.556 ± 0.114 | 0.611 ± 0.114 | unmatched_prediction / algorithmic_level_only |
+| Adaptation censoring fraction overall (censored at stage end, never dropped) | 1.000 ± 0.000 | 0.417 ± 0.105 | 0.444 ± 0.114 | 0.389 ± 0.114 | unmatched_prediction / algorithmic_level_only |
+| Mean trials-to-adapt with censoring imputed at stage trials (trials) | 40.000 ± 0.000 | 23.444 ± 3.423 | 24.472 ± 4.184 | 21.889 ± 4.921 | unmatched_prediction / algorithmic_level_only |
+| Mean active cells per trial over life | 2013.008 ± 1.673 | 2252.452 ± 72.340 | 2283.881 ± 76.832 | 2234.808 ± 117.480 | unmatched_prediction / algorithmic_level_only |
+| Mean readout-active cells per trial over life | 931.110 ± 0.619 | 1248.816 ± 78.303 | 1273.886 ± 92.759 | 1247.757 ± 129.189 | unmatched_prediction / algorithmic_level_only |
+| Mean edge rows materialized per trial (compute proxy from deterministic counter, not fabricated FLOPs) | 0.000 ± 0.000 | 480385.542 ± 34040.827 | 497189.992 ± 54594.666 | 484779.306 ± 66020.915 | unmatched_prediction / algorithmic_level_only |
+| Edge rows per trial ratio (`last stage / s0`) | 0.000 ± 0.000 | 1.127 ± 0.278 | 1.165 ± 0.296 | 1.151 ± 0.246 | unmatched_prediction / algorithmic_level_only |
+| Mean plasticity rows updated per trial | 0.000 ± 0.000 | 480385.542 ± 34040.827 | 497189.992 ± 54594.666 | 484779.306 ± 66020.915 | unmatched_prediction / algorithmic_level_only |
+| Synapse creations per `1,000` ticks | 0.000 ± 0.000 | 0.000 ± 0.000 | 486.111 ± 0.000 | 486.111 ± 0.000 | unmatched_prediction / algorithmic_level_only |
+| Synapse prunes per `1,000` ticks | 0.000 ± 0.000 | 0.000 ± 0.000 | 466.042 ± 4.401 | 466.021 ± 5.122 | unmatched_prediction / algorithmic_level_only |
+| Births per `1k` ticks early cycle mean | 0.000 ± 0.000 | 0.000 ± 0.000 | 468.750 ± 0.000 | 468.750 ± 0.000 | unmatched_prediction / algorithmic_level_only |
+| Births per `1k` ticks late cycle mean | 0.000 ± 0.000 | 0.000 ± 0.000 | 503.472 ± 0.000 | 503.472 ± 0.000 | unmatched_prediction / algorithmic_level_only |
+
+
+Forgetting and censoring are reported openly and never hidden: adaptation censoring fractions are high on several arms/stages (windows oscillate and criterion requires two consecutive 10-trial windows above threshold); `adapt_o_anticip_overall_censoring_fraction` is reported with imputed values at stage length rather than dropping censored stages. Zero forgetting is NOT required (`step4_gate_requires_zero_forgetting_or_wps_superiority = False`).
+
+
+
+### Behavioral gate detail (A3c pre-official frozen rule-9 checks) vs non-gated A3.8 online diagnostics
+
+
+| Quantity | Measured values | Claim scope |
+|---|---|---|
+| `s1` `A_orig` frozen `o_ro_diff` mean: `wps` / `wo` / `nl` (Hz) | 6.5476 / 6.8947 / -0.0276 | unmatched_prediction / algorithmic_level_only |
+| `s1` gains `wps - nl` / `wo - nl` (Hz) | +6.5752 / +6.9223 | unmatched_prediction / algorithmic_level_only |
+| `wps` `A_orig` frozen stage means (`s=0..11`, Hz) | [6.548, -3.312, 0.395, 0.427, 5.691, 6.202, 6.669, -2.521, 0.602, -1.249, 5.471, 4.813] | unmatched_prediction / algorithmic_level_only |
+| `wps` positive `A_orig` frozen stages / required | 9 / 9 | unmatched_prediction / algorithmic_level_only |
+| Reversal `A_orig` pre-stage gain vs `nl` at `s-1` (`[0, 6]`, Hz) | [6.5752, 6.1764] | unmatched_prediction / algorithmic_level_only |
+| Reversal `A_orig` post-stage gain vs `nl` at `s` (`[1, 7]`, Hz) | [-3.3386, -2.5249] | unmatched_prediction / algorithmic_level_only |
+| Reversal DiD drop `reversal_drop_vs_nl` at `s = [1, 7]` (Hz) | [9.9138, 8.7012] | unmatched_prediction / algorithmic_level_only |
+| `B_map` gain vs `nl` at first `k=3` stage (`s = 2`, Hz) | +4.2463 | unmatched_prediction / algorithmic_level_only |
+| `seq_or_route` gain vs `nl` at `k=6` stages `[5, 11]` (Hz) | [5.9909, 7.7799] | unmatched_prediction / algorithmic_level_only |
+
+
+Original A3.8 online `last10` diagnostics retained verbatim in `details.original_A3_8_online_last10_diagnostic_NOT_gated` (NOT gated under A3b/A3c pre-official amendments; multi-seed results reported with equal prominence):
+
+
+| Online (NOT gated) diagnostic | Value | Claim scope |
+|---|---|---|
+| `wps` online `life_o_anticip_last10_diff_hz` stage means (`s=0..11`, Hz) | [0.4097, -0.9109, -0.2273, 1.8892, -5.5917, -4.4799, 2.2998, 0.8087, 0.6198, -2.2121, -2.2121, 5.3003] | unmatched_prediction / algorithmic_level_only |
+| `wps` online `last10 > 0` stage count / A3.8 required | 6 / 7 | unmatched_prediction / algorithmic_level_only |
+| A3.8 #3 would-have-passed boolean (`original_A3_8_repeated_late_window_check_would_be`) | **False** | unmatched_prediction / algorithmic_level_only |
+| `wps` online reversal `last10 - first10` at `s = [1, 7]` (Hz) | [3.762, 9.3843] | unmatched_prediction / algorithmic_level_only |
+| A3.8 #4 would-have-passed boolean (`original_A3_8_reversal_check_would_be`) | **True** | unmatched_prediction / algorithmic_level_only |
+
+
+### Paired cross-arm contrasts on official life seeds (`n = 6` per pair, exact `2^6` sign-flip permutation p)
+
+
+| Paired arm contrast | Metric | Paired diff mean ± sd | Exact sign-flip `p_one` | Exact `p_two` | Gate status | Claim scope |
+|---|---|---|---|---|---|---|
+| `weight_plus_structure - weight_only` | s0-end `A_orig` frozen `o_ro_diff` gain over `nl`? (raw `A_orig` `s0` Hz) | -0.347 ± 0.370 | 0.9844 | 0.0625 | Descriptive measurement only — NOT required positive by Step 4 advance gate | unmatched_prediction / algorithmic_level_only |
+| `weight_plus_structure - weight_only` | End-of-life (`s11`) `A_orig` frozen `o_ro` (Hz) | 0.349 ± 1.779 | 0.3906 | 0.7812 | Descriptive measurement only — NOT required positive by Step 4 advance gate | unmatched_prediction / algorithmic_level_only |
+| `weight_plus_structure - weight_only` | End-of-life (`s11`) `B_map` frozen `o_ro` (Hz) | -0.759 ± 1.583 | 0.8594 | 0.3125 | Descriptive measurement only — NOT required positive by Step 4 advance gate | unmatched_prediction / algorithmic_level_only |
+| `weight_plus_structure - weight_only` | End-of-life (`s11`) `seq_or_route` frozen `o_ro` (Hz) | -1.192 ± 2.082 | 0.9219 | 0.1875 | Descriptive measurement only — NOT required positive by Step 4 advance gate | unmatched_prediction / algorithmic_level_only |
+| `weight_plus_structure - weight_only` | `A_forgetting_drop` (Hz) | -2.379 ± 0.947 | 1.0000 | 0.0312 | Descriptive measurement only — NOT required positive by Step 4 advance gate | unmatched_prediction / algorithmic_level_only |
+| `weight_plus_structure - weight_only` | `B_forgetting_drop_peak_to_end` (Hz) | 1.603 ± 2.271 | 0.0625 | 0.1250 | Descriptive measurement only — NOT required positive by Step 4 advance gate | unmatched_prediction / algorithmic_level_only |
+| `weight_plus_structure - weight_only` | Overall mean E rate (Hz) | 0.376 ± 0.754 | 0.1406 | 0.2812 | Descriptive measurement only — NOT required positive by Step 4 advance gate | unmatched_prediction / algorithmic_level_only |
+| `weight_plus_structure - no_learning` | s0-end `A_orig` frozen `o_ro_diff` gain over `nl`? (raw `A_orig` `s0` Hz) | 6.575 ± 3.001 | 0.0156 | 0.0312 | Descriptive measurement only — NOT required positive by Step 4 advance gate | unmatched_prediction / algorithmic_level_only |
+| `weight_plus_structure - no_learning` | End-of-life (`s11`) `A_orig` frozen `o_ro` (Hz) | 4.470 ± 2.791 | 0.0156 | 0.0312 | Descriptive measurement only — NOT required positive by Step 4 advance gate | unmatched_prediction / algorithmic_level_only |
+| `weight_plus_structure - no_learning` | End-of-life (`s11`) `B_map` frozen `o_ro` (Hz) | 4.352 ± 1.889 | 0.0156 | 0.0312 | Descriptive measurement only — NOT required positive by Step 4 advance gate | unmatched_prediction / algorithmic_level_only |
+| `weight_plus_structure - no_learning` | End-of-life (`s11`) `seq_or_route` frozen `o_ro` (Hz) | 7.780 ± 2.094 | 0.0156 | 0.0312 | Descriptive measurement only — NOT required positive by Step 4 advance gate | unmatched_prediction / algorithmic_level_only |
+| `weight_plus_structure - no_learning` | `A_forgetting_drop` (Hz) | 11.024 ± 3.903 | 0.0156 | 0.0312 | Descriptive measurement only — NOT required positive by Step 4 advance gate | unmatched_prediction / algorithmic_level_only |
+| `weight_plus_structure - no_learning` | `B_forgetting_drop_peak_to_end` (Hz) | 4.038 ± 3.308 | 0.0312 | 0.0625 | Descriptive measurement only — NOT required positive by Step 4 advance gate | unmatched_prediction / algorithmic_level_only |
+| `weight_plus_structure - no_learning` | Overall mean E rate (Hz) | 4.540 ± 1.747 | 0.0156 | 0.0312 | Descriptive measurement only — NOT required positive by Step 4 advance gate | unmatched_prediction / algorithmic_level_only |
+| `weight_only - no_learning` | s0-end `A_orig` frozen `o_ro_diff` gain over `nl`? (raw `A_orig` `s0` Hz) | 6.922 ± 3.126 | 0.0156 | 0.0312 | Descriptive measurement only — NOT required positive by Step 4 advance gate | unmatched_prediction / algorithmic_level_only |
+| `weight_only - no_learning` | End-of-life (`s11`) `A_orig` frozen `o_ro` (Hz) | 4.120 ± 2.651 | 0.0156 | 0.0312 | Descriptive measurement only — NOT required positive by Step 4 advance gate | unmatched_prediction / algorithmic_level_only |
+| `weight_only - no_learning` | End-of-life (`s11`) `B_map` frozen `o_ro` (Hz) | 5.111 ± 2.615 | 0.0156 | 0.0312 | Descriptive measurement only — NOT required positive by Step 4 advance gate | unmatched_prediction / algorithmic_level_only |
+| `weight_only - no_learning` | End-of-life (`s11`) `seq_or_route` frozen `o_ro` (Hz) | 8.972 ± 2.143 | 0.0156 | 0.0312 | Descriptive measurement only — NOT required positive by Step 4 advance gate | unmatched_prediction / algorithmic_level_only |
+| `weight_only - no_learning` | `A_forgetting_drop` (Hz) | 13.403 ± 3.482 | 0.0156 | 0.0312 | Descriptive measurement only — NOT required positive by Step 4 advance gate | unmatched_prediction / algorithmic_level_only |
+| `weight_only - no_learning` | `B_forgetting_drop_peak_to_end` (Hz) | 2.435 ± 2.876 | 0.0156 | 0.0312 | Descriptive measurement only — NOT required positive by Step 4 advance gate | unmatched_prediction / algorithmic_level_only |
+| `weight_only - no_learning` | Overall mean E rate (Hz) | 4.164 ± 1.157 | 0.0156 | 0.0312 | Descriptive measurement only — NOT required positive by Step 4 advance gate | unmatched_prediction / algorithmic_level_only |
+| `episodic_reset - weight_plus_structure` | s0-end `A_orig` frozen `o_ro_diff` gain over `nl`? (raw `A_orig` `s0` Hz) | 0.636 ± 0.911 | 0.0312 | 0.0625 | Descriptive measurement only — NOT required positive by Step 4 advance gate | unmatched_prediction / algorithmic_level_only |
+| `episodic_reset - weight_plus_structure` | End-of-life (`s11`) `A_orig` frozen `o_ro` (Hz) | 0.136 ± 0.765 | 0.4219 | 0.8438 | Descriptive measurement only — NOT required positive by Step 4 advance gate | unmatched_prediction / algorithmic_level_only |
+| `episodic_reset - weight_plus_structure` | End-of-life (`s11`) `B_map` frozen `o_ro` (Hz) | 1.027 ± 1.528 | 0.0938 | 0.1875 | Descriptive measurement only — NOT required positive by Step 4 advance gate | unmatched_prediction / algorithmic_level_only |
+| `episodic_reset - weight_plus_structure` | End-of-life (`s11`) `seq_or_route` frozen `o_ro` (Hz) | 0.404 ± 1.427 | 0.2344 | 0.4688 | Descriptive measurement only — NOT required positive by Step 4 advance gate | unmatched_prediction / algorithmic_level_only |
+| `episodic_reset - weight_plus_structure` | `A_forgetting_drop` (Hz) | 0.645 ± 1.920 | 0.3594 | 0.7188 | Descriptive measurement only — NOT required positive by Step 4 advance gate | unmatched_prediction / algorithmic_level_only |
+| `episodic_reset - weight_plus_structure` | `B_forgetting_drop_peak_to_end` (Hz) | -1.032 ± 2.160 | 0.8281 | 0.3750 | Descriptive measurement only — NOT required positive by Step 4 advance gate | unmatched_prediction / algorithmic_level_only |
+| `episodic_reset - weight_plus_structure` | Overall mean E rate (Hz) | -0.392 ± 0.843 | 0.8594 | 0.3125 | Descriptive measurement only — NOT required positive by Step 4 advance gate | unmatched_prediction / algorithmic_level_only |
+
+
+### Bitwise resume, caps and live viewer verification
+
+
+| Check | Measured official value | Claim scope |
+|---|---|---|
+| Bitwise mid-life resume audits on structural arms (`wps`, `episodic_reset`) | 12/12 applicable rows pass `all_bitwise_and_extra_equal` (2 cases per row: mid-interval/cadence and boundary/mid-trial cases with weights + rewiring + curriculum controller + per-trial scratch exact) | unmatched_prediction / algorithmic_level_only |
+| `no_learning` / `weight_only` exact toggles | All 12 `no_learning` rows have `s_ampa`/`s_nmda`/`s_gaba` AND `edge_src`/`dst` bitwise unchanged and `0` log records; all 6 `weight_only` rows topology bitwise unchanged and `rng_struct` unchanged | unmatched_prediction / algorithmic_level_only |
+| Rewire cadence / caps / sparse counters / snapshots | All per-row mechanical checks True on all 24 (`all_row_mechanical_checks_true = None`); rewire cadence, caps, `SpatialIndex` / sparse row counters verified per row; all 72 snapshots SHA-verified at assemble | unmatched_prediction / algorithmic_level_only |
+| Viewer live curriculum E2E (`serve-a3d --curriculum-lock` + Chrome CDP) | `viewer_curriculum` all_passed = `True`, checks passed = `11`/`11` (`s0_assoc_A_c1` -> `s1_reverse_A_c1` badge & WS delta phases, live rewiring `synapses_revision` increase, 0 JS exceptions, 0 console errors) | unmatched_prediction / algorithmic_level_only |

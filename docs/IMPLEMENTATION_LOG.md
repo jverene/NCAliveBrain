@@ -669,3 +669,49 @@ Three genuine traps were discovered empirically and fixed; recording all of them
 - Vast instance `69246206` Python `3.12.3`, `torch 2.16.0+cu132` (`torch.cuda.is_available() = True` on RTX 3070), `verify_repo_freezes()["all_pins_ok"] = True` (`19` code pins, `append_only_ok = True`).
 - Cross-architecture scaffold rebuild from float RNG differed in `topology_arrays_sha256` on x86_64 vs arm64 (`rebuilt canonical topology SHA mismatch` when building topology from scratch on Vast — caught BEFORE any official Vast Pool). Resolved cleanly with native caches: uploaded Mac's exact `results/mc_a3d/step2/topology_scaffold_1000010_4000.pt` topology cache and 6 Mac-built `init_step4official_s{seed}.pt` initial organism checkpoints to identical relative paths on Vast. Verified on Vast: cached topology SHA == pinned `e6945ada7ea22b0b1d92aa87c250fd0f8b338852826f7742f3cbb23466175aa8`; initial physics SHA (`_init_phys_state_sha`) and `compute_curriculum_schedule_shas` (`m_env` per-tick SHA and trial schedule SHA) on Vast match Mac's completed local rows exactly (`init_parity_all = True` on all 6 overlapping `weight_plus_structure` seeds; all 6 init `.pt` files byte-identical to Mac's files; schedule SHAs condition-independent). NWB test fixture uploaded (`NWB_RSYNC_OK`, full 517 MB file present) so Allen NWB test runs rather than skips.
 - Fresh-process bitwise determinism on Vast: two independent fresh Python processes loaded identical init checkpoint, applied `set_step4_arm(..., "weight_plus_structure")`, `torch.set_num_threads(1)`, stepped `1,200` ticks and computed `engine_sd_physics_sha256`: both produced identical SHA `3f80fbfe8ac15b785093c43b84573da9cc4ccdf10b8f65c01b99d6f65571c076`. Git tree clean at `ab4a6b6` before this log append. Next: commit/push log -> fast-forward Vast -> `--part smoke` on Vast -> pre-artifact full pytest on Vast -> official `--part run --workers 16` on Vast.
+
+
+### 2026-12-31 — A3D Step 4 closeout (official attempt 2 at `max_files = 320`, `step4_advance_gate_pass = True`)
+
+- Official Step 4 Pool (`--part run --workers 4`) on clean pushed `02e0f9875e3af757fda8452b8d3e2d3a41ae1382` completed exit `0` (`24/24` main rows, `0` worker errors, `Pool` wall `1077.26` s). Fresh `--part viewer` (`11/11` = `11/11`, `all_passed = True`) and zero-sim `--part assemble` produced immutable `docs/data/mc_a3d_step4_curriculum.json` (SHA-256 `188c95ff8f36fdbbe25a4c82cce3c46b6c497ca7f78335342068846ed7686b41`).
+- Gates: mechanical `True`, behavioral `True`, advance `True`, failed checks `[]`, `manifests_all_valid = True`, `freeze_all_pins_ok = True`. Zero dropped log segments and `0` dropped records on all 24 rows; `12/12` bitwise resume audits pass.
+- Cross-attempt invariance vs attempt 1 (`4a49eec`, `max_files = 96`): 72 snapshot physics-tensor SHAs equal `0/72`, probe values compared `888` with max abs diff `1.3916083916083934`, only config leaf diff `['runtime.event_log_max_files']`.
+- Per-arm lifetime & forgetting summary (mean ± sd over 6 life seeds `1_000_301..306`, non-reset `57,600` ticks; A_orig positive frozen stages counted per seed over 12 stages):
+
+| Arm | Overall mean E (Hz) | Per-seed # positive A_orig frozen stages (0..12) | A forgetting drop (Hz) | B forgetting drop peak-to-end (Hz) | Adaptation censoring fraction (o_anticip) | Mean E_end edges | Claim scope |
+|---|---|---|---|---|---|---|---|
+| `no_learning` | 7.97 ± 0.01 | 6..9 (mean 7.67) | 0.391 ± 0.511 | 0.760 ± 0.282 | 1.000 ± 0.000 | 127937.0 ± 0.0 | unmatched_prediction / algorithmic_level_only |
+| `weight_only` | 12.14 ± 1.15 | 6..10 (mean 7.83) | 13.794 ± 3.858 | 3.196 ± 3.005 | 0.417 ± 0.105 | 127937.0 ± 0.0 | unmatched_prediction / algorithmic_level_only |
+| `weight_plus_structure` | 12.51 ± 1.74 | 7..11 (mean 8.83) | 11.415 ± 4.306 | 4.799 ± 3.506 | 0.444 ± 0.114 | 129093.0 ± 253.5 | unmatched_prediction / algorithmic_level_only |
+| `episodic_reset` | 12.12 ± 2.12 | 7..10 (mean 8.33) | 12.060 ± 5.743 | 3.766 ± 3.330 | 0.389 ± 0.114 | 129094.2 ± 295.1 | unmatched_prediction / algorithmic_level_only |
+
+- Paired cross-arm contrasts on official life seeds (`n = 6`, exact `2^6` sign-flip permutation p, descriptive — NOT gated):
+
+| Paired contrast | Metric | Mean ± sd | p one-sided (pos) | p two-sided | Claim scope |
+|---|---|---|---|---|---|
+| `wps - wo` | s0 A_orig frozen o_ro (Hz) | -0.347 ± 0.370 | 0.9844 | 0.0625 | unmatched_prediction / algorithmic_level_only |
+| `wps - wo` | s11 A_orig frozen o_ro (Hz) | 0.349 ± 1.779 | 0.3906 | 0.7812 | unmatched_prediction / algorithmic_level_only |
+| `wps - wo` | s11 B_map frozen o_ro (Hz) | -0.759 ± 1.583 | 0.8594 | 0.3125 | unmatched_prediction / algorithmic_level_only |
+| `wps - wo` | s11 seq_or_route frozen o_ro (Hz) | -1.192 ± 2.082 | 0.9219 | 0.1875 | unmatched_prediction / algorithmic_level_only |
+| `wps - wo` | A_forgetting_drop (Hz) | -2.379 ± 0.947 | 1.0000 | 0.0312 | unmatched_prediction / algorithmic_level_only |
+| `wps - wo` | B_forgetting_drop_peak_to_end (Hz) | 1.603 ± 2.271 | 0.0625 | 0.1250 | unmatched_prediction / algorithmic_level_only |
+| `wps - nl` | s0 A_orig frozen o_ro (Hz) | 6.575 ± 3.001 | 0.0156 | 0.0312 | unmatched_prediction / algorithmic_level_only |
+| `wps - nl` | s11 A_orig frozen o_ro (Hz) | 4.470 ± 2.791 | 0.0156 | 0.0312 | unmatched_prediction / algorithmic_level_only |
+| `wps - nl` | s11 B_map frozen o_ro (Hz) | 4.352 ± 1.889 | 0.0156 | 0.0312 | unmatched_prediction / algorithmic_level_only |
+| `wps - nl` | s11 seq_or_route frozen o_ro (Hz) | 7.780 ± 2.094 | 0.0156 | 0.0312 | unmatched_prediction / algorithmic_level_only |
+| `wps - nl` | A_forgetting_drop (Hz) | 11.024 ± 3.903 | 0.0156 | 0.0312 | unmatched_prediction / algorithmic_level_only |
+| `wps - nl` | B_forgetting_drop_peak_to_end (Hz) | 4.038 ± 3.308 | 0.0312 | 0.0625 | unmatched_prediction / algorithmic_level_only |
+| `wo - nl` | s0 A_orig frozen o_ro (Hz) | 6.922 ± 3.126 | 0.0156 | 0.0312 | unmatched_prediction / algorithmic_level_only |
+| `wo - nl` | s11 A_orig frozen o_ro (Hz) | 4.120 ± 2.651 | 0.0156 | 0.0312 | unmatched_prediction / algorithmic_level_only |
+| `wo - nl` | s11 B_map frozen o_ro (Hz) | 5.111 ± 2.615 | 0.0156 | 0.0312 | unmatched_prediction / algorithmic_level_only |
+| `wo - nl` | s11 seq_or_route frozen o_ro (Hz) | 8.972 ± 2.143 | 0.0156 | 0.0312 | unmatched_prediction / algorithmic_level_only |
+| `wo - nl` | A_forgetting_drop (Hz) | 13.403 ± 3.482 | 0.0156 | 0.0312 | unmatched_prediction / algorithmic_level_only |
+| `wo - nl` | B_forgetting_drop_peak_to_end (Hz) | 2.435 ± 2.876 | 0.0156 | 0.0312 | unmatched_prediction / algorithmic_level_only |
+| `er - wps` (`episodic_reset - wps`) | s0 A_orig frozen o_ro (Hz) | 0.636 ± 0.911 | 0.0312 | 0.0625 | unmatched_prediction / algorithmic_level_only |
+| `er - wps` (`episodic_reset - wps`) | s11 A_orig frozen o_ro (Hz) | 0.136 ± 0.765 | 0.4219 | 0.8438 | unmatched_prediction / algorithmic_level_only |
+| `er - wps` (`episodic_reset - wps`) | s11 B_map frozen o_ro (Hz) | 1.027 ± 1.528 | 0.0938 | 0.1875 | unmatched_prediction / algorithmic_level_only |
+| `er - wps` (`episodic_reset - wps`) | s11 seq_or_route frozen o_ro (Hz) | 0.404 ± 1.427 | 0.2344 | 0.4688 | unmatched_prediction / algorithmic_level_only |
+| `er - wps` (`episodic_reset - wps`) | A_forgetting_drop (Hz) | 0.645 ± 1.920 | 0.3594 | 0.7188 | unmatched_prediction / algorithmic_level_only |
+| `er - wps` (`episodic_reset - wps`) | B_forgetting_drop_peak_to_end (Hz) | -1.032 ± 2.160 | 0.8281 | 0.3750 | unmatched_prediction / algorithmic_level_only |
+
+- Full combined pytest on clean committed official code (no deselection, NO Pool active): `372 passed, 1 skipped, 2 warnings in 332.44s (0:05:32)`. Closeout tables appended to `docs/A3D_MAINLINE_STEP_RESULTS.md`; `D106` and `§31` appended; all appended text `_contains_forbidden` None, tables `Claim scope` + uniform pipes, freezes `all_pins_ok = True`.
