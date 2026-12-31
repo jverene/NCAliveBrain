@@ -187,6 +187,14 @@ def small_s6_pre(tmp_path_factory):
     }
 
 
+def _dispatch_spawn_seq(jobs: list[dict], dispatch_fn) -> list[dict]:
+    from ncalive_brain.microcircuit.pool_context import make_spawn_context
+
+    ctx = make_spawn_context()
+    with ctx.Pool(1) as pool:
+        return list(pool.map(dispatch_fn, jobs, chunksize=1))
+
+
 def test_real_step6_workers_and_assembly_gates_small_N(small_s6_pre):
     s = small_s6_pre
     seed = int(s["seed"])
@@ -235,19 +243,19 @@ def test_real_step6_workers_and_assembly_gates_small_N(small_s6_pre):
     save_checkpoint_file(fresh_sd, str(init_p))
     del fresh_o, fresh_sd
     # Fresh topology differs from topo cache seed? A3DOrganism default builds scaffold internally; valid checkpoint works:
-    cp_res = worker_step6_dispatch({
+    cp_res = _dispatch_spawn_seq([{
         "worker_kind": "s6_calib_pre_life", "seed": seed, "init_org_sd_path": str(init_p),
         "out_calib_late_path": str(Path(s["work_root"]) / "calib_late_small.pt"), "spec_params": s["spec"],
         "T_life_ticks": 120, "expected_tick_end": 120, "num_threads": 1,
-    })
+    }], worker_step6_dispatch)[0]
     assert cp_res.get("ok"), cp_res.get("traceback") or cp_res.get("error")
     assert cp_res["tick_end"] == 120 and Path(cp_res["calib_late_path"]).exists()
 
     # Canonical jobs for 2 classes from ONE pre snapshot:
-    can_rows = []
+    can_jobs = []
     for cls in classes_2:
         keys_cls = lt_big["lesions"][cls]["keys"]
-        cr = worker_step6_dispatch({
+        can_jobs.append({
             "worker_kind": "s6_canonical_life", "lesion_class": cls, "seed": seed,
             "snapshot_path": s["pre_p"], "expected_snapshot_file_sha256": s["pre_sha"],
             "work_root": s["work_root"], "lesion_keys": keys_cls, "n_cut_expected_global": n_cut_use,
@@ -255,14 +263,17 @@ def test_real_step6_workers_and_assembly_gates_small_N(small_s6_pre):
             "recovery_task": rule["recovery_task"], "c_A": s["c_A"], "c_B": s["c_B"], "variant": s["variant"],
             "n_trials": 6, "n_fit_trials": 8, "caps": s["caps"], "stc_dict": s["stc"], "num_threads": 1,
         })
+    can_rows = _dispatch_spawn_seq(can_jobs, worker_step6_dispatch)
+    for cj, cr in zip(can_jobs, can_rows):
+        cls = cj["lesion_class"]
         assert cr.get("ok"), (cls, cr.get("traceback") or cr.get("error"))
-        can_rows.append(cr)
+        assert cr["e_modules_imported_count"] == 0
 
-    br_rows = []
+    br_jobs = []
     for cr in can_rows:
         cls = cr["lesion_class"]
         for ra in RECOVERY_ARMS_3:
-            br = worker_step6_dispatch({
+            br_jobs.append({
                 "worker_kind": "s6_recovery_branch", "lesion_class": cls, "seed": seed, "recovery_arm": ra,
                 "imm_ckpt_path": cr["imm_ckpt_path"], "expected_imm_ckpt_file_sha256": cr["imm_ckpt_file_sha256"],
                 "expected_imm_full_physics_sha256": cr["imm_full_physics_sha256"], "pre_snapshot_path": s["pre_p"],
@@ -271,8 +282,11 @@ def test_real_step6_workers_and_assembly_gates_small_N(small_s6_pre):
                 "c_A": s["c_A"], "c_B": s["c_B"], "variant": s["variant"], "n_trials": 6, "n_fit_trials": 8,
                 "caps": s["caps"], "stc_dict": s["stc"], "num_threads": 1,
             })
-            assert br.get("ok"), (cls, ra, br.get("traceback") or br.get("error"))
-            br_rows.append(br)
+    br_rows = _dispatch_spawn_seq(br_jobs, worker_step6_dispatch)
+    for bj, br in zip(br_jobs, br_rows):
+        cls, ra = bj["lesion_class"], bj["recovery_arm"]
+        assert br.get("ok"), (cls, ra, br.get("traceback") or br.get("error"))
+        assert br["e_modules_imported_count"] == 0
 
     # Explicit strong bitwise canonical vs branch wps match & no_learning weights fixed on real worker outputs:
     for cr in can_rows:

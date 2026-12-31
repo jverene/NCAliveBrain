@@ -532,6 +532,14 @@ def _tiny_prep_for_family(fam: str, src: np.ndarray, dst: np.ndarray, n: int, sa
     return core
 
 
+def _dispatch_spawn_seq(jobs: list[dict], dispatch_fn) -> list[dict]:
+    from ncalive_brain.microcircuit.pool_context import make_spawn_context
+
+    ctx = make_spawn_context()
+    with ctx.Pool(1) as pool:
+        return list(pool.map(dispatch_fn, jobs, chunksize=1))
+
+
 def test_real_step5_workers_small_N_end_to_end(small_s5_snap):
     import sys as _sys
 
@@ -547,8 +555,9 @@ def test_real_step5_workers_small_N_end_to_end(small_s5_snap):
         "k_coact": 4, "coact_lp_max_iter": 20, "struct_lp_max_iter": 15, "stream_probe_trials": 4,
         "official_ref_probes": None, "num_threads": 1,
     }
-    row_snap = worker_step5_dispatch(job_snap)
+    row_snap = _dispatch_spawn_seq([job_snap], worker_step5_dispatch)[0]
     assert row_snap.get("ok"), row_snap.get("traceback") or row_snap.get("error")
+    assert row_snap.get("e_modules_imported_count", 0) == 0
     assert row_snap["graph_checks"]["all_graph_checks_ok"]
     assert row_snap["coact_cross"]["all_recordings_nonfinite_ok"] and row_snap["coact_cross"]["all_recordings_weights_frozen_bitwise"]
     assert row_snap["coact_cross"]["spont_m_env_abs_max"] == 0.0
@@ -556,20 +565,25 @@ def test_real_step5_workers_small_N_end_to_end(small_s5_snap):
     assert len(row_snap["raw_labels"]["coact_777"]) == 64 and len(row_snap["raw_labels"]["struct"]) == 400
 
     # Motif null workers (spatial + ER):
-    for fam in ("spatial", "er"):
-        rn = worker_step5_dispatch({
+    null_jobs_s5 = [
+        {
             "worker_kind": "s5_motif_nulls", "graph_key": "g_test", "family": fam, "chunk_index": 0,
             "snapshot_path": s["snap_p"], "null_seeds": [101, 102], "n_swap_attempts": 1500,
             "bin_width_um": 50.0, "enforce_each_edge_bin_preserved": True, "num_threads": 1,
-        })
-        assert rn.get("ok") and rn["all_null_invariants_ok"] and rn["n_null_returned"] == 2
-
-    pre_row = worker_step5_dispatch({
+        }
+        for fam in ("spatial", "er")
+    ]
+    pre_job_s5 = {
         "worker_kind": "s5_causal_pre_probe", "seed": seed, "snapshot_path": s["snap_p"],
         "c_A": s["c_A"], "c_B": s["c_B"], "variant": s["variant"], "ind_stream_seed": seed + 10000,
         "stream_probe_trials": 4, "num_threads": 1,
-    })
-    assert pre_row.get("ok") and pre_row["pre_bundle"]["nonfinite_ok"]
+    }
+    null_and_pre = _dispatch_spawn_seq(null_jobs_s5 + [pre_job_s5], worker_step5_dispatch)
+    for rn in null_and_pre[:2]:
+        assert rn.get("ok") and rn["all_null_invariants_ok"] and rn["n_null_returned"] == 2
+        assert rn.get("e_modules_imported_count", 0) == 0
+    pre_row = null_and_pre[2]
+    assert pre_row.get("ok") and pre_row["pre_bundle"]["nonfinite_ok"] and pre_row.get("e_modules_imported_count", 0) == 0
 
     sd_l = load_checkpoint_file(s["snap_p"], map_location="cpu")
     t_sd = sd_l["engine_sd"]["state"]
@@ -596,22 +610,24 @@ def test_real_step5_workers_small_N_end_to_end(small_s5_snap):
         "prep_p": _tiny_prep_for_family("pathway_scramble", src, dst, 400, sa, edge_exc, ri),
         "prep_c": _tiny_prep_for_family("central_vs_random_lesion", src, dst, 400, sa, edge_exc, ri),
     }
-    pert_rows = []
     work_root = str(Path(s["snap_p"]).parent / "s5_branch_work")
+    pert_jobs = []
     for fam, role, pk in families_roles:
         bid = f"t_{fam}_{role}"
-        pr = worker_step5_dispatch({
+        pert_jobs.append({
             "worker_kind": "s5_causal_perturb", "branch_base_id": bid, "family": fam, "role": role, "seed": seed,
             "snapshot_path": s["snap_p"], "expected_snapshot_file_sha256": s["snap_sha"], "branch_start_tick": 600,
             "expected_init_phys_sha": phys_sha_late, "work_root": work_root, "prep": preps[pk],
             "c_A": s["c_A"], "c_B": s["c_B"], "variant": s["variant"], "ind_stream_seed": seed + 10000,
             "stream_probe_trials": 4, "num_threads": 1,
         })
+    pert_rows = _dispatch_spawn_seq(pert_jobs, worker_step5_dispatch)
+    for pr, (fam, role, _pk) in zip(pert_rows, families_roles):
         assert pr.get("ok"), (fam, role, pr.get("traceback") or pr.get("error"))
+        assert pr["e_modules_imported_count"] == 0
         assert pr["init_phys_state_sha_matches_expected"] and pr["loaded_tick_matches_branch_start_tick"] and pr["lifetime_unchanged_by_perturb"]
         assert pr["acute_bundle"]["nonfinite_ok"] and pr["acute_bundle"]["weights_frozen_bitwise_all"]
         assert pr["logger_after_perturb"]["logger_window_identity_ok"] and pr["logger_after_perturb"]["logger_newline_conservation_ok"]
-        pert_rows.append(pr)
 
     # Check exact cut/permutation count matching on real worker outputs:
     assert pert_rows[0]["perturbation"]["n_cut"] == pert_rows[1]["perturbation"]["n_cut"] > 0
@@ -623,8 +639,8 @@ def test_real_step5_workers_small_N_end_to_end(small_s5_snap):
     eng_o = build_engine_from_org_sd(load_checkpoint_file(s["snap_p"], map_location="cpu"), device="cpu")
     o_ids = [int(x) for x in np.asarray(eng_o.task.readout_ids).tolist()]
     del eng_o
-    for ra in ("weight_only", "weight_plus_structure"):
-        rr = worker_step5_dispatch({
+    rec_jobs = [
+        {
             "worker_kind": "s5_causal_recovery", "branch_base_id": pr_base["branch_base_id"], "family": "assembly",
             "role": "perturb_internal_cut", "seed": seed, "recovery_arm": ra,
             "post_ckpt_path": pr_base["post_ckpt_path"], "post_ckpt_file_sha256": pr_base["post_ckpt_file_sha256"],
@@ -633,7 +649,12 @@ def test_real_step5_workers_small_N_end_to_end(small_s5_snap):
             "c_A": s["c_A"], "c_B": s["c_B"], "variant": s["variant"], "ind_stream_seed": seed + 10000,
             "stream_probe_trials": 4, "o_ids": o_ids, "n_cells": 400,
             "lost_keys_for_accounting": pr_base.get("lost_keys_for_accounting", []), "num_threads": 1,
-        })
+        }
+        for ra in ("weight_only", "weight_plus_structure")
+    ]
+    rec_rows_s5 = _dispatch_spawn_seq(rec_jobs, worker_step5_dispatch)
+    for ra, rr in zip(("weight_only", "weight_plus_structure"), rec_rows_s5):
+        assert rr["e_modules_imported_count"] == 0
         assert rr.get("ok"), (ra, rr.get("traceback") or rr.get("error"))
         assert rr["input_post_ckpt_sha_ok"] and rr["lifetime_step_exact_monotonic"] and rr["m_env_all_segments_match_pure_schedule"]
         assert rr["plasticity_flag_matches_arm"] and rr["structural_flag_matches_arm"] and rr["curriculum_controller_disabled_during_recovery"]
