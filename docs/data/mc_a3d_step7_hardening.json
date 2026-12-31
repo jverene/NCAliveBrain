@@ -1,0 +1,297 @@
+{
+  "artifact": "mc_a3d_step7_hardening",
+  "step": 7,
+  "is_official": true,
+  "step7_hardening_pass": true,
+  "all_passed": true,
+  "git_head": "57073fd0cfbe15e543636a4628f2509ceee8a88e",
+  "code_version": "57073fd0cfbe15e543636a4628f2509ceee8a88e",
+  "input_part_sha256": {
+    "consistency": "da037286a5b1143da8b785f7e2831129a14a884f68e21832f5c0d02ac1aebd91",
+    "stress_divergence": "1804ee23366006a4f2a9f941a9f22dc902e2b57a6af33ee19562ea7037441e48"
+  },
+  "cuda_available": true,
+  "cuda_tested": true,
+  "mps_available": false,
+  "consistency": {
+    "artifact_part": "consistency",
+    "is_official_source_part": true,
+    "git_head": "57073fd0cfbe15e543636a4628f2509ceee8a88e",
+    "clean_working_tree_at_run": true,
+    "code_version": "57073fd0cfbe15e543636a4628f2509ceee8a88e",
+    "device_host": "cpu+cuda",
+    "torch_version": "2.16.0+cu132",
+    "cuda_available": true,
+    "cuda_tested": true,
+    "cuda_note": "CUDA available and tested on this machine (tolerance/cross-device transfer/nonfinite/bounds/wps smoke measured; bitwise equality reported only as measured).",
+    "cuda_unavailable_note": null,
+    "mps_available": false,
+    "mps_unavailable_note": "torch.backends.mps.is_available() is False on this Linux machine; MPS NOT tested and never claimed tested.",
+    "consistency_rule_locked": {
+      "N": 1000,
+      "T_segment_ticks": 2400,
+      "T_cross_extra_ticks": 300,
+      "probe_n_trials": 24,
+      "metric_name": "gain_from_init_frozen_A_orig_o_ro_diff_hz_777",
+      "tol_floor_hz": 5.0,
+      "tol_rel_frac": 0.35,
+      "mean_e_rate_bounds_hz": [
+        0.5,
+        45.0
+      ]
+    },
+    "cpu_end_probe": {
+      "o_ro_diff_hz": 1.25874125874126,
+      "mean_e_rate_hz": 9.832465277777779,
+      "nonfinite_ok": true,
+      "weights_frozen_bitwise_on_stream": true
+    },
+    "cpu_resumed_probe": {
+      "o_ro_diff_hz": 1.25874125874126,
+      "mean_e_rate_hz": 9.832465277777779,
+      "nonfinite_ok": true,
+      "weights_frozen_bitwise_on_stream": true
+    },
+    "cpu_resume_probe_abs_diff_hz": 0.0,
+    "cpu_resume_bitwise_exact": true,
+    "cpu_gain_from_init_hz": -0.5874125874125866,
+    "mps": {
+      "mps_available": false
+    },
+    "mps_weight_plus_structure_240_tick_smoke": {
+      "tested": false,
+      "skipped_reason": "mps_unavailable_or_main_failed"
+    },
+    "mps_weight_plus_structure_smoke_ok": true,
+    "cuda": {
+      "cuda_available": true,
+      "cuda_tested": true,
+      "cuda_device_actual_on_tensors": "cuda",
+      "cuda_bringup_60_tick_nonfinite_ok": true,
+      "cuda_end_o_ro_diff_hz": 1.25874125874126,
+      "cpu_end_o_ro_diff_hz": 1.25874125874126,
+      "cuda_gain_from_init_hz": -0.5874125874125866,
+      "cpu_gain_from_init_hz": -0.5874125874125866,
+      "abs_gain_diff_hz": 0.0,
+      "tolerance_hz_locked_formula": 5.0,
+      "within_tolerance": true,
+      "bitwise_equal_cuda_vs_cpu": true,
+      "bitwise_claimed": "measured_equal_not_claimed_general",
+      "cuda_probe_nonfinite_and_weights_frozen": true,
+      "cuda_mean_e_rate_in_bounds": true,
+      "cuda_nonfinite_life_ok": true,
+      "cuda_s_bounds_and_changed": {
+        "s_ampa_min": 0.0,
+        "s_ampa_max": 3.7321276664733887,
+        "s_ampa_in_bounds": true,
+        "s_ampa_changed_from_init": true
+      },
+      "cuda_rule_parameters_count": 0,
+      "cuda_save_load_cpu_step_ok": true,
+      "cpu_save_load_cuda_step_ok": true
+    },
+    "cuda_weight_plus_structure_240_tick_smoke": {
+      "tested": true,
+      "nonfinite_ok": true,
+      "ticks_stepped_ok": true,
+      "s_bounds_ok": true,
+      "device_actual": "cuda"
+    },
+    "cuda_weight_plus_structure_smoke_ok": true,
+    "consistency_pass": true,
+    "consistency_ceiling_note": "CPU bitwise determinism verified; tested accelerators checked within pre-declared mean tolerance with nonfinite/bounds/execution/cross-device checks (never claimed bitwise equal unless measured equal). Untested devices explicitly flagged available=False/tested=False and never claimed."
+  },
+  "stress": {
+    "n_cycles": 80,
+    "lifetime_step_final": 16000,
+    "lifetime_step_expected_no_reset": 16000,
+    "lifetime_step_exact": true,
+    "spatial_index_rebuild_count_unchanged": true,
+    "all_cycles_deterministic_caps_ok": true,
+    "auto_checkpoints_verified_monotonic_total": 80,
+    "auto_checkpoints_monotonic_series_ok": true,
+    "auto_checkpoints_failed_total": 0,
+    "auto_checkpoints_deleted_rotated_total": 76,
+    "logger_segments_dropped_total_under_tiny_caps": 8,
+    "rss_before_warmup_end_mb": 618.93359375,
+    "rss_after_stress_mb": 655.56640625,
+    "rss_growth_after_warmup_mb": 36.6328125,
+    "rss_growth_within_locked_bound": true,
+    "python_tracked_objects_at_warmup": 229131,
+    "python_tracked_objects_after_stress": 242003,
+    "python_tracked_objects_growth": 12872,
+    "object_growth_within_locked_bound": true,
+    "open_file_handles_in_runtime_dirs_after_close": [],
+    "zero_open_log_handles_after_close": true,
+    "auto_checkpoint_thread_joined_dead_after_close": true,
+    "organism_logger_file_handle_closed": true,
+    "rss_allocator_arena_note": "Deterministic counts/caps are exact gates; RSS growth is allocator-aware reported measurement with generous pre-declared bound, and tracked Python object count growth is separately checked.",
+    "worst_cycle_sample_first_and_last": [
+      {
+        "cycle": 0,
+        "event_ring_len": 5,
+        "event_ring_cap": 20000,
+        "saved_snapshots_len": 1,
+        "branch_results_len": 1,
+        "metrics_history_len": 2,
+        "last_probe_scores_len": 1,
+        "logger_retained_files": 1,
+        "logger_segments_dropped_total": 0,
+        "logger_segment_indices_contiguous": true,
+        "auto_ckpt_files_count": 1,
+        "auto_ckpt_verified_total": 1,
+        "auto_ckpt_failed_total": 0,
+        "edge_ch_tensor_bytes": 152424,
+        "cell_ch_tensor_bytes": 28800,
+        "lifetime_step": 200,
+        "all_caps_ok": true
+      },
+      {
+        "cycle": 79,
+        "event_ring_len": 388,
+        "event_ring_cap": 20000,
+        "saved_snapshots_len": 32,
+        "branch_results_len": 64,
+        "metrics_history_len": 81,
+        "last_probe_scores_len": 1,
+        "logger_retained_files": 4,
+        "logger_segments_dropped_total": 8,
+        "logger_segment_indices_contiguous": true,
+        "auto_ckpt_files_count": 4,
+        "auto_ckpt_verified_total": 80,
+        "auto_ckpt_failed_total": 0,
+        "edge_ch_tensor_bytes": 152424,
+        "cell_ch_tensor_bytes": 28800,
+        "lifetime_step": 16000,
+        "all_caps_ok": true
+      }
+    ],
+    "stress_pass": true
+  },
+  "divergence": {
+    "branch_cell_ch_nan_injection": {
+      "target": "cell_ch_nan",
+      "tick_at_injection": 0,
+      "tick_at_halt": 10,
+      "diverged_flag_true": true,
+      "running_false": true,
+      "nonfinite_events_total_positive": true,
+      "further_step_ticks_returned_zero": true,
+      "clock_unchanged_after_divergence": true,
+      "checkpoint_count_unchanged_no_restore": true,
+      "numerical_warning_event_present_with_correct_fields": true,
+      "halt_nonfinite_cannot_check_finite_now_expected_false": true
+    },
+    "branch_edge_ch_inf_injection": {
+      "target": "edge_ch_inf",
+      "tick_at_injection": 0,
+      "tick_at_halt": 10,
+      "diverged_flag_true": true,
+      "running_false": true,
+      "nonfinite_events_total_positive": true,
+      "further_step_ticks_returned_zero": true,
+      "clock_unchanged_after_divergence": true,
+      "checkpoint_count_unchanged_no_restore": true,
+      "numerical_warning_event_present_with_correct_fields": true,
+      "halt_nonfinite_cannot_check_finite_now_expected_false": true
+    },
+    "http_runtime_divergence_test": {
+      "pre_inject_step_http_status": 200,
+      "first_step_after_nan_http_status": 200,
+      "diverged_true_in_step_result": true,
+      "second_step_stepped_ticks_zero": true,
+      "clock_never_advances_after_halt": true,
+      "start_on_diverged_http_400": true,
+      "start_error_mentions_diverged_no_restore": true,
+      "no_checkpoint_restore_calls": true,
+      "status_metrics_diverged_and_not_running": true
+    },
+    "divergence_all_ok": true,
+    "comparison_type": "in_silico_model_reliance_only",
+    "biological_claim_ceiling": "algorithmic_level_only"
+  },
+  "stress_and_divergence_pass": true,
+  "consistency_pass": true,
+  "summary_manifests": [
+    {
+      "training_signal": "none_mechanistic_local_equations",
+      "mechanism_origin": "mechanistic_teacher",
+      "arm": "A",
+      "input_diet": {
+        "mode": "mechanistic",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "mod_env",
+          "pre_trace",
+          "post_trace",
+          "elig"
+        ],
+        "K_latent": 0
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "unmatched_prediction",
+      "convergence_evidence": {
+        "step7_hardening_not_D3_convergence_gate": true
+      },
+      "causal_ablation_evidence": {
+        "no_lesion_in_cpu_mps_consistency_lives": true
+      },
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "57073fd0cfbe15e543636a4628f2509ceee8a88e",
+      "seed": 1000301,
+      "created_wall_time": 1798759246.932565,
+      "bptt_horizon_ms": 0.0,
+      "step": 7,
+      "is_official": true,
+      "r1_structural_birth_admission_used_as_evidence": false,
+      "scope": "cpu_mps_consistency_stress_divergence_hardening",
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    },
+    {
+      "training_signal": "none_mechanistic_local_equations",
+      "mechanism_origin": "mechanistic_teacher",
+      "arm": "A",
+      "input_diet": {
+        "mode": "mechanistic",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "mod_env",
+          "pre_trace",
+          "post_trace",
+          "elig"
+        ],
+        "K_latent": 0
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "in_silico_model_reliance_only",
+      "convergence_evidence": {
+        "step7_hardening_not_D3_convergence_gate": true
+      },
+      "causal_ablation_evidence": {
+        "divergence_injected_only_on_throwaway_branch_or_test_organisms": true
+      },
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "57073fd0cfbe15e543636a4628f2509ceee8a88e",
+      "seed": 1000301,
+      "created_wall_time": 1798759246.9343052,
+      "bptt_horizon_ms": 0.0,
+      "step": 7,
+      "is_official": true,
+      "r1_structural_birth_admission_used_as_evidence": false,
+      "scope": "cpu_mps_consistency_stress_divergence_hardening",
+      "claim_scope": "In-silico lesion/intervention on model only \u2014 shows what the model relies on, not biological necessity | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    }
+  ],
+  "manifest_validation_errors": [],
+  "freeze_all_pins_ok": true,
+  "r1_structural_birth_admission_used_as_evidence": false,
+  "e_experiments_run": 0,
+  "new_biological_mechanisms_added": false,
+  "comparison_type": "unmatched_prediction",
+  "biological_claim_ceiling": "algorithmic_level_only",
+  "bptt_horizon_ms": 0.0
+}
