@@ -1188,14 +1188,14 @@ def test_part_assemble_official_cross_attempt_handles_nested_input_sha(tmp_path,
     a1_cfg = cfg.to_dict()
     a1_cfg["runtime"]["event_log_max_files"] = 96
     a1_sum = {
-        "snapshot_physics_tensor_sha256_by_key": {"k1": "t1"},
+        "snapshot_physics_tensor_sha256_by_key": {"weight_plus_structure|1|0": "t1"},
         "a3d_config_dict_at_attempt1": a1_cfg,
         "raw_results_jsonl_backup_gitignored_path": None,
     }
     a1_p = tmp_path / "a1.json"
     a1_p.write_text(json.dumps(a1_sum), encoding="utf-8")
     raw_p = tmp_path / "raw.jsonl"
-    row0 = {"role": "main", "arm_label": "weight_plus_structure", "seed": 1, "snapshot_index": [{"path": str(snap_f), "file_sha256": snap_sha}], "stage_probes": [], "ridge_probes": []}
+    row0 = {"role": "main", "arm_label": "weight_plus_structure", "seed": 1, "snapshot_index": [{"path": str(snap_f), "file_sha256": snap_sha, "arm_label": "weight_plus_structure", "seed": 1, "stage_index": 0}], "stage_probes": [], "ridge_probes": []}
     raw_p.write_text(json.dumps(row0) + "\n", encoding="utf-8")
     part_done = {
         "smoke_mode": False, "is_official": True, "raw_jsonl_path": str(raw_p), "raw_jsonl_sha256": sha256_file(raw_p),
@@ -1218,7 +1218,7 @@ def test_part_assemble_official_cross_attempt_handles_nested_input_sha(tmp_path,
     monkeypatch.setattr(mod, "ATTEMPT1_SUMMARY_JSON", a1_p)
     out_off = tmp_path / "official_out.json"
     monkeypatch.setattr(mod, "OFFICIAL_JSON", out_off)
-    monkeypatch.setattr(mod, "assemble_step4_summary", lambda *a, **kw: dict(fake_doc))
+    monkeypatch.setattr(mod, "assemble_step4_summary", lambda *a, **kw: json.loads(json.dumps(fake_doc)))
     monkeypatch.setattr(mod, "verify_repo_freezes", lambda *a, **kw: {"all_pins_ok": True})
     monkeypatch.setattr(mod, "code_version", lambda: "asm_sha")
     monkeypatch.setattr(mod, "load_checkpoint_file", lambda *a, **kw: {"fake": 1})
