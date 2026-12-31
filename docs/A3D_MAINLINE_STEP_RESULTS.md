@@ -529,3 +529,280 @@ Original A3.8 online `last10` diagnostics retained verbatim in `details.original
 | `no_learning` / `weight_only` exact toggles | All 12 `no_learning` rows have `s_ampa`/`s_nmda`/`s_gaba` AND `edge_src`/`dst` bitwise unchanged and `0` log records; all 6 `weight_only` rows topology bitwise unchanged and `rng_struct` unchanged | unmatched_prediction / algorithmic_level_only |
 | Rewire cadence / caps / sparse counters / snapshots | All per-row mechanical checks True on all 24 (`all_row_mechanical_checks_true = None`); rewire cadence, caps, `SpatialIndex` / sparse row counters verified per row; all 72 snapshots SHA-verified at assemble | unmatched_prediction / algorithmic_level_only |
 | Viewer live curriculum E2E (`serve-a3d --curriculum-lock` + Chrome CDP) | `viewer_curriculum` all_passed = `True`, checks passed = `11`/`11` (`s0_assoc_A_c1` -> `s1_reverse_A_c1` badge & WS delta phases, live rewiring `synapses_revision` increase, 0 JS exceptions, 0 console errors) | unmatched_prediction / algorithmic_level_only |
+
+---
+
+
+
+## Step 5 — Analyze what organization emerges (analysis + branch-clone causal tests only; no new mechanisms)
+
+
+| Item | Official Step 5 value | Claim scope |
+|---|---|---|
+| `step5_advance_gate_pass` / `step5_mechanical_gate_pass` | True / True (failed = []) | unmatched_prediction / algorithmic_level_only |
+| Advance outcome branch | Branch A (`reproducible_structure_function`) = **True**, Branch B (`well_supported_negative_result`) = **False**; passed hypotheses = ['H2_pathway_weight_organization_necessity', 'H3_central_input_synapses_criticality'] | unmatched_prediction / algorithmic_level_only |
+| Pre-declared advance rule (both outcomes valid per user Step 5) | mechanical_gate_pass AND (reproducible selective causal structure-function H1/H2/H3 OR (task learning verified AND no H1-H3 reproducible selective effect)) — both outcomes pre-declared valid advances | unmatched_prediction / algorithmic_level_only |
+| Pool git head / code versions | `cb2b2ded3932f160354c610127353665d346085c` / `cb2b2ded3932f160354c610127353665d346085c` | unmatched_prediction / algorithmic_level_only |
+| Inputs from Step 4 (SHA-verified) | Step 4 official JSON SHA `188c95ff8f36fdbb…`, raw SHA `d2c201c655ab88b9…`; all `72` Step 4 snapshots SHA-verified before & after Step 5 (`input` SHAs unchanged verified at assemble); cross-step frozen stream re-probe exact match on all 72 snapshots | unmatched_prediction / algorithmic_level_only |
+| Null protocol (BOTH families per graph, never ER alone) | `n_null_per_family` = `24`, spatial = `distance_binned_degree_preserving_swaps` (`n_swap_attempts = 1034272`, `bin_width_um = 50.0`, `enforce_each_edge_bin_preserved = True`) and exact edge-list ER `G(N, M)`; `25` observed graphs each with own spatial & ER nulls | unmatched_prediction / algorithmic_level_only |
+| Dense matrix / dependencies | `dense_NxN_matrices_used_on_full_graph = False` (sparse CSR motifs formula-equivalent to `metrics.structural_network_stats` unit-tested on small `N`, and dense `metrics` helpers monkeypatched to raise in tests); `er_nulls_used_alone = False`; `networkx` NOT added; `scipy`/`numpy` only; pure `np.unique` ARI in `O(n)` memory | unmatched_prediction / algorithmic_level_only |
+| Viewer regression | `verify_a3d_viewer_e2e.py` + curriculum viewer E2E both run to gitignored summary paths -> `all_passed` = True (existing tracked Step 2 viewer summary never overwritten) | unmatched_prediction / algorithmic_level_only |
+| Scientific tags & rules | `arm = A`, `mechanism_origin = mechanistic_teacher`, `K_latent = 0`, `bptt_horizon_ms = 0.0`, `e_experiments_run = 0`, `new_biological_mechanisms_added_in_step5 = False`, `r1_structural_birth_admission_used_as_evidence = False`; manifests by `comparison_type`: {"unmatched_prediction": 1, "in_silico_model_reliance_only": 18} | unmatched_prediction / algorithmic_level_only |
+| Full combined pytest at Step 5 closeout | `388 passed, 1 skipped, 2 warnings in 357.96s (0:05:57)` | unmatched_prediction / algorithmic_level_only |
+
+
+### Connectivity motifs vs BOTH spatial degree-preserving and Erdos-Renyi nulls
+
+
+R2 lesson checked directly: spatial inhomogeneity inflates ER reciprocity/clustering relative to spatial degree-and-distance-bin-preserving nulls, so enrichment is interpreted against spatial nulls and shown alongside ER. `empirical_p_high` resolution floor at locked `n_null` is shown explicitly.
+
+
+| Graph group | n graphs | n_null per family | Min possible `empirical_p_high` | Spatial mean z: reciprocity / trans. tri / chain3 | ER mean z: reciprocity / trans. tri / chain3 | Spatial mean accepted swaps | Claim scope |
+|---|---|---|---|---|---|---|---|
+| ep_reset_late | 6 | 24 | 0.0400 | 0.92 / 6.85 / -7.03 | 112.85 / 540.51 / -49.20 | 16023 | unmatched_prediction / algorithmic_level_only |
+| init_topo | 1 | 24 | 0.0400 | 0.98 / 7.69 / -7.32 | 116.02 / 629.77 / -38.35 | 15699 | unmatched_prediction / algorithmic_level_only |
+| wps_early | 6 | 24 | 0.0400 | 0.72 / 7.34 / -7.01 | 111.35 / 490.60 / -47.18 | 15651 | unmatched_prediction / algorithmic_level_only |
+| wps_late | 6 | 24 | 0.0400 | 0.81 / 7.53 / -7.66 | 120.91 / 536.93 / -43.56 | 15155 | unmatched_prediction / algorithmic_level_only |
+| wps_mid | 6 | 24 | 0.0400 | 0.72 / 6.36 / -6.43 | 136.85 / 534.96 / -57.10 | 15891 | unmatched_prediction / algorithmic_level_only |
+
+
+Group `ep_reset_late` (6 graphs) motif enrichment vs own nulls (mean across graphs):
+
+
+| Motif metric | Spatial null mean z | ER null mean z | Spatial enrichment ratio | ER enrichment ratio | Claim scope |
+|---|---|---|---|---|---|
+| Reciprocity (frac edges) | +0.92 | +112.85 | 1.003 | 6.419 | unmatched_prediction / algorithmic_level_only |
+| Mutual dyads | +0.92 | +112.85 | 1.003 | 6.419 | unmatched_prediction / algorithmic_level_only |
+| Mean local clustering (undirected) | +6.20 | +554.15 | 1.005 | 3.639 | unmatched_prediction / algorithmic_level_only |
+| Transitive triangles | +6.85 | +540.51 | 1.006 | 4.084 | unmatched_prediction / algorithmic_level_only |
+| Chain-3 (no shortcut) | -7.03 | -49.20 | 1.000 | 0.980 | unmatched_prediction / algorithmic_level_only |
+| Cycles-3 | +1.11 | +263.31 | 1.002 | 3.423 | unmatched_prediction / algorithmic_level_only |
+
+
+Group `init_topo` (1 graphs) motif enrichment vs own nulls (mean across graphs):
+
+
+| Motif metric | Spatial null mean z | ER null mean z | Spatial enrichment ratio | ER enrichment ratio | Claim scope |
+|---|---|---|---|---|---|
+| Reciprocity (frac edges) | +0.98 | +116.02 | 1.004 | 6.316 | unmatched_prediction / algorithmic_level_only |
+| Mutual dyads | +0.98 | +116.02 | 1.004 | 6.316 | unmatched_prediction / algorithmic_level_only |
+| Mean local clustering (undirected) | +8.06 | +756.52 | 1.006 | 3.601 | unmatched_prediction / algorithmic_level_only |
+| Transitive triangles | +7.69 | +629.77 | 1.006 | 3.815 | unmatched_prediction / algorithmic_level_only |
+| Chain-3 (no shortcut) | -7.32 | -38.35 | 1.000 | 0.978 | unmatched_prediction / algorithmic_level_only |
+| Cycles-3 | +1.36 | +283.00 | 1.002 | 3.426 | unmatched_prediction / algorithmic_level_only |
+
+
+Group `wps_early` (6 graphs) motif enrichment vs own nulls (mean across graphs):
+
+
+| Motif metric | Spatial null mean z | ER null mean z | Spatial enrichment ratio | ER enrichment ratio | Claim scope |
+|---|---|---|---|---|---|
+| Reciprocity (frac edges) | +0.72 | +111.35 | 1.003 | 6.312 | unmatched_prediction / algorithmic_level_only |
+| Mutual dyads | +0.72 | +111.35 | 1.003 | 6.312 | unmatched_prediction / algorithmic_level_only |
+| Mean local clustering (undirected) | +7.83 | +531.23 | 1.006 | 3.582 | unmatched_prediction / algorithmic_level_only |
+| Transitive triangles | +7.34 | +490.60 | 1.006 | 3.797 | unmatched_prediction / algorithmic_level_only |
+| Chain-3 (no shortcut) | -7.01 | -47.18 | 1.000 | 0.978 | unmatched_prediction / algorithmic_level_only |
+| Cycles-3 | +1.46 | +250.54 | 1.002 | 3.401 | unmatched_prediction / algorithmic_level_only |
+
+
+Group `wps_late` (6 graphs) motif enrichment vs own nulls (mean across graphs):
+
+
+| Motif metric | Spatial null mean z | ER null mean z | Spatial enrichment ratio | ER enrichment ratio | Claim scope |
+|---|---|---|---|---|---|
+| Reciprocity (frac edges) | +0.81 | +120.91 | 1.003 | 6.363 | unmatched_prediction / algorithmic_level_only |
+| Mutual dyads | +0.81 | +120.91 | 1.003 | 6.363 | unmatched_prediction / algorithmic_level_only |
+| Mean local clustering (undirected) | +6.72 | +582.86 | 1.006 | 3.642 | unmatched_prediction / algorithmic_level_only |
+| Transitive triangles | +7.53 | +536.93 | 1.006 | 4.089 | unmatched_prediction / algorithmic_level_only |
+| Chain-3 (no shortcut) | -7.66 | -43.56 | 1.000 | 0.979 | unmatched_prediction / algorithmic_level_only |
+| Cycles-3 | +1.44 | +275.69 | 1.002 | 3.394 | unmatched_prediction / algorithmic_level_only |
+
+
+Group `wps_mid` (6 graphs) motif enrichment vs own nulls (mean across graphs):
+
+
+| Motif metric | Spatial null mean z | ER null mean z | Spatial enrichment ratio | ER enrichment ratio | Claim scope |
+|---|---|---|---|---|---|
+| Reciprocity (frac edges) | +0.72 | +136.85 | 1.003 | 6.272 | unmatched_prediction / algorithmic_level_only |
+| Mutual dyads | +0.72 | +136.85 | 1.003 | 6.272 | unmatched_prediction / algorithmic_level_only |
+| Mean local clustering (undirected) | +6.29 | +562.48 | 1.005 | 3.564 | unmatched_prediction / algorithmic_level_only |
+| Transitive triangles | +6.36 | +534.96 | 1.006 | 3.840 | unmatched_prediction / algorithmic_level_only |
+| Chain-3 (no shortcut) | -6.43 | -57.10 | 1.000 | 0.977 | unmatched_prediction / algorithmic_level_only |
+| Cycles-3 | +1.51 | +277.97 | 1.002 | 3.352 | unmatched_prediction / algorithmic_level_only |
+
+
+### Recurring co-active groups (fixed region-stratified 512-cell panel) and structural graph communities early/mid/late
+
+
+Co-activity computed on frozen clones (`plasticity=False`, weights bitwise frozen) on fixed 512 sampled cell IDs (`86,86,85,85,85,85` per region) across three recordings: task stream `777` (24 trials `A_orig` mapping, `10 ms` bins), independent cue stream `888` (`A_orig` mapping, identical settings), and spontaneous `2,400` ticks with `task = None` and `m_env = 0` on clone. Communities from top-`k` (`k = 10`) positive correlation sparse graph + deterministic weighted label propagation. Cross-snapshot ARIs compare community labels on the SAME 512 cells (label-permutation invariant, `O(n)` memory). Snapshot co-activity `A_orig` stream reproduces Step 4 official probes to `< 1e-9` on all 72 snapshots.
+
+
+| Arm / stage | Structural `Q` (n comm) | Co-activity `Q` (777) | Within − between `r` | ARI(comm 777, comm 888) | ARI(comm 777, spont) | Claim scope |
+|---|---|---|---|---|---|---|
+| `no_learning` `s0` | 0.000 ± 0.000 (1.0 ± 0.0) | 0.220 ± 0.035 | 0.0002 ± 0.0039 | 0.670 ± 0.349 | 0.000 ± 0.000 | unmatched_prediction / algorithmic_level_only |
+| `no_learning` `s5` | 0.000 ± 0.000 (1.0 ± 0.0) | 0.250 ± 0.066 | 0.0011 ± 0.0023 | 0.636 ± 0.346 | -0.001 ± 0.001 | unmatched_prediction / algorithmic_level_only |
+| `no_learning` `s11` | 0.000 ± 0.000 (1.0 ± 0.0) | 0.233 ± 0.067 | -0.0016 ± 0.0022 | 0.480 ± 0.426 | 0.000 ± 0.000 | unmatched_prediction / algorithmic_level_only |
+| `weight_only` `s0` | 0.000 ± 0.000 (1.0 ± 0.0) | 0.104 ± 0.008 | 0.0121 ± 0.0021 | 0.810 ± 0.184 | 0.000 ± 0.000 | unmatched_prediction / algorithmic_level_only |
+| `weight_only` `s5` | 0.000 ± 0.000 (1.0 ± 0.0) | 0.109 ± 0.007 | 0.0078 ± 0.0044 | 0.775 ± 0.159 | -0.001 ± 0.001 | unmatched_prediction / algorithmic_level_only |
+| `weight_only` `s11` | 0.000 ± 0.000 (1.0 ± 0.0) | 0.104 ± 0.005 | 0.0092 ± 0.0025 | 0.903 ± 0.090 | 0.000 ± 0.000 | unmatched_prediction / algorithmic_level_only |
+| `weight_plus_structure` `s0` | 0.000 ± 0.000 (1.0 ± 0.0) | 0.105 ± 0.005 | 0.0121 ± 0.0024 | 0.863 ± 0.047 | 0.000 ± 0.000 | unmatched_prediction / algorithmic_level_only |
+| `weight_plus_structure` `s5` | 0.000 ± 0.000 (1.0 ± 0.0) | 0.106 ± 0.006 | 0.0108 ± 0.0048 | 0.849 ± 0.088 | -0.001 ± 0.001 | unmatched_prediction / algorithmic_level_only |
+| `weight_plus_structure` `s11` | 0.000 ± 0.000 (1.0 ± 0.0) | 0.096 ± 0.007 | 0.0180 ± 0.0089 | 0.929 ± 0.043 | 0.000 ± 0.000 | unmatched_prediction / algorithmic_level_only |
+| `episodic_reset` `s0` | 0.000 ± 0.000 (1.0 ± 0.0) | 0.102 ± 0.007 | 0.0127 ± 0.0027 | 0.879 ± 0.054 | 0.000 ± 0.000 | unmatched_prediction / algorithmic_level_only |
+| `episodic_reset` `s5` | 0.000 ± 0.000 (1.0 ± 0.0) | 0.109 ± 0.003 | 0.0123 ± 0.0039 | 0.835 ± 0.100 | -0.001 ± 0.001 | unmatched_prediction / algorithmic_level_only |
+| `episodic_reset` `s11` | 0.122 ± 0.191 (1.5 ± 0.8) | 0.098 ± 0.008 | 0.0171 ± 0.0088 | 0.881 ± 0.056 | 0.000 ± 0.000 | unmatched_prediction / algorithmic_level_only |
+
+
+Persistence of communities over lifetime (cross-snapshot ARI within seed on same cells):
+
+
+| Arm | ARI coact 777 `s0`–`s5` | ARI coact 777 `s0`–`s11` | ARI coact 777 `s5`–`s11` | ARI synaptic comm `s0`–`s11` | Claim scope |
+|---|---|---|---|---|---|
+| `no_learning` | 0.467 ± 0.411 | 0.602 ± 0.338 | 0.651 ± 0.346 | 1.000 ± 0.000 | unmatched_prediction / algorithmic_level_only |
+| `weight_only` | 0.800 ± 0.041 | 0.847 ± 0.074 | 0.820 ± 0.078 | 1.000 ± 0.000 | unmatched_prediction / algorithmic_level_only |
+| `weight_plus_structure` | 0.779 ± 0.054 | 0.840 ± 0.074 | 0.833 ± 0.078 | 1.000 ± 0.000 | unmatched_prediction / algorithmic_level_only |
+| `episodic_reset` | 0.778 ± 0.047 | 0.868 ± 0.076 | 0.818 ± 0.051 | 0.667 ± 0.516 | unmatched_prediction / algorithmic_level_only |
+
+
+### Pathways from sensory regions to readout `O` and regional projection changes
+
+
+| Arm / stage | `sens→O` ≤2-hop frac | `sens→O` ≤3-hop frac | `sens→O` mean hops (reachable) | `sens→O` weighted cost median | `patchA→O` weighted cost median | `O` `s_ampa` share from `sens` region | `O` `s_ampa` share from `patchA` | Claim scope |
+|---|---|---|---|---|---|---|---|---|
+| `no_learning` `s0` | 1.000 ± 0.000 | 1.000 ± 0.000 | 1.000 ± 0.000 | 0.93 ± 0.01 | 1.03 ± 0.01 | 0.2578 ± 0.0009 | 0.1234 ± 0.0014 | unmatched_prediction / algorithmic_level_only |
+| `no_learning` `s11` | 1.000 ± 0.000 | 1.000 ± 0.000 | 1.000 ± 0.000 | 0.93 ± 0.01 | 1.03 ± 0.01 | 0.2578 ± 0.0009 | 0.1234 ± 0.0014 | unmatched_prediction / algorithmic_level_only |
+| `weight_only` `s0` | 1.000 ± 0.000 | 1.000 ± 0.000 | 1.000 ± 0.000 | 0.58 ± 0.18 | 0.64 ± 0.19 | 0.2643 ± 0.0466 | 0.1258 ± 0.0482 | unmatched_prediction / algorithmic_level_only |
+| `weight_only` `s11` | 1.000 ± 0.000 | 1.000 ± 0.000 | 1.000 ± 0.000 | 0.61 ± 0.11 | 0.83 ± 0.13 | 0.2122 ± 0.0363 | 0.1066 ± 0.0357 | unmatched_prediction / algorithmic_level_only |
+| `weight_plus_structure` `s0` | 1.000 ± 0.000 | 1.000 ± 0.000 | 1.000 ± 0.000 | 0.59 ± 0.18 | 0.67 ± 0.20 | 0.2617 ± 0.0512 | 0.1248 ± 0.0513 | unmatched_prediction / algorithmic_level_only |
+| `weight_plus_structure` `s11` | 1.000 ± 0.000 | 1.000 ± 0.000 | 1.001 ± 0.003 | 0.66 ± 0.21 | 0.83 ± 0.23 | 0.2011 ± 0.0137 | 0.1037 ± 0.0244 | unmatched_prediction / algorithmic_level_only |
+| `episodic_reset` `s0` | 1.000 ± 0.000 | 1.000 ± 0.000 | 1.000 ± 0.000 | 0.58 ± 0.20 | 0.63 ± 0.21 | 0.2694 ± 0.0479 | 0.1290 ± 0.0474 | unmatched_prediction / algorithmic_level_only |
+| `episodic_reset` `s11` | 1.000 ± 0.000 | 1.000 ± 0.000 | 1.000 ± 0.000 | 0.65 ± 0.23 | 0.84 ± 0.29 | 0.2137 ± 0.0413 | 0.1179 ± 0.0409 | unmatched_prediction / algorithmic_level_only |
+
+
+Largest mean region-pair edge-count changes (`s11 - s0`) on `weight_plus_structure` (mean across 6 seeds):
+
+
+| Source → target region | Mean Δ edge count (`s11 − s0`) | Claim scope |
+|---|---|---|
+| sens → sens | -1915.3 | unmatched_prediction / algorithmic_level_only |
+| outp → outp | +1752.3 | unmatched_prediction / algorithmic_level_only |
+| vis2 → vis2 | -1393.2 | unmatched_prediction / algorithmic_level_only |
+| cerb → cerb | +810.0 | unmatched_prediction / algorithmic_level_only |
+| sens → assc | +645.5 | unmatched_prediction / algorithmic_level_only |
+| subc → cerb | +512.7 | unmatched_prediction / algorithmic_level_only |
+| vis2 → sens | -472.7 | unmatched_prediction / algorithmic_level_only |
+| assc → sens | -464.3 | unmatched_prediction / algorithmic_level_only |
+
+
+### Synaptic change vs task performance change across seeds (exploratory, `n = 6` per arm, exact `6! = 720` permutation p)
+
+
+Explicit power caveat: with `n = 6` seeds exact permutation tests have low power (minimum two-sided Pearson/Spearman p ≈ `2/720` achievable only for extreme ranks, discrete steps `1/720`); correlations are descriptive/exploratory and never standalone causal proof. Causal tests below use paired branch interventions.
+
+
+| Arm | Synaptic change (`s11 − s0`) | Performance change | Pearson r | Exact p (Pearson) | Spearman ρ | Exact p (Spearman) | n / note | Claim scope |
+|---|---|---|---|---|---|---|---|---|
+| `weight_only` | `delta_s_ampa_sum_into_O` | `delta_A_o_ro_s0_s11` | -0.290 | 0.5486 | -0.257 | 0.6583 | n = 6 | unmatched_prediction / algorithmic_level_only |
+| `weight_only` | `delta_s_ampa_sum_into_O` | `delta_B_o_ro_s0_s11` | +0.085 | 0.8889 | +0.029 | 1.0000 | n = 6 | unmatched_prediction / algorithmic_level_only |
+| `weight_only` | `added_at_late_not_early_into_O` | `delta_A_o_ro_s0_s11` | +0.000 | 1.0000 | +0.000 | 1.0000 | n = 6 (constant input) | unmatched_prediction / algorithmic_level_only |
+| `weight_only` | `added_at_late_not_early_into_O` | `delta_B_o_ro_s0_s11` | +0.000 | 1.0000 | +0.000 | 1.0000 | n = 6 (constant input) | unmatched_prediction / algorithmic_level_only |
+| `weight_only` | `removed_from_early_not_late_into_O` | `delta_A_o_ro_s0_s11` | +0.000 | 1.0000 | +0.000 | 1.0000 | n = 6 (constant input) | unmatched_prediction / algorithmic_level_only |
+| `weight_only` | `removed_from_early_not_late_into_O` | `delta_B_o_ro_s0_s11` | +0.000 | 1.0000 | +0.000 | 1.0000 | n = 6 (constant input) | unmatched_prediction / algorithmic_level_only |
+| `weight_only` | `common_surviving_mean_abs_ds_ampa` | `delta_A_o_ro_s0_s11` | -0.603 | 0.2222 | -0.257 | 0.6583 | n = 6 | unmatched_prediction / algorithmic_level_only |
+| `weight_only` | `common_surviving_mean_abs_ds_ampa` | `delta_B_o_ro_s0_s11` | +0.001 | 0.9986 | +0.314 | 0.5639 | n = 6 | unmatched_prediction / algorithmic_level_only |
+| `weight_plus_structure` | `delta_s_ampa_sum_into_O` | `delta_A_o_ro_s0_s11` | +0.004 | 0.9903 | +0.200 | 0.7139 | n = 6 | unmatched_prediction / algorithmic_level_only |
+| `weight_plus_structure` | `delta_s_ampa_sum_into_O` | `delta_B_o_ro_s0_s11` | +0.296 | 0.5403 | +0.143 | 0.8028 | n = 6 | unmatched_prediction / algorithmic_level_only |
+| `weight_plus_structure` | `added_at_late_not_early_into_O` | `delta_A_o_ro_s0_s11` | -0.240 | 0.6389 | -0.086 | 0.9194 | n = 6 | unmatched_prediction / algorithmic_level_only |
+| `weight_plus_structure` | `added_at_late_not_early_into_O` | `delta_B_o_ro_s0_s11` | -0.043 | 0.9486 | -0.143 | 0.8028 | n = 6 | unmatched_prediction / algorithmic_level_only |
+| `weight_plus_structure` | `removed_from_early_not_late_into_O` | `delta_A_o_ro_s0_s11` | -0.455 | 0.3667 | -0.771 | 0.1028 | n = 6 | unmatched_prediction / algorithmic_level_only |
+| `weight_plus_structure` | `removed_from_early_not_late_into_O` | `delta_B_o_ro_s0_s11` | -0.305 | 0.5458 | -0.371 | 0.4972 | n = 6 | unmatched_prediction / algorithmic_level_only |
+| `weight_plus_structure` | `common_surviving_mean_abs_ds_ampa` | `delta_A_o_ro_s0_s11` | -0.224 | 0.6319 | -0.143 | 0.8028 | n = 6 | unmatched_prediction / algorithmic_level_only |
+| `weight_plus_structure` | `common_surviving_mean_abs_ds_ampa` | `delta_B_o_ro_s0_s11` | +0.216 | 0.6833 | +0.200 | 0.7139 | n = 6 | unmatched_prediction / algorithmic_level_only |
+| `episodic_reset` | `delta_s_ampa_sum_into_O` | `delta_A_o_ro_s0_s11` | +0.234 | 0.6111 | +0.143 | 0.8028 | n = 6 | unmatched_prediction / algorithmic_level_only |
+| `episodic_reset` | `delta_s_ampa_sum_into_O` | `delta_B_o_ro_s0_s11` | +0.763 | 0.0569 | +0.714 | 0.1361 | n = 6 | unmatched_prediction / algorithmic_level_only |
+| `episodic_reset` | `added_at_late_not_early_into_O` | `delta_A_o_ro_s0_s11` | -0.250 | 0.5639 | +0.086 | 0.9194 | n = 6 | unmatched_prediction / algorithmic_level_only |
+| `episodic_reset` | `added_at_late_not_early_into_O` | `delta_B_o_ro_s0_s11` | +0.126 | 0.8403 | +0.029 | 1.0000 | n = 6 | unmatched_prediction / algorithmic_level_only |
+| `episodic_reset` | `removed_from_early_not_late_into_O` | `delta_A_o_ro_s0_s11` | +0.155 | 0.7292 | +0.200 | 0.7139 | n = 6 | unmatched_prediction / algorithmic_level_only |
+| `episodic_reset` | `removed_from_early_not_late_into_O` | `delta_B_o_ro_s0_s11` | -0.485 | 0.3458 | -0.543 | 0.2972 | n = 6 | unmatched_prediction / algorithmic_level_only |
+| `episodic_reset` | `common_surviving_mean_abs_ds_ampa` | `delta_A_o_ro_s0_s11` | -0.385 | 0.4403 | -0.314 | 0.5639 | n = 6 | unmatched_prediction / algorithmic_level_only |
+| `episodic_reset` | `common_surviving_mean_abs_ds_ampa` | `delta_B_o_ro_s0_s11` | -0.045 | 0.9153 | -0.086 | 0.9194 | n = 6 | unmatched_prediction / algorithmic_level_only |
+
+
+### Successful vs unsuccessful / retained vs forgotten seed splits (mechanical pre-declared threshold `2.0 Hz` gain over `no_learning`)
+
+
+
+Grouping `B_map_late_retention_gain_gt_2Hz`: `n_high = 5` (seeds [1000301, 1000302, 1000304, 1000305, 1000306]), `n_low = 1` (seeds [1000303]), `group_split_sufficient_both_ge_2 = False`. Per-seed late gains vs `nl` = `{'1000301': 5.6072261072261025, '1000302': 5.289044289044288, '1000303': 1.1491841491841495, '1000304': 4.8006993006993035, '1000305': 3.0874125874125884, '1000306': 6.177156177156176}`.
+
+Degenerate or insufficient group split (<2 seeds in one group); reporting raw group counts and gains verbatim without fabricated group comparisons.
+
+
+Grouping `A_orig_late_retention_gain_gt_2Hz`: `n_high = 5` (seeds [1000301, 1000303, 1000304, 1000305, 1000306]), `n_low = 1` (seeds [1000302]), `group_split_sufficient_both_ge_2 = False`. Per-seed late gains vs `nl` = `{'1000301': 4.82167832167832, '1000302': 1.6480186480186454, '1000303': 2.109557109557109, '1000304': 6.759906759906761, '1000305': 2.8391608391608365, '1000306': 8.638694638694638}`.
+
+Degenerate or insufficient group split (<2 seeds in one group); reporting raw group counts and gains verbatim without fabricated group comparisons.
+
+
+### Branch-clone causal tests (paired from ONE late `wps` snapshot per seed; canonical snapshots never modified)
+
+
+Every branch loads a fresh copy of the SHA-verified late `wps` snapshot; branch start physics SHA verified identical across all roles of the same `(seed, family)` AND equal to `pre_probe` job state SHA. All perturbations tagged `comparison_type = in_silico_model_reliance_only`, `biological_claim_ceiling = algorithmic_level_only`, logged per-edge to gitignored audit JSONL (line counts & file SHAs indexed in `perturbation_audit_index`) and to branch rotating JSONL loggers (`0` drops verified) for cuts. Acute probes run with plasticity OFF and weights bitwise frozen. `m_env` schedule SHAs bitwise equal across ALL paired branches and recovery arms per seed and segment (`m_env` experience streams exactly paired). Post-perturbation recovery runs `weight_only` and `weight_plus_structure` on fixed `A_orig` task (`cue_response`, `cue_set = 0`, `c_plus = c_A`) for `T_rec = 4,800` ticks with probes at `2,400` and `4,800` ticks. All recovery window accounting identities (`s_ampa` partition and exact edge counts) verified `< 1e-6`.
+
+
+| Hypothesis | Target vs other map | `777` target deficit vs ctrl (Hz) & sel | `ind` target deficit vs ctrl (Hz) & sel | `777` exact p one-sided (target / sel) | `777` seeds > 0 (target, sel) | `ind` seeds > 0 (target, sel) | Reproducible selective effect? | Claim scope |
+|---|---|---|---|---|---|---|---|---|
+| H1_assembly_selective_necessity | B_map vs A_orig | +0.059 (sel -0.051) | +0.062 (sel -0.134) | 0.2812 (sel p 0.7188) | 4/6, sel 2/6 | 4/6, sel 3/6 | **False** | in_silico_model_reliance_only / algorithmic_level_only |
+| H2_pathway_weight_organization_necessity | A_orig vs B_map | +2.313 (sel +2.243) | +1.934 (sel +1.942) | 0.0156 (sel p 0.0156) | 6/6, sel 6/6 | 6/6, sel 6/6 | **True** | in_silico_model_reliance_only / algorithmic_level_only |
+| H3_central_input_synapses_criticality | A_orig vs B_map | +2.305 (sel +1.158) | +2.106 (sel +0.840) | 0.0156 | 6/6, sel 4/6 | 6/6, sel 5/6 | **True** | in_silico_model_reliance_only / algorithmic_level_only |
+
+
+Criterion definitions per hypothesis (`causal_rule_locked`):
+
+
+| Parameter / rule item | Locked value | Claim scope |
+|---|---|---|
+| `delta_target_min_hz` (mean target deficit vs control required >) | 1.0 | in_silico_model_reliance_only / algorithmic_level_only |
+| Fraction of seeds positive required (reversal/target & selectivity) | 0.75 -> `ceil(frac*n)` seeds | in_silico_model_reliance_only / algorithmic_level_only |
+| Exact one-sided sign-flip `p` max on `777` (`n = 6`, min p = `1/64 = 0.015625`) | 0.05 | in_silico_model_reliance_only / algorithmic_level_only |
+| H1 & H2 full rule | Core stream criteria on BOTH `777` AND `ind` (mean target deficit > `delta_min`, mean selectivity > 0, mean deficit vs `sham` > 0, `>= n_pos_req` positive target deficits AND positive selectivity indices) AND `777` exact one-sided sign-flip p < `0.05` on both target deficit and selectivity | in_silico_model_reliance_only / algorithmic_level_only |
+| H3 (`central` vs `random` equal-`n_cut` from `O` pool) full rule | Core stream criteria on BOTH `777` AND `ind` (mean `random − central` extra deficit on `A_orig` > `delta_min`, mean `sham − central` deficit > 0, `>= n_pos_req` seeds with `random − central` deficit > 0) AND `777` exact sign-flip p on target deficit < `0.05` (selectivity vs B NOT required for H3) | in_silico_model_reliance_only / algorithmic_level_only |
+
+
+#### Per-seed causal acute scores and post-perturbation recovery summaries
+
+
+| Family | Branch role | Acute `A` `o_ro` `777` (mean Hz) | Acute `A` `o_ro` `ind` (Hz) | Acute `B` `o_ro` `777` (Hz) | Acute `B` `o_ro` `ind` (Hz) | Acute `route` `o_ro` `777` (Hz) | Claim scope |
+|---|---|---|---|---|---|---|---|
+| assembly | control_random_local_pool_cut | 4.727 | 4.953 | 4.373 | 4.265 | 7.345 | in_silico_model_reliance_only / algorithmic_level_only |
+| assembly | perturb_internal_cut | 4.617 | 4.758 | 4.314 | 4.203 | 7.328 | in_silico_model_reliance_only / algorithmic_level_only |
+| assembly | sham | 4.813 | 4.904 | 4.398 | 4.292 | 7.385 | in_silico_model_reliance_only / algorithmic_level_only |
+| pathway_scramble | control_matched_stratum_permutation | 4.869 | 4.915 | 4.407 | 4.268 | 7.311 | in_silico_model_reliance_only / algorithmic_level_only |
+| pathway_scramble | perturb_target_pathway | 2.557 | 2.981 | 4.337 | 4.276 | 7.429 | in_silico_model_reliance_only / algorithmic_level_only |
+| pathway_scramble | sham | 4.813 | 4.904 | 4.398 | 4.292 | 7.385 | in_silico_model_reliance_only / algorithmic_level_only |
+| central_vs_random_lesion | lesion_central_into_O | 0.991 | 1.320 | 1.981 | 1.674 | 1.519 | in_silico_model_reliance_only / algorithmic_level_only |
+| central_vs_random_lesion | lesion_random_from_same_O_pool | 3.297 | 3.427 | 3.128 | 2.941 | 5.496 | in_silico_model_reliance_only / algorithmic_level_only |
+| central_vs_random_lesion | sham | 4.813 | 4.904 | 4.398 | 4.292 | 7.385 | in_silico_model_reliance_only / algorithmic_level_only |
+
+
+Post-perturbation recovery on fixed `A` task (`weight_only` and `weight_plus_structure` branches from post-perturbation snapshot; differences `perturb − control` at end `4,800` ticks on target `o_ro_777`):
+
+
+| Family | Recovery arm | n seeds | End `pert − ctrl` target Hz (mean ± sd) | End sign-flip p two-sided | Mid `pert − ctrl` target Hz | End `pert − sham` target Hz | Claim scope |
+|---|---|---|---|---|---|---|---|
+| assembly | weight_only | 6 | -0.021 ± 0.196 | 0.8125 | 0.018 ± 0.276 | 0.148 ± 0.357 | in_silico_model_reliance_only / algorithmic_level_only |
+| assembly | weight_plus_structure | 6 | 0.283 ± 0.178 | 0.0312 | 0.046 ± 0.110 | 0.153 ± 0.244 | in_silico_model_reliance_only / algorithmic_level_only |
+| pathway_scramble | weight_only | 6 | -0.468 ± 0.746 | 0.1562 | -1.501 ± 0.469 | -0.452 ± 0.808 | in_silico_model_reliance_only / algorithmic_level_only |
+| pathway_scramble | weight_plus_structure | 6 | -0.578 ± 0.664 | 0.0625 | -1.256 ± 0.397 | -0.507 ± 0.564 | in_silico_model_reliance_only / algorithmic_level_only |
+| central_vs_random_lesion | weight_only | 6 | -2.234 ± 1.617 | 0.0625 | -2.354 ± 1.517 | -3.866 ± 1.673 | in_silico_model_reliance_only / algorithmic_level_only |
+| central_vs_random_lesion | weight_plus_structure | 6 | -2.248 ± 1.395 | 0.0312 | -2.194 ± 1.529 | -3.743 ± 1.673 | in_silico_model_reliance_only / algorithmic_level_only |
+
+
+### Step 5 advance verdict and claim ceiling
+
+
+| Item | Result | Claim scope |
+|---|---|---|
+| Branch A (`reproducible_structure_function`) | True (passed hypotheses: ['H2_pathway_weight_organization_necessity', 'H3_central_input_synapses_criticality']) | unmatched_prediction / algorithmic_level_only |
+| Branch B (`well_supported_negative_result`) | False (task learning verified for Branch B = True) | unmatched_prediction / algorithmic_level_only |
+| Task-learning verification details | {"mean_pre_bundle_A_o_ro_777_hz": 4.8129370629370625, "pre_bundle_A_min_threshold_hz": 2.0, "all_seed_pre_A_o_ro_777_positive": true, "learning_pre_criterion_met": true, "step4_official_behavioral_gate_pass": true, "step4_official_s1_gain_wps_minus_nl_hz": 6.575174825174825, "step4_l1_context_ok": true} | unmatched_prediction / algorithmic_level_only |
+| Negative-result ceiling wording (verbatim field) | Task learning occurred on these organisms, and none of the pre-declared candidate organization hypotheses showed reproducible selective causal evidence under this probe battery; this does not prove no organization exists anywhere. | unmatched_prediction / algorithmic_level_only |
+| Biological claim ceiling & provenance | `biological_claim_ceiling = algorithmic_level_only`; observational analyses `comparison_type = unmatched_prediction` (in-silico model only, no biological data compared); all branch perturbation tests `comparison_type = in_silico_model_reliance_only` (*shows what the model relies on, not biological necessity*) | unmatched_prediction / algorithmic_level_only |

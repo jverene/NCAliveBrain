@@ -724,3 +724,39 @@ Three genuine traps were discovered empirically and fixed; recording all of them
 - Causal prep summary locked per `(seed, family)` with `selection_sha256` (lock `causal_prep_selection_sha_by_seed_family`): assembly `C` sizes `[64, 64, 64, 64, 64, 64]`, internal cut `n_cut` `[227, 196, 160, 148, 216, 153]` (all `>= 1` asserted at prepare); pathway `n_p` `[305, 365, 254, 248, 289, 260]` (all `shortfall_fallback_n == 0` and `stratum_counts_matched_exact` asserted at prepare); central/random `n_cut` `[876, 950, 898, 916, 885, 889]` into pools `P_O` sizes `[3502, 3798, 3593, 3664, 3540, 3557]` (overlap counts `[226, 250, 233, 235, 227, 213]` recorded); assembly pre-rule `target_map` counts A_orig = `0`, B_map = `6`.
 - Motif graph specs: `25` graphs (`init_topo` `1` + `wps` `s0/s5/s11` `6` each + `ep_reset` `s11` `6`), 1-to-1 row-to-`graph_key` mapping asserted at prepare; null chunk size `4` and `n_null_per_family = 24` -> total null realizations `1200` (`600` per family). Null benchmark before lock: `small_N120_formula_equivalence_ok = True`, ER mean total sec per null `0.4112626314163208`.
 - Pre-commit tests: Step 5 unit tests + real small-`N` integration of all five worker types + subprocess import-clean check; full pytest before Step 5 lock commit (excluding only `test_step5_official_artifact_integrity`) = `387 passed, 1 skipped, 1 deselected, 2 warnings in 351.32s (0:05:51)`. All appended docs and lock `_contains_forbidden` None and tables with `Claim scope` and uniform pipes verified by `doc_append_lib` before write; freezes `all_pins_ok = True` verified after write.
+
+
+### 2026-12-31 — A3D Step 5 closeout (`step5_advance_gate_pass = True`, Branch A = True, Branch B = False)
+
+- Official Step 5 run on Vast clean pushed commit `cb2b2ded3932f160354c610127353665d346085c` completed cleanly (`pool_wall_time_sec = 1553.50 s`, wave walls `[170.95, 617.96, 761.31]`); fresh `--part viewer` (`viewer_step5.all_passed = True`) and zero-sim `--part assemble` produced immutable `docs/data/mc_a3d_step5_organization.json` (SHA `0c56703077451465198387c9952aade45e987394638f2d916cc3523440ab380a`) and raw JSONL SHA `2ab10510f2bb9cc7ee7ef76956a1f8549219583a2288a5e21c7f1465608212b5`.
+- Mechanical gate `True` (`failed = []`), advance gate `True` (`failed = []`), `manifests_all_valid = True`, `freeze_all_pins_ok = True`. All `72` Step 4 snapshots and Step 4 official/raw SHAs unchanged after Step 5; all `216` cross-step stream re-probes `< 1e-9`.
+- Branch result: **Branch A (reproducible structure–function relationship) selected**: hypotheses `['H2_pathway_weight_organization_necessity', 'H3_central_input_synapses_criticality']` passed pre-declared selective causal rules on both `777` and `ind` streams plus exact `777` sign-flip `p` (`passed_hypothesis_names = ['H2_pathway_weight_organization_necessity', 'H3_central_input_synapses_criticality']`). Task learning verification details: `{"mean_pre_bundle_A_o_ro_777_hz": 4.8129370629370625, "pre_bundle_A_min_threshold_hz": 2.0, "all_seed_pre_A_o_ro_777_positive": true, "learning_pre_criterion_met": true, "step4_official_behavioral_gate_pass": true, "step4_official_s1_gain_wps_minus_nl_hz": 6.575174825174825, "step4_l1_context_ok": true}`.
+
+Hypothesis summary (`in_silico_model_reliance_only` / `algorithmic_level_only`):
+
+| Hypothesis | Target vs other | `777` deficit & sel (Hz) | `ind` deficit & sel (Hz) | `777` p one (target/sel) | `777` seeds > 0 | `ind` seeds > 0 | Selective? | Claim scope |
+|---|---|---|---|---|---|---|---|---|
+| `H1_assembly_selective_necessity` | B_map vs A_orig | +0.059 (sel -0.051) | +0.062 (sel -0.134) | 0.2812 / 0.7188 | target 4/6, sel 2/6 | target 4/6, sel 3/6 | **False** | in_silico_model_reliance_only / algorithmic_level_only |
+| `H2_pathway_weight_organization_necessity` | A_orig vs B_map | +2.313 (sel +2.243) | +1.934 (sel +1.942) | 0.0156 / 0.0156 | target 6/6, sel 6/6 | target 6/6, sel 6/6 | **True** | in_silico_model_reliance_only / algorithmic_level_only |
+| `H3_central_input_synapses_criticality` | A_orig vs B_map | +2.305 (sel +1.158) | +2.106 (sel +0.840) | 0.0156 / 0.0625 | target 6/6, sel 4/6 | target 6/6, sel 5/6 | **True** | in_silico_model_reliance_only / algorithmic_level_only |
+
+Motif mean z-scores vs spatial vs ER nulls (reciprocity / transitive triangles / chain-3):
+
+| Graph group | n graphs | Spatial mean z (rec / tri / chain3) | ER mean z (rec / tri / chain3) | Min empirical p_high floor | Claim scope |
+|---|---|---|---|---|---|
+| `ep_reset_late` | 6 | +0.92 / +6.85 / -7.03 | +112.85 / +540.51 / -49.20 | 0.0400 | unmatched_prediction / algorithmic_level_only |
+| `init_topo` | 1 | +0.98 / +7.69 / -7.32 | +116.02 / +629.77 / -38.35 | 0.0400 | unmatched_prediction / algorithmic_level_only |
+| `wps_early` | 6 | +0.72 / +7.34 / -7.01 | +111.35 / +490.60 / -47.18 | 0.0400 | unmatched_prediction / algorithmic_level_only |
+| `wps_late` | 6 | +0.81 / +7.53 / -7.66 | +120.91 / +536.93 / -43.56 | 0.0400 | unmatched_prediction / algorithmic_level_only |
+| `wps_mid` | 6 | +0.72 / +6.36 / -6.43 | +136.85 / +534.96 / -57.10 | 0.0400 | unmatched_prediction / algorithmic_level_only |
+
+Community persistence ARIs (`s0` vs `s11` unless noted):
+
+| Arm | Coact ARI `s0`–`s11` | Coact ARI `s0`–`s5` | Synaptic ARI `s0`–`s11` | Claim scope |
+|---|---|---|---|---|
+| `no_learning` | 0.602 | 0.467 | 1.000 | unmatched_prediction / algorithmic_level_only |
+| `weight_only` | 0.847 | 0.800 | 1.000 | unmatched_prediction / algorithmic_level_only |
+| `weight_plus_structure` | 0.840 | 0.779 | 1.000 | unmatched_prediction / algorithmic_level_only |
+| `episodic_reset` | 0.868 | 0.778 | 0.667 | unmatched_prediction / algorithmic_level_only |
+
+- Full combined pytest including `test_step5_official_artifact_integrity` (on Vast clean committed code with NO Pool active; MPS-hardware test skipped on Linux, NWB test executed): `388 passed, 1 skipped, 2 warnings in 357.96s (0:05:57)`. All appended text `_contains_forbidden` None, all tables have `Claim scope` and uniform pipes, `verify_repo_freezes` `all_pins_ok = True` after writes.
