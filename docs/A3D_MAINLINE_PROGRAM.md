@@ -1004,3 +1004,20 @@ Before official `--part run` (all Pools on clean pushed `HEAD == origin/main`, s
 
 - Step 4 pre-artifact suite (`tests/test_mc_a3d_step4.py -k "not official_artifact"`) after A3c edits: `15 passed` (all unit, label-mirror guard, mock gate, `part_assemble` tests pass).
 - Full pytest before A3c commit (`-k "not test_step4_official_artifact_integrity"` on clean `.py` code before docs append): `370 passed, 1 deselected (exit code 0, 257.61 s wall)`.
+
+
+### 11.8 A3c `rev-calib` measured outcome (pre-official PASS on calib seeds only; committed before smoke/calib-life)
+
+- Run on clean pushed commit `300d6b7cbab1b945cfa814e44cc7d712b819ed2f` (`pool_code_versions = ["300d6b7cbab1b945cfa814e44cc7d712b819ed2f"]`), `Pool(4)` wall `260.8 s` (`4/4` jobs done, `0` errors), seeds `A3D_CALIB_SEEDS[:2]` (`1_000_101, 1_000_102`) only, `life_seeds_untouched = True`.
+- `rev_calib_mode = "A3c_A_orig_reversal_DiD_drop"`, `summary`:
+  - `mean_reversal_drop_vs_nl_by_stage` = `{"1": 12.541375291375294, "7": 9.428904428904431}` Hz — BOTH strongly `> 0`.
+  - `per_seed_reversal_drop_vs_nl_by_stage`:
+    - seed `1000101`: `s=1` `9.792540792540793` Hz, `s=7` `12.945221445221444` Hz (both `> 0`).
+    - seed `1000102`: `s=1` `15.290209790209795` Hz, `s=7` `5.912587412587417` Hz (both `> 0`).
+  - `n_calib_seeds_reversal_drop_all_positive = 2/2`, `all_calib_seeds_reversal_drop_positive = True`, `mean_reversal_drop_positive_at_both_stages = True`, `probe_integrity_all_ok = True`.
+  - Raw `A_orig` `o_ro_diff_hz` (`wps` vs `nl`, gain):
+    - seed `1000101`: `s=0` `9.347` vs `0.227` (`+9.120`), `s=1` `-0.198` vs `0.474` (`-0.672`), `s=6` `13.219` vs `0.855` (`+12.364`), `s=7` `-0.641` vs `-0.059` (`-0.582`).
+    - seed `1000102`: `s=0` `8.889` vs `0.881` (`+8.008`), `s=1` `-6.875` vs `0.407` (`-7.282`), `s=6` `6.600` vs `-0.206` (`+6.807`), `s=7` `0.656` vs `-0.238` (`+0.894`).
+  - Clear illustration of A3c vs A3b: seed `1000102` after second reversal (`s=7`) retains a tiny positive original-A residual (`A_orig` gain `+0.894 Hz` over `nl`, below its pre-reversal `s=6` gain `+6.807 Hz`), so reversal produced a robust `+5.913 Hz` DiD drop without negative overshoot. A3b's label mirror wrongly penalized that residual; A3c DiD measures the actual reversal-induced change.
+- Bonus physics-invariance cross-check verified: on seed `1000101` `weight_plus_structure`, `A_orig` frozen stream `o_ro_diff_hz` at stages `[0, 1, 6, 7]` is **bitwise equal** (`max abs diff = 0.0`) between `calib-life` attempt 1 (logging ON, `major_weight_ds_threshold = 0.5`, full `stage_probes` and resume work on same life loop before probes) and `rev-calib` (logging OFF, `_record_major_flag=False`). Confirms again that logger and major-weight recording never touch simulation physics.
+- A3c proceed rule `mean_reversal_drop_positive_at_both_stages and probe_integrity_all_ok` satisfied on calib seeds -> proceed to `--part smoke` on final A3c code, `--part calib-life` re-run (logger `0`-drop and all row mechanical checks required before official), fresh viewer E2E, and then official `--part run`. This is a calib-only result and is never cited as official life-seed evidence.
