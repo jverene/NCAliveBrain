@@ -610,3 +610,39 @@ Three genuine traps were discovered empirically and fixed; recording all of them
   - `episodic_reset`: `1,755,983` written/retained (`~797.9 MB`), `48` files, `0` dropped; `weight_only`: `1,461,213` written/retained (`~663.4 MB`), `40` files, `0` dropped; `no_learning`: `0` records, `1` empty file, `0` dropped.
 - Physics-invariance cross-check: all 4 arms' `logger_records_written_total` (`0, 1,461,213, 1,984,661, 1,755,983`) and overall E rates (`7.977, 13.373, 14.344, 14.619` Hz) and advisory flags (`s1_A_learned_on_wps_vs_nl=True`, `wps_s1_reversal_improvement_positive=True`, `wps_late10_positive_in_at_least_half_stages=False` online `last10` advisory unchanged) match attempt 1 identically -> inner-flush packing, `max_files` size, and probe-list change altered zero life physics.
 - Pre-official chain status: `seq-calib` done (`fallback_routing` locked, L0 `0.489 < 0.55`), A3c `rev-calib` PASS (`+12.54 / +9.43 Hz` mean DiD drops), A3c `smoke` PASS (`33` stream probes, `68.63 s` Pool wall), `viewer` E2E pre-test PASS (`11/11`), A3c `calib-life` PASS (`0` drops, all row mechanical True). Ready for official `--part run` on `A3D_LIFE_SEEDS` (`1_000_301..306`) x 4 arms (`24` jobs on `Pool(4)`) once lock commit is pushed and clean.
+
+
+### 2026-12-31 — A3D Step 4 official attempt 1 result (logger cap `96` drop on 1 row; behavioral gate & all non-logger mechanical checks PASS) and Amendment A3d (`max_files` -> `320`)
+
+- Official attempt 1 Pool on clean pushed `4a49eecad753aff76f720de1bcf0859f49f19151`: `24/24` jobs, `0` worker errors, Pool wall `5015.59 s`, `clean_working_tree_at_pool=True`, `pool_code_versions = ["4a49eecad753aff76f720de1bcf0859f49f19151"]`, `raw_jsonl_sha256 = e7a532d8e55f2c7d15eb84f49f0508a78a1c090b6a2f62214b8d2781c61029ba`.
+- Pure gate evaluation on persisted attempt-1 rows (zero simulation, official JSON not written): `step4_behavioral_gate_pass = True` (all 4 A3c checks True); `eval_step4_mechanical_gate` failed ONLY `all_per_row_mechanical_checks_true` because `1` row (`episodic_reset` seed `1_000_302`) failed `logger_zero_drop_full_retention_and_identity` (`3` segments dropped, `111,881` records dropped). All other mechanical checks True including `12/12` resume audits `all_bitwise_and_extra_equal` and all 72 snapshot SHAs verified.
+- Per-row logger byte volumes (all 24 rows; full markdown table with `Claim scope` in charter §12.1):
+| Arm | Seed | Records written | Bytes written (GB) | Retained files | Segments dropped | Records dropped | Identity / newline exact | Claim scope |
+|---|---|---:|---:|---:|---:|---:|---|---|
+| episodic_reset | 1000301 | 711,930 | 0.3223 | 20 | 0 | 0 | True/True | unmatched_prediction / algorithmic_level_only |
+| episodic_reset | 1000302 | 3,660,090 | 1.6611 | 96 | 3 | 111,881 | True/True | unmatched_prediction / algorithmic_level_only |
+| episodic_reset | 1000303 | 896,568 | 0.4067 | 25 | 0 | 0 | True/True | unmatched_prediction / algorithmic_level_only |
+| episodic_reset | 1000304 | 637,710 | 0.2890 | 18 | 0 | 0 | True/True | unmatched_prediction / algorithmic_level_only |
+| episodic_reset | 1000305 | 602,477 | 0.2731 | 17 | 0 | 0 | True/True | unmatched_prediction / algorithmic_level_only |
+| episodic_reset | 1000306 | 1,007,268 | 0.4577 | 28 | 0 | 0 | True/True | unmatched_prediction / algorithmic_level_only |
+| no_learning | 1000301 | 0 | 0.0000 | 1 | 0 | 0 | True/True | unmatched_prediction / algorithmic_level_only |
+| no_learning | 1000302 | 0 | 0.0000 | 1 | 0 | 0 | True/True | unmatched_prediction / algorithmic_level_only |
+| no_learning | 1000303 | 0 | 0.0000 | 1 | 0 | 0 | True/True | unmatched_prediction / algorithmic_level_only |
+| no_learning | 1000304 | 0 | 0.0000 | 1 | 0 | 0 | True/True | unmatched_prediction / algorithmic_level_only |
+| no_learning | 1000305 | 0 | 0.0000 | 1 | 0 | 0 | True/True | unmatched_prediction / algorithmic_level_only |
+| no_learning | 1000306 | 0 | 0.0000 | 1 | 0 | 0 | True/True | unmatched_prediction / algorithmic_level_only |
+| weight_only | 1000301 | 869,500 | 0.3941 | 24 | 0 | 0 | True/True | unmatched_prediction / algorithmic_level_only |
+| weight_only | 1000302 | 1,628,782 | 0.7403 | 45 | 0 | 0 | True/True | unmatched_prediction / algorithmic_level_only |
+| weight_only | 1000303 | 1,122,030 | 0.5094 | 31 | 0 | 0 | True/True | unmatched_prediction / algorithmic_level_only |
+| weight_only | 1000304 | 1,065,471 | 0.4827 | 29 | 0 | 0 | True/True | unmatched_prediction / algorithmic_level_only |
+| weight_only | 1000305 | 559,611 | 0.2541 | 16 | 0 | 0 | True/True | unmatched_prediction / algorithmic_level_only |
+| weight_only | 1000306 | 798,516 | 0.3626 | 22 | 0 | 0 | True/True | unmatched_prediction / algorithmic_level_only |
+| weight_plus_structure | 1000301 | 912,614 | 0.4135 | 25 | 0 | 0 | True/True | unmatched_prediction / algorithmic_level_only |
+| weight_plus_structure | 1000302 | 3,070,912 | 1.3965 | 84 | 0 | 0 | True/True | unmatched_prediction / algorithmic_level_only |
+| weight_plus_structure | 1000303 | 999,993 | 0.4539 | 27 | 0 | 0 | True/True | unmatched_prediction / algorithmic_level_only |
+| weight_plus_structure | 1000304 | 1,219,776 | 0.5522 | 33 | 0 | 0 | True/True | unmatched_prediction / algorithmic_level_only |
+| weight_plus_structure | 1000305 | 648,881 | 0.2944 | 18 | 0 | 0 | True/True | unmatched_prediction / algorithmic_level_only |
+| weight_plus_structure | 1000306 | 888,414 | 0.4038 | 25 | 0 | 0 | True/True | unmatched_prediction / algorithmic_level_only |
+- A3d action: preserved attempt 1 by moving `raw_results.jsonl`, `part_run_done.json`, `logs/`, `snapshots/` (plus copy of pre-test viewer JSON) into gitignored `results/mc_a3d/step4_official_attempt1_maxfiles96/`; wrote tracked `docs/data/mc_a3d_step4_official_attempt1_logger_capacity.json` (`1661090563` max bytes written; all 72 snapshot physics tensor SHAs and file SHAs and per-row logger stats recorded; `_contains_forbidden` None).
+- Changed `configs/microcircuit/a3d_curriculum_4k.yaml` `runtime.event_log_max_files` `96 -> 320` -> new `config_sha256 = 844a81c47ad923dab9c9aeaaa7c5b23c4daaf50be0bb66ee221038a7ac1719c5` (`STEP4_CONFIG_SHA256` updated; `config_leaf_diff_paths` vs attempt-1 config = `['runtime.event_log_max_files']` exact). Lock rebuilt `config_sha256` updated, `calib_life_sanity=None` (prior `96` calib sanity saved inside `calib_adjustments` new round), `curriculum_spec_sha256` unchanged (`a0916d4d5f6892a2dd4190b4936466097fd4221f703f9ed7119406e06bbdb8e4`). `scripts/run_mc_a3d_step4.py` `part_assemble` now embeds attempt-1 summary and computes `cross_attempt_1_2_invariance` (72 snapshot physics tensor SHAs, probe max abs diff from backed-up attempt-1 raw JSONL, config leaf diff check) on official assembly only. Tests updated (`event_log_max_files == 320` and new SHA literal, `ATTEMPT1_SUMMARY_JSON` monkeypatched in mock `part_assemble` test, new helper unit test `test_config_leaf_diff_and_snapshot_tensor_sha_helpers`).
+- Verification pre-commit: Step 4 pre-artifact tests `16 passed, 1 deselected`; full pytest (`-k "not test_step4_official_artifact_integrity"`, NO Pool active) = `371 passed, 1 deselected (exit code 0, 256.82 s wall)`; freezes `all_pins_ok=True`. Next: commit & push A3d -> smoke Pool -> calib-life Pool at `320` (commit lock) -> official `--part run` attempt 2.

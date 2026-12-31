@@ -1134,6 +1134,54 @@ def _compact_row_for_summary(r: dict[str, Any], mech_checks: dict[str, bool]) ->
     }
 
 
+def config_leaf_diff_paths(d0: dict[str, Any], d1: dict[str, Any], prefix: str = "") -> list[str]:
+    """Pure recursive sorted list of leaf paths where two config dicts differ (type or value or presence)."""
+    out: list[str] = []
+    keys = sorted(set(d0.keys()) | set(d1.keys()))
+    for k in keys:
+        p = f"{prefix}.{k}" if prefix else str(k)
+        in0, in1 = k in d0, k in d1
+        if not in0 or not in1:
+            out.append(p)
+            continue
+        v0, v1 = d0[k], d1[k]
+        if isinstance(v0, dict) and isinstance(v1, dict):
+            out.extend(config_leaf_diff_paths(v0, v1, p))
+        elif isinstance(v0, list) and isinstance(v1, list):
+            if len(v0) != len(v1):
+                out.append(p)
+            else:
+                for i, (a, b) in enumerate(zip(v0, v1)):
+                    if isinstance(a, dict) and isinstance(b, dict):
+                        out.extend(config_leaf_diff_paths(a, b, f"{p}[{i}]"))
+                    elif a != b or type(a) is not type(b):
+                        out.append(f"{p}[{i}]")
+        elif v0 != v1 or type(v0) is not type(v1):
+            out.append(p)
+    return out
+
+
+def snapshot_physics_tensor_sha256(sd: dict[str, Any]) -> str:
+    """Deterministic SHA-256 over physics tensors & clock inside an A3DOrganism state_dict (container-independent)."""
+    from ncalive_brain.microcircuit.a3d_hashes import state_tree_sha256
+
+    st = sd["engine_sd"]["state"]
+    topo = st["topology"]
+    return state_tree_sha256(
+        {
+            "tick": int(st["tick"]),
+            "cell_ch": st["cell_ch"],
+            "edge_ch": st["edge_ch"],
+            "edge_last_t": st["edge_last_t"],
+            "spike_ring": st["spike_ring"],
+            "m_env": st["m_env"],
+            "edge_src": topo["edge_src"],
+            "edge_dst": topo["edge_dst"],
+            "edge_delay": topo["edge_delay"],
+        }
+    )
+
+
 def summarize_rev_calib_rows(
     raw: list[dict[str, Any]], cal_seeds: list[int], spec_params: dict[str, Any]
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:

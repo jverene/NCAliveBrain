@@ -47,6 +47,7 @@ from ncalive_brain.microcircuit.a3d_step4_analysis import (
     altA_probe_stage_indices,
     assemble_step4_summary,
     assoc3rd_probe_stage_indices,
+    config_leaf_diff_paths,
     compute_stage_metrics_for_one_stage,
     compute_step4_derived_metrics,
     decide_sequence_variant,
@@ -57,6 +58,7 @@ from ncalive_brain.microcircuit.a3d_step4_analysis import (
     revA_probe_stage_indices,
     rev_calib_stage_indices,
     row_mechanical_checks_step4,
+    snapshot_physics_tensor_sha256,
     summarize_rev_calib_rows,
     trials_to_adapt_from_rates,
 )
@@ -108,9 +110,9 @@ def test_config_freezes_patch_disjoint_and_subprocess_clean(small4):
     cfg4 = A3DConfig.from_yaml(str(STEP4_YAML))
     assert cfg2.config_sha256() == "cd6b0d3423feaa4fc077f7dd20c485d5853404f874f3cf704c0a8a220c804c58"
     assert cfg3.config_sha256() == "57461a97bf5125af639bb275f7566dca59494a196aa3952876963139fe64819b"
-    assert cfg4.config_sha256() == STEP4_CONFIG_SHA256 == "61af76b8851dd2c5601c70c6c619071ffa27ed7e32c819e3b4a869f15086e123"
+    assert cfg4.config_sha256() == STEP4_CONFIG_SHA256 == "844a81c47ad923dab9c9aeaaa7c5b23c4daaf50be0bb66ee221038a7ac1719c5"
     assert cfg4.structural.major_weight_ds_threshold == 0.5
-    assert cfg4.runtime.event_log_max_files == 96 and cfg4.runtime.event_log_max_bytes_per_file == 16777216
+    assert cfg4.runtime.event_log_max_files == 320 and cfg4.runtime.event_log_max_bytes_per_file == 16777216
     assert cfg4.to_dict()["task"] == cfg3.to_dict()["task"]
     assert cfg4.to_dict()["scaffold"] == cfg3.to_dict()["scaffold"]
     assert set(Task3DConfig.__dataclass_fields__.keys()) == set(cfg4.to_dict()["task"].keys())  # Task3DConfig fields unchanged
@@ -972,6 +974,7 @@ def test_part_assemble_cli_wrapper_sha_and_immutability(tmp_path, monkeypatch):
     monkeypatch.setattr(mod, "SEQ_CALIB_JSON", calib_p)
     monkeypatch.setattr(mod, "STEP4_YAML", yml_p)
     monkeypatch.setattr(mod, "REV_CALIB_JSON", tmp_path / "absent_rev_calib.json")
+    monkeypatch.setattr(mod, "ATTEMPT1_SUMMARY_JSON", tmp_path / "absent_attempt1_summary.json")
     out_off = tmp_path / "official_out.json"
     monkeypatch.setattr(mod, "OFFICIAL_JSON", out_off)
 
@@ -1129,3 +1132,32 @@ def test_probe_c_plus_override_is_pure_label_mirror_guard(small4):
     assert abs(float(p0["o_anticip_diff_hz"]) + float(p1["o_anticip_diff_hz"])) < 1e-8
     assert abs(float(p0["mean_o_ro_rate_hz"]) - float(p1["mean_o_ro_rate_hz"])) < 1e-6
     assert np.array_equal(np.asarray(p0["y_target"]), 1 - np.asarray(p1["y_target"]))
+
+
+def test_config_leaf_diff_and_snapshot_tensor_sha_helpers(tmp_path):
+    d0 = {"runtime": {"event_log_max_files": 96, "major": 0.5}, "task": {"period_ms": 120.0}}
+    d1 = {"runtime": {"event_log_max_files": 320, "major": 0.5}, "task": {"period_ms": 120.0}}
+    assert config_leaf_diff_paths(d0, d1) == ["runtime.event_log_max_files"]
+    d2 = {"runtime": {"event_log_max_files": 320}, "task": {"period_ms": 121.0}}
+    assert "task.period_ms" in config_leaf_diff_paths(d0, d2)
+
+    cfg_small = scale_a3d_scaffold_size(A3DConfig.from_yaml(str(STEP4_YAML)), 400)
+    from ncalive_brain.microcircuit.a3d_scaffold import build_scaffold_3d as _bs3
+    topo_s, _ = _bs3(cfg_small, build_mc_config(cfg_small, int(cfg_small.scaffold.scaffold_seed)))
+    o = A3DOrganism(cfg_small, seed=1000301, topology=topo_s, condition="weight_only", enable_logging=False)
+    sd = o.state_dict()
+    o.close_logs()
+    from ncalive_brain.checkpoint import save_checkpoint_file as _scf, load_checkpoint_file as _lcf
+    p1 = tmp_path / "a.pt"
+    p2 = tmp_path / "b.pt"
+    _scf(sd, str(p1))
+    _scf(sd, str(p2))
+    s1 = snapshot_physics_tensor_sha256(_lcf(str(p1), map_location="cpu"))
+    s2 = snapshot_physics_tensor_sha256(_lcf(str(p2), map_location="cpu"))
+    assert s1 == s2 and len(s1) == 64
+    sd_mod = _lcf(str(p1), map_location="cpu")
+    sd_mod["engine_sd"]["state"]["cell_ch"][0, 0, 0] = sd_mod["engine_sd"]["state"]["cell_ch"][0, 0, 0] + 1.0
+    p3 = tmp_path / "c.pt"
+    _scf(sd_mod, str(p3))
+    s3 = snapshot_physics_tensor_sha256(_lcf(str(p3), map_location="cpu"))
+    assert s3 != s1

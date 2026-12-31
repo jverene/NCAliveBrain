@@ -55,9 +55,11 @@ from ncalive_brain.microcircuit.a3d_scaffold import build_scaffold_3d
 from ncalive_brain.microcircuit.a3d_seeds import A3D_CALIB_SEEDS, A3D_LIFE_SEEDS
 from ncalive_brain.microcircuit.a3d_step4_analysis import (
     assemble_step4_summary,
+    config_leaf_diff_paths,
     decide_sequence_variant,
     make_curriculum_lock_doc,
     row_mechanical_checks_step4,
+    snapshot_physics_tensor_sha256,
     summarize_rev_calib_rows,
 )
 from ncalive_brain.microcircuit.a3d_step4_workers import worker_step4_dispatch
@@ -72,6 +74,7 @@ from ncalive_brain.microcircuit.state import Topology
 STEP4_YAML = ROOT / "configs/microcircuit/a3d_curriculum_4k.yaml"
 SEQ_CALIB_JSON = ROOT / "docs/data/mc_a3d_step4_seq_calib.json"
 REV_CALIB_JSON = ROOT / "docs/data/mc_a3d_step4_rev_calib.json"
+ATTEMPT1_SUMMARY_JSON = ROOT / "docs/data/mc_a3d_step4_official_attempt1_logger_capacity.json"
 LOCK_JSON = ROOT / "docs/data/mc_a3d_step4_curriculum_lock.json"
 OFFICIAL_JSON = ROOT / "docs/data/mc_a3d_step4_curriculum.json"
 STEP2_SCAFFOLD_JSON = ROOT / "docs/data/mc_a3d_step2_scaffold.json"
@@ -1272,6 +1275,72 @@ def part_assemble(args: argparse.Namespace) -> dict[str, Any]:
         raw_rows, viewer_block, run_meta, calib_doc, lock_doc,
         bool(fz["all_pins_ok"]), str(code_version()), bool(snaps_ok),
     )
+    if is_official and ATTEMPT1_SUMMARY_JSON.exists():
+        a1_doc = json.loads(ATTEMPT1_SUMMARY_JSON.read_text(encoding="utf-8"))
+        a1_tsh = dict(a1_doc.get("snapshot_physics_tensor_sha256_by_key", {}))
+        t2_shas: dict[str, str] = {}
+        for e in snap_entries:
+            k = f"{e['arm_label']}|{int(e['seed'])}|{int(e['stage_index'])}"
+            sd_sp = load_checkpoint_file(str(e["path"]), map_location="cpu")
+            t2_shas[k] = snapshot_physics_tensor_sha256(sd_sp)
+            del sd_sp
+        common_tk = sorted(set(a1_tsh.keys()) & set(t2_shas.keys()))
+        n_t_equal = int(sum(1 for k in common_tk if a1_tsh[k] == t2_shas[k]))
+
+        a1_cfg_d = dict(a1_doc.get("a3d_config_dict_at_attempt1", {}))
+        cur_cfg_d = A3DConfig.from_yaml(str(STEP4_YAML)).to_dict()
+        cfg_diffs = config_leaf_diff_paths(a1_cfg_d, cur_cfg_d) if a1_cfg_d else []
+
+        max_probe_diff = None
+        n_probe_comp = 0
+        a1_raw_rel = a1_doc.get("raw_results_jsonl_backup_gitignored_path")
+        a1_raw_p = (ROOT / str(a1_raw_rel)) if a1_raw_rel else None
+        if a1_raw_p is not None and a1_raw_p.exists():
+            a1_rows_map = {}
+            for line in a1_raw_p.read_text(encoding="utf-8").splitlines():
+                if line.strip():
+                    r1 = json.loads(line)
+                    if str(r1.get("role")) == "main":
+                        a1_rows_map[(str(r1["arm_label"]), int(r1["seed"]))] = r1
+            diffs_p: list[float] = []
+            for r2 in raw_rows:
+                if str(r2.get("role")) != "main" or "stage_probes" not in r2:
+                    continue
+                r1 = a1_rows_map.get((str(r2["arm_label"]), int(r2["seed"])))
+                if r1 is None:
+                    continue
+                p1_sp = {(str(p["mapping"]), int(p["stage_index"])): float(p["o_ro_diff_hz"]) for p in r1["stage_probes"]}
+                for p2 in r2["stage_probes"]:
+                    k_p = (str(p2["mapping"]), int(p2["stage_index"]))
+                    if k_p in p1_sp:
+                        diffs_p.append(abs(float(p2["o_ro_diff_hz"]) - p1_sp[k_p]))
+                        n_probe_comp += 1
+                p1_rp = {(str(p["mapping"]), int(p["stage_index"])): float(p["ridge_acc"]) for p in r1["ridge_probes"]}
+                for p2 in r2["ridge_probes"]:
+                    k_p = (str(p2["mapping"]), int(p2["stage_index"]))
+                    if k_p in p1_rp:
+                        diffs_p.append(abs(float(p2["ridge_acc"]) - p1_rp[k_p]))
+                        n_probe_comp += 1
+            max_probe_diff = (max(diffs_p) if diffs_p else None)
+
+        cross_block = {
+            "attempt1_git_head_at_pool": a1_doc.get("git_head_at_pool"),
+            "attempt2_git_head_at_pool": part_done.get("git_head_at_pool"),
+            "attempt1_pool_wall_sec": a1_doc.get("pool_wall_time_sec"),
+            "attempt2_pool_wall_sec": part_done.get("pool_wall_time_sec"),
+            "n_snapshots_compared": int(len(common_tk)),
+            "n_snapshot_tensor_sha_equal": n_t_equal,
+            "all_72_snapshot_physics_tensors_bitwise_equal": bool(len(common_tk) == 72 and n_t_equal == 72),
+            "cross_attempt_probe_max_abs_diff": max_probe_diff,
+            "n_probe_values_compared_across_attempts": int(n_probe_comp),
+            "probe_values_bitwise_equal_across_attempts": (bool(max_probe_diff is not None and max_probe_diff == 0.0) if max_probe_diff is not None else None),
+            "config_leaf_diff_paths_between_attempts": cfg_diffs,
+            "only_event_log_max_files_changed_in_config": bool(cfg_diffs == ["runtime.event_log_max_files"]),
+        }
+        doc["superseded_official_attempt_1_logger_capacity_summary"] = a1_doc
+        doc["cross_attempt_1_2_invariance"] = cross_block
+        doc["input_json_sha256"]["attempt1_summary"] = sha256_file(ATTEMPT1_SUMMARY_JSON)
+        doc["assembly_provenance"]["input_json_sha256"] = dict(doc["input_json_sha256"])
     doc["freeze_verification_summary"] = {
         "all_pins_ok": bool(fz["all_pins_ok"]),
         "n_unique_code_files_pinned": fz.get("n_unique_code_files_pinned"),
