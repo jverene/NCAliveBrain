@@ -71,3 +71,7 @@ All numbers in this document are read directly from committed measured JSONs und
 - 19 SHA-pinned code files, `AGENTS.md`, all pinned prior result/budget JSONs and OF ledger byte-identical; both append-only log prefixes and `UNIFIED_MICROCIRCUIT.md` prefix intact (`verify_repo_freezes.all_pins_ok = True`).
 - Scientific budgets unchanged (`mc_e_diagnostic_budget.json` `12/20` search, `76` runs; `mc_ladder_budget.json` `42` runs, `0/20` search) and OF ledger unchanged (`20/20` completed pilot, `0` official).
 - Manifests validated `31` (`0` errors), whole summary `_contains_forbidden` clean (`True`), `e_experiments_run = 0`, `e_meta_training_runs_executed = 0`, `budget_ledger_entries_added = 0`, `comparison_type = unmatched_prediction`, `biological_claim_ceiling = algorithmic_level_only`.
+
+### Full combined pytest verification on clean Step 1 commit
+
+Run on clean committed `4747dbcce8fae5ef74e9b69124ca98156a0ad62e` (`taskpolicy -a caffeinate -dimsu .venv/bin/python -u -m pytest -q -p no:warnings`, single sequential run, no concurrent pools): **exit code `0`, `319` tests passed** (`309` prior suite tests + `10` new Step 1 tests, `100%` progress dots, zero failures/errors; full wall `4m 31s`). Original A tests and all legacy tests pass unchanged.
