@@ -247,3 +247,9 @@ docs/                Design decisions, step order, API, performance, experiments
 - [`docs/MILESTONE_REVIEW.md`](docs/MILESTONE_REVIEW.md) — M0–M6 acceptance checks and answers to PRD §20 review questions at each milestone.
 - [`docs/IMPLEMENTATION_LOG.md`](docs/IMPLEMENTATION_LOG.md) — chronological record of work and honest failure/correction log (including modelling traps caught and fixed on the way).
 - [`PRD.md`](PRD.md) — the original specification, committed unchanged.
+
+### Arm A mainline persistent 3D (`A3D`) track (active post-D93 user-directed program; E off critical path)
+
+- Program charter, pre-declared gates, seed map, and minor-issue resolutions: [`docs/A3D_MAINLINE_PROGRAM.md`](docs/A3D_MAINLINE_PROGRAM.md). Measured step result tables: [`docs/A3D_MAINLINE_STEP_RESULTS.md`](docs/A3D_MAINLINE_STEP_RESULTS.md). Decisions D94+ and append-only logs track each increment.
+- Arm `A` (`MechanisticRule`, fixed rule parameters/equations during life, zero rule parameters, `K_latent = 0` on new A3D configs) is runtime default on `MicrocircuitEngine`; `E` experiments/meta-training run `0` times in this track, and all prior frozen budgets/pins remain byte-identical.
+- **Step 1 status (`A3D` regression certification): PASS** (`docs/data/mc_a3d_step1_a_reference.json`): exact `0`-mismatch reproduction of committed P0 (immediate reward), P1 (`45 ms` delayed reward), and R5 block-reversal A measurements (`+53.33 Hz`, `p=0.015625` on P0/P1; R5 paired ON−OFF `+1.153 Hz`, `p=0.015625`, pre-registered support True); `no_learning`/`zero_modulator` weights bitwise unchanged; mid-life checkpoint/resume bitwise on all seeds; 3D multi-region bridge invokes A via `LocalRuleInterface` with zero E-module or FastAPI/server imports in clean subprocess.
