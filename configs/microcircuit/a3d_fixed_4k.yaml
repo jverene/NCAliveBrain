@@ -1,0 +1,228 @@
+scaffold:
+  num_cells: 4000
+  scaffold_seed: 1000010
+  e_fraction: 0.8
+  sampling: poisson
+  poisson_min_distance_um: 0.0
+  ellipsoids:
+  - center:
+    - -260.0
+    - 30.0
+    - 40.0
+    radii:
+    - 380.0
+    - 520.0
+    - 400.0
+  - center:
+    - 260.0
+    - 30.0
+    - 40.0
+    radii:
+    - 380.0
+    - 520.0
+    - 400.0
+  - center:
+    - 0.0
+    - -420.0
+    - -300.0
+    radii:
+    - 300.0
+    - 260.0
+    - 220.0
+  - center:
+    - 0.0
+    - -250.0
+    - -560.0
+    radii:
+    - 150.0
+    - 180.0
+    - 220.0
+  region_names:
+  - sens
+  - assc
+  - outp
+  - vis2
+  - subc
+  - cerb
+  region_prototypes:
+  - name: sens
+    center:
+    - -180.0
+    - 50.0
+    - 60.0
+    radii:
+    - 260.0
+    - 260.0
+    - 260.0
+  - name: assc
+    center:
+    - 0.0
+    - 100.0
+    - 70.0
+    radii:
+    - 320.0
+    - 320.0
+    - 320.0
+  - name: outp
+    center:
+    - 170.0
+    - 165.0
+    - 80.0
+    radii:
+    - 260.0
+    - 260.0
+    - 260.0
+  - name: vis2
+    center:
+    - -80.0
+    - -170.0
+    - 100.0
+    radii:
+    - 250.0
+    - 250.0
+    - 250.0
+  - name: subc
+    center:
+    - 40.0
+    - -50.0
+    - -150.0
+    radii:
+    - 250.0
+    - 250.0
+    - 250.0
+  - name: cerb
+    center:
+    - 0.0
+    - -420.0
+    - -330.0
+    radii:
+    - 250.0
+    - 250.0
+    - 250.0
+  projection_weights:
+  - - 1.5
+    - 2.5
+    - 2.5
+    - 1.0
+    - 0.8
+    - 0.0
+  - - 0.6
+    - 1.5
+    - 2.5
+    - 1.5
+    - 1.5
+    - 0.5
+  - - 0.0
+    - 1.0
+    - 1.5
+    - 0.8
+    - 1.0
+    - 0.0
+  - - 0.8
+    - 2.0
+    - 1.5
+    - 1.5
+    - 0.5
+    - 0.0
+  - - 0.2
+    - 1.5
+    - 1.5
+    - 0.5
+    - 1.2
+    - 1.5
+  - - 0.0
+    - 0.5
+    - 0.0
+    - 0.2
+    - 1.5
+    - 1.2
+  mean_in_degree: 32.0
+  sigma_um: 150.0
+  r_max_um: 450.0
+  local_init_fraction: 0.8
+  sensory_readout_direct_per_o: 12
+  long_range_cand_cap: 64
+  allow_autapses: false
+  max_in_degree: 72
+  max_out_degree: 72
+  max_synapses: 240000
+  max_total_wiring_length_um: 45000000.0
+  cv_um_per_ms: 100.0
+  synaptic_delay_e_ms: 1.2
+  synaptic_delay_i_ms: 0.8
+  delay_jitter_ms: 0.0
+  min_delay_ticks: 1
+  max_delay_ticks: 23
+  ring_L: 24
+  init_s_ampa_mean: 0.8
+  init_s_ampa_std: 0.2
+  init_s_gaba_mean: 1.0
+  init_s_gaba_std: 0.1
+  s_init_min: 0.05
+  geometric_sensing_radius_um: 120.0
+  max_geometric_neighbors: 24
+  min_patch_sep_um: 130.0
+  min_region_cells: 300
+task:
+  period_ms: 120.0
+  sensory_delay_ms: 5.0
+  cue_duration_ms: 20.0
+  reward_delay_ms: 65.0
+  reward_duration_ms: 15.0
+  ro_start_ms: 40.0
+  anticip_start_fraction: 0.5
+  reward_amplitude: 1.0
+  m_env_unrewarded_amplitude: -1.0
+  cue_amplitude: 3.0
+  readout_tonic_conductance: 0.005
+  mech_lr: 0.03
+  sensory_cells_per_cue: 80
+  readout_cells_per_group: 120
+  base_reward_prob: 0.5
+  block_trials: 20
+  reversible: false
+  shuffled_reward: false
+  fixed_plus_cue: 0
+  subset_seed: 1006001
+  min_patch_sep_um: 120.0
+  seq_gap_ms: 30.0
+  seq_sub_cue_ms: 15.0
+  mech_tau_elig_ms: 200.0
+  mech_tau_pre_ms: 20.0
+  mech_tau_post_ms: 20.0
+structural:
+  condition_default: weight_only
+  interval_ticks: 1000
+  start_tick: 2000
+  max_birth_per_event: 500
+  max_prune_natural_per_event: 500
+  max_candidates_per_update: 20000
+  candidate_pool_size: 64
+  local_birth_radius_um: 240.0
+  sigma_birth_um: 80.0
+  weak_init_s_ampa: 0.05
+  weak_init_s_gaba: 0.05
+  local_candidate_fraction: 0.8
+  grace_ticks: 4000
+  prune_min_strength: 0.15
+  prune_negligible_weight: 0.02
+  inactivity_source_silence_ticks: 20000
+  major_weight_ds_threshold: 0.02
+  wiring_length_penalty_weight: 1.0
+  activity_score_weight: 0.5
+  survival_recency_weight: 0.2
+runtime:
+  device: cpu
+  dtype: float32
+  checkpoints_dir: checkpoints/mc_a3d
+  auto_checkpoint_interval_ticks: 0
+  auto_checkpoint_keep_last: 5
+  event_log_dir: results/mc_a3d/logs
+  event_log_enabled: true
+  event_log_max_bytes_per_file: 16777216
+  event_log_max_files: 8
+  nonfinite_check_interval_ticks: 10
+  major_weight_summary_interval_ticks: 100
+  metrics_refresh_min_wall_sec: 0.1
+  viewer_geom_display_radius: 0.35
+mc_overrides: {}

@@ -408,6 +408,16 @@ function syncControlFlags(plas: boolean, struct: boolean, online: boolean, runni
   if (m) {
     $('phase-badge').textContent = m.phase || store.metrics?.phase || 'mature';
     $('phase-badge').className = m.phase === 'developing' ? 'pill pill-warn' : 'pill pill-phase';
+    const cp = m.curriculum_phase as string | undefined;
+    const tp = m.task_phase as string | undefined;
+    const cb = $('curriculum-badge');
+    if (typeof cp === 'string' && cp.length > 0) {
+      cb.textContent = tp ? `${cp} · ${tp}` : cp;
+      cb.classList.remove('hidden');
+    } else {
+      cb.textContent = '';
+      cb.classList.add('hidden');
+    }
   }
 }
 
@@ -1084,7 +1094,12 @@ function updateHeaderAndMetricsUI(): void {
   $('lbl-episodes').textContent = epIdx !== undefined ? String(epIdx) : (m.lifetime_step > 0 ? '…' : '0');
   $('lbl-cpc').textContent = m.compute_per_correct_response_steps !== null && m.compute_per_correct_response_steps !== undefined
     ? `${fmt(m.compute_per_correct_response_steps, 1)} steps/correct` : 'compute/correct —';
-  $('lbl-learning-stats').textContent = `RLS readout + three-factor internal · grad norm ${fmt(m.online_grad_norm, 4)} · updates ${m.online_updates_total ?? 0}`;
+  if (typeof m.curriculum_phase === 'string' && m.curriculum_phase.length > 0) {
+    const oDiff = Number(m.readout_o_ro_diff_hz_online ?? 0);
+    $('lbl-learning-stats').textContent = `Arm A local rule (frozen f_theta) · ${m.curriculum_phase}${m.task_phase ? ' · ' + m.task_phase : ''} · O diff ${fmt(oDiff, 2)} Hz`;
+  } else {
+    $('lbl-learning-stats').textContent = `RLS readout + three-factor internal · grad norm ${fmt(m.online_grad_norm, 4)} · updates ${m.online_updates_total ?? 0}`;
+  }
 
   drawLineChart(cv('chart-task'), [{ values: store.history.map((h) => h.acc), color: '#fb923c', label: 'acc (rolling)' }], {
     minY: 0, maxY: 1, hline: m.chance_level ?? 0.5, hlineColor: '#94a3b8',

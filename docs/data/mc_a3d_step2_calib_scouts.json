@@ -1,0 +1,148 @@
+{
+  "artifact": "mc_a3d_step2_calib_scouts",
+  "is_scientific_result": false,
+  "gate_seeds_used": false,
+  "gate_seeds_reserved_untouched": [
+    1000201,
+    1000202,
+    1000203,
+    1000204,
+    1000205,
+    1000206
+  ],
+  "seeds_used": [
+    1000101
+  ],
+  "all_seeds_in_calib_set": true,
+  "scouts": [
+    {
+      "id": "S1",
+      "period_ms": 120.0,
+      "cue_amplitude": 3.0,
+      "tonic": 0.01,
+      "l0_acc": 0.40625,
+      "l0_ci95_low": 0.2361,
+      "o_ro_diff_hz": -0.09,
+      "l1_run": false,
+      "note": "initial far-corner layout + population-summed bins; L0 near chance; L1 stopped to save CPU"
+    },
+    {
+      "id": "S2",
+      "period_ms": 120.0,
+      "cue_amplitude": 3.0,
+      "tonic": 0.01,
+      "l0_acc": 0.5333,
+      "l0_ci95_low": 0.4071,
+      "o_anticip_init_hz": -0.05,
+      "l1_run": false,
+      "note": "compact chain without direct S->O prior; L0 still chance; L1 stopped early"
+    },
+    {
+      "id": "S3_partial_dtype_mismatch",
+      "period_ms": 120.0,
+      "cue_amplitude": 3.0,
+      "tonic": 0.005,
+      "l0_acc": 0.625,
+      "l0_ci95_low": 0.475,
+      "l1_run": false,
+      "note": "float64 vs float32 pre-cast position mismatch made prior patches differ from task patches; bug fixed via dtype roundtrip"
+    },
+    {
+      "id": "S4_clean_prior_period_sweep",
+      "seeds_used": [
+        1000101
+      ],
+      "l0_cases": [
+        {
+          "period_ms": 120.0,
+          "cue_amplitude": 3.0,
+          "tonic": 0.005,
+          "l0_acc": 0.625,
+          "ci95_low": 0.475,
+          "l0_pass": false,
+          "o_anticip_init_hz": 0.15,
+          "wall_s": 42.4
+        },
+        {
+          "period_ms": 200.0,
+          "cue_amplitude": 3.0,
+          "tonic": 0.005,
+          "l0_acc": 0.625,
+          "ci95_low": 0.475,
+          "l0_pass": false,
+          "o_anticip_init_hz": -0.23,
+          "wall_s": 73.3
+        },
+        {
+          "period_ms": 120.0,
+          "cue_amplitude": 6.0,
+          "tonic": 0.005,
+          "l0_acc": 0.75,
+          "ci95_low": 0.6158,
+          "l0_pass": true,
+          "o_anticip_init_hz": 0.12,
+          "wall_s": 47.8
+        }
+      ]
+    },
+    {
+      "id": "S4_L1_clean_prior",
+      "period_ms": 120.0,
+      "cue_amplitude": 6.0,
+      "tonic": 0.005,
+      "mech_lr": 0.03,
+      "n_life_trials": 40,
+      "n_test": 32,
+      "n_fit": 24,
+      "total_wall_s": 444.8,
+      "cont_o_anticip_777_hz": 7.215,
+      "nl_o_anticip_777_hz": -0.317,
+      "gain_anticip_777_hz": 7.532,
+      "cont_o_anticip_ind_hz": 6.393,
+      "nl_o_anticip_ind_hz": 0.239,
+      "gain_anticip_ind_hz": 6.154,
+      "gain_ro_777_hz": 8.369,
+      "cont_ridge_777_acc": 0.95,
+      "nl_ridge_777_acc": 0.675,
+      "cont_probe_e_rate_hz": 23.89,
+      "nl_probe_e_rate_hz": 7.82,
+      "no_learning_s_ampa_bitwise_unchanged": true,
+      "pairing_cont_nl": true,
+      "probe_canonical_unchanged_all": true,
+      "status": "single-calib-seed scout only; formal 3-calib-seed group selection runs in --part calib before official gates"
+    }
+  ],
+  "manifests": [
+    {
+      "training_signal": "unknown",
+      "mechanism_origin": "mechanistic_teacher",
+      "arm": "A",
+      "input_diet": {
+        "mode": "mechanistic",
+        "allowed_groups": [
+          "edge_strength",
+          "pre_event",
+          "post_event",
+          "mod_env",
+          "pre_trace",
+          "post_trace",
+          "elig"
+        ],
+        "K_latent": 0
+      },
+      "latent_tau_prior": "log_spaced",
+      "comparison_type": "unmatched_prediction",
+      "convergence_evidence": "calibration scouts only on A3D_CALIB_SEEDS[0]=1000101; official gate seeds never touched",
+      "causal_ablation_evidence": "paired no_learning control on frozen clones in S4-L1 scout",
+      "biological_claim_ceiling": "algorithmic_level_only",
+      "code_version": "pre-run-scout-record",
+      "seed": 1000101,
+      "created_wall_time": 1798706729.872226,
+      "bptt_horizon_ms": 0.0,
+      "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+    }
+  ],
+  "comparison_type": "unmatched_prediction",
+  "biological_claim_ceiling": "algorithmic_level_only",
+  "claim_scope": "Model prediction without corresponding biological perturbation measurement \u2014 falsifiable hypothesis only | Algorithmic-level biological ceiling only (no molecular/evolutionary necessity claim)"
+}

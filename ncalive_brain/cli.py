@@ -81,6 +81,26 @@ def main(argv: list[str] | None = None) -> int:
     p_head_mc.add_argument("--save", default=None)
     p_head_mc.add_argument("--print-interval", type=int, default=200)
 
+    p_serve_a3d = sub.add_parser("serve-a3d", help="Run A3D arm A persistent 3D organism service + viewer API (additive; legacy serve unchanged)")
+    p_serve_a3d.add_argument("--config", default="configs/microcircuit/a3d_fixed_4k.yaml")
+    p_serve_a3d.add_argument("--host", default="127.0.0.1")
+    p_serve_a3d.add_argument("--port", type=int, default=8021)
+    p_serve_a3d.add_argument("--speed", type=float, default=300.0)
+    p_serve_a3d.add_argument("--resume", default=None)
+    p_serve_a3d.add_argument("--autostart", action="store_true")
+    p_serve_a3d.add_argument("--n-cells", type=int, default=None)
+    p_serve_a3d.add_argument("--condition", default=None, choices=["no_learning", "weight_only", "weight_plus_structure"])
+    p_serve_a3d.add_argument("--log-dir", default=None)
+
+    p_head_a3d = sub.add_parser("headless-a3d", help="Run A3D arm A persistent 3D organism headless (additive)")
+    p_head_a3d.add_argument("--config", default="configs/microcircuit/a3d_fixed_4k.yaml")
+    p_head_a3d.add_argument("--steps", type=int, default=2000)
+    p_head_a3d.add_argument("--resume", default=None)
+    p_head_a3d.add_argument("--save", default=None)
+    p_head_a3d.add_argument("--print-interval", type=int, default=200)
+    p_head_a3d.add_argument("--condition", default=None, choices=["no_learning", "weight_only", "weight_plus_structure"])
+    p_head_a3d.add_argument("--n-cells", type=int, default=None)
+
     args = ap.parse_args(argv)
 
     if args.cmd == "devices":
@@ -232,6 +252,77 @@ def main(argv: list[str] | None = None) -> int:
             ck = rt.save_checkpoint(args.save)
             summary_mc["checkpoint"] = ck["path"]
         print("SUMMARY " + json.dumps(summary_mc), flush=True)
+        return 0
+
+    if args.cmd in ("serve-a3d", "headless-a3d"):
+        from ncalive_brain.microcircuit.a3d_config import A3DConfig, scale_a3d_scaffold_size
+        from ncalive_brain.microcircuit.a3d_runtime import A3DRuntime
+
+        cfg_path = Path(args.config)
+        if not cfg_path.is_absolute() and not cfg_path.exists():
+            cfg_path = REPO_ROOT / cfg_path
+        a3d_cfg = A3DConfig.from_yaml(cfg_path)
+        if args.n_cells is not None and int(args.n_cells) != int(a3d_cfg.scaffold.num_cells):
+            a3d_cfg = scale_a3d_scaffold_size(a3d_cfg, int(args.n_cells))
+        a3d_cfg.validate()
+
+        if args.cmd == "serve-a3d":
+            import uvicorn
+
+            from ncalive_brain.server import create_app
+
+            rt = A3DRuntime(
+                cfg=a3d_cfg,
+                speed_ticks_per_sec=float(args.speed),
+                condition=args.condition,
+                enable_logging=bool(args.log_dir),
+                log_dir=args.log_dir,
+            )
+            if args.resume:
+                res = rt.apply_command({"type": "resume_checkpoint", "path": args.resume})
+                if not res.get("ok"):
+                    raise SystemExit(f"Failed to resume A3D checkpoint: {res.get('error')}")
+            rt.speed_steps_per_sec = float(args.speed)
+            if args.autostart:
+                rt.running = True
+            dist = REPO_ROOT / "viewer" / "dist"
+            app = create_app(runtime=rt, viewer_dist=dist if dist.exists() else None, start_worker=True)
+            print(f"NCAlive Brain A3D server: http://{args.host}:{args.port}  (engine_kind=microcircuit, arm A 3D, API docs: /docs)", flush=True)
+            uvicorn.run(app, host=args.host, port=int(args.port), log_level="info", access_log=False)
+            return 0
+
+        rt = A3DRuntime(cfg=a3d_cfg, speed_ticks_per_sec=500.0, condition=args.condition, enable_logging=False)
+        if args.resume:
+            res = rt.apply_command({"type": "resume_checkpoint", "path": args.resume})
+            if not res.get("ok"):
+                raise SystemExit(f"Failed to resume A3D checkpoint: {res.get('error')}")
+        total_steps = max(0, int(args.steps))
+        interval = max(1, int(args.print_interval))
+        done = 0
+        while done < total_steps and not rt.organism.diverged:
+            chunk = min(interval, total_steps - done)
+            m = rt.step(chunk)
+            done += chunk
+            print(
+                f"step={rt.lifetime_step} N={rt.n_allocated} syn={m.get('synapse_count')} "
+                f"E_rate_Hz={m.get('mean_E_rate_hz_100ms_window', 0.0):.2f} mean_s_ampa={m.get('mean_s_ampa', 0.0):.4f} "
+                f"phase={m.get('curriculum_phase')} t_phase={m.get('task_phase')} sps={m.get('sim_steps_per_second', 0.0):.1f}",
+                flush=True,
+            )
+        summary_a3d = {
+            "engine_kind": "microcircuit",
+            "a3d": True,
+            "lifetime_step": rt.lifetime_step,
+            "n_cells": rt.n_allocated,
+            "synapse_count": int(rt.organism.E),
+            "rule_origin": "A",
+            "diverged": bool(rt.organism.diverged),
+        }
+        if args.save:
+            ck = rt.save_checkpoint(args.save)
+            summary_a3d["checkpoint"] = ck["path"]
+        rt.close()
+        print("SUMMARY " + json.dumps(summary_a3d), flush=True)
         return 0
 
     return 2
